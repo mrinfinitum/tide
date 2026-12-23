@@ -9,7 +9,7 @@ export function CategoryGrid({components}:{components:readonly CategoryComponent
     const lead=component.topStories[0];
     const hot=component.score>=60;
     return <article key={component.category} className="card flex flex-col p-6">
-      <div className="flex items-start justify-between gap-4"><h3 className="display text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.05]">{definition.label}</h3><p className={`number text-4xl leading-none ${hot?"text-rust":""}`}>{Math.round(component.score)}</p></div>
+      <div className="flex items-start justify-between gap-4"><h3 className="display text-[clamp(1.25rem,1.7vw,1.55rem)] leading-[1.1]">{definition.label}</h3><p className={`number text-4xl leading-none ${hot?"text-rust":""}`}>{Math.round(component.score)}</p></div>
       <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-line" aria-hidden><div className={`h-full rounded-full ${hot?"bg-rust":"accent-bar"}`} style={{width:`${Math.min(100,component.score)}%`}}/></div>
       <p className="mt-4 text-sm leading-6 text-muted">{definition.description}</p>
       {lead?<p className="mt-4 text-sm leading-6"><span className="eyebrow mr-2">Top story</span><a href={lead.url} target="_blank" rel="noreferrer" className="hover:underline">{lead.title} ↗</a></p>
