@@ -17,20 +17,20 @@ export function AppShell({ children, active }: { children: React.ReactNode; acti
   return (
     <div className="mx-auto min-h-screen max-w-[1600px] px-2 pb-2 md:px-3 md:pb-3">
       <AutoRefresh/>
-      <header className="sticky top-2 z-20 pt-2 md:top-3 md:pt-3">
-        <div className="flex items-center justify-between gap-3 rounded-full bg-surface/85 p-1.5 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur-md">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <Link href="/threat" className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1" aria-label="TIDE home">
-              <span aria-hidden className="accent-card grid h-7 w-7 place-items-center rounded-full text-[11px] font-semibold">T</span>
-              <span className="text-[15px] font-semibold tracking-[-.04em]">TIDE</span>
-            </Link>
-            <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]" aria-label="Primary navigation">
-              {links.map((link) => (
-                <Link key={link.href} href={`/${link.href}`} aria-current={active === link.href ? "page" : undefined} className={`pill whitespace-nowrap !py-1.5 ${active === link.href ? "pill-active" : "!bg-transparent !shadow-none text-muted hover:text-ink"}`}>{link.label}</Link>
-              ))}
-            </nav>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
+      {/* Phones: logo and theme toggle on the first row, every page link visible on a second row.
+          Tablet and up: one sticky pill bar. */}
+      <header className="z-20 pt-2 md:sticky md:top-3 md:pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-[24px] bg-surface/85 p-1.5 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur-md md:flex-nowrap md:rounded-full">
+          <Link href="/threat" className="order-1 flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1">
+            <span aria-hidden className="accent-card grid h-7 w-7 place-items-center rounded-full text-[11px] font-semibold">T</span>
+            <span className="text-[15px] font-semibold tracking-[-.04em]">TIDE</span>
+          </Link>
+          <nav className="order-3 grid w-full grid-cols-3 gap-1 md:order-2 md:flex md:w-auto md:min-w-0 md:flex-1 md:overflow-x-auto md:[scrollbar-width:none]" aria-label="Primary navigation">
+            {links.map((link) => (
+              <Link key={link.href} href={`/${link.href}`} aria-current={active === link.href ? "page" : undefined} className={`pill justify-center whitespace-nowrap !py-2 md:!py-1.5 ${active === link.href ? "pill-active" : "!bg-transparent !shadow-none text-muted hover:text-ink"}`}>{link.label}</Link>
+            ))}
+          </nav>
+          <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
             <span className="eyebrow hidden lg:inline">Auto-refresh · 5 min</span>
             <ThemeToggle/>
           </div>

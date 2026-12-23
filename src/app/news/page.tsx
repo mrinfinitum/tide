@@ -17,7 +17,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
     <section className="px-6 py-14 md:px-10 md:py-20">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
       <NewsFilters filters={filters}/>
-      <p className="eyebrow mt-8 mb-4">{visible.length} shown</p>
+      <h2 className="eyebrow mt-8 mb-4">{visible.length} shown</h2>
       <NewsDeskList rows={visible} now={now.getTime()}/>
       <p className="mt-5 text-xs leading-5 text-muted">Headlines link to the original publisher. {tagger.kind==="claude"?"Summaries come from the source or from Claude’s neutral one-line summary. Tags are machine-generated and can be wrong; open “Why” to see the reasoning.":"Summaries come from the source. Tags come from free keyword rules that match phrases in the headline and summary. They miss context and can be wrong; open “Why” to see exactly which phrases matched."}</p>
     </section>

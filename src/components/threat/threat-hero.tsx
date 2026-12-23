@@ -25,7 +25,7 @@ export function ThreatHero({index,feeds,error,sourceCount}:{index:ThreatIndexRes
       </div>}
       <div className="mt-7 flex flex-wrap items-center gap-2">
         <Link href="/news" className="pill pill-active">Read the stories behind it ↗</Link>
-        <span className="pill !text-[12px] !text-inverse-muted">{sourceCount} sources · {index?.counts.storiesInWindow??0} classified stories in window</span>
+        <span className="pill !text-[12px] !text-muted">{sourceCount} sources · {index?.counts.storiesInWindow??0} classified stories in window</span>
       </div>
       {index&&<p className="eyebrow mt-6 !text-inverse-muted">Model v{index.version} · {Math.round(index.confidence*100)}% of window classified · as of {formatDateTime(index.asOf)}</p>}
       {feeds.stale&&<p className="eyebrow mt-2 !text-inverse-negative">{feeds.minutesSinceRun===null?"No completed news ingestion yet":`Stale · feeds last refreshed ${feeds.minutesSinceRun<120?`${feeds.minutesSinceRun} min`:`${Math.round(feeds.minutesSinceRun/60)} hours`} ago`}</p>}

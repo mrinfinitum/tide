@@ -30,7 +30,7 @@ export function NewsDeskList({rows,now}:{rows:readonly NewsDeskRow[];now:number}
     const severity=maxSeverity(row);
     const summary=row.classification?.neutralSummary??row.summary;
     return <article key={row.id} className={`card grid gap-4 p-5 md:grid-cols-[7rem_1fr] md:p-6 ${severity>=3?"!shadow-[inset_0_0_0_1px_var(--rust)]":""}`}>
-      <div><p className="eyebrow">{relativeTime(row.publishedAt,now)}</p><p className="eyebrow mt-1 opacity-60">{SOURCE_KIND_LABELS[row.sourceKind]}</p></div>
+      <div><p className="eyebrow">{relativeTime(row.publishedAt,now)}</p><p className="eyebrow mt-1">{SOURCE_KIND_LABELS[row.sourceKind]}</p></div>
       <div>
         <p className="eyebrow">{row.sourceName}{row.classification?.domains.length?` · ${row.classification.domains.map((domain)=>DOMAIN_LABELS[domain as NewsDomain]??domain).join(", ")}`:""}</p>
         <h3 className="mt-2 text-xl leading-snug font-normal tracking-[-.025em]"><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.title} ↗</a></h3>
