@@ -4,7 +4,7 @@ export interface NewsSourceDefinition {
   slug:string;
   name:string;
   kind:SourceKind;
-  format:"xml"|"gdelt";
+  format:"xml"|"gdelt"|"armageddon-html";
   url:string;
   /** General-interest feeds must mention AI before a story is stored for classification. */
   requiresAiMention:boolean;
@@ -26,13 +26,18 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"npr-technology",name:"NPR Technology",kind:"press",format:"xml",url:"https://feeds.npr.org/1019/rss.xml",requiresAiMention:true,maxItems:50},
   {slug:"artnews-ai",name:"ARTnews",kind:"press",format:"xml",url:"https://www.artnews.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:50},
   {slug:"hacker-news-ai",name:"Hacker News",kind:"press",format:"xml",url:"https://hnrss.org/newest?q=AI&points=100",requiresAiMention:true,maxItems:50},
+  // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
+  {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators
   {slug:"google-news-ai-jobs",name:"Google News · AI & jobs",kind:"breaking",format:"xml",url:googleNews("AI (layoffs OR jobs OR workers OR automation) when:1d"),requiresAiMention:true,maxItems:75},
   {slug:"google-news-ai-arts",name:"Google News · AI & the arts",kind:"breaking",format:"xml",url:googleNews("AI (artists OR musicians OR actors OR Hollywood OR copyright OR authors) when:2d"),requiresAiMention:true,maxItems:75},
   {slug:"google-news-big-tech",name:"Google News · Big tech AI",kind:"breaking",format:"xml",url:googleNews("(OpenAI OR Google OR Microsoft OR Meta OR Amazon OR Apple OR Nvidia OR Anthropic OR xAI) AI when:1d"),requiresAiMention:true,maxItems:75},
   {slug:"google-news-ai-surveillance",name:"Google News · Surveillance & deepfakes",kind:"breaking",format:"xml",url:googleNews("AI (surveillance OR \"facial recognition\" OR deepfake OR tracking OR privacy) when:2d"),requiresAiMention:true,maxItems:75},
   {slug:"google-news-ai-security",name:"Google News · AI security & safety",kind:"breaking",format:"xml",url:googleNews("AI (cyberattack OR hackers OR \"AI safety\" OR \"AI agent\" OR outage) when:2d"),requiresAiMention:true,maxItems:75},
+  {slug:"google-news-ai-safety-control",name:"Google News · AI safety & control",kind:"breaking",format:"xml",url:googleNews("\"AI safety\" OR \"AI control\" OR \"AI governance\" when:1d"),requiresAiMention:true,maxItems:75},
   {slug:"gdelt-ai",name:"GDELT global news",kind:"breaking",format:"gdelt",url:"https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22artificial%20intelligence%22%20OR%20%22AI%20model%22%20OR%20deepfake%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=150&timespan=1d&sort=datedesc",requiresAiMention:true,maxItems:150},
+  // Armageddon Clock's "Control Briefing" is a curated page with no feed. Each card links to the original publisher, which is stored as the story URL.
+  {slug:"armageddon-clock",name:"Armageddon Clock",kind:"breaking",format:"armageddon-html",url:"https://armageddonclock.ai/articles",requiresAiMention:true,maxItems:30},
   // Incidents & official
   {slug:"ai-incident-database",name:"AI Incident Database",kind:"incident",format:"xml",url:"https://incidentdatabase.ai/rss.xml",requiresAiMention:false,maxItems:50},
   {slug:"cisa-advisories",name:"CISA",kind:"official",format:"xml",url:"https://www.cisa.gov/cybersecurity-advisories/all.xml",requiresAiMention:true,maxItems:50},

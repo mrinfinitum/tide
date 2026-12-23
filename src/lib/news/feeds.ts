@@ -9,6 +9,8 @@ export interface ParsedFeedItem {
   url:string;
   publishedAt:string;
   summary:string;
+  /** Original publisher, when the feed is a curated briefing that links to other outlets. */
+  publisher?:string;
 }
 
 const MAX_SUMMARY=600;
@@ -121,6 +123,43 @@ export function parseGdeltArticles(json:unknown):ParsedFeedItem[]{
     const title=plainText(article.title);
     if(!url||!publishedAt||!title)return[];
     return[{title,url,publishedAt,summary:article.domain?`Reported by ${article.domain}`:""}];
+  });
+}
+
+const MONTHS=["january","february","march","april","may","june","july","august","september","october","november","december"];
+
+// "December 23, 2026" -> midnight UTC on that date. The briefing gives no time of day, so the
+// earliest moment of the stated date is used rather than an invented time.
+function longDate(value:string){
+  const match=/^([A-Za-z]+)\.? (\d{1,2}), (\d{4})$/.exec(value.trim());
+  if(!match)return null;
+  const month=MONTHS.findIndex((name)=>name.startsWith(match[1].toLowerCase())&&match[1].length>=3);
+  if(month<0)return null;
+  const date=new Date(Date.UTC(Number(match[3]),month,Number(match[2])));
+  return date.getUTCDate()===Number(match[2])?date.toISOString():null;
+}
+
+// Template text the Armageddon Clock briefing writes when it has no summary of its own.
+const BRIEFING_BOILERPLATE=[/^Recent reporting selected from the live/i,/ reports on .+ and its implications for AI safety/i];
+
+/**
+ * Parses the Armageddon Clock "Control Briefing" page (armageddonclock.ai/articles). Only dated
+ * story cards are kept: undated cards are links to standing searches, not stories. Each item keeps
+ * the original publisher and links to the original article, not to the briefing.
+ */
+export function parseArmageddonBriefing(html:string):ParsedFeedItem[]{
+  const cards=html.match(/<article class="article-card[^"]*">[\s\S]*?<\/article>/g)??[];
+  return cards.flatMap((card)=>{
+    const published=/Published ([A-Za-z]+\.? \d{1,2}, \d{4})/.exec(card);
+    const publishedAt=published?longDate(published[1]):null;
+    const href=/<a class="article-link" href="([^"]+)"/.exec(card);
+    const url=href?validUrl(plainText(href[1])):null;
+    const title=plainText(/<h3>([\s\S]*?)<\/h3>/.exec(card)?.[1]??"");
+    if(!publishedAt||!url||!title)return[];
+    const publisher=plainText(/<div class="article-meta"><span>([\s\S]*?)<\/span>/.exec(card)?.[1]??"");
+    const rawSummary=plainText(/<p>([\s\S]*?)<\/p>/.exec(card)?.[1]??"");
+    const summary=BRIEFING_BOILERPLATE.some((pattern)=>pattern.test(rawSummary))?"":truncate(rawSummary);
+    return[{title,url,publishedAt,summary,...(publisher?{publisher}:{})}];
   });
 }
 
