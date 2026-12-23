@@ -5,7 +5,7 @@ import {CATEGORY_DEFINITIONS,DOMAIN_LABELS,NEWS_DOMAINS,SEVERITY_LABELS,SOURCE_K
 import {relativeTime,severityClass} from "@/components/threat/format";
 
 function Chip({href,active,children}:{href:string;active:boolean;children:React.ReactNode}){
-  return <Link href={`/news${href}`} className={`eyebrow whitespace-nowrap border px-3 py-1.5 transition-colors ${active?"border-ink bg-ink !text-paper":"hairline hover:text-ink"}`}>{children}</Link>;
+  return <Link href={`/news${href}`} className={`pill whitespace-nowrap !text-[12px] ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
 }
 
 export function NewsFilters({filters}:{filters:DeskFilters}){
@@ -25,15 +25,15 @@ function ClassificationLine({row}:{row:NewsDeskRow}){
 }
 
 export function NewsDeskList({rows,now}:{rows:readonly NewsDeskRow[];now:number}){
-  if(rows.length===0)return <div className="border-y hairline bg-surface px-5 py-10"><p className="font-medium">No stories match these filters yet.</p><p className="mt-2 text-sm text-muted">Stories appear after the ingestion job runs; threat tags appear after classification. Nothing here is invented.</p></div>;
-  return <div className="border-t hairline">{rows.map((row)=>{
+  if(rows.length===0)return <div className="card px-6 py-10"><p className="font-medium">No stories match these filters yet.</p><p className="mt-2 text-sm text-muted">Stories appear after the ingestion job runs; threat tags appear after classification. Nothing here is invented.</p></div>;
+  return <div className="grid gap-2">{rows.map((row)=>{
     const severity=maxSeverity(row);
     const summary=row.classification?.neutralSummary??row.summary;
-    return <article key={row.id} className={`grid gap-4 border-b hairline py-6 md:grid-cols-[7rem_1fr] ${severity>=3?"signal-negative-row md:px-4":""}`}>
-      <div><p className="eyebrow">{relativeTime(row.publishedAt,now)}</p><p className="eyebrow mt-1 text-line">{SOURCE_KIND_LABELS[row.sourceKind]}</p></div>
+    return <article key={row.id} className={`card grid gap-4 p-5 md:grid-cols-[7rem_1fr] md:p-6 ${severity>=3?"!shadow-[inset_0_0_0_1px_var(--rust)]":""}`}>
+      <div><p className="eyebrow">{relativeTime(row.publishedAt,now)}</p><p className="eyebrow mt-1 opacity-60">{SOURCE_KIND_LABELS[row.sourceKind]}</p></div>
       <div>
         <p className="eyebrow">{row.sourceName}{row.classification?.domains.length?` · ${row.classification.domains.map((domain)=>DOMAIN_LABELS[domain as NewsDomain]??domain).join(", ")}`:""}</p>
-        <h3 className="mt-2 text-xl font-medium leading-snug tracking-[-.025em]"><a href={row.url} target="_blank" rel="noreferrer" className="hover:text-sea">{row.title} ↗</a></h3>
+        <h3 className="mt-2 text-xl leading-snug font-normal tracking-[-.025em]"><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.title} ↗</a></h3>
         {summary&&<p className="mt-2 line-clamp-3 max-w-3xl text-sm leading-6 text-muted">{summary}</p>}
         <ClassificationLine row={row}/>
         {row.classification?.status==="classified"&&row.classification.signals.length>0&&<details className="mt-3 text-sm text-muted"><summary className="eyebrow cursor-pointer hover:text-ink">Why</summary><ul className="mt-2 space-y-1">{row.classification.signals.map((signal)=><li key={signal.category}>{signal.rationale}</li>)}</ul><p className="eyebrow mt-2">Tagged by {row.classification.model}</p></details>}

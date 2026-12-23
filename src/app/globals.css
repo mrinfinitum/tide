@@ -1,31 +1,51 @@
 @import "tailwindcss";
 
+/* Dark-first studio theme: near-black page, rounded panels, light-weight display type,
+   and one warm magenta-to-coral accent. Light mode is opt-in through the theme toggle. */
 :root {
-  color-scheme: light;
-  --canvas: #e9e9e3;
-  --paper: #f5f4ef;
-  --surface: #ecece6;
-  --ink: #17211d;
-  --muted: #505c55;
-  --line: #c2c7c0;
-  --sea: #075f52;
-  --sea-pale: #d5e7df;
-  --rust: #903f2f;
-  --sea-contrast: #ffffff;
-  --inverse: #17211d;
-  --inverse-text: #f5f4ef;
-  --inverse-muted: #bbc5be;
-  --inverse-line: #46514b;
-  --inverse-positive: #82d5bc;
-  --inverse-negative: #efa188;
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+  --canvas: #000000;
+  --paper: #000000;
+  --surface: #121212;
+  --raised: #1b1b1b;
+  --ink: #f4f4f4;
+  --muted: #a1a1a1;
+  --line: #2a2a2a;
+  --sea: #6fe3c1;
+  --sea-pale: #12352c;
+  --rust: #ff5c74;
+  --sea-contrast: #000000;
+  --inverse: #0b0b0b;
+  --inverse-text: #ffffff;
+  --inverse-muted: #c4b8bb;
+  --inverse-line: #3a2c30;
+  --inverse-positive: #6fe3c1;
+  --inverse-negative: #ff7088;
+  --accent-from: #ff2d78;
+  --accent-to: #ff8a4c;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #e4e4e4;
+  --paper: #ececec;
+  --surface: #ffffff;
+  --raised: #f5f5f5;
+  --ink: #0b0b0b;
+  --muted: #555555;
+  --line: #d6d6d6;
+  --sea: #0a7a5e;
+  --sea-pale: #d3ede4;
+  --rust: #c8203f;
+  --sea-contrast: #ffffff;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
@@ -39,24 +59,52 @@
   --color-inverse-line: var(--inverse-line);
   --color-inverse-positive: var(--inverse-positive);
   --color-inverse-negative: var(--inverse-negative);
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-display), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 * { box-sizing: border-box; }
 html { background: var(--canvas); font-size: 17px; }
-body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font-sans), sans-serif; line-height: 1.55; }
-::selection { background: var(--sea); color: var(--sea-contrast); }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-from); color: #ffffff; }
 
-.eyebrow { font-family: var(--font-mono), monospace; font-size: 11px; font-weight: 600; line-height: 1.45; letter-spacing: .145em; text-transform: uppercase; color: var(--muted); }
-.number { font-family: var(--font-mono), monospace; letter-spacing: -.07em; font-weight: 300; }
+/* Small uppercase label used throughout the dashboards. */
+.eyebrow { font-size: 11px; font-weight: 500; line-height: 1.45; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+/* Boxed section tag, as in "OUR EXPERTISE". */
+.tag { display: inline-flex; align-items: center; gap: .5em; border-radius: 4px; background: var(--ink); color: var(--paper); padding: 3px 7px; font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; }
+.tag-muted { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.display { font-weight: 300; letter-spacing: -.045em; line-height: 1.02; }
+.number { font-weight: 300; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .hairline { border-color: var(--line); }
 .positive { color: var(--sea); }
 .negative { color: var(--rust); }
-.theme-mode-light { display: inline-flex; }
-.theme-mode-dark { display: none; }
-:root[data-theme="dark"] .theme-mode-light { display: none; }
-:root[data-theme="dark"] .theme-mode-dark { display: inline-flex; }
+
+.card { border-radius: 20px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+/* Light panel inside the dark page, as in the design's "Our expertise" block. */
+.light-panel { --ink: #0b0b0b; --muted: #555555; --line: #d9d9d9; --paper: #ffffff; --surface: #ffffff; --raised: #ffffff; --sea: #0a7a5e; --rust: #c8203f; background: #f1f1f1; color: var(--ink); }
+:root[data-theme="light"] .light-panel { background: #ffffff; }
+.pill { display: inline-flex; align-items: center; gap: .6em; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); padding: .45em 1em; font-size: 13px; color: var(--ink); transition: background-color .15s, box-shadow .15s; }
+.pill:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+.pill-active { background: var(--ink); color: var(--paper); box-shadow: none; }
+.accent-text { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.accent-bar { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); }
+.accent-card { color: #ffffff; background: linear-gradient(165deg, #1c1c1c 0%, #1c1c1c 25%, var(--accent-from) 78%, var(--accent-to) 110%); }
+/* Rose glow panel used behind the index hero. Always dark, in both themes. */
+.glow-panel {
+  color: var(--inverse-text);
+  background:
+    radial-gradient(90% 70% at 85% 110%, color-mix(in srgb, var(--accent-from) 55%, transparent) 0%, transparent 60%),
+    radial-gradient(70% 60% at 100% 60%, color-mix(in srgb, var(--accent-to) 22%, transparent) 0%, transparent 65%),
+    linear-gradient(180deg, #0b0b0b 0%, #1a1114 100%);
+}
+
+/* Page sections render as rounded panels floating on the black canvas. */
+main > section, main > header { border-radius: 28px; }
+
+.theme-mode-light { display: none; }
+.theme-mode-dark { display: inline-flex; }
+:root[data-theme="light"] .theme-mode-light { display: inline-flex; }
+:root[data-theme="light"] .theme-mode-dark { display: none; }
 
 .signal-positive {
   background: color-mix(in srgb, var(--sea) 10%, var(--surface));
@@ -79,26 +127,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
   .signal-negative:hover { background: color-mix(in srgb, var(--rust) 15%, var(--surface)); }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas:#0f1511;
-  --paper:#171e19;
-  --surface:#202923;
-  --ink:#edf1eb;
-  --muted:#b1bbb4;
-  --line:#465149;
-  --sea:#82d5bc;
-  --sea-pale:#1c4037;
-  --rust:#efa188;
-  --sea-contrast:#0f1511;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { color-scheme:dark; --canvas:#0f1511; --paper:#171e19; --surface:#202923; --ink:#edf1eb; --muted:#b1bbb4; --line:#465149; --sea:#82d5bc; --sea-pale:#1c4037; --rust:#efa188; --sea-contrast:#0f1511; }
-  :root:not([data-theme]) .theme-mode-light { display:none; }
-  :root:not([data-theme]) .theme-mode-dark { display:inline-flex; }
-}
-
 @media (max-width: 640px) {
   html { font-size: 16px; }
+  main > section, main > header { border-radius: 20px; }
 }

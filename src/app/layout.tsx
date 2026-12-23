@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import {Inter_Tight} from "next/font/google";
 import {cookies} from "next/headers";
 import "./globals.css";
+
+// Self-hosted at build time by next/font: visitors' browsers never contact Google.
+const display=Inter_Tight({subsets:["latin"],weight:["300","400","500","600"],variable:"--font-display",display:"swap"});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -24,7 +28,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const savedTheme=(await cookies()).get("tide-theme")?.value;
   const theme=savedTheme==="light"||savedTheme==="dark"?savedTheme:undefined;
   return (
-    <html lang="en" data-theme={theme} suppressHydrationWarning>
+    <html lang="en" data-theme={theme} className={display.variable} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

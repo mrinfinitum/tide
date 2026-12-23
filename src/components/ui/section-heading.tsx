@@ -1,9 +1,9 @@
 export function SectionHeading({ index, eyebrow, title, aside }: { index?: string; eyebrow: string; title: string; aside?: React.ReactNode }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4">
+    <div className="mb-8 flex items-end justify-between gap-4 md:mb-10">
       <div>
-        <p className="eyebrow">{index && <span className="mr-3 text-line">{index}</span>}{eyebrow}</p>
-        <h2 className="mt-2 text-2xl font-medium tracking-[-.04em] md:text-3xl">{title}</h2>
+        <p className="tag">{index && <span className="opacity-60">{index}</span>}{eyebrow}</p>
+        <h2 className="display mt-4 max-w-3xl text-[clamp(1.9rem,3.6vw,3.25rem)]">{title}</h2>
       </div>
       {aside}
     </div>

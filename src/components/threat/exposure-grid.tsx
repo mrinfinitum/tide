@@ -19,10 +19,10 @@ function change(metric:ExposureMetric){
 }
 
 export function ExposureGrid({metrics}:{metrics:readonly ExposureMetric[]}){
-  return <div className="grid border-t hairline sm:grid-cols-2 xl:grid-cols-4">{metrics.map((metric)=><article key={metric.symbol} className="border-b hairline py-6 sm:px-5 sm:odd:border-r xl:border-r xl:last:border-r-0">
+  return <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4 md:gap-3">{metrics.map((metric)=><article key={metric.symbol} className="card p-5">
     <p className="eyebrow">{metric.label} · {CATEGORY_DEFINITIONS[metric.relatedCategory].short}</p>
     {metric.status==="live"&&metric.latest?<>
-      <p className="number mt-4 text-4xl">{display(metric,metric.latest.value)}</p>
+      <p className="number mt-4 text-5xl">{display(metric,metric.latest.value)}</p>
       <p className="mt-2 text-sm text-muted">{change(metric)}</p>
       <p className={`eyebrow mt-4 ${metric.stale?"text-rust":""}`}>FRED {metric.symbol} · {formatDay(metric.latest.observationDate)}{metric.stale?" · Stale":""}</p>
     </>:<><p className="number mt-4 text-4xl text-muted">—</p><p className="mt-2 text-sm text-muted">Unavailable. Run FRED ingestion to load official observations.</p></>}
