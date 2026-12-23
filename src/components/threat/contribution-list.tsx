@@ -11,6 +11,6 @@ export function ContributionList({contributions,limit=12}:{contributions:readonl
       <h3 className="mt-2 text-lg leading-snug font-normal tracking-[-.02em]"><a href={item.url} target="_blank" rel="noreferrer" className="hover:underline">{item.title} ↗</a></h3>
       {item.rationale&&<p className="mt-2 text-sm leading-6 text-muted">{item.rationale}</p>}
     </div>
-    <div className="md:text-right"><p className="number accent-text text-4xl">+{item.contribution.toFixed(2)}</p><p className="mt-1 font-mono text-[11px] leading-5 text-muted">{item.severityWeight} sev × {item.stageWeight} stage × {item.sourceWeight} source × {item.decay.toFixed(2)} decay</p></div>
+    <div className="md:text-right"><p className="number accent-text text-3xl">+{item.contribution.toFixed(2)}</p><p className="mt-1 font-mono text-[11px] leading-5 text-muted">{item.severityWeight} sev × {item.stageWeight} stage × {item.sourceWeight} source × {item.decay.toFixed(2)} decay</p></div>
   </li>)}</ol>;
 }

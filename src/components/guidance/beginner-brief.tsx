@@ -10,7 +10,7 @@ export function BeginnerBrief({brief}:{brief:BeginnerBrief}){
     <div className="grid gap-8 xl:grid-cols-[.8fr_1.5fr] xl:gap-12">
       <div>
         <p className="tag"><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${dotClass[brief.tone]}`}/>Plain-English brief · {brief.topic}</p>
-        <h2 className={`display mt-5 text-[clamp(2.25rem,4.2vw,3.75rem)] ${toneClass[brief.tone]}`}>{sentenceCase(brief.state)}</h2>
+        <h2 className={`display mt-5 text-[clamp(1.9rem,3.2vw,2.9rem)] ${toneClass[brief.tone]}`}>{sentenceCase(brief.state)}</h2>
         <p className="mt-5 max-w-2xl text-base leading-7 text-muted">{brief.summary}</p>
         <div className="mt-7 flex flex-wrap gap-2"><Link href="/guide" className="pill pill-active">Open my guide ↗</Link><a href="#full-dashboard" className="pill text-muted">See the evidence ↓</a></div>
       </div>

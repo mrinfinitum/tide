@@ -14,7 +14,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const classified=rows.filter((row)=>row.classification?.status==="classified").length;
   return <AppShell active="news">
     <PageHeader eyebrow="AI threat news desk" title="News" description="Breaking stories across the AI industry, big tech, the arts, security, and policy, tagged for how they threaten people or systems." status={`${rows.length} stories this week · ${classified} classified${feeds.stale?" · Feeds stale":""}`}/>
-    <section className="px-5 py-10 md:px-10 md:py-12">
+    <section className="px-6 py-14 md:px-10 md:py-20">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
       <NewsFilters filters={filters}/>
       <p className="eyebrow mt-8 mb-4">{visible.length} shown</p>

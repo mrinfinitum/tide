@@ -9,9 +9,9 @@ export function MetricGrid({ metrics, columns = 4 }: { metrics: MetricDatum[]; c
       {metrics.map((m) => <article key={m.id} className="card flex min-h-52 flex-col p-5">
         <div className="flex min-h-11 items-start justify-between gap-4">
           <div><p className="flex items-center gap-2 text-[15px] leading-snug font-medium tracking-[-.01em]"><span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot[m.tone]}`}/>{m.label}</p>{m.freshness&&m.freshness!=="fresh"&&<p className={`eyebrow mt-2 ${m.freshness==="stale"?"!text-rust":""}`}>{m.freshness}</p>}</div>
-          <span aria-hidden="true" className={`number -mt-1 shrink-0 leading-none ${m.direction === "flat" ? "text-3xl text-muted" : `text-4xl ${m.tone}`}`}>{arrow[m.direction]}</span>
+          <span aria-hidden="true" className={`number -mt-1 shrink-0 leading-none ${m.direction === "flat" ? "text-xl text-muted" : `text-2xl ${m.tone}`}`}>{arrow[m.direction]}</span>
         </div>
-        <p className="number mt-5 text-5xl">{m.value}</p>
+        <p className="number mt-5 text-4xl">{m.value}</p>
         <p className={`mt-3 text-sm font-medium ${m.tone}`}>{m.trend}</p>
         {m.change && <p className="mt-2 font-mono text-[13px] text-muted">{m.change}</p>}
         {m.context && <p className="mt-3 text-sm leading-6 text-muted">{m.context}</p>}
