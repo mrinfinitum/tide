@@ -23,6 +23,8 @@
   --inverse-negative: #ff7088;
   --accent-from: #ff2d78;
   --accent-to: #ff8a4c;
+  --series-a: #ff4f86;
+  --series-b: #4f9dff;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
@@ -38,6 +40,8 @@
   --sea: #0a7a5e;
   --sea-pale: #d3ede4;
   --rust: #c8203f;
+  --series-a: #d81b60;
+  --series-b: #1f6fd1;
   --sea-contrast: #ffffff;
 }
 

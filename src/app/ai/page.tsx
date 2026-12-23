@@ -1,15 +1,14 @@
 import {AiImpact} from "@/components/ai/ai-impact";
 import {AiNewsFeed} from "@/components/ai/ai-news-feed";
 import {MilestoneProgress} from "@/components/ai/milestone-progress";
-import {NasdaqLeaders} from "@/components/ai/nasdaq-leaders";
 import {ProjectPipeline} from "@/components/ai/project-pipeline";
 import {SpendingMap} from "@/components/ai/spending-map";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHeader} from "@/components/layout/page-header";
 import {SectionHeading} from "@/components/ui/section-heading";
-import {MarketTickerChart} from "@/components/charts/market-ticker-chart";
+import {AiIndexPanel} from "@/components/markets/ai-index-panel";
 import {loadAiIndustryNews} from "@/lib/data/providers/ai-news";
-import {loadNasdaqAiLeaders} from "@/lib/data/providers/nasdaq";
+import {loadAiIndexView} from "@/lib/markets/ai-index-data";
 import {aiCapitalProjects,energyInfrastructureProjects} from "@/lib/research/ai-capital-data";
 import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
@@ -19,12 +18,12 @@ import {buildAiBrief} from "@/lib/guidance/beginner";
 export const dynamic="force-dynamic";
 
 export default async function AiPage(){
-  const [news,leaders]=await Promise.all([loadAiIndustryNews(),loadNasdaqAiLeaders()]);
+  const [news,indexData]=await Promise.all([loadAiIndustryNews(),loadAiIndexView()]);
   const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);
   const brief=buildAiBrief(insight);
-  const liveLeaders=leaders.filter((leader)=>leader.price!==null).length;
+  const liveIndexes=indexData.view.indexes.filter((index)=>index.status==="live").length;
   return <AppShell active="ai">
-    <PageHeader eyebrow="AI capital intelligence" title="AI Capital" description="Follow AI capital commitments, data-center construction, spending priorities, industry news, and the public companies carrying the buildout." status={`${aiCapitalProjects.length} sourced programs · ${liveLeaders} of ${leaders.length} Nasdaq records live`}/>
+    <PageHeader eyebrow="AI capital intelligence" title="AI Capital" description="Follow AI capital commitments, data-center construction, spending priorities, industry news, and how AI-heavy stocks are priced against the broad market." status={`${aiCapitalProjects.length} sourced programs · ${liveIndexes} of ${indexData.view.indexes.length} market indexes live`}/>
     <BeginnerBrief brief={brief}/>
     <section className="glow-panel grid gap-10 px-6 py-10 md:grid-cols-[1fr_.8fr] md:px-10 md:py-14" id="full-dashboard">
       <div><p className="tag !bg-white !text-black">AI money tide</p><h2 className="mt-5 max-w-4xl text-[clamp(2.5rem,5vw,5rem)] display">{sentenceCase(insight.state)}</h2><p className="mt-6 max-w-3xl text-lg leading-8 text-inverse-muted">Capital is moving from announcements into campuses, chips, networking, cooling, and skilled construction. TIDE tracks disclosed milestones—not invented completion percentages.</p></div>
@@ -35,6 +34,6 @@ export default async function AiPage(){
     <section className="bg-surface px-6 py-12 md:px-10 md:py-16"><SectionHeading index="02" eyebrow="Money map" title="What the spending is building"/><SpendingMap projects={aiCapitalProjects}/></section>
     <section className="bg-surface px-6 py-12 md:px-10 md:py-16"><SectionHeading index="03" eyebrow="What this means" title="Economy and crypto"/><AiImpact insight={insight}/></section>
     <section className="px-6 py-12 md:px-10 md:py-16"><SectionHeading index="04" eyebrow="Official news feeds" title="AI industry now" aside={<span className="pill hidden !text-[12px] text-muted sm:inline-flex">Refreshes every 5 min</span>}/><AiNewsFeed items={news}/><p className="mt-5 text-xs leading-5 text-muted">Headlines come directly from OpenAI, Google AI, Microsoft AI, and NVIDIA RSS feeds. Editorial publication is not TIDE endorsement.</p></section>
-    <section className="bg-surface px-6 py-12 md:px-10 md:py-16"><SectionHeading index="05" eyebrow="Nasdaq market view" title="AI-linked market leaders" aside={<a href="https://www.nasdaq.com/products/global-indexes/nasdaq-100/companies" target="_blank" rel="noreferrer" className="pill hidden sm:inline-flex">Nasdaq source ↗</a>}/><p className="mb-7 max-w-3xl text-sm leading-6 text-muted">A curated group of large Nasdaq-listed companies with material AI exposure, dynamically ordered by market capitalization. This is not the complete Nasdaq-100 ranking and is not an investment recommendation.</p><MarketTickerChart tickers={leaders.map((leader)=>({symbol:leader.symbol,name:leader.name}))}/><div className="mt-10"><NasdaqLeaders leaders={leaders}/></div><p className="mt-5 text-xs leading-5 text-muted">Market data is fetched server-side from Nasdaq. Short-period changes are calculated from validated Nasdaq history; unavailable records remain explicitly unavailable.</p></section>
+    <section className="bg-surface px-6 py-12 md:px-10 md:py-16"><SectionHeading index="05" eyebrow="Market view" title="How AI-heavy stocks are priced" aside={<a href="https://fred.stlouisfed.org/series/NASDAQ100" target="_blank" rel="noreferrer" className="pill hidden sm:inline-flex">FRED source ↗</a>}/><p className="mb-7 max-w-3xl text-sm leading-6 text-muted">The Nasdaq-100 holds most of the large companies building and selling AI. Comparing it with the S&amp;P 500 shows whether markets are paying a premium for that exposure. Index level only, not individual stocks, and not an investment recommendation.</p><AiIndexPanel view={indexData.view} error={indexData.error}/><p className="mt-5 text-xs leading-5 text-muted">Daily closing values from FRED (Federal Reserve Bank of St. Louis), updated by the daily ingestion job. Changes use the latest close on or before each window start; gaps show as a dash rather than an estimate.</p></section>
   </AppShell>;
 }

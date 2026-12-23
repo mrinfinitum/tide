@@ -24,6 +24,7 @@ export const FRED_SERIES = [
   { symbol: "PERMIT", name: "Building Permits", category: "housing", frequency: "monthly", unit: "thousands_annual_rate" },
   { symbol: "SP500", name: "S&P 500", category: "markets", frequency: "daily", unit: "index" },
   { symbol: "NASDAQCOM", name: "NASDAQ Composite", category: "markets", frequency: "daily", unit: "index" },
+  { symbol: "NASDAQ100", name: "NASDAQ-100", category: "markets", frequency: "daily", unit: "index" },
   { symbol: "DTWEXBGS", name: "Nominal Broad U.S. Dollar Index", category: "markets", frequency: "daily", unit: "index" },
   { symbol: "BAMLH0A0HYM2", name: "ICE BofA U.S. High Yield Option-Adjusted Spread", category: "markets", frequency: "daily", unit: "percent" },
   { symbol: "DCOILWTICO", name: "WTI Crude Oil", category: "markets", frequency: "daily", unit: "usd_per_barrel" },
