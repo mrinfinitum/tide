@@ -1,0 +1,5 @@
+import type { Tone } from "@/lib/types/dashboard";
+
+export function ScoreHero({ label, score, state, description, tone = "positive", confidence, version, children }: { label:string; score:number; state:string; description?:string; tone?:Tone; confidence?:number; version?:number; children?:React.ReactNode }) {
+  return <section className={`signal-${tone} grid gap-8 border-b hairline px-5 py-12 md:grid-cols-[.7fr_1fr] md:px-10 md:py-14`}><div><p className="eyebrow">{label}</p><div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-2"><p className="number text-8xl leading-none md:text-9xl">{score}</p><p className="mb-2 font-mono text-sm font-semibold uppercase tracking-[.14em] text-muted md:mb-3">Out of 100</p></div><p className={`mt-3 font-mono text-sm font-semibold uppercase tracking-[.14em] ${tone}`}>{state}</p>{confidence!==undefined&&<p className="eyebrow mt-4 text-ink">Live v{version??1} · {Math.round(confidence*100)}% coverage</p>}</div><div className="flex flex-col justify-end md:border-l md:hairline md:pl-10">{description && <p className="max-w-2xl text-xl leading-8 text-muted">{description}</p>}{children}</div></section>;
+}

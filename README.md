@@ -1,0 +1,73 @@
+# TIDE — AI Threat Intelligence
+
+TIDE tracks how much measurable pressure artificial intelligence is putting on people, work, and the systems people depend on, alongside the economics of that disruption. It is built with Next.js, TypeScript, Tailwind CSS, Neon/PostgreSQL, and Zod, and runs at no cost: tagging uses local keyword rules, and the jobs fit Vercel's free Hobby plan.
+
+## Threat pipeline
+
+1. **Collect** (`/api/jobs/ingest/news`, daily at 10:00–10:59 UTC). Pulls 24 public feeds defined in `src/lib/threat/sources.ts`: tech and AI press (Ars Technica, The Verge, Wired, MIT Technology Review, TechCrunch, The Guardian, 404 Media, BBC, NPR, ARTnews, Hacker News), breaking aggregators (five Google News topic searches, GDELT), incidents and official sources (AI Incident Database, CISA, NIST), and company feeds (OpenAI, Google AI, Microsoft AI, NVIDIA). General-interest feeds must mention AI before a story is stored. `news_items` is append-only and keeps each story's publication time and the time TIDE first saw it (`available_at`).
+2. **Tag** (`/api/jobs/classify/news`, daily at 11:00–11:59 UTC). By default, free keyword rules in `src/lib/threat/keyword-tagger.ts` tag each untagged story from the last seven days with a stage, harm target, domains, and up to three threat signals. A category needs a matching phrase in the headline, or two distinct phrases in headline and summary. Severity runs 1–3 (keywords never assign Critical), and each signal's rationale lists the phrases that matched. Rows are stored as `keyword-rules-v1` under version 1001.
+3. **Score** (`/api/jobs/score/threat`, daily at 12:00–12:59 UTC). `computeThreatIndex` in `src/lib/threat/engine.ts` is deterministic and never calls a model. Each signal contributes severity × stage × source × recency decay (three-day half-life). Category pressure saturates toward 100. The index is 0.7 × weighted breadth across eight categories plus 0.3 × the hottest category. Only stories fetched and classified before `as_of` count. Snapshots in `threat_index_snapshots` keep every contribution and the classification IDs used.
+
+The eight categories are jobs and economic disruption, surveillance and tracking, cyber and critical systems, deepfakes and misinformation, model safety and control, arts and creative work, concentration of power, and physical and health harm.
+
+The **Threat** page shows the live index, category scores, the stories that moved it, a 30-day trend, and FRED labor and market series (unemployment, initial claims, payrolls, Nasdaq) that show whether disruption is reaching official data. The **News** desk lists the week's stories with filters by threat category, domain, and relevance. Stale feeds and missing data are labeled, never back-filled.
+
+Changing a weight or label that affects scoring requires bumping `THREAT_INDEX_VERSION`. Changing a keyword rule requires bumping `KEYWORD_TAGGER_VERSION`, and changing the Claude prompt or schema requires bumping `CLASSIFIER_PROMPT_VERSION`. Either retags stories under the new version and keeps the old rows.
+
+### Schedule
+
+Vercel's Hobby plan allows each cron job to run once a day and may start it anywhere within its scheduled UTC hour, so each step has its own hour: collect at 10, tag at 11, score at 12 (FRED ingestion at 11, the macro score at 12). The news feeds count as stale after 27 hours without a completed run. Run any job by hand with `curl -X POST -H "Authorization: Bearer $CRON_SECRET" <site>/api/jobs/ingest/news`.
+
+### Optional: Claude tagging (paid)
+
+Claude tagging is off by default because each story costs API credits. To switch it on, set `THREAT_TAGGER=claude` and `ANTHROPIC_API_KEY` on the server (server-only, never sent to the browser). `THREAT_CLASSIFIER_MODEL` picks the model (default `claude-opus-5-5`). Claude tags are stored under their own prompt version, so they never mix with keyword tags in one index. Each Claude run tags at most 30 stories.
+
+## Retired macro pages
+
+Today, Guide, Liquidity, Housing, Flows, Bitcoin, and Research are no longer in the navigation but remain routable. The five-minute crypto ingestion cron was removed; FRED ingestion and the daily macro score job still run because Economy, Markets, and the Threat page use FRED series. The original macro documentation follows.
+
+---
+
+TIDE is a private personal economic intelligence dashboard built with Next.js, TypeScript, Tailwind CSS, Neon/PostgreSQL, Zod, and Recharts-ready chart boundaries.
+
+The current interface uses a mixed, explicitly labeled dataset. Supported FRED observations are ingested into Neon and rendered server-side on Today, Economy, Liquidity, Housing, and Markets. Liquidity, Inflation, Labor, Housing, Risk Appetite, Financial Conditions, BTC Opportunity, and Economic Tide scores are deterministic, versioned, and live when verified observations are present. The top-level regime is classified from the six explainable macro and market component scores and persisted with its rule path and inputs. Coinbase and Coin Metrics Community provide the live Bitcoin spot, market-history, valuation, network, exchange-balance, and core stablecoin metrics. Euro-area M3 growth, ECB assets, Japan M3 growth, and Bank of Japan assets are connected through FRED with source dates and freshness labels. Current China liquidity, measured fund-flow totals, gold, silver, Russell 2000, ETF flows, and derivatives data remain unavailable or typed mock where clearly labeled.
+
+The Today and Flows pages calculate directional capital-rotation proxies for 1D, 7D, 30D, and 90D timeframes. Each live direction retains its supporting price, yield, spread, supply, or activity changes with source dates. These classifications are proxy estimates rather than measured dollar fund flows. Gold, Small Caps, and Crypto ex-BTC remain unavailable until reliable providers are connected.
+
+The Guide page is TIDE's beginner decision layer. It translates existing explainable scores into a deployment posture, an asset-class research list, and explicit risk triggers. Every dashboard begins with the same plain-English brief—what the data means, what it may favor, and what to watch—while preserving the complete evidence below. Guidance is deterministic analytical context, not a personalized allocation, transaction, or guarantee.
+
+The AI Capital page tracks sourced data-center and compute programs using disclosed milestones instead of fabricated completion percentages. It combines official project announcements, live official-company RSS feeds, deterministic economy/crypto interpretation, and an AI-linked Nasdaq company view sourced server-side from Nasdaq. Its interactive ticker chart uses actual minute observations for 1H, 3H, and 1D ranges and actual daily closes for 1W, 1M, 6M, 1Y, 5Y, and all Nasdaq-available history. The separate Energy page tracks generation, grid capacity, commercial terms, construction milestones, and power-related economy/crypto implications. Disclosed commitments may overlap and are intentionally not summed into a market total.
+
+## Local setup
+
+Configure `.env.local` with only the services you intend to test. Start the app with `npm run dev`.
+
+Required for FRED and news ingestion:
+
+- `FRED_API_KEY`
+- `CRON_SECRET`
+- `DATABASE_URL` (pooled Neon runtime connection)
+- `DATABASE_URL_UNPOOLED` (schema migration connection)
+
+Set `NEXT_PUBLIC_SITE_URL` to the trusted production origin so social-preview URLs resolve correctly.
+
+Apply schema changes with `npm run db:migrate`.
+
+For the one-time legacy data copy, temporarily keep `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` configured on the migration machine, pause source ingestion, and run `npm run db:copy-from-supabase -- --replace`. The utility reads the complete source before replacing destination rows, then validates every table by row count and content fingerprint. Run `npm run db:verify-supabase` for a read-only final comparison. Remove the legacy Supabase credentials after verification succeeds; the running application does not use them.
+
+## Live coverage
+
+The configured FRED ingestion currently covers 29 official/public series across rates, inflation, labor, U.S. and international liquidity, volatility, housing activity, and markets. International liquidity currently includes Europe and Japan; China remains explicitly unavailable until a current direct provider is implemented. Live values show their source and observation date in the interface, and old international releases are labeled stale. Unlabeled values remain typed mock data. Seven live composite scores retain their raw input, normalization, weight, direction, contribution, timestamp, explanation, version, and coverage confidence.
+
+Every open dashboard page silently requests fresh server data every five minutes and refreshes immediately on focus when overdue. AI project records are source-verified snapshots maintained in the application research layer. AI news and the curated Nasdaq view use five-minute server cache windows; Nasdaq 1-month and 3-month changes are derived from validated closing history. BTC spot continues to poll every 10 seconds while its tracker is visible. Crypto ingestion runs every five minutes with a seven-day incremental lookback, while FRED remains on a daily ingestion schedule appropriate to its daily, weekly, and monthly release frequencies. These public website interfaces may change; failures are surfaced as unavailable rather than replaced by mock values.
+
+## Validation
+
+- `npm run lint`
+- `npm run typecheck`
+- `npm test`
+- `npm run build`
+
+## Data safety
+
+Observations preserve observation date, release date, availability time, revision number, and source timestamp. Scores are deterministic and retain reproducible contributions. The application does not execute financial transactions.

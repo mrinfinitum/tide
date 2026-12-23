@@ -1,0 +1,45 @@
+import type {SourceKind} from "./taxonomy";
+
+export interface NewsSourceDefinition {
+  slug:string;
+  name:string;
+  kind:SourceKind;
+  format:"xml"|"gdelt";
+  url:string;
+  /** General-interest feeds must mention AI before a story is stored for classification. */
+  requiresAiMention:boolean;
+  maxItems:number;
+}
+
+const googleNews=(query:string)=>`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
+
+export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
+  // Tech & AI press
+  {slug:"ars-technica-ai",name:"Ars Technica",kind:"press",format:"xml",url:"https://arstechnica.com/ai/feed/",requiresAiMention:false,maxItems:50},
+  {slug:"the-verge-ai",name:"The Verge",kind:"press",format:"xml",url:"https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",requiresAiMention:false,maxItems:50},
+  {slug:"wired-ai",name:"Wired",kind:"press",format:"xml",url:"https://www.wired.com/feed/tag/ai/latest/rss",requiresAiMention:false,maxItems:50},
+  {slug:"mit-tech-review-ai",name:"MIT Technology Review",kind:"press",format:"xml",url:"https://www.technologyreview.com/topic/artificial-intelligence/feed",requiresAiMention:false,maxItems:50},
+  {slug:"techcrunch-ai",name:"TechCrunch",kind:"press",format:"xml",url:"https://techcrunch.com/category/artificial-intelligence/feed/",requiresAiMention:false,maxItems:50},
+  {slug:"guardian-ai",name:"The Guardian",kind:"press",format:"xml",url:"https://www.theguardian.com/technology/artificialintelligenceai/rss",requiresAiMention:false,maxItems:50},
+  {slug:"404-media",name:"404 Media",kind:"press",format:"xml",url:"https://www.404media.co/rss/",requiresAiMention:true,maxItems:50},
+  {slug:"bbc-technology",name:"BBC Technology",kind:"press",format:"xml",url:"https://feeds.bbci.co.uk/news/technology/rss.xml",requiresAiMention:true,maxItems:50},
+  {slug:"npr-technology",name:"NPR Technology",kind:"press",format:"xml",url:"https://feeds.npr.org/1019/rss.xml",requiresAiMention:true,maxItems:50},
+  {slug:"artnews-ai",name:"ARTnews",kind:"press",format:"xml",url:"https://www.artnews.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:50},
+  {slug:"hacker-news-ai",name:"Hacker News",kind:"press",format:"xml",url:"https://hnrss.org/newest?q=AI&points=100",requiresAiMention:true,maxItems:50},
+  // Breaking & global aggregators
+  {slug:"google-news-ai-jobs",name:"Google News · AI & jobs",kind:"breaking",format:"xml",url:googleNews("AI (layoffs OR jobs OR workers OR automation) when:1d"),requiresAiMention:true,maxItems:75},
+  {slug:"google-news-ai-arts",name:"Google News · AI & the arts",kind:"breaking",format:"xml",url:googleNews("AI (artists OR musicians OR actors OR Hollywood OR copyright OR authors) when:2d"),requiresAiMention:true,maxItems:75},
+  {slug:"google-news-big-tech",name:"Google News · Big tech AI",kind:"breaking",format:"xml",url:googleNews("(OpenAI OR Google OR Microsoft OR Meta OR Amazon OR Apple OR Nvidia OR Anthropic OR xAI) AI when:1d"),requiresAiMention:true,maxItems:75},
+  {slug:"google-news-ai-surveillance",name:"Google News · Surveillance & deepfakes",kind:"breaking",format:"xml",url:googleNews("AI (surveillance OR \"facial recognition\" OR deepfake OR tracking OR privacy) when:2d"),requiresAiMention:true,maxItems:75},
+  {slug:"google-news-ai-security",name:"Google News · AI security & safety",kind:"breaking",format:"xml",url:googleNews("AI (cyberattack OR hackers OR \"AI safety\" OR \"AI agent\" OR outage) when:2d"),requiresAiMention:true,maxItems:75},
+  {slug:"gdelt-ai",name:"GDELT global news",kind:"breaking",format:"gdelt",url:"https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22artificial%20intelligence%22%20OR%20%22AI%20model%22%20OR%20deepfake%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=150&timespan=1d&sort=datedesc",requiresAiMention:true,maxItems:150},
+  // Incidents & official
+  {slug:"ai-incident-database",name:"AI Incident Database",kind:"incident",format:"xml",url:"https://incidentdatabase.ai/rss.xml",requiresAiMention:false,maxItems:50},
+  {slug:"cisa-advisories",name:"CISA",kind:"official",format:"xml",url:"https://www.cisa.gov/cybersecurity-advisories/all.xml",requiresAiMention:true,maxItems:50},
+  {slug:"nist-news",name:"NIST",kind:"official",format:"xml",url:"https://www.nist.gov/news-events/news/rss.xml",requiresAiMention:true,maxItems:50},
+  // Company announcements (self-reported, lower weight)
+  {slug:"openai-news",name:"OpenAI",kind:"company",format:"xml",url:"https://openai.com/news/rss.xml",requiresAiMention:false,maxItems:25},
+  {slug:"google-ai-blog",name:"Google AI",kind:"company",format:"xml",url:"https://blog.google/innovation-and-ai/technology/ai/rss/",requiresAiMention:false,maxItems:25},
+  {slug:"microsoft-ai",name:"Microsoft AI",kind:"company",format:"xml",url:"https://news.microsoft.com/source/topics/ai/feed/",requiresAiMention:false,maxItems:25},
+  {slug:"nvidia-blog",name:"NVIDIA",kind:"company",format:"xml",url:"https://blogs.nvidia.com/feed/",requiresAiMention:true,maxItems:25},
+];

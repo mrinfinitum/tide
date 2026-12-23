@@ -1,0 +1,39 @@
+import {AiImpact} from "@/components/ai/ai-impact";
+import {AiNewsFeed} from "@/components/ai/ai-news-feed";
+import {MilestoneProgress} from "@/components/ai/milestone-progress";
+import {NasdaqLeaders} from "@/components/ai/nasdaq-leaders";
+import {ProjectPipeline} from "@/components/ai/project-pipeline";
+import {SpendingMap} from "@/components/ai/spending-map";
+import {AppShell} from "@/components/layout/app-shell";
+import {PageHeader} from "@/components/layout/page-header";
+import {SectionHeading} from "@/components/ui/section-heading";
+import {MarketTickerChart} from "@/components/charts/market-ticker-chart";
+import {loadAiIndustryNews} from "@/lib/data/providers/ai-news";
+import {loadNasdaqAiLeaders} from "@/lib/data/providers/nasdaq";
+import {aiCapitalProjects,energyInfrastructureProjects} from "@/lib/research/ai-capital-data";
+import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
+import {BeginnerBrief} from "@/components/guidance/beginner-brief";
+import {buildAiBrief} from "@/lib/guidance/beginner";
+
+export const dynamic="force-dynamic";
+
+export default async function AiPage(){
+  const [news,leaders]=await Promise.all([loadAiIndustryNews(),loadNasdaqAiLeaders()]);
+  const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);
+  const brief=buildAiBrief(insight);
+  const liveLeaders=leaders.filter((leader)=>leader.price!==null).length;
+  return <AppShell active="ai">
+    <PageHeader eyebrow="AI capital intelligence" title="AI Capital" description="Follow AI capital commitments, data-center construction, spending priorities, industry news, and the public companies carrying the buildout." status={`${aiCapitalProjects.length} sourced programs · ${liveLeaders} of ${leaders.length} Nasdaq records live`}/>
+    <BeginnerBrief brief={brief}/>
+    <section className="grid gap-10 bg-inverse px-5 py-10 text-inverse-text md:grid-cols-[1fr_.8fr] md:px-10 md:py-14" id="full-dashboard">
+      <div><p className="eyebrow !text-inverse-muted">AI money tide</p><h2 className="mt-5 max-w-4xl text-[clamp(2.5rem,5vw,5rem)] font-medium uppercase leading-[.9] tracking-[-.06em]">{insight.state}</h2><p className="mt-6 max-w-3xl text-lg leading-8 text-inverse-muted">Capital is moving from announcements into campuses, chips, networking, cooling, and skilled construction. TIDE tracks disclosed milestones—not invented completion percentages.</p></div>
+      <div className="flex flex-col justify-end"><div className="grid grid-cols-2 gap-8 border-b border-inverse-line pb-7"><div><p className="number text-4xl md:text-5xl">{insight.underway}</p><p className="eyebrow mt-2 !text-inverse-muted">Programs underway</p></div><div><p className="number text-4xl md:text-5xl">{insight.trackedProjects}</p><p className="eyebrow mt-2 !text-inverse-muted">Programs tracked</p></div></div><div className="mt-7"><MilestoneProgress stage="construction" inverse/></div><p className="mt-3 text-xs leading-5 text-inverse-muted">Illustrative stage key only. Each project below shows its own verified current milestone.</p></div>
+    </section>
+
+    <section className="px-5 py-12 md:px-10 md:py-16"><SectionHeading index="01" eyebrow="Capital buildout" title="Where the largest disclosed programs stand"/><ProjectPipeline projects={aiCapitalProjects}/><p className="mt-5 text-xs leading-5 text-muted">Commitments can overlap across corporate programs and supply agreements. TIDE intentionally does not sum them into a market total.</p></section>
+    <section className="bg-surface px-5 py-12 md:px-10 md:py-16"><SectionHeading index="02" eyebrow="Money map" title="What the spending is building"/><SpendingMap projects={aiCapitalProjects}/></section>
+    <section className="bg-surface px-5 py-12 md:px-10 md:py-16"><SectionHeading index="03" eyebrow="What this means" title="Economy and crypto"/><AiImpact insight={insight}/></section>
+    <section className="px-5 py-12 md:px-10 md:py-16"><SectionHeading index="04" eyebrow="Official news feeds" title="AI industry now" aside={<span className="eyebrow hidden sm:block">Refreshes every 5 min</span>}/><AiNewsFeed items={news}/><p className="mt-5 text-xs leading-5 text-muted">Headlines come directly from OpenAI, Google AI, Microsoft AI, and NVIDIA RSS feeds. Editorial publication is not TIDE endorsement.</p></section>
+    <section className="bg-surface px-5 py-12 md:px-10 md:py-16"><SectionHeading index="05" eyebrow="Nasdaq market view" title="AI-linked market leaders" aside={<a href="https://www.nasdaq.com/products/global-indexes/nasdaq-100/companies" target="_blank" rel="noreferrer" className="eyebrow hidden underline decoration-line underline-offset-4 sm:block">Nasdaq source ↗</a>}/><p className="mb-7 max-w-3xl text-sm leading-6 text-muted">A curated group of large Nasdaq-listed companies with material AI exposure, dynamically ordered by market capitalization. This is not the complete Nasdaq-100 ranking and is not an investment recommendation.</p><MarketTickerChart tickers={leaders.map((leader)=>({symbol:leader.symbol,name:leader.name}))}/><div className="mt-10"><NasdaqLeaders leaders={leaders}/></div><p className="mt-5 text-xs leading-5 text-muted">Market data is fetched server-side from Nasdaq. Short-period changes are calculated from validated Nasdaq history; unavailable records remain explicitly unavailable.</p></section>
+  </AppShell>;
+}

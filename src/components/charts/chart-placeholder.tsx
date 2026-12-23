@@ -1,0 +1,5 @@
+import { TimeframeTabs } from "@/components/ui/timeframe-tabs";
+
+export function ChartPlaceholder({ title, subtitle, timeframes = ["1Y", "3Y", "5Y", "10Y"] }: { title:string; subtitle:string; timeframes?:readonly string[] }) {
+  return <div className="border-y hairline"><div className="flex flex-col gap-4 border-b bg-surface hairline p-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="eyebrow">Comparative study</p><h3 className="mt-2 text-2xl font-medium tracking-[-.04em]">{title}</h3></div><TimeframeTabs labels={timeframes}/></div><div className="relative h-80 overflow-hidden bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:25%_25%]"><div className="absolute inset-0 flex items-center justify-center"><div className="max-w-sm border bg-paper px-7 py-5 text-center hairline"><p className="eyebrow text-ink">Awaiting normalized observations</p><p className="mt-3 text-base leading-7 text-muted">{subtitle}</p></div></div></div></div>;
+}

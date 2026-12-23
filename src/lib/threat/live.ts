@@ -1,0 +1,71 @@
+import "server-only";
+import {getFredHistories} from "@/lib/data/repositories/fred-observations";
+import {countUnclassifiedSince,latestIngestionRun,listThreatSnapshots,loadClassifiedStories,loadNewsDesk,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
+import {buildExposureMetric,EXPOSURE_METRICS,type ExposureMetric} from "./economic-exposure";
+import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./engine";
+import {activeTagger,type ActiveTagger} from "./tagger-config";
+
+const DAY_MS=86_400_000;
+// Ingestion runs once a day, and Vercel Hobby may start it anywhere in its scheduled hour,
+// so feeds count as stale only after a run has been missed.
+export const NEWS_STALE_AFTER_MINUTES=27*60;
+
+export interface FeedFreshness {
+  lastRun:IngestionStatus|null;
+  stale:boolean;
+  minutesSinceRun:number|null;
+}
+
+function freshness(run:IngestionStatus|null,now:Date):FeedFreshness{
+  if(!run?.completedAt)return {lastRun:run,stale:true,minutesSinceRun:null};
+  const minutes=Math.round((now.getTime()-new Date(run.completedAt).getTime())/60_000);
+  return {lastRun:run,stale:minutes>NEWS_STALE_AFTER_MINUTES,minutesSinceRun:minutes};
+}
+
+export interface ThreatDashboard {
+  index:ThreatIndexResult|null;
+  history:ThreatSnapshotPoint[];
+  feeds:FeedFreshness;
+  exposure:ExposureMetric[];
+  tagger:ActiveTagger;
+  error:string|null;
+}
+
+export async function loadThreatDashboard(now=new Date()):Promise<ThreatDashboard>{
+  const tagger=activeTagger();
+  const asOf=now.toISOString();
+  const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
+  const exposurePromise=getFredHistories(EXPOSURE_METRICS.map((metric)=>metric.symbol),new Date(now.getTime()-400*DAY_MS).toISOString().slice(0,10))
+    .then((result)=>EXPOSURE_METRICS.map((definition)=>buildExposureMetric(definition,result.histories.get(definition.symbol),now)));
+  try{
+    const [stories,unclassified,history,run,exposure]=await Promise.all([
+      loadClassifiedStories(tagger.version,since),
+      countUnclassifiedSince(tagger.version,since,asOf),
+      listThreatSnapshots(THREAT_INDEX_CONFIG.version,tagger.version,new Date(now.getTime()-30*DAY_MS).toISOString()),
+      latestIngestionRun("news"),
+      exposurePromise,
+    ]);
+    return {index:computeThreatIndex(stories,{asOf,unclassifiedInWindow:unclassified}),history,feeds:freshness(run,now),exposure,tagger,error:null};
+  }catch(error){
+    const exposure=await exposurePromise.catch(()=>EXPOSURE_METRICS.map((definition)=>buildExposureMetric(definition,undefined,now)));
+    return {index:null,history:[],feeds:freshness(null,now),exposure,tagger,error:error instanceof Error?error.message:"Threat data is unavailable"};
+  }
+}
+
+export interface NewsDesk {
+  rows:NewsDeskRow[];
+  feeds:FeedFreshness;
+  tagger:ActiveTagger;
+  error:string|null;
+}
+
+export async function loadNewsDeskData(now=new Date()):Promise<NewsDesk>{
+  const tagger=activeTagger();
+  const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
+  try{
+    const [rows,run]=await Promise.all([loadNewsDesk(tagger.version,since,400),latestIngestionRun("news")]);
+    return {rows,feeds:freshness(run,now),tagger,error:null};
+  }catch(error){
+    return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};
+  }
+}

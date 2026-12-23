@@ -1,0 +1,160 @@
+import "server-only";
+import {databaseTimestampString,queryRows} from "@/lib/db/server";
+import type {ClassifiedStory,ThreatIndexResult,ThreatSignal} from "@/lib/threat/engine";
+import {isThreatCategory,type SourceKind,type ThreatStage} from "@/lib/threat/taxonomy";
+
+export interface NewsItemWrite {
+  url:string;
+  sourceSlug:string;
+  sourceName:string;
+  sourceKind:SourceKind;
+  title:string;
+  summary:string|null;
+  publishedAt:string;
+  availableAt:string;
+}
+
+export interface StoredNewsItem {
+  id:string;
+  url:string;
+  sourceName:string;
+  sourceKind:SourceKind;
+  title:string;
+  summary:string|null;
+  publishedAt:string;
+  availableAt:string;
+}
+
+type Timestamp=string|Date;
+
+/** Append-only: an existing URL is never overwritten, preserving the first observation. */
+export async function insertNewsItems(rows:readonly NewsItemWrite[]):Promise<number>{
+  let written=0;
+  for(let start=0;start<rows.length;start+=100){
+    const chunk=rows.slice(start,start+100);
+    const values:unknown[]=[];
+    const tuples=chunk.map((row)=>{const offset=values.length;values.push(row.url,row.sourceSlug,row.sourceName,row.sourceKind,row.title,row.summary,row.publishedAt,row.availableAt);return `(${Array.from({length:8},(_,index)=>`$${offset+index+1}`).join(",")})`;});
+    const inserted=await queryRows<{id:string}>(`insert into public.news_items (url,source_slug,source_name,source_kind,title,summary,published_at,available_at)
+      values ${tuples.join(",")}
+      on conflict (url) do nothing
+      returning id`,values);
+    written+=inserted.length;
+  }
+  return written;
+}
+
+function mapItem(row:{id:string;url:string;source_name:string;source_kind:SourceKind;title:string;summary:string|null;published_at:Timestamp;available_at:Timestamp}):StoredNewsItem{
+  return {id:row.id,url:row.url,sourceName:row.source_name,sourceKind:row.source_kind,title:row.title,summary:row.summary,publishedAt:databaseTimestampString(row.published_at),availableAt:databaseTimestampString(row.available_at)};
+}
+
+export async function listUnclassifiedItems(promptVersion:number,sinceIso:string,limit:number):Promise<StoredNewsItem[]>{
+  const rows=await queryRows<Parameters<typeof mapItem>[0]>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at
+    from public.news_items n
+    where n.published_at >= $2
+      and not exists (select 1 from public.news_classifications c where c.news_item_id=n.id and c.prompt_version=$1)
+    order by n.published_at desc
+    limit $3`,[promptVersion,sinceIso,limit]);
+  return rows.map(mapItem);
+}
+
+export async function insertClassification(input:{newsItemId:string;status:"classified"|"refused";model:string;requestedModel:string;promptVersion:number;classifiedAt:string;relevant:boolean|null;stage:string|null;harmTarget:string|null;economicRelevance:string|null;domains:string[];signals:ThreatSignal[];entities:string[];neutralSummary:string|null;stopReason:string|null;usage:Record<string,unknown>}):Promise<void>{
+  await queryRows(`insert into public.news_classifications
+    (news_item_id,status,model,requested_model,prompt_version,classified_at,relevant,stage,harm_target,economic_relevance,domains,signals,entities,neutral_summary,stop_reason,usage)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb,$13::jsonb,$14,$15,$16::jsonb)
+    on conflict (news_item_id,prompt_version) do nothing`,
+  [input.newsItemId,input.status,input.model,input.requestedModel,input.promptVersion,input.classifiedAt,input.relevant,input.stage,input.harmTarget,input.economicRelevance,JSON.stringify(input.domains),JSON.stringify(input.signals),JSON.stringify(input.entities),input.neutralSummary,input.stopReason,JSON.stringify(input.usage)]);
+}
+
+function parseSignals(value:unknown):ThreatSignal[]{
+  if(!Array.isArray(value))return[];
+  return value.flatMap((item)=>{
+    if(!item||typeof item!=="object")return[];
+    const record=item as Record<string,unknown>;
+    if(!isThreatCategory(record.category)||typeof record.severity!=="number")return[];
+    return[{category:record.category,severity:record.severity,rationale:typeof record.rationale==="string"?record.rationale:""}];
+  });
+}
+
+interface ClassifiedRow {
+  news_item_id:string;classification_id:string;title:string;url:string;source_name:string;source_kind:SourceKind;
+  published_at:Timestamp;available_at:Timestamp;classified_at:Timestamp;model:string;prompt_version:number;
+  relevant:boolean|null;stage:ThreatStage|null;signals:unknown;
+}
+
+export async function loadClassifiedStories(promptVersion:number,sinceIso:string):Promise<ClassifiedStory[]>{
+  const rows=await queryRows<ClassifiedRow>(`select n.id as news_item_id,c.id as classification_id,n.title,n.url,n.source_name,n.source_kind,
+      n.published_at,n.available_at,c.classified_at,c.model,c.prompt_version,c.relevant,c.stage,c.signals
+    from public.news_items n
+    join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1 and c.status='classified'
+    where n.published_at >= $2
+    order by n.published_at desc`,[promptVersion,sinceIso]);
+  return rows.map((row)=>({
+    newsItemId:row.news_item_id,classificationId:row.classification_id,title:row.title,url:row.url,sourceName:row.source_name,sourceKind:row.source_kind,
+    publishedAt:databaseTimestampString(row.published_at),availableAt:databaseTimestampString(row.available_at),classifiedAt:databaseTimestampString(row.classified_at),
+    model:row.model,promptVersion:row.prompt_version,relevant:row.relevant===true,stage:row.stage??"speculative",signals:parseSignals(row.signals),
+  }));
+}
+
+/** Stories in the window that have no successful classification yet (pending or refused). */
+export async function countUnclassifiedSince(promptVersion:number,sinceIso:string,asOfIso:string):Promise<number>{
+  const rows=await queryRows<{count:string|number}>(`select count(*) as count
+    from public.news_items n
+    where n.published_at >= $2 and n.published_at <= $3 and n.available_at <= $3
+      and not exists (select 1 from public.news_classifications c where c.news_item_id=n.id and c.prompt_version=$1 and c.status='classified' and c.classified_at <= $3)`,[promptVersion,sinceIso,asOfIso]);
+  return Number(rows[0]?.count??0);
+}
+
+export async function insertThreatSnapshot(result:ThreatIndexResult,input:{computedAt:string;promptVersion:number}):Promise<boolean>{
+  const inserted=await queryRows<{id:string}>(`insert into public.threat_index_snapshots
+    (as_of,computed_at,definition_version,prompt_version,window_days,score,level,confidence,components,contributions,inputs,explanation)
+    values ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb,$11::jsonb,$12)
+    on conflict (as_of,definition_version,prompt_version) do nothing
+    returning id`,
+  [result.asOf,input.computedAt,result.version,input.promptVersion,result.windowDays,result.score,result.level,result.confidence,
+    JSON.stringify(result.components.map(({topStories:_topStories,...component})=>component)),
+    JSON.stringify(result.contributions),
+    JSON.stringify({counts:result.counts,breadthScore:result.breadthScore,peakScore:result.peakScore,peakCategory:result.peakCategory,classificationIds:[...new Set(result.contributions.map((item)=>item.classificationId))]}),
+    result.explanation]);
+  return inserted.length>0;
+}
+
+export interface ThreatSnapshotPoint {asOf:string;score:number|null;level:string;confidence:number}
+
+export async function listThreatSnapshots(definitionVersion:number,promptVersion:number,sinceIso:string):Promise<ThreatSnapshotPoint[]>{
+  const rows=await queryRows<{as_of:Timestamp;score:string|number|null;level:string;confidence:string|number}>(`select as_of,score,level,confidence
+    from public.threat_index_snapshots
+    where definition_version=$1 and prompt_version=$2 and as_of >= $3
+    order by as_of`,[definitionVersion,promptVersion,sinceIso]);
+  return rows.map((row)=>({asOf:databaseTimestampString(row.as_of),score:row.score===null?null:Number(row.score),level:row.level,confidence:Number(row.confidence)}));
+}
+
+export interface NewsDeskRow {
+  id:string;url:string;title:string;summary:string|null;sourceName:string;sourceKind:SourceKind;publishedAt:string;availableAt:string;
+  classification:null|{status:"classified"|"refused";model:string;classifiedAt:string;relevant:boolean|null;stage:ThreatStage|null;domains:string[];signals:ThreatSignal[];entities:string[];neutralSummary:string|null;economicRelevance:string|null};
+}
+
+export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number):Promise<NewsDeskRow[]>{
+  const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,
+      c.status,c.model,c.classified_at,c.relevant,c.stage,c.domains,c.signals,c.entities,c.neutral_summary,c.economic_relevance
+    from public.news_items n
+    left join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1
+    where n.published_at >= $2
+    order by n.published_at desc
+    limit $3`,[promptVersion,sinceIso,limit]);
+  const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
+  return rows.map((row)=>({
+    ...mapItem(row),
+    classification:row.status===null?null:{status:row.status,model:row.model??"",classifiedAt:row.classified_at?databaseTimestampString(row.classified_at):"",relevant:row.relevant,stage:row.stage,domains:strings(row.domains),signals:parseSignals(row.signals),entities:strings(row.entities),neutralSummary:row.neutral_summary,economicRelevance:row.economic_relevance},
+  }));
+}
+
+export interface IngestionStatus {provider:string;startedAt:string;completedAt:string|null;status:string;successful:number;failed:number;written:number;errors:{source:string;message:string}[]}
+
+export async function latestIngestionRun(provider:string):Promise<IngestionStatus|null>{
+  const rows=await queryRows<{provider:string;started_at:Timestamp;completed_at:Timestamp|null;status:string;successful_series:number;failed_series:number;observations_written:number;errors:unknown}>(`select provider,started_at,completed_at,status,successful_series,failed_series,observations_written,errors
+    from public.ingestion_runs where provider=$1 and completed_at is not null order by started_at desc limit 1`,[provider]);
+  const row=rows[0];
+  if(!row)return null;
+  const errors=Array.isArray(row.errors)?row.errors.flatMap((item)=>item&&typeof item==="object"&&"source" in item?[{source:String((item as Record<string,unknown>).source),message:String((item as Record<string,unknown>).message??"")}]:[]):[];
+  return {provider:row.provider,startedAt:databaseTimestampString(row.started_at),completedAt:row.completed_at?databaseTimestampString(row.completed_at):null,status:row.status,successful:row.successful_series,failed:row.failed_series,written:row.observations_written,errors};
+}
