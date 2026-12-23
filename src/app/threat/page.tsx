@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {AppShell} from "@/components/layout/app-shell";
-import {PageHeader} from "@/components/layout/page-header";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {CategoryGrid} from "@/components/threat/category-grid";
 import {ContributionList} from "@/components/threat/contribution-list";
@@ -18,8 +17,7 @@ export default async function ThreatPage(){
   const {index,history,feeds,exposure,tagger,error}=await loadThreatDashboard();
   const config=THREAT_INDEX_CONFIG;
   return <AppShell active="threat">
-    <PageHeader eyebrow="AI threat intelligence" title="Threat" description="How much measurable pressure AI is putting on people, work, and critical systems this week, built from news, incident reports, and official sources, and scored transparently." status={`${NEWS_SOURCES.length} sources · ${index?.counts.storiesInWindow??0} classified stories in window`}/>
-    <ThreatHero index={index} feeds={feeds} error={error}/>
+    <ThreatHero index={index} feeds={feeds} error={error} sourceCount={NEWS_SOURCES.length}/>
     {index&&<section className="px-6 py-14 md:px-10 md:py-20"><SectionHeading index="01" eyebrow="Threat categories" title="Where the pressure is coming from"/><CategoryGrid components={index.components}/></section>}
     <section className="px-6 py-14 md:px-10 md:py-20"><SectionHeading index="02" eyebrow="Trend" title="Threat Index over 30 days"/><TrendLine points={history}/></section>
     {index&&<section className="px-6 py-14 md:px-10 md:py-20"><SectionHeading index="03" eyebrow="Evidence" title="Stories moving the index" aside={<Link href="/news" className="pill hidden sm:inline-flex">All news ↗</Link>}/><ContributionList contributions={index.contributions}/></section>}

@@ -135,3 +135,8 @@ main > section, main > header { border-radius: 28px; }
   html { font-size: 16px; }
   main > section, main > header { border-radius: 20px; }
 }
+
+/* Threat meter: filled segments light up in order on load */
+@keyframes meter-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+.meter-segment { transform-box: fill-box; transform-origin: center; animation: meter-in .45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .meter-segment { animation: none; } }
