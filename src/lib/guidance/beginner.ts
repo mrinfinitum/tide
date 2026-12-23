@@ -18,6 +18,12 @@ export function buildScoreBrief(topic:ScoreTopic,score:Pick<CompositeScoreView,"
   return{topic:copy.topic,state:score.state,tone:score.tone,summary:positive?copy.positive:negative?copy.negative:copy.neutral,meaning:`The ${copy.topic.toLowerCase()} score is ${score.score}/100. Treat it as context for pacing and risk—not as a command to buy or sell.`,mayFavor:positive?copy.positiveFavor:negative?copy.negativeFavor:["Regular diversified investing","Waiting for clearer confirmation before tactical changes"],watch:copy.watch};
 }
 
+/** Brief for a score that could not be computed. It states the gap instead of describing a placeholder value. */
+export function buildUnavailableScoreBrief(topic:ScoreTopic):BeginnerBrief{
+  const copy=topicCopy[topic];
+  return{topic:copy.topic,state:"DATA UNAVAILABLE",tone:"neutral",summary:`The live ${copy.topic.toLowerCase()} score could not be computed from verified observations, so TIDE shows no reading rather than an estimate.`,meaning:"Missing data is not a neutral signal. Check the individual indicators below, which keep their own sources and dates.",mayFavor:["Waiting for verified data before acting on this view"],watch:copy.watch};
+}
+
 export function buildEconomyBrief(groups:Record<string,MetricDatum[]>):BeginnerBrief{
   const metrics=Object.values(groups).flat();
   const positive=metrics.filter((metric)=>metric.tone==="positive").length;
