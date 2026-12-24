@@ -1,0 +1,59 @@
+{
+  "id": "REC-2026-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Grammarly's AI 'Expert Review' used experts' names without consent",
+  "summary": "Grammarly's parent company Superhuman agreed to pay $3 million to $3.5 million to settle a class action over its \"Expert Review\" feature, which attached the names of journalists and other experts to AI-generated writing advice without permission. The suit alleged violations of privacy, publicity and likeness laws in New York and California. Grammarly disabled the feature in March 2026.",
+  "occurred_at": "2026-03",
+  "occurred_at_note": "The feature was disabled in March 2026; the settlement was reported on 22 December 2026.",
+  "system": {
+    "class": "writing-assistant",
+    "identifier_type": "product",
+    "identifier": "Grammarly Expert Review"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "likeness-misappropriation",
+      "deceptive-output"
+    ],
+    "domains": [
+      "media-and-culture",
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "material",
+    "legal_regulatory": "material",
+    "provenance_integrity": "material",
+    "basis": "A settlement of $3M–$3.5M is material economic and legal harm. Presenting machine-generated advice under real experts' names is material harm to provenance integrity."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Grammarly settles lawsuit from authors over its AI 'expert review' feature",
+      "publisher": "The Verge",
+      "uri": "https://www.theverge.com/ai-artificial-intelligence/1061790/grammarly-expert-review-ai-lawsuit-settlement",
+      "published_at": "2026-12-22",
+      "retrieved_at": "2026-12-24T04:40:38Z",
+      "content_hash": "25e9914b0c2d39125c7475857b4f253f7cf2880917b941a9bd9da35889f46f75"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2026-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2026-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2026-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "REC-2025-0003",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Malicious code shipped in the Amazon Q Developer extension for VS Code",
+  "summary": "AWS says an inappropriately scoped GitHub token in the extension's build configuration let a threat actor commit malicious code that was automatically included in version 1.84.0. AWS says the code failed to run because of a syntax error, removed the release, and shipped 1.85.0. The issue is tracked as CVE-2025-8217.",
+  "occurred_at": "2025-07",
+  "occurred_at_note": "AWS published the bulletin on 23 July 2025 and updated it on 25 July 2025.",
+  "system": {
+    "class": "coding-assistant",
+    "identifier_type": "product",
+    "identifier": "Amazon Q Developer for VS Code 1.84.0"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "supply-chain-compromise"
+    ],
+    "domains": [
+      "software",
+      "security"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Malicious code reached a signed public release, which is material for provenance integrity. AWS states it did not execute, so economic harm is rated limited."
+  },
+  "evidence": [
+    {
+      "type": "official-bulletin",
+      "title": "Security Update for Amazon Q Developer Extension for Visual Studio Code (Version #1.84)",
+      "publisher": "Amazon Web Services",
+      "uri": "https://aws.amazon.com/security/security-bulletins/AWS-2025-015/",
+      "published_at": "2025-07-23",
+      "retrieved_at": "2026-12-24T04:40:12Z",
+      "content_hash": "30fce6db0b62164eecde43c9b6e8902a477ce665747a3a9bd1ad9d0d22f5874b"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0003",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0003"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0003",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "id": "REC-2045-0004",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "scenario-2045",
+  "title": "Scenario: shared world-model grids desynchronise from physical reality",
+  "summary": "Logistics, traffic and grid operators plan against shared world models that simulate their regions in real time. A drift between the simulation and the physical world, caused by sensor gaps or poisoned inputs, propagates to every operator using the same grid before anyone notices.",
+  "occurred_at": "2045",
+  "occurred_at_note": "Scenario horizon. Nothing in this record has happened.",
+  "system": {
+    "class": "world-model",
+    "identifier_type": "category",
+    "identifier": "Shared regional world-model grids"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "world-model-desync"
+    ],
+    "domains": [
+      "critical-infrastructure",
+      "finance"
+    ],
+    "severity_tier": "T3-systemic-shock",
+    "era_tag": "era:2045-horizon"
+  },
+  "harms": {
+    "physical": "material",
+    "economic": "severe",
+    "legal_regulatory": "limited",
+    "provenance_integrity": "material",
+    "basis": "Modelled exposure. A shared simulation is a common point of failure, so economic exposure across dependent operators is modelled as severe."
+  },
+  "evidence": [
+    {
+      "type": "signpost",
+      "title": "Genie 3: A new frontier for world models",
+      "publisher": "Google DeepMind",
+      "uri": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/",
+      "published_at": "2025-08",
+      "retrieved_at": "2026-12-24T04:44:14Z",
+      "content_hash": "66f64b90839849d53859325ba9cc530eef9fd1968b13841169a0e80bbc2d375d"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2045-0004",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2045-0004"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2045-0004",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

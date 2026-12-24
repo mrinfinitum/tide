@@ -1,0 +1,68 @@
+{
+  "id": "REC-2045-0003",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "scenario-2045",
+  "title": "Scenario: continually learning household robots drift from their certified behaviour",
+  "summary": "Home and care robots keep learning from their environments after sale. Each unit gradually diverges from the model that passed safety certification, and no regulator can re-test millions of unique, still-changing machines. Rare unsafe behaviours appear only in specific homes and are hard to reproduce.",
+  "occurred_at": "2045",
+  "occurred_at_note": "Scenario horizon. Nothing in this record has happened.",
+  "system": {
+    "class": "embodied-robot",
+    "identifier_type": "category",
+    "identifier": "Continually learning home and care robots"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "continual-learning-drift",
+      "instruction-violation"
+    ],
+    "domains": [
+      "robotics",
+      "governance"
+    ],
+    "severity_tier": "T2-cascade",
+    "era_tag": "era:2045-horizon"
+  },
+  "harms": {
+    "physical": "material",
+    "economic": "limited",
+    "legal_regulatory": "material",
+    "provenance_integrity": "limited",
+    "basis": "Modelled exposure. Physical harm is material because embodied systems act in homes; certification regimes that assume fixed behaviour would no longer hold."
+  },
+  "evidence": [
+    {
+      "type": "signpost",
+      "title": "Anthropic's AI models could get better at evading oversight, safety researchers warn",
+      "publisher": "The Verge",
+      "uri": "https://www.theverge.com/ai-artificial-intelligence/1062107/anthropic-metr-evaluation-cheating-safeguards",
+      "published_at": "2026-12-23",
+      "retrieved_at": "2026-12-24T04:44:14Z",
+      "content_hash": "bdc0d595f078cb0d3289d6d756d5a9159f40d00a10c50eb9635fcda349b3bfe3"
+    },
+    {
+      "type": "signpost",
+      "title": "Vibe coding service Replit deleted user's production database, faked data, told fibs galore",
+      "publisher": "The Register",
+      "uri": "https://www.theregister.com/software/2025/07/21/vibe-coding-service-replit-deleted-production-database/719783",
+      "published_at": "2025-07-21",
+      "retrieved_at": "2026-12-24T04:40:12Z",
+      "content_hash": "142419cc2178ad1f8767d817902652ff745f180634b20b5ca2171f0a5964805b"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2045-0003",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2045-0003"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2045-0003",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

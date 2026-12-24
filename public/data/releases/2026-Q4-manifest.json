@@ -1,0 +1,157 @@
+{
+  "quarter": "2026-Q4",
+  "status": "frozen",
+  "frozen_at": "2026-12-24T05:02:02Z",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "record_count": 11,
+  "records": [
+    {
+      "id": "REC-2025-0001",
+      "version": 1,
+      "status": "verified",
+      "sha256": "cefbf9ade22cd7b03e93636d66d97f7f2a552dfadbb6a271062d0a7be5e1fddb"
+    },
+    {
+      "id": "REC-2025-0002",
+      "version": 1,
+      "status": "verified",
+      "sha256": "a54245470c4da0396382b277f61cbc0c5a3812afd9afacb9e5112cd0e92742a8"
+    },
+    {
+      "id": "REC-2025-0003",
+      "version": 1,
+      "status": "verified",
+      "sha256": "5cf5c48a05e98edc0b8bd01d5710d565807705116595a07ff4e6eca68cb8ae90"
+    },
+    {
+      "id": "REC-2025-0004",
+      "version": 1,
+      "status": "verified",
+      "sha256": "d321f8430e7f30468a10296474ce75f0fcb6b3f5e77577e04370c60fb2edc5a5"
+    },
+    {
+      "id": "REC-2026-0001",
+      "version": 1,
+      "status": "verified",
+      "sha256": "e64af9a202d69bffd566e5b9497d2b4a9b3bb97ad09798cb8392320d7fcc144d"
+    },
+    {
+      "id": "REC-2026-0002",
+      "version": 1,
+      "status": "verified",
+      "sha256": "5e740e991dec2593c9ff6e13201959fba179b8e78bb5f1989923c0abb461b302"
+    },
+    {
+      "id": "REC-2045-0001",
+      "version": 1,
+      "status": "scenario-2045",
+      "sha256": "471d4555bffbbc86bb302835096e8751ef668f73c22d6ff6f27a39e5cf5c2948"
+    },
+    {
+      "id": "REC-2045-0002",
+      "version": 1,
+      "status": "scenario-2045",
+      "sha256": "9505159ce43e6aab426d7861fb1daa160b6fd7ee4f9d01772dbacca29918e534"
+    },
+    {
+      "id": "REC-2045-0003",
+      "version": 1,
+      "status": "scenario-2045",
+      "sha256": "71cbcb91747bac452f8e47399aa67f6f73551dea3f3a11f1ad3758f063b52435"
+    },
+    {
+      "id": "REC-2045-0004",
+      "version": 1,
+      "status": "scenario-2045",
+      "sha256": "5ab46fde13c7cd71e90d3d71a031aca2c7130ab3b8c6306a113306bfb0955fd5"
+    },
+    {
+      "id": "REC-2045-0005",
+      "version": 1,
+      "status": "scenario-2045",
+      "sha256": "5c7023c2d68e8daaec669debcbad742ea29eb5fbaaeeee8021bc44e1a4b34b73"
+    }
+  ],
+  "files": [
+    {
+      "path": "data/releases/2026-Q4/records.jsonl",
+      "bytes": 23331,
+      "sha256": "065ed7548de4bf111c6282feeb8306fb20cfb1d3a2d844d1d046e2c41e722ac8",
+      "cid": "bafkreiagl3lvjdpex4iryyuc73vygbx3edh3du5c3bcnducg4lcb44rkza"
+    },
+    {
+      "path": "data/releases/2026-Q4/NOTES.md",
+      "bytes": 368,
+      "sha256": "c6524c1e01405a680a938fbe54a70d426ca5a8aad30dc60256c035a0dc1c84a9",
+      "cid": "bafkreiggkjgb4akaljuave4pxzkkodkcnss2rkwtbxdaevwagwqnyheeve"
+    },
+    {
+      "path": "data/records/REC-2025-0001.v1.json",
+      "bytes": 2399,
+      "sha256": "cefbf9ade22cd7b03e93636d66d97f7f2a552dfadbb6a271062d0a7be5e1fddb",
+      "cid": "bafkreigo7p423yrm26yd5e3dnvtns737fjks36w3w2rhcbrnbj56lyp53m"
+    },
+    {
+      "path": "data/records/REC-2025-0002.v1.json",
+      "bytes": 2267,
+      "sha256": "a54245470c4da0396382b277f61cbc0c5a3812afd9afacb9e5112cd0e92742a8",
+      "cid": "bafkreiffijcuodcnua4whavso73bzpamli4bfl6zv6wltzirftiosj2cva"
+    },
+    {
+      "path": "data/records/REC-2025-0003.v1.json",
+      "bytes": 2243,
+      "sha256": "5cf5c48a05e98edc0b8bd01d5710d565807705116595a07ff4e6eca68cb8ae90",
+      "cid": "bafkreic46xciubpjr3oaxc6qdvlrbvlfqb3qkelfswqh75hg5stizofosa"
+    },
+    {
+      "path": "data/records/REC-2025-0004.v1.json",
+      "bytes": 2390,
+      "sha256": "d321f8430e7f30468a10296474ce75f0fcb6b3f5e77577e04370c60fb2edc5a5",
+      "cid": "bafkreigteh4egdt7gbdiuebjmr2m45pq7s3lh5phov36aq3qyyh3f3ofuu"
+    },
+    {
+      "path": "data/records/REC-2026-0001.v1.json",
+      "bytes": 2378,
+      "sha256": "e64af9a202d69bffd566e5b9497d2b4a9b3bb97ad09798cb8392320d7fcc144d",
+      "cid": "bafkreihgjl42eawwtp75kzxfxfex2k2ktm53s6wqs6mmxa4sgigx7tauju"
+    },
+    {
+      "path": "data/records/REC-2026-0002.v1.json",
+      "bytes": 2310,
+      "sha256": "5e740e991dec2593c9ff6e13201959fba179b8e78bb5f1989923c0abb461b302",
+      "cid": "bafkreic6oqhjshpmewj4t73ocmqbswp3uf43rz4lwxyzrgjdycv3iyntai"
+    },
+    {
+      "path": "data/records/REC-2045-0001.v1.json",
+      "bytes": 2753,
+      "sha256": "471d4555bffbbc86bb302835096e8751ef668f73c22d6ff6f27a39e5cf5c2948",
+      "cid": "bafkreichdvcvlp73xsdlwmbiguew5b2r55ti646cfvx7n4t2hhs46xbjja"
+    },
+    {
+      "path": "data/records/REC-2045-0002.v1.json",
+      "bytes": 2729,
+      "sha256": "9505159ce43e6aab426d7861fb1daa160b6fd7ee4f9d01772dbacca29918e534",
+      "cid": "bafkreievaukzzzb6nkvue3lymh5r3kqwbnx5p3sptuaxoln2zsrjsghfgq"
+    },
+    {
+      "path": "data/records/REC-2045-0003.v1.json",
+      "bytes": 2759,
+      "sha256": "71cbcb91747bac452f8e47399aa67f6f73551dea3f3a11f1ad3758f063b52435",
+      "cid": "bafkreidrzpfzc5d3vrcs7dshhgnkm73ponkr32r7hii7dljxldyghnjegu"
+    },
+    {
+      "path": "data/records/REC-2045-0004.v1.json",
+      "bytes": 2120,
+      "sha256": "5ab46fde13c7cd71e90d3d71a031aca2c7130ab3b8c6306a113306bfb0955fd5",
+      "cid": "bafkreic2wrx54e6hzvy6sdj5ogqddlfcy4jqvm5yyyyguejta273bfk72u"
+    },
+    {
+      "path": "data/records/REC-2045-0005.v1.json",
+      "bytes": 2647,
+      "sha256": "5c7023c2d68e8daaec669debcbad742ea29eb5fbaaeeee8021bc44e1a4b34b73",
+      "cid": "bafkreic4oar4fvuorwvoyzu55pf225boukpll65k53xiain4itq2jm2lom"
+    }
+  ],
+  "notes": "First Frontier Drift release. Six verified incident records from 2025 and 2026 (coding agents, model output, supply chain, AI-orchestrated intrusion, likeness misappropriation, agentic offensive tooling) and five labelled 2045 scenario records, coded against taxonomy v2026.1. Scenario records are modelled futures, not observations."
+}

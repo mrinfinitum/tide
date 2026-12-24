@@ -1,0 +1,68 @@
+{
+  "id": "REC-2045-0002",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "scenario-2045",
+  "title": "Scenario: pre-quantum signatures are forged and the provenance layer collapses",
+  "summary": "Records signed with pre-quantum algorithms before migration remain in archives. Once large quantum computers can forge those signatures, a forged court exhibit or news archive cannot be distinguished from an authentic one. Trust shifts to whoever controls re-signing and timestamping infrastructure.",
+  "occurred_at": "2045",
+  "occurred_at_note": "Scenario horizon. Nothing in this record has happened.",
+  "system": {
+    "class": "provenance-infrastructure",
+    "identifier_type": "category",
+    "identifier": "Signing keys, content credentials and archives"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "provenance-forgery"
+    ],
+    "domains": [
+      "information-integrity",
+      "law-and-rights",
+      "critical-infrastructure"
+    ],
+    "severity_tier": "T3-systemic-shock",
+    "era_tag": "era:2045-horizon"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "material",
+    "legal_regulatory": "severe",
+    "provenance_integrity": "severe",
+    "basis": "Modelled exposure. Provenance integrity and legal exposure are severe because evidence systems rely on signatures that would no longer prove authorship."
+  },
+  "evidence": [
+    {
+      "type": "signpost",
+      "title": "NIST Releases First 3 Finalized Post-Quantum Encryption Standards",
+      "publisher": "NIST",
+      "uri": "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards",
+      "published_at": "2024-08-13",
+      "retrieved_at": "2026-12-24T04:44:13Z",
+      "content_hash": "1fbae71dc9e622f6b6ac0b306e6d7ac8aa8063832e9af210cb3e38614bc39290"
+    },
+    {
+      "type": "signpost",
+      "title": "NIST Initiates Effort to Help Distinguish Deepfakes From Real Evidence",
+      "publisher": "NIST",
+      "uri": "https://www.nist.gov/news-events/news/2026/12/nist-initiates-effort-help-distinguish-deepfakes-real-evidence",
+      "published_at": "2026-12-17",
+      "retrieved_at": "2026-12-24T04:40:39Z",
+      "content_hash": "ac61ca1915bbd6f74d9b9f052393273ca032b6c77fce6e899fd95a820e8d8131"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2045-0002",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2045-0002"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2045-0002",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

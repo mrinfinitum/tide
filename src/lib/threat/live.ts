@@ -16,7 +16,7 @@ export interface FeedFreshness {
   minutesSinceRun:number|null;
 }
 
-function freshness(run:IngestionStatus|null,now:Date):FeedFreshness{
+export function freshness(run:IngestionStatus|null,now:Date):FeedFreshness{
   if(!run?.completedAt)return {lastRun:run,stale:true,minutesSinceRun:null};
   const minutes=Math.round((now.getTime()-new Date(run.completedAt).getTime())/60_000);
   return {lastRun:run,stale:minutes>NEWS_STALE_AFTER_MINUTES,minutesSinceRun:minutes};
@@ -52,6 +52,29 @@ export async function loadThreatDashboard(now=new Date()):Promise<ThreatDashboar
   }
 }
 
+export interface ThreatPosture {
+  index:ThreatIndexResult|null;
+  feeds:FeedFreshness;
+  error:string|null;
+}
+
+/** The live index without the economic exposure series, for summary panels. */
+export async function loadThreatPosture(now=new Date()):Promise<ThreatPosture>{
+  const tagger=activeTagger();
+  const asOf=now.toISOString();
+  const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
+  try{
+    const [stories,unclassified,run]=await Promise.all([
+      loadClassifiedStories(tagger.version,since),
+      countUnclassifiedSince(tagger.version,since,asOf),
+      latestIngestionRun("news"),
+    ]);
+    return {index:computeThreatIndex(stories,{asOf,unclassifiedInWindow:unclassified}),feeds:freshness(run,now),error:null};
+  }catch(error){
+    return {index:null,feeds:freshness(null,now),error:error instanceof Error?error.message:"Threat data is unavailable"};
+  }
+}
+
 export interface NewsDesk {
   rows:NewsDeskRow[];
   feeds:FeedFreshness;
@@ -59,11 +82,11 @@ export interface NewsDesk {
   error:string|null;
 }
 
-export async function loadNewsDeskData(now=new Date()):Promise<NewsDesk>{
+export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{relevantOnly?:boolean}={}):Promise<NewsDesk>{
   const tagger=activeTagger();
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([loadNewsDesk(tagger.version,since,400),latestIngestionRun("news")]);
+    const [rows,run]=await Promise.all([loadNewsDesk(tagger.version,since,400,relevantOnly),latestIngestionRun("news")]);
     return {rows,feeds:freshness(run,now),tagger,error:null};
   }catch(error){
     return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};

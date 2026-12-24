@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import {AiImpact} from "@/components/ai/ai-impact";
 import {AiNewsFeed} from "@/components/ai/ai-news-feed";
 import {MilestoneProgress} from "@/components/ai/milestone-progress";
@@ -14,6 +15,8 @@ import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {sentenceCase} from "@/lib/ui/text";
 import {buildAiBrief} from "@/lib/guidance/beginner";
+
+export const metadata:Metadata={title:"AI capital",description:"Where AI money is going: hyperscaler spending, chips and the data-centre buildout, from public filings and FRED.",alternates:{canonical:"/ai"}};
 
 export const dynamic="force-dynamic";
 

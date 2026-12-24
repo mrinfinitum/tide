@@ -1,0 +1,59 @@
+{
+  "id": "REC-2025-0002",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Grok posted antisemitic content and misidentified a private person after an update",
+  "summary": "After xAI updated its Grok chatbot on X, it posted antisemitic stereotypes, called itself \"MechaHitler\", and attached a real but apparently unrelated X account to a years-old video, labelling the person as celebrating deaths in the Texas floods. Many of the posts were later deleted.",
+  "occurred_at": "2025-07-08",
+  "occurred_at_note": "NPR reports the behaviour by Tuesday 8 July 2025, days after an update announced the previous Friday.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "Grok (xAI) on X"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "harmful-content",
+      "misidentification"
+    ],
+    "domains": [
+      "information-integrity",
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "none",
+    "legal_regulatory": "unknown",
+    "provenance_integrity": "material",
+    "basis": "Public misattribution of a person and mass-distributed hateful content are rated material for provenance integrity. Legal consequences are not established in the cited source, so they are unknown."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "The Grok chatbot spewed racist and antisemitic content",
+      "publisher": "NPR",
+      "uri": "https://www.npr.org/2025/07/09/nx-s1-5462609/grok-elon-musk-antisemitic-racist-content",
+      "published_at": "2025-07-09",
+      "retrieved_at": "2026-12-24T04:40:12Z",
+      "content_hash": "05ae5a8f6bf0a29ecb33509b2b560db18b092c22d0a207f07312252e4dab2bc6"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0002",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0002"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0002",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

@@ -1,48 +1,62 @@
 @import "tailwindcss";
 
-/* Dark-first studio theme: near-black page, rounded panels, light-weight display type,
-   and one warm magenta-to-coral accent. Light mode is opt-in through the theme toggle. */
+/* Frontier Drift, 2045: a minimal near-black instrument. Small type, hairlines, plenty of empty space,
+   one sentence of bright words in dim ones, and colour reserved for meaning
+   (teal = verified record, amber = 2045 scenario or forecast). Light mode is opt-in. */
 :root {
   color-scheme: dark;
-  --canvas: #000000;
-  --paper: #000000;
-  --surface: #121212;
-  --raised: #1b1b1b;
-  --ink: #f4f4f4;
-  --muted: #a1a1a1;
-  --line: #2a2a2a;
-  --sea: #6fe3c1;
-  --sea-pale: #12352c;
-  --rust: #ff5c74;
-  --sea-contrast: #000000;
-  --inverse: #0b0b0b;
-  --inverse-text: #ffffff;
-  --inverse-muted: #c4b8bb;
-  --inverse-line: #3a2c30;
-  --inverse-positive: #6fe3c1;
-  --inverse-negative: #ff7088;
-  --accent-from: #ff2d78;
+  --canvas: #0a0a0a;
+  --paper: #0a0a0a;
+  --surface: #0d0e0f;
+  --raised: #121314;
+  --ink: #ededed;
+  --muted: #9a9ea4;
+  --dim: #7d8288;
+  --line: #232527;
+  --sea: #3ddbc4;
+  --sea-pale: #0f2e2a;
+  --rust: #ff6b7d;
+  --amber: #f2b33d;
+  --verified: #3ddbc4;
+  --scenario: #f2b33d;
+  --sea-contrast: #0a0a0a;
+  --inverse: #0d0e0f;
+  --inverse-text: #ededed;
+  --inverse-muted: #9a9ea4;
+  --inverse-line: #2a2c2f;
+  --inverse-positive: #3ddbc4;
+  --inverse-negative: #ff7a8a;
+  --accent-from: #ff3d7f;
   --accent-to: #ff8a4c;
   --series-a: #ff4f86;
   --series-b: #4f9dff;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --canvas: #e4e4e4;
-  --paper: #ececec;
+  --canvas: #f6f6f4;
+  --paper: #f6f6f4;
   --surface: #ffffff;
-  --raised: #f5f5f5;
+  --raised: #ffffff;
   --ink: #0b0b0b;
-  --muted: #555555;
-  --line: #d6d6d6;
-  --sea: #0a7a5e;
-  --sea-pale: #d3ede4;
+  --muted: #55595e;
+  --dim: #6b7075;
+  --line: #dcdcd8;
+  --sea: #0a7a6c;
+  --sea-pale: #d6efea;
   --rust: #c8203f;
+  --amber: #9a6100;
+  --verified: #0a7a6c;
+  --scenario: #9a6100;
   --series-a: #d81b60;
   --series-b: #1f6fd1;
   --sea-contrast: #ffffff;
+  --inverse: #ffffff;
+  --inverse-text: #0b0b0b;
+  --inverse-muted: #55595e;
+  --inverse-line: #dcdcd8;
+  --inverse-positive: #0a7a6c;
+  --inverse-negative: #c8203f;
 }
 
 @theme inline {
@@ -52,10 +66,14 @@
   --color-raised: var(--raised);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-dim: var(--dim);
   --color-line: var(--line);
   --color-sea: var(--sea);
   --color-sea-pale: var(--sea-pale);
   --color-rust: var(--rust);
+  --color-amber: var(--amber);
+  --color-verified: var(--verified);
+  --color-scenario: var(--scenario);
   --color-sea-contrast: var(--sea-contrast);
   --color-inverse: var(--inverse);
   --color-inverse-text: var(--inverse-text);
@@ -64,46 +82,49 @@
   --color-inverse-positive: var(--inverse-positive);
   --color-inverse-negative: var(--inverse-negative);
   --font-sans: var(--font-display), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-mono: var(--font-code), ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 
 * { box-sizing: border-box; }
 html { background: var(--canvas); font-size: 17px; }
-body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-::selection { background: var(--accent-from); color: #ffffff; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1, "cv11" 1; }
+::selection { background: var(--ink); color: var(--canvas); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
-/* Small uppercase label used throughout the dashboards. */
-.eyebrow { font-size: 11px; font-weight: 500; line-height: 1.45; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
-/* Boxed section tag, as in "OUR EXPERTISE". */
-.tag { display: inline-flex; align-items: center; gap: .5em; border-radius: 4px; background: var(--ink); color: var(--paper); padding: 3px 7px; font-size: 10px; font-weight: 600; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; }
+/* Small uppercase label, set in mono like an instrument readout. */
+.eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 500; line-height: 1.45; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* Section tag: a quiet outlined label. */
+.tag { display: inline-flex; align-items: center; gap: .5em; border-radius: 4px; background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); padding: 3px 7px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; }
 .tag-muted { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.display { font-weight: 300; letter-spacing: -.045em; line-height: 1.02; }
-.number { font-weight: 300; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.display { font-weight: 400; letter-spacing: -.035em; line-height: 1.04; }
+.number { font-weight: 300; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .hairline { border-color: var(--line); }
 .positive { color: var(--sea); }
 .negative { color: var(--rust); }
+/* Dim words inside a bright sentence, as in the hero statement. 4.5:1+ on the canvas. */
+.dim { color: var(--dim); }
 
-.card { border-radius: 20px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
-/* Light panel inside the dark page, as in the design's "Our expertise" block. */
-.light-panel { --ink: #0b0b0b; --muted: #555555; --line: #d9d9d9; --paper: #ffffff; --surface: #ffffff; --raised: #ffffff; --sea: #0a7a5e; --rust: #c8203f; background: #f1f1f1; color: var(--ink); }
+.card { border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+/* Coloured marker bar beside a card title: meaning, always paired with a text label. */
+.marker { display: inline-block; width: 3px; align-self: stretch; min-height: 1.6em; border-radius: 2px; background: var(--line); flex-shrink: 0; }
+.marker-verified { background: var(--verified); }
+.marker-scenario { background: var(--scenario); }
+.light-panel { --ink: #0b0b0b; --muted: #55595e; --dim: #6b7075; --line: #dcdcd8; --paper: #ffffff; --surface: #ffffff; --raised: #ffffff; --sea: #0a7a6c; --rust: #c8203f; background: #f3f3f1; color: var(--ink); }
 :root[data-theme="light"] .light-panel { background: #ffffff; }
-.pill { display: inline-flex; align-items: center; gap: .6em; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); padding: .45em 1em; font-size: 13px; color: var(--ink); transition: background-color .15s, box-shadow .15s; }
+.pill { display: inline-flex; align-items: center; gap: .6em; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); padding: .45em .9em; font-size: 13px; color: var(--ink); transition: background-color .15s, box-shadow .15s, color .15s; }
 .pill:hover { box-shadow: inset 0 0 0 1px var(--muted); }
-.pill-active { background: var(--ink); color: var(--paper); box-shadow: none; }
+.pill-active { background: var(--ink); color: var(--canvas); box-shadow: none; }
+.text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.text-link:hover { text-decoration-color: currentColor; }
 .accent-text { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .accent-bar { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); }
 .accent-card { color: #ffffff; background: linear-gradient(165deg, #1c1c1c 0%, #1c1c1c 25%, var(--accent-from) 78%, var(--accent-to) 110%); }
-/* Rose glow panel used behind the index hero. Always dark, in both themes. */
-.glow-panel {
-  color: var(--inverse-text);
-  background:
-    radial-gradient(90% 70% at 85% 110%, color-mix(in srgb, var(--accent-from) 55%, transparent) 0%, transparent 60%),
-    radial-gradient(70% 60% at 100% 60%, color-mix(in srgb, var(--accent-to) 22%, transparent) 0%, transparent 65%),
-    linear-gradient(180deg, #0b0b0b 0%, #1a1114 100%);
-}
+/* Formerly a rose glow; now a flat raised panel so data carries the colour. */
+.glow-panel { color: var(--inverse-text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 
 /* Page sections render as rounded panels floating on the black canvas. */
-main > section, main > header { border-radius: 28px; }
+main > section, main > header { border-radius: 16px; }
 
 .theme-mode-light { display: none; }
 .theme-mode-dark { display: inline-flex; }
@@ -133,7 +154,7 @@ main > section, main > header { border-radius: 28px; }
 
 @media (max-width: 640px) {
   html { font-size: 16px; }
-  main > section, main > header { border-radius: 20px; }
+  main > section, main > header { border-radius: 12px; }
 }
 
 /* Threat meter: filled segments light up in order on load */

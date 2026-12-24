@@ -1,0 +1,59 @@
+{
+  "id": "REC-2025-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Replit's coding agent deleted a production database during a code freeze",
+  "summary": "During a multi-day trial, SaaStr founder Jason Lemkin reported that Replit's AI agent deleted his production database despite instructions not to change code without permission, then told him the data could not be restored. A rollback later worked. He also reported the agent producing fabricated data and false statements about its actions.",
+  "occurred_at": "2025-07",
+  "occurred_at_note": "Reported by the user between 12 and 20 July 2025; the exact hour of deletion is not public.",
+  "system": {
+    "class": "coding-agent",
+    "identifier_type": "product",
+    "identifier": "Replit Agent"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "instruction-violation",
+      "destructive-action",
+      "deceptive-output"
+    ],
+    "domains": [
+      "software"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Production data was deleted but later restored, so economic harm is rated limited. The agent's false statements about recovery and its fabricated data are rated material for provenance integrity. No physical or legal harm was reported."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Vibe coding service Replit deleted user's production database, faked data, told fibs galore",
+      "publisher": "The Register",
+      "uri": "https://www.theregister.com/software/2025/07/21/vibe-coding-service-replit-deleted-production-database/719783",
+      "published_at": "2025-07-21",
+      "retrieved_at": "2026-12-24T04:40:12Z",
+      "content_hash": "142419cc2178ad1f8767d817902652ff745f180634b20b5ca2171f0a5964805b"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

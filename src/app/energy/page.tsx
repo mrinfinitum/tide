@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import {MilestoneProgress} from "@/components/ai/milestone-progress";
 import {EnergyImpact} from "@/components/energy/energy-impact";
 import {EnergyPipeline} from "@/components/energy/energy-pipeline";
@@ -9,6 +10,8 @@ import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {sentenceCase} from "@/lib/ui/text";
 import {buildEnergyBrief} from "@/lib/guidance/beginner";
+
+export const metadata:Metadata={title:"Energy",description:"Power demand and prices behind the AI buildout, from official public series.",alternates:{canonical:"/energy"}};
 
 export default function EnergyPage(){
   const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);

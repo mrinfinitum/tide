@@ -1,0 +1,58 @@
+{
+  "id": "REC-2026-0002",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Cloudflare reports a 3,000% surge in incident-response calls driven by agentic attack tools",
+  "summary": "Cloudflare says calls to its REACT incident response unit rose 3,000% after 1 December 2026, as threat actors including nation-states used agentic offensive frameworks to accelerate attacks, including on government targets. The figure is vendor-reported and counts calls to one response team, not attacks.",
+  "occurred_at": "2026-12",
+  "occurred_at_note": "Measured from 1 December 2026; reported on 23 December 2026.",
+  "system": {
+    "class": "agentic-offensive-framework",
+    "identifier_type": "category",
+    "identifier": "Agentic offensive frameworks (AOFs)"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "offensive-automation"
+    ],
+    "domains": [
+      "security",
+      "critical-infrastructure"
+    ],
+    "severity_tier": "T2-cascade",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "unknown",
+    "economic": "material",
+    "legal_regulatory": "unknown",
+    "provenance_integrity": "unknown",
+    "basis": "Many organisations needed emergency response, so economic harm is rated material. The source does not quantify physical, legal or provenance impacts."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Cloudflare reports 3,000% jump in cyberattack response calls in December as AI hacking takes off",
+      "publisher": "TechCrunch",
+      "uri": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
+      "published_at": "2026-12-23",
+      "retrieved_at": "2026-12-24T04:40:38Z",
+      "content_hash": "fab327e901e58b64f30dc469f0bc34dc0e33fe9e9294edff162030f04508fbf1"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2026-0002",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2026-0002"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2026-0002",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
 import { MetricGrid } from "@/components/indicators/metric-grid";
@@ -5,6 +6,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { loadEconomyGroups } from "@/lib/data/dashboard/live-overlays";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {buildEconomyBrief} from "@/lib/guidance/beginner";
+
+export const metadata:Metadata={title:"Economy",description:"Jobs, prices and output from official sources, to see whether AI is reaching the real economy.",alternates:{canonical:"/economy"}};
 
 export const dynamic = "force-dynamic";
 

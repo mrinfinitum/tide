@@ -36,6 +36,13 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"google-news-ai-security",name:"Google News · AI security & safety",kind:"breaking",format:"xml",url:googleNews("AI (cyberattack OR hackers OR \"AI safety\" OR \"AI agent\" OR outage) when:2d"),requiresAiMention:true,maxItems:75},
   {slug:"google-news-ai-safety-control",name:"Google News · AI safety & control",kind:"breaking",format:"xml",url:googleNews("\"AI safety\" OR \"AI control\" OR \"AI governance\" when:1d"),requiresAiMention:true,maxItems:75},
   {slug:"gdelt-ai",name:"GDELT global news",kind:"breaking",format:"gdelt",url:"https://api.gdeltproject.org/api/v2/doc/doc?query=%28%22artificial%20intelligence%22%20OR%20%22AI%20model%22%20OR%20deepfake%29%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=150&timespan=1d&sort=datedesc",requiresAiMention:true,maxItems:150},
+  // Tracker feeds: big tech, models, crypto and physical AI. Stories that do not involve AI are stored for
+  // the tracker but tagged not relevant, so they never move the Threat Index.
+  {slug:"google-news-tech-leaders",name:"Google News · Tech leaders",kind:"breaking",format:"xml",url:googleNews("(\"Elon Musk\" OR SpaceX OR Tesla OR xAI OR \"Jeff Bezos\" OR \"Blue Origin\" OR \"Project Prometheus\" OR Zuckerberg OR Meta OR Apple OR Amazon) when:1d"),requiresAiMention:false,maxItems:75},
+  {slug:"google-news-ai-models",name:"Google News · AI models",kind:"breaking",format:"xml",url:googleNews("(Grok OR Claude OR ChatGPT OR Gemini OR \"Project Astra\" OR Llama OR DeepSeek OR Qwen OR Kimi OR Mistral) model when:1d"),requiresAiMention:false,maxItems:75},
+  {slug:"google-news-chinese-ai",name:"Google News · Chinese AI",kind:"breaking",format:"xml",url:googleNews("(DeepSeek OR Qwen OR Alibaba OR \"Moonshot AI\" OR Kimi OR Baidu OR ByteDance) AI when:2d"),requiresAiMention:true,maxItems:50},
+  {slug:"google-news-crypto",name:"Google News · Crypto & stablecoins",kind:"breaking",format:"xml",url:googleNews("(Bitcoin OR Ethereum OR stablecoin OR Coinbase OR \"GENIUS Act\" OR x402) when:1d"),requiresAiMention:false,maxItems:60},
+  {slug:"google-news-physical-ai",name:"Google News · Robotics & physical AI",kind:"breaking",format:"xml",url:googleNews("(humanoid OR robotaxi OR \"Tesla Optimus\" OR Waymo OR \"Figure AI\" OR \"Boston Dynamics\" OR Unitree OR \"Full Self-Driving\") when:2d"),requiresAiMention:false,maxItems:60},
   // Armageddon Clock's "Control Briefing" is a curated page with no feed. Each card links to the original publisher, which is stored as the story URL.
   {slug:"armageddon-clock",name:"Armageddon Clock",kind:"breaking",format:"armageddon-html",url:"https://armageddonclock.ai/articles",requiresAiMention:true,maxItems:30},
   // Incidents & official

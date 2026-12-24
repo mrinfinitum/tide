@@ -1,4 +1,25 @@
-# TIDE — AI Threat Intelligence
+# Frontier Drift
+
+A non-commercial, citation-grade index of emerging-technology risk, from the 2026 baseline to 2045, at frontierdrift.org (served from https://tide-jade.vercel.app until DNS cutover). It grew out of TIDE, whose live threat pipeline still runs underneath it.
+
+## Records and releases
+
+- **Records** live in `public/data/records/REC-YYYY-NNNN.vN.json`. A version is never edited: corrections add `vN+1` with `supersedes` pointing back. Every non-scenario record cites at least one real source with its retrieval time and the SHA-256 of the page as retrieved.
+- **Status is explicit.** `verified` records describe reported events. `scenario-2045` records and the `FC-` forecasts in `src/lib/frontier/forecasts.ts` are modelled futures and are labelled as such everywhere, including the JSON.
+- **Taxonomy** (`src/lib/frontier/taxonomy.ts`) is versioned; retired codes keep resolving and point to replacements.
+- **Digests**: each record file gets SHA-256, an RFC 6920 `ni:` URI and a CIDv1 (raw, sha2-256; computed, not pinned to IPFS). DIDs use the `did:web` method, a W3C CCG draft. DOIs are not assigned yet and stay `null`.
+- `npm run manifests` validates everything and writes `src/lib/frontier/generated/index.json`, which the app bundles. `npm run manifests:check` (also `prebuild` and CI) fails if anything is stale or a frozen file changed.
+- **Freezing a quarter**: `node scripts/build-manifests.ts --freeze 2026-Q4 --notes "..."` writes `records.jsonl`, `NOTES.md` and `manifest.sha256` under `public/data/releases/2026-Q4/`. Frozen releases are immutable and served with year-long immutable caching.
+
+Machine-readable entry points: `/llms.txt` (a proposed convention), `/api/v1/releases/latest.json`, `/api/v1/records/{id}.json` and `{id}.vN.json`, `/.well-known/did.json`, `/sitemap.xml`.
+
+`NEXT_PUBLIC_SITE_URL` sets canonical URLs; it defaults to the Vercel deployment until the domain is cut over. Record identifiers always use frontierdrift.org.
+
+## Tracker
+
+`/tracker` counts which companies, leaders, models, crypto networks and physical-AI programmes appear in stored headlines over seven days, using free deterministic keyword matching (`src/lib/frontier/entities.ts`). Tracker-only feeds store stories that do not involve AI; the tagger marks those not relevant, so they never move the threat index.
+
+# TIDE threat pipeline
 
 TIDE tracks how much measurable pressure artificial intelligence is putting on people, work, and the systems people depend on, alongside the economics of that disruption. It is built with Next.js, TypeScript, Tailwind CSS, Neon/PostgreSQL, and Zod, and runs at no cost: tagging uses local keyword rules, and the jobs fit Vercel's free Hobby plan.
 

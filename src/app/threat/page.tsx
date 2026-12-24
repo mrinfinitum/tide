@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import Link from "next/link";
 import {AppShell} from "@/components/layout/app-shell";
 import {SectionHeading} from "@/components/ui/section-heading";
@@ -12,6 +13,13 @@ import {loadThreatDashboard} from "@/lib/threat/live";
 import {NEWS_SOURCES} from "@/lib/threat/sources";
 
 export const dynamic="force-dynamic";
+
+// The legacy TIDE threat view stays live; the Frontier Drift observatory is its canonical home.
+export const metadata:Metadata={
+  title:"Threat index",
+  description:"Daily AI threat index from keyword-tagged news, with every category score traceable to its stories.",
+  alternates:{canonical:"/"},
+};
 
 export default async function ThreatPage(){
   const {index,history,feeds,exposure,tagger,error}=await loadThreatDashboard();

@@ -2,6 +2,7 @@
   "name": "tide",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,7 +12,10 @@
     "test": "vitest run",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:copy-from-supabase": "node scripts/copy-supabase-to-neon.mjs",
-    "db:verify-supabase": "node scripts/copy-supabase-to-neon.mjs --verify-only"
+    "db:verify-supabase": "node scripts/copy-supabase-to-neon.mjs --verify-only",
+    "manifests": "node scripts/build-manifests.ts",
+    "manifests:check": "node scripts/build-manifests.ts --check",
+    "prebuild": "node scripts/build-manifests.ts --check"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -33,6 +37,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.3",
+    "schema-dts": "^2.1.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.11"

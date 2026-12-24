@@ -1,0 +1,44 @@
+import {describe,expect,it} from "vitest";
+import {ENTITIES,matchEntities,trackEntities} from "./entities";
+
+describe("matchEntities",()=>{
+  it("finds companies, people and models",()=>{
+    expect(matchEntities("Musk says xAI will ship Grok 5 before SpaceX IPO")).toEqual(["elon-musk","spacex","xai","grok"]);
+    expect(matchEntities("Bezos's Project Prometheus hires from Blue Origin")).toEqual(["jeff-bezos","blue-origin","project-prometheus"]);
+    expect(matchEntities("Google demos Project Astra on Gemini")).toEqual(["google","gemini"]);
+    expect(matchEntities("DeepSeek-R2 and Qwen top open-weight charts")).toEqual(["deepseek-co","deepseek","qwen"]);
+  });
+  it("is case-aware so ordinary words do not match",()=>{
+    expect(matchEntities("A meta point about apple pie and a grok of the problem")).toEqual([]);
+    expect(matchEntities("Kimi K2 launches")).toEqual(["kimi"]);
+  });
+  it("respects exclusions but keeps a real mention elsewhere",()=>{
+    expect(matchEntities("Fires spread in the Amazon rainforest")).toEqual([]);
+    expect(matchEntities("Optimus Prime toy recalled")).toEqual([]);
+    expect(matchEntities("Amazon rainforest data centres: Amazon denies plan")).toEqual(["amazon"]);
+    expect(matchEntities("Claude Monet exhibition")).toEqual([]);
+  });
+  it("matches crypto and physical AI terms",()=>{
+    expect(matchEntities("Stablecoin volume rises after GENIUS Act; Bitcoin flat")).toEqual(["bitcoin","stablecoins"]);
+    expect(matchEntities("Waymo and Tesla robotaxi expand; Unitree humanoid sells out")).toEqual(["tesla","tesla-fsd","waymo","unitree","humanoids"]);
+  });
+  it("uses unique slugs and points related links at real entities",()=>{
+    const slugs=new Set(ENTITIES.map((entity)=>entity.slug));
+    expect(slugs.size).toBe(ENTITIES.length);
+    for(const entity of ENTITIES)for(const related of entity.related??[])expect(slugs.has(related),`${entity.slug} → ${related}`).toBe(true);
+  });
+});
+
+describe("trackEntities",()=>{
+  it("counts de-duplicated stories newest first",()=>{
+    const story=(id:string,title:string,publishedAt:string)=>({id,url:`https://example.com/${id}`,title,sourceName:"Example",publishedAt});
+    const result=trackEntities([
+      story("1","Waymo expands to Denver - Reuters","2026-12-20T10:00:00Z"),
+      story("2","Waymo expands to Denver - AP News","2026-12-20T11:00:00Z"),
+      story("3","Waymo recalls software","2026-12-22T09:00:00Z"),
+    ]);
+    const waymo=result.find((item)=>item.entity.slug==="waymo")!;
+    expect(waymo.count).toBe(2);
+    expect(waymo.stories.map((item)=>item.id)).toEqual(["3","2"]);
+  });
+});

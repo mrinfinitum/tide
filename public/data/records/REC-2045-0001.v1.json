@@ -1,0 +1,69 @@
+{
+  "id": "REC-2045-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "scenario-2045",
+  "title": "Scenario: liability dissolves across federated agent supply chains",
+  "summary": "By 2045, most consumer and business transactions are negotiated between agents from different vendors. A harmful outcome, such as an unlawful purchase or a cascading outage, emerges from the interaction of several agents, none of which violated its own policy. Insurers, courts and regulators cannot assign responsibility to one party, and harmed people go uncompensated.",
+  "occurred_at": "2045",
+  "occurred_at_note": "Scenario horizon. Nothing in this record has happened.",
+  "system": {
+    "class": "agent-federation",
+    "identifier_type": "category",
+    "identifier": "Cross-vendor agent federations"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "liability-diffusion",
+      "autonomous-misuse"
+    ],
+    "domains": [
+      "finance",
+      "law-and-rights",
+      "governance"
+    ],
+    "severity_tier": "T3-systemic-shock",
+    "era_tag": "era:2045-horizon"
+  },
+  "harms": {
+    "physical": "limited",
+    "economic": "severe",
+    "legal_regulatory": "severe",
+    "provenance_integrity": "material",
+    "basis": "Modelled exposure, not observed harm. Economic and legal exposure are modelled as severe because liability gaps would scale with agent transaction volume."
+  },
+  "evidence": [
+    {
+      "type": "signpost",
+      "title": "Disrupting the first reported AI-orchestrated cyber espionage campaign",
+      "publisher": "Anthropic",
+      "uri": "https://www.anthropic.com/news/disrupting-AI-espionage",
+      "published_at": "2025-11-13",
+      "retrieved_at": "2026-12-24T04:40:11Z",
+      "content_hash": "0d3c8ce8b67c1fd3c122a12e8d3dbe8f06375108dcfa0ee07aae7eb36ae80ce3"
+    },
+    {
+      "type": "signpost",
+      "title": "Vibe coding service Replit deleted user's production database, faked data, told fibs galore",
+      "publisher": "The Register",
+      "uri": "https://www.theregister.com/software/2025/07/21/vibe-coding-service-replit-deleted-production-database/719783",
+      "published_at": "2025-07-21",
+      "retrieved_at": "2026-12-24T04:40:12Z",
+      "content_hash": "142419cc2178ad1f8767d817902652ff745f180634b20b5ca2171f0a5964805b"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2045-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2045-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2045-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}

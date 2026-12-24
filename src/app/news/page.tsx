@@ -1,19 +1,22 @@
+import type {Metadata} from "next";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHeader} from "@/components/layout/page-header";
 import {NewsDeskList,NewsFilters} from "@/components/news/news-desk";
 import {loadNewsDeskData} from "@/lib/threat/live";
 import {filterDeskRows,parseDeskFilters} from "@/lib/threat/news-desk";
 
+export const metadata:Metadata={title:"News desk",description:"Stories behind the threat index, each with its source, publication time and how it was tagged.",alternates:{canonical:"/news"}};
+
 export const dynamic="force-dynamic";
 
 export default async function NewsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   const filters=parseDeskFilters(await searchParams);
   const now=new Date();
-  const {rows,feeds,tagger,error}=await loadNewsDeskData(now);
+  const {rows,feeds,tagger,error}=await loadNewsDeskData(now,{relevantOnly:filters.view==="threats"});
   const visible=filterDeskRows(rows,filters);
   const classified=rows.filter((row)=>row.classification?.status==="classified").length;
   return <AppShell active="news">
-    <PageHeader eyebrow="AI threat news desk" title="News" description="Breaking stories across the AI industry, big tech, the arts, security, and policy, tagged for how they threaten people or systems." status={`${rows.length} stories this week · ${classified} classified${feeds.stale?" · Feeds stale":""}`}/>
+    <PageHeader eyebrow="AI threat news desk" title="News" description="Breaking stories across the AI industry, big tech, the arts, security, and policy, tagged for how they threaten people or systems." status={`${filters.view==="threats"?`${rows.length} threat-relevant stories this week`:`${rows.length} stories this week · ${classified} classified`}${feeds.stale?" · Feeds stale":""}`}/>
     <section className="px-6 py-14 md:px-10 md:py-20">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
       <NewsFilters filters={filters}/>

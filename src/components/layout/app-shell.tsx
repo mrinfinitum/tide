@@ -1,45 +1,62 @@
 import Link from "next/link";
+import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
 import {ThemeToggle} from "./theme-toggle";
 
-// Threat-first navigation. Retired macro pages (today, guide, liquidity, housing, flows, bitcoin, research)
-// remain routable but are no longer linked.
+// Primary navigation. The economic signal pages (AI capital, energy, markets, economy) stay live and are
+// linked from the footer and the observatory; retired macro pages remain routable but unlinked.
 const links = [
-  {href: "threat", label: "Threat"},
-  {href: "news", label: "News"},
-  {href: "ai", label: "AI capital"},
-  {href: "energy", label: "Energy"},
-  {href: "markets", label: "Markets"},
-  {href: "economy", label: "Economy"},
+  {href: "/", key: "home", label: "Observatory"},
+  {href: "/records", key: "records", label: "Records"},
+  {href: "/horizon-2045", key: "horizon", label: "Forecast"},
+  {href: "/tracker", key: "tracker", label: "Tracker"},
+  {href: "/threat", key: "threat", label: "Threat"},
+  {href: "/news", key: "news", label: "News"},
 ];
 
-export function AppShell({ children, active }: { children: React.ReactNode; active: string }) {
+const footerGroups = [
+  {title: "Index", links: [["Records", "/records"], ["Taxonomy", "/taxonomy"], ["Releases", "/releases"], ["Forecast to 2045", "/horizon-2045"]]},
+  {title: "Live signals", links: [["Threat index", "/threat"], ["News desk", "/news"], ["Tracker", "/tracker"], ["AI capital", "/ai"], ["Energy", "/energy"], ["Markets", "/markets"], ["Economy", "/economy"]]},
+  {title: "Machine-readable", links: [["llms.txt", "/llms.txt"], ["Latest release JSON", "/api/v1/releases/latest.json"], ["did.json", "/.well-known/did.json"], ["Sitemap", "/sitemap.xml"]]},
+] as const;
+
+export function AppShell({children, active}: {children: React.ReactNode; active: string}) {
   return (
-    <div className="mx-auto min-h-screen max-w-[1600px] px-2 pb-2 md:px-3 md:pb-3">
+    <div className="mx-auto min-h-screen max-w-[1440px] px-3 pb-3 md:px-6">
       <AutoRefresh/>
-      {/* Phones: logo and theme toggle on the first row, every page link visible on a second row.
-          Tablet and up: one sticky pill bar. */}
-      <header className="z-20 pt-2 md:sticky md:top-3 md:pt-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-[24px] bg-surface/85 p-1.5 shadow-[inset_0_0_0_1px_var(--line)] backdrop-blur-md md:flex-nowrap md:rounded-full">
-          <Link href="/threat" className="order-1 flex shrink-0 items-center gap-2 rounded-full py-1 pr-3 pl-1">
-            <span aria-hidden className="accent-card grid h-7 w-7 place-items-center rounded-full text-[11px] font-semibold">T</span>
-            <span className="text-[15px] font-semibold tracking-[-.04em]">TIDE</span>
-          </Link>
-          <nav className="order-3 grid w-full grid-cols-3 gap-1 md:order-2 md:flex md:w-auto md:min-w-0 md:flex-1 md:overflow-x-auto md:[scrollbar-width:none]" aria-label="Primary navigation">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-canvas">Skip to content</a>
+      {/* Phones: logo and theme toggle on the first row, every page link visible below.
+          Tablet and up: one sticky bar with the links centred. */}
+      <header className="z-20 bg-canvas/85 pt-3 backdrop-blur-md md:sticky md:top-0 md:pt-0">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b hairline py-3 md:flex-nowrap md:py-4">
+          <Link href="/" className="order-1 shrink-0 rounded-md" aria-label="Frontier Drift, observatory home"><LogoLockup/></Link>
+          <nav className="order-3 grid w-full grid-cols-3 gap-1 md:order-2 md:flex md:w-auto md:flex-1 md:justify-center md:gap-0.5" aria-label="Primary navigation">
             {links.map((link) => (
-              <Link key={link.href} href={`/${link.href}`} aria-current={active === link.href ? "page" : undefined} className={`pill justify-center whitespace-nowrap !py-2 md:!py-1.5 ${active === link.href ? "pill-active" : "!bg-transparent !shadow-none text-muted hover:text-ink"}`}>{link.label}</Link>
+              <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined}
+                className={`rounded-md px-3 py-2 text-center text-[13px] transition-colors md:py-1.5 ${active === link.key ? "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line)]" : "text-muted hover:text-ink"}`}>{link.label}</Link>
             ))}
           </nav>
           <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
-            <span className="eyebrow hidden lg:inline">Auto-refresh · 5 min</span>
+            <Link href="/releases#machine-readable" className="pill !py-1.5 !text-[12px] max-lg:!hidden">API</Link>
+            <Link href="/releases" className="pill pill-active !py-1.5 !text-[12px] max-lg:!hidden">Latest release</Link>
             <ThemeToggle/>
           </div>
         </div>
       </header>
-      <main className="mt-2 flex flex-col gap-2 md:mt-3 md:gap-3">{children}</main>
-      <footer className="mt-2 flex flex-col gap-2 rounded-[28px] bg-surface px-6 py-7 text-xs text-muted md:mt-3 md:flex-row md:justify-between md:px-10">
-        <p>TIDE provides analytical information, not financial advice, safety guarantees, or predictions.</p>
-        <p className="uppercase tracking-[.09em]">Every story and observation is source-labeled</p>
+      <main id="main" className="mt-3 flex flex-col gap-3">{children}</main>
+      <footer className="mt-16 border-t hairline pt-10 pb-8 text-sm">
+        <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
+          <div>
+            <LogoLockup size={22}/>
+            <p className="mt-4 max-w-sm text-[13px] leading-6 text-muted">A non-commercial public reference. Verified records cite their sources with retrieval times and hashes; 2045 entries are scenarios and forecasts, never observations. Not financial advice.</p>
+          </div>
+          {footerGroups.map((group) => (
+            <nav key={group.title} aria-label={group.title}>
+              <p className="eyebrow">{group.title}</p>
+              <ul className="mt-3 space-y-1">{group.links.map(([label, href]) => <li key={href}><Link href={href} className="inline-block py-1 text-[13px] text-muted hover:text-ink">{label}</Link></li>)}</ul>
+            </nav>
+          ))}
+        </div>
       </footer>
     </div>
   );

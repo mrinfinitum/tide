@@ -1,3 +1,4 @@
+import type {Metadata} from "next";
 import { MetricGrid } from "@/components/indicators/metric-grid";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageHeader } from "@/components/layout/page-header";
@@ -8,6 +9,8 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { loadMarketPageData } from "@/lib/data/dashboard/live-overlays";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {buildScoreBrief,buildUnavailableScoreBrief} from "@/lib/guidance/beginner";
+
+export const metadata:Metadata={title:"Markets",description:"Market signals tied to AI and technology, with sources and timestamps.",alternates:{canonical:"/markets"}};
 
 export const dynamic = "force-dynamic";
 

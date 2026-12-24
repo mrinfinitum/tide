@@ -1,0 +1,33 @@
+name: release-check
+
+# Guards the citation record: schemas, taxonomy pointers, version chains and frozen release
+# digests must all verify, and the site must build, before anything reaches main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["release-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Records, taxonomy and frozen releases
+        run: npm run manifests:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run lint
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: https://tide-jade.vercel.app

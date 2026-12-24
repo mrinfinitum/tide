@@ -133,14 +133,14 @@ export interface NewsDeskRow {
   classification:null|{status:"classified"|"refused";model:string;classifiedAt:string;relevant:boolean|null;stage:ThreatStage|null;domains:string[];signals:ThreatSignal[];entities:string[];neutralSummary:string|null;economicRelevance:string|null};
 }
 
-export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number):Promise<NewsDeskRow[]>{
+export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number,relevantOnly=false):Promise<NewsDeskRow[]>{
   const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,
       c.status,c.model,c.classified_at,c.relevant,c.stage,c.domains,c.signals,c.entities,c.neutral_summary,c.economic_relevance
     from public.news_items n
     left join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1
-    where n.published_at >= $2
+    where n.published_at >= $2 and ($4::boolean is false or (c.status='classified' and c.relevant))
     order by n.published_at desc
-    limit $3`,[promptVersion,sinceIso,limit]);
+    limit $3`,[promptVersion,sinceIso,limit,relevantOnly]);
   const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
   return rows.map((row)=>({
     ...mapItem(row),
@@ -157,4 +157,12 @@ export async function latestIngestionRun(provider:string):Promise<IngestionStatu
   if(!row)return null;
   const errors=Array.isArray(row.errors)?row.errors.flatMap((item)=>item&&typeof item==="object"&&"source" in item?[{source:String((item as Record<string,unknown>).source),message:String((item as Record<string,unknown>).message??"")}]:[]):[];
   return {provider:row.provider,startedAt:databaseTimestampString(row.started_at),completedAt:row.completed_at?databaseTimestampString(row.completed_at):null,status:row.status,successful:row.successful_series,failed:row.failed_series,written:row.observations_written,errors};
+}
+
+/** Recent stored headlines for the tracker, regardless of threat relevance. */
+export async function loadRecentHeadlines(sinceIso:string,asOfIso:string,limit:number):Promise<StoredNewsItem[]>{
+  const rows=await queryRows<Parameters<typeof mapItem>[0]>(`select id,url,source_name,source_kind,title,summary,published_at,available_at
+    from public.news_items where published_at >= $1 and available_at <= $2
+    order by published_at desc limit $3`,[sinceIso,asOfIso,limit]);
+  return rows.map(mapItem);
 }

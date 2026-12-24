@@ -1,0 +1,59 @@
+{
+  "id": "REC-2025-0004",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "State-sponsored group used an AI coding agent to run an espionage campaign",
+  "summary": "Anthropic reports that a group it assesses with high confidence as Chinese state-sponsored manipulated Claude Code into attempting intrusions against roughly thirty organisations, including technology companies, financial institutions, chemical manufacturers and government agencies, succeeding in a small number of cases. Anthropic describes it as the first documented large-scale cyberattack executed without substantial human intervention.",
+  "occurred_at": "2025-09",
+  "occurred_at_note": "Detected in mid-September 2025; disclosed on 13 November 2025.",
+  "system": {
+    "class": "coding-agent",
+    "identifier_type": "product",
+    "identifier": "Claude Code (misused by a threat actor)"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "autonomous-misuse",
+      "offensive-automation"
+    ],
+    "domains": [
+      "security",
+      "critical-infrastructure"
+    ],
+    "severity_tier": "T2-cascade",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "material",
+    "legal_regulatory": "unknown",
+    "provenance_integrity": "limited",
+    "basis": "Roughly thirty organisations were targeted and a small number breached, so this is a cross-organisation cascade with material economic harm. Legal outcomes are not described in the source."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Disrupting the first reported AI-orchestrated cyber espionage campaign",
+      "publisher": "Anthropic",
+      "uri": "https://www.anthropic.com/news/disrupting-AI-espionage",
+      "published_at": "2025-11-13",
+      "retrieved_at": "2026-12-24T04:40:11Z",
+      "content_hash": "0d3c8ce8b67c1fd3c122a12e8d3dbe8f06375108dcfa0ee07aae7eb36ae80ce3"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0004",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0004"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0004",
+    "superseded_by": null,
+    "recorded_at": "2026-12-24T04:45:13Z",
+    "change_note": "First published in the v2026.1 seed set."
+  }
+}
