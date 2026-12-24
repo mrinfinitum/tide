@@ -8,7 +8,9 @@ import {FORECAST_HORIZONS,forecastsFor} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords,latestRelease} from "@/lib/frontier/records";
 import {SITE_DESCRIPTION,SITE_NAME,absoluteUrl} from "@/lib/frontier/site";
 import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
+import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
 import {loadThreatPosture} from "@/lib/threat/live";
+import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
 
 export const metadata:Metadata={alternates:{canonical:"/"}};
 export const dynamic="force-dynamic";
@@ -26,7 +28,8 @@ export default async function Observatory({searchParams}:{searchParams:Promise<{
   const release=latestRelease();
   const {index,feeds,error}=await loadThreatPosture();
   const forecasts=era==="2026"?[]:forecastsFor({horizon:Number(era)});
-  const top=index?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
+  const live=index?.status==="live"&&index.score!==null?index:null;
+  const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
 
   return <AppShell active="home">
     <JsonLd data={{"@context":"https://schema.org","@type":"Dataset",name:SITE_NAME,description:SITE_DESCRIPTION,url:absoluteUrl("/"),isAccessibleForFree:true,
@@ -44,18 +47,23 @@ export default async function Observatory({searchParams}:{searchParams:Promise<{
       </div>
     </header>
 
-    <section aria-label="Index status" className="grid gap-2 md:grid-cols-3">
-      <Link href="/threat" className="card flex gap-4 p-6 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
-        <span aria-hidden className={`marker ${index?.score!==null&&index?.score!==undefined?"marker-verified":""}`}/>
-        <span className="min-w-0 flex-1">
-          <span className="eyebrow block">Live threat posture</span>
-          {index&&index.score!==null?<>
-            <span className="mt-3 flex items-baseline gap-3"><span className="number text-5xl">{Math.round(index.score)}</span><span className="text-lg">{index.level}</span></span>
-            <span className="mt-2 block text-[13px] leading-5 text-muted">Hottest: {top.map((component)=>component.label).join(", ")}</span>
-          </>:<span className="mt-3 block text-sm text-muted">{error?"Threat data is unavailable right now.":"Not enough classified stories in the window yet."}</span>}
-          <span className={`mono mt-3 block text-[11px] ${feeds.stale?"text-rust":"text-muted"}`}>{feeds.stale?"Stale: news feeds have missed a scheduled run":feeds.minutesSinceRun!==null?`Feeds updated ${feeds.minutesSinceRun<90?`${feeds.minutesSinceRun} min`:`${Math.round(feeds.minutesSinceRun/60)} h`} ago`:"No completed feed run"}</span>
-        </span>
-      </Link>
+    <section aria-labelledby="posture" className="glow-panel grid items-center gap-8 rounded-2xl px-6 py-10 md:px-10 md:py-12 lg:grid-cols-[1fr_minmax(0,22rem)]">
+      <div>
+        <p className="eyebrow">Live threat posture · last {index?.windowDays??7} days</p>
+        <h2 id="posture" className="display mt-4 text-[clamp(2rem,4vw,3.4rem)]">{live?<>The AI Threat Index is <span style={{color:LEVEL_COLOR[live.level]}}>{live.level.toLowerCase()}</span></>:"The AI Threat Index"}</h2>
+        <p className="mt-4 max-w-xl leading-7 text-muted">{error?"Threat data is unavailable right now. Nothing is estimated in its place."
+          :live?`Daily pressure from news, incident reports and official sources. Hottest right now: ${top.map((component)=>component.label).join(", ")}.`
+          :"Not enough classified stories in the window yet to score the index."}</p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <Link href="/threat" className="group inline-flex items-center gap-3 text-link">See how it is scored <span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span></Link>
+          <Link href="/news" className="inline-flex items-center gap-3 text-muted hover:text-ink">Stories behind it <span aria-hidden className="mono">⟶</span></Link>
+        </div>
+        <p className={`mono mt-6 text-[11px] ${feeds.stale?"text-inverse-negative":"text-muted"}`}>{feeds.stale?"Stale: news feeds have missed a scheduled run":feeds.minutesSinceRun!==null?`Feeds updated ${feeds.minutesSinceRun<90?`${feeds.minutesSinceRun} min`:`${Math.round(feeds.minutesSinceRun/60)} h`} ago`:"No completed feed run"}</p>
+      </div>
+      <ThreatMeter score={live?.score??null} levels={THREAT_INDEX_CONFIG.levels} level={error?"Unavailable":live?live.level:"Insufficient data"}/>
+    </section>
+
+    <section aria-label="Index status" className="grid gap-2 md:grid-cols-2">
       <Link href="/records" className="card flex gap-4 p-6 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
         <span aria-hidden className="marker marker-verified"/>
         <span className="min-w-0 flex-1">

@@ -120,8 +120,18 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 .accent-text { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .accent-bar { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); }
 .accent-card { color: #ffffff; background: linear-gradient(165deg, #1c1c1c 0%, #1c1c1c 25%, var(--accent-from) 78%, var(--accent-to) 110%); }
-/* Formerly a rose glow; now a flat raised panel so data carries the colour. */
-.glow-panel { color: var(--inverse-text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+/* Rose glow behind the threat meter: the one place the site turns up the heat. Always dark, in both
+   themes, so it sets its own text colours. */
+.glow-panel {
+  --ink: #f4f4f4; --muted: #b9bcc1; --line: rgba(255,255,255,.14); --canvas: #0b0b0b; --surface: #121212; --raised: #1b1b1b;
+  --inverse-text: #f4f4f4; --inverse-muted: #b9bcc1; --inverse-negative: #ff8a9a;
+  color: var(--inverse-text);
+  background:
+    radial-gradient(90% 70% at 85% 110%, color-mix(in srgb, var(--accent-from) 55%, transparent) 0%, transparent 60%),
+    radial-gradient(70% 60% at 100% 60%, color-mix(in srgb, var(--accent-to) 22%, transparent) 0%, transparent 65%),
+    linear-gradient(180deg, #0b0b0b 0%, #1a1114 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+}
 
 /* Page sections render as rounded panels floating on the black canvas. */
 main > section, main > header { border-radius: 16px; }

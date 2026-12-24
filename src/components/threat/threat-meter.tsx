@@ -1,7 +1,7 @@
 import {buildMeter,type MeterLevel} from "@/lib/threat/meter";
 
 const SIZE=320;
-const LEVEL_COLOR:Record<string,string>={Low:"#4fc4d6",Guarded:"#6f8cff",Elevated:"#a65cff",High:"#ff4fa3",Severe:"#ff3b4e"};
+export const LEVEL_COLOR:Record<string,string>={Low:"#4fc4d6",Guarded:"#6f8cff",Elevated:"#a65cff",High:"#ff4fa3",Severe:"#ff3b4e"};
 
 export function ThreatMeter({score,levels,level}:{score:number|null;levels:readonly MeterLevel[];level:string}){
   const meter=buildMeter(score,levels,{size:SIZE});
