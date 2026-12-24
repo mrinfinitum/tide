@@ -30,6 +30,9 @@
   --accent-to: #ff8a4c;
   --series-a: #ff4f86;
   --series-b: #4f9dff;
+  /* Chart marks only (validated: lightness band, chroma, CVD and contrast on the dark surface). Text never uses these. */
+  --chart-measured: #14ad98;
+  --chart-projected: #d08c12;
 }
 
 :root[data-theme="light"] {
@@ -50,6 +53,8 @@
   --scenario: #9a6100;
   --series-a: #d81b60;
   --series-b: #1f6fd1;
+  --chart-measured: #00826f;
+  --chart-projected: #9a6100;
   --sea-contrast: #ffffff;
   --inverse: #ffffff;
   --inverse-text: #0b0b0b;

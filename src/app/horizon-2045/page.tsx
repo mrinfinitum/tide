@@ -1,10 +1,15 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import {ConceptRenders} from "@/components/frontier/concept-renders";
 import {ForecastCard} from "@/components/frontier/forecast-card";
+import {HorizonTimeline} from "@/components/frontier/horizon-timeline";
+import {TrendSection} from "@/components/frontier/trend-section";
 import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
 import {FORECAST_HORIZONS,FORECAST_THEMES,FORECAST_TOPICS,MATURITY_LABELS,SIGNALS,SIGNAL_MATURITY,TOPIC_LABELS,forecastsFor,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
+import {currentDecimalYear} from "@/lib/frontier/timeline";
+import {TREND_SERIES,timelineCrossings} from "@/lib/frontier/trend-data";
 
 export const metadata:Metadata={
   title:"Forecast to 2045",
@@ -20,6 +25,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
   const all=forecastsFor({topic});
   const verified=filterRecords(latestRecords(),{status:"verified"});
   const scenarios=filterRecords(latestRecords(),{era:"era:2045-horizon"});
+  const now=currentDecimalYear();
   const themeTitle=(key:string)=>FORECAST_THEMES.find((theme)=>theme.key===key)?.title??key;
 
   return <AppShell active="horizon">
@@ -36,20 +42,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </header>
 
     <section className="pt-10" aria-labelledby="timeline">
-      <h2 id="timeline" className="eyebrow mb-4">Timeline</h2>
-      <div className="grid gap-2 md:grid-cols-4" aria-hidden="true">
-        <div className="card p-5">
-          <p className="mono text-[13px]">2026 <span className="text-muted">· baseline</span></p>
-          <p className="mt-3 text-sm leading-6 text-muted"><span className="text-verified">{verified.length} verified records</span> and {SIGNALS.length} signals: protocols, laws and standards already shipping.</p>
-        </div>
-        {FORECAST_HORIZONS.map((horizon)=>{
-          const items=all.filter((forecast)=>forecast.horizon===horizon);
-          return <div key={horizon} className="card p-5">
-            <p className="mono text-[13px]">{horizon} <span className="text-muted">· {items.length} forecast{items.length===1?"":"s"}</span></p>
-            <ul className="mt-3 space-y-2.5">{items.map((forecast)=><li key={forecast.id} className="flex gap-2.5 text-sm leading-5"><span className="marker marker-scenario !min-h-0"/><a href={`#${forecast.id}`} tabIndex={-1} className="hover:underline">{forecast.claim}</a></li>)}</ul>
-          </div>;
-        })}
-      </div>
+      <h2 id="timeline" className="eyebrow mb-4">Timeline · 2025 → 2045</h2>
+      <HorizonTimeline forecasts={all} now={now} crossings={topic?[]:timelineCrossings()}/>
       <details className="mt-2 card p-5">
         <summary className="cursor-pointer text-sm text-muted">Timeline as a table</summary>
         <div className="mt-4 overflow-x-auto">
@@ -67,6 +61,22 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
         </div>
       </details>
     </section>
+
+    {!topic&&<section className="pt-16" aria-labelledby="trends">
+      <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
+        <p className="mono text-[13px] text-muted">Trends</p>
+        <div><h2 id="trends" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Where the curves point</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Four sourced series, each fitted and extended to 2045. <span className="text-verified">Teal</span> is what was measured; <span className="text-scenario">amber</span> is where the fitted trend goes if nothing changes. Trends bend, so read the projections as a scale, not a schedule.</p></div>
+      </div>
+      <TrendSection series={TREND_SERIES} now={now}/>
+    </section>}
+
+    {!topic&&<section className="pt-16" aria-labelledby="renders">
+      <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
+        <p className="mono text-[13px] text-muted">2045</p>
+        <div><h2 id="renders" className="display text-[clamp(1.7rem,3vw,2.6rem)]">A page in 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Concept renders of ordinary pages if the forecasts hold. Everything in them is invented to illustrate a forecast; none of it is a real product.</p></div>
+      </div>
+      <ConceptRenders/>
+    </section>}
 
     {FORECAST_THEMES.map((theme)=>{
       const items=all.filter((forecast)=>forecast.theme===theme.key);

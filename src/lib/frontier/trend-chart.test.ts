@@ -1,0 +1,64 @@
+import {describe,expect,it} from "vitest";
+import {PROJECT_TO,buildTrendChart,formatTick,formatValue,type TrendSeries} from "./trend-chart";
+
+const source={title:"t",publisher:"p",uri:"https://example.org",published:"2025-01",retrieved_at:"2026-12-24T00:00:00Z",content_hash:"0".repeat(64)};
+const doubling:TrendSeries={
+  key:"test",title:"Test",question:"q",unit:"minutes",model:"exponential",caveat:"c",floor:0.01,ceiling:60*2000,
+  sources:[source],
+  thresholds:[{value:60*8,label:"A work day"},{value:0.5,label:"Already passed"}],
+  // Doubles every year from 1 minute in mid-2020.
+  observations:[2020,2021,2022,2023,2024].map((year,i)=>({label:String(year),date:String(year),value:2**i,source:0})),
+};
+
+describe("formatValue",()=>{
+  it("reads durations the way people say them",()=>{
+    expect(formatValue("minutes",0.5)).toBe("30 sec");
+    expect(formatValue("minutes",59)).toBe("59 min");
+    expect(formatValue("minutes",137)).toBe("2.3 hours");
+    expect(formatValue("minutes",60*167)).toBe("167 hours");
+  });
+  it("writes compute in scientific notation and shares as percentages",()=>{
+    expect(formatValue("flop",2.1e25)).toBe("2.1×10²⁵ FLOP");
+    expect(formatValue("flop",1e24)).toBe("1×10²⁴ FLOP");
+    expect(formatValue("percent",51.04)).toBe("51%");
+    expect(formatValue("percent",4.27)).toBe("4.3%");
+    expect(formatTick("flop",1e26)).toBe("10²⁶");
+    expect(formatTick("minutes",120)).toBe("2h");
+  });
+});
+
+describe("buildTrendChart",()=>{
+  const chart=buildTrendChart(doubling,{now:2026.97});
+  it("keeps observed points inside the plot, oldest on the left",()=>{
+    for(const point of chart.points){
+      expect(point.x).toBeGreaterThanOrEqual(chart.plot.left);
+      expect(point.x).toBeLessThanOrEqual(chart.plot.right);
+      expect(point.y).toBeGreaterThanOrEqual(chart.plot.top);
+      expect(point.y).toBeLessThanOrEqual(chart.plot.bottom);
+    }
+    expect(chart.points[0].x).toBeLessThan(chart.points.at(-1)!.x);
+    expect(chart.points[0].y).toBeGreaterThan(chart.points.at(-1)!.y);
+  });
+  it("marks future threshold crossings only",()=>{
+    const workDay=chart.thresholds.find((t)=>t.label==="A work day")!;
+    // 1 min in mid-2020 doubling yearly reaches 480 min after log2(480) ≈ 8.9 years.
+    expect(workDay.crossing).toBeCloseTo(2020.5+Math.log2(480),6);
+    expect(workDay.crossingX).not.toBeNull();
+    expect(chart.thresholds.find((t)=>t.label==="Already passed")!.crossing).toBeNull();
+  });
+  it("stops the projection where it leaves the chart and says when",()=>{
+    expect(chart.exitsAt).toBeCloseTo(2020.5+Math.log2(120000),6);
+    const after=chart.samples.filter((s)=>s.year+0.5>chart.exitsAt!);
+    expect(after.length).toBeGreaterThan(0);
+    for(const s of after){expect(s.y).toBeNull();expect(s.value).toBeNull();}
+    expect(chart.samples.at(-1)!.year).toBe(PROJECT_TO);
+  });
+  it("labels history as fitted and the future as projected, with a band",()=>{
+    const past=chart.samples.find((s)=>s.year===2022)!,future=chart.samples.find((s)=>s.year===2027)!;
+    expect(past.projected).toBe(false);
+    expect(past.band).toBeNull();
+    expect(future.projected).toBe(true);
+    expect(future.band).toMatch(/–/);
+    expect(chart.summary).toContain("doubling every 12 months");
+  });
+});

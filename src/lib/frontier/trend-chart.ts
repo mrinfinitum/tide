@@ -1,0 +1,184 @@
+// Chart geometry for trend extrapolations. Turns a sourced series and its fit into pixel paths, ticks,
+// threshold crossings and readable labels, so the React view only draws what this module computed.
+import {band,crossingYear,decimalYear,fitExponential,fitLogistic,predict,type Observation,type TrendFit} from "./trends";
+
+export type TrendUnit = "minutes" | "flop" | "percent";
+
+export interface TrendThreshold { value: number; label: string }
+
+export interface SourcedObservation extends Observation {
+  /** Index into the series' sources. */
+  source: number;
+  /** Shown on the chart but left out of the fit, with the reason. */
+  excluded?: string;
+}
+
+export interface TrendSource {
+  title: string;
+  publisher: string;
+  uri: string;
+  published: string;
+  retrieved_at: string;
+  /** SHA-256 of the response body retrieved, as for forecast signals. */
+  content_hash: string;
+}
+
+export interface TrendSeries {
+  key: string;
+  title: string;
+  /** The question the chart answers, in plain words. */
+  question: string;
+  unit: TrendUnit;
+  model: "exponential" | "logistic";
+  observations: readonly SourcedObservation[];
+  sources: readonly TrendSource[];
+  thresholds: readonly TrendThreshold[];
+  /** The top of the value axis. A projection that passes it stops there and says when. */
+  ceiling: number;
+  /** The bottom of the value axis. */
+  floor: number;
+  /** What the extrapolation cannot know. */
+  caveat: string;
+}
+
+export const PROJECT_TO = 2045;
+
+const SUPERSCRIPT: Record<string, string> = {"-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹"};
+const superscript = (n: number) => String(n).split("").map((c) => SUPERSCRIPT[c] ?? c).join("");
+const sig = (n: number, digits = 2) => Number(n.toPrecision(digits)).toLocaleString("en-US");
+
+export function formatValue(unit: TrendUnit, value: number): string {
+  if (unit === "percent") return `${value < 10 ? sig(value, 2) : Math.round(value)}%`;
+  if (unit === "flop") {
+    const exponent = Math.floor(Math.log10(value));
+    const mantissa = value / 10 ** exponent;
+    return `${mantissa.toFixed(1).replace(/\.0$/, "")}×10${superscript(exponent)} FLOP`;
+  }
+  if (value < 1) return `${sig(value * 60)} sec`;
+  if (value < 60) return `${sig(value)} min`;
+  const hours = value / 60;
+  if (hours < 10) return `${sig(hours)} hours`;
+  if (hours < 1e6) return `${Math.round(hours).toLocaleString("en-US")} hours`;
+  const [scale, word] = hours >= 1e12 ? [1e12, "trillion"] : hours >= 1e9 ? [1e9, "billion"] : [1e6, "million"];
+  return hours / scale >= 1000 ? `${superscriptPower(hours)} hours` : `${sig(hours / scale)} ${word} hours`;
+}
+
+function superscriptPower(value: number) {
+  const exponent = Math.floor(Math.log10(value));
+  return `${(value / 10 ** exponent).toFixed(1).replace(/\.0$/, "")}×10${superscript(exponent)}`;
+}
+
+/** Short axis tick labels. */
+export function formatTick(unit: TrendUnit, value: number): string {
+  if (unit === "percent") return `${Math.round(value)}%`;
+  if (unit === "flop") return `10${superscript(Math.round(Math.log10(value)))}`;
+  if (value < 1) return `${sig(value * 60)}s`;
+  if (value < 60) return `${sig(value)}m`;
+  const hours = value / 60;
+  return hours < 1000 ? `${sig(hours)}h` : `${sig(hours / 1000)}kh`;
+}
+
+export function fitSeries(series: TrendSeries): TrendFit {
+  const fitted = series.observations.filter((o) => !o.excluded);
+  return series.model === "exponential" ? fitExponential(fitted) : fitLogistic(fitted);
+}
+
+export interface ChartPoint { x: number; y: number; year: number; label: string; value: string; source: number; excluded: string | null }
+export interface ChartSample { x: number; year: number; y: number | null; value: string | null; band: string | null; projected: boolean }
+
+export interface TrendChart {
+  width: number; height: number;
+  plot: {left: number; right: number; top: number; bottom: number};
+  xTicks: {x: number; label: string}[];
+  yTicks: {y: number; label: string}[];
+  points: ChartPoint[];
+  fitPath: string;
+  projectionPath: string;
+  bandPath: string;
+  nowX: number;
+  thresholds: {y: number; label: string; value: string; crossing: number | null; crossingX: number | null}[];
+  /** When the projection leaves the top of the chart, or null if it stays on it. */
+  exitsAt: number | null;
+  exitX: number | null;
+  samples: ChartSample[];
+  fit: TrendFit;
+  summary: string;
+  /** The fitted trend's value in 2045, formatted, whether or not it is on the chart. */
+  at2045: string;
+  /** Short growth label, e.g. "×2 every 7 months". */
+  rate: string;
+}
+
+export function buildTrendChart(series: TrendSeries, opts: {width?: number; height?: number; now: number}): TrendChart {
+  const width = opts.width ?? 640, height = opts.height ?? 340;
+  const plot = {left: 52, right: width - 16, top: 16, bottom: height - 30};
+  const fit = fitSeries(series);
+  const years = series.observations.filter((o) => !o.excluded).map((o) => decimalYear(o.date));
+  const firstObserved = Math.min(...years), lastObserved = Math.max(...years);
+  const start = Math.floor(Math.min(...series.observations.map((o) => decimalYear(o.date))));
+  const log = series.unit !== "percent";
+  const toY = (value: number) => {
+    const [lo, hi] = log ? [Math.log10(series.floor), Math.log10(series.ceiling)] : [series.floor, series.ceiling];
+    const v = log ? Math.log10(value) : value;
+    return plot.bottom - ((v - lo) / (hi - lo)) * (plot.bottom - plot.top);
+  };
+  const toX = (year: number) => plot.left + ((year - start) / (PROJECT_TO - start)) * (plot.right - plot.left);
+  const onChart = (value: number) => value <= series.ceiling && value >= series.floor;
+  const clampY = (value: number) => toY(Math.min(series.ceiling, Math.max(series.floor, value)));
+  const fmt = (n: number) => n.toFixed(1);
+
+  const exitsAt = predict(fit, PROJECT_TO) > series.ceiling ? crossingYear(fit, series.ceiling) : null;
+  const projectEnd = exitsAt !== null ? Math.max(lastObserved, Math.min(PROJECT_TO, exitsAt)) : PROJECT_TO;
+
+  const line = (from: number, to: number, steps = 60) => Array.from({length: steps + 1}, (_, i) => from + ((to - from) * i) / steps)
+    .map((year, i) => `${i ? "L" : "M"}${fmt(toX(year))},${fmt(clampY(predict(fit, year)))}`).join("");
+  const bandYears = Array.from({length: 61}, (_, i) => lastObserved + ((projectEnd - lastObserved) * i) / 60);
+  const bandPath = bandYears.length > 1 && projectEnd > lastObserved
+    ? bandYears.map((year, i) => `${i ? "L" : "M"}${fmt(toX(year))},${fmt(clampY(band(fit, year).high))}`).join("")
+      + bandYears.toReversed().map((year) => `L${fmt(toX(year))},${fmt(clampY(band(fit, year).low))}`).join("") + "Z"
+    : "";
+
+  const xTicks = [start, ...Array.from({length: 10}, (_, i) => Math.ceil(start / 5) * 5 + i * 5)].filter((year, i, all) => year <= PROJECT_TO && all.indexOf(year) === i && (year === start || year - start >= 3))
+    .map((year) => ({x: toX(year), label: String(year)}));
+  let yTicks: {y: number; label: string}[];
+  if (log) {
+    const lo = Math.ceil(Math.log10(series.floor)), hi = Math.floor(Math.log10(series.ceiling));
+    const step = Math.max(1, Math.ceil((hi - lo) / 6));
+    yTicks = Array.from({length: Math.floor((hi - lo) / step) + 1}, (_, i) => 10 ** (lo + i * step)).map((value) => ({y: toY(value), label: formatTick(series.unit, value)}));
+  } else {
+    yTicks = [0, 25, 50, 75, 100].filter((v) => v >= series.floor && v <= series.ceiling).map((value) => ({y: toY(value), label: formatTick(series.unit, value)}));
+  }
+
+  const samples: ChartSample[] = [];
+  for (let year = start; year <= PROJECT_TO; year++) {
+    const mid = year + 0.5;
+    const value = predict(fit, mid);
+    const visible = onChart(value) && mid <= projectEnd;
+    const b = band(fit, mid);
+    samples.push({x: toX(mid), year, y: visible ? toY(value) : null, value: visible ? formatValue(series.unit, value) : null,
+      band: visible && mid > lastObserved ? `${formatValue(series.unit, b.low)} – ${formatValue(series.unit, b.high)}` : null, projected: mid > lastObserved});
+  }
+
+  const thresholds = series.thresholds.map((threshold) => {
+    const crossing = crossingYear(fit, threshold.value);
+    const ahead = crossing !== null && crossing > lastObserved && crossing <= PROJECT_TO ? crossing : null;
+    return {y: toY(threshold.value), label: threshold.label, value: formatValue(series.unit, threshold.value), crossing: ahead, crossingX: ahead === null ? null : toX(ahead)};
+  });
+
+  const rate = fit.kind === "exponential"
+    ? fit.doublingYears < 2 ? `doubling every ${Math.round(fit.doublingYears * 12)} months` : `doubling every ${sig(fit.doublingYears)} years`
+    : `S-curve toward ${fit.ceiling}%`;
+
+  return {
+    width, height, plot, xTicks, yTicks,
+    points: series.observations.map((o) => ({x: toX(decimalYear(o.date)), y: toY(o.value), year: decimalYear(o.date), label: o.label, value: formatValue(series.unit, o.value), source: o.source, excluded: o.excluded ?? null})),
+    fitPath: line(firstObserved, lastObserved),
+    projectionPath: line(lastObserved, projectEnd),
+    bandPath,
+    nowX: toX(Math.min(PROJECT_TO, Math.max(start, opts.now))),
+    thresholds, exitsAt, exitX: exitsAt === null ? null : toX(exitsAt), samples, fit,
+    summary: `Fitted to ${series.observations.length > fit.n ? `${fit.n} of ${series.observations.length}` : fit.n} sourced points (${rate}, R² ${fit.r2.toFixed(2)}).`,
+    at2045: formatValue(series.unit, predict(fit, PROJECT_TO + 0.5)),
+    rate: rate.replace(/^doubling every/, "×2 every"),
+  };
+}
