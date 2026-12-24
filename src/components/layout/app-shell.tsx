@@ -12,25 +12,31 @@ const links = [
   {href: "/tracker", key: "tracker", label: "Tracker"},
   {href: "/threat", key: "threat", label: "Threat"},
   {href: "/news", key: "news", label: "News"},
+  {href: "/gallery", key: "gallery", label: "2045"},
+  {href: "/lounge", key: "lounge", label: "Lounge"},
 ];
 
 const footerGroups = [
-  {title: "Index", links: [["Records", "/records"], ["Taxonomy", "/taxonomy"], ["Releases", "/releases"], ["Forecast to 2045", "/horizon-2045"]]},
+  {title: "Index", links: [["Records", "/records"], ["Taxonomy", "/taxonomy"], ["Releases", "/releases"], ["Forecast to 2045", "/horizon-2045"], ["Scenes from 2045", "/gallery"]]},
   {title: "Live signals", links: [["Threat index", "/threat"], ["News desk", "/news"], ["Tracker", "/tracker"], ["AI capital", "/ai"], ["Energy", "/energy"], ["Markets", "/markets"], ["Economy", "/economy"]]},
-  {title: "Machine-readable", links: [["llms.txt", "/llms.txt"], ["Latest release JSON", "/api/v1/releases/latest.json"], ["did.json", "/.well-known/did.json"], ["Sitemap", "/sitemap.xml"]]},
+  {title: "Machine-readable", links: [["Agent lounge", "/lounge"], ["llms.txt", "/llms.txt"], ["Latest release JSON", "/api/v1/releases/latest.json"], ["did.json", "/.well-known/did.json"], ["Sitemap", "/sitemap.xml"]]},
 ] as const;
 
-export function AppShell({children, active}: {children: React.ReactNode; active: string}) {
+// overlay: the navigation floats over the page's first section (the home page photograph) instead of
+// sitting above it, and is not sticky.
+export function AppShell({children, active, overlay = false}: {children: React.ReactNode; active: string; overlay?: boolean}) {
   return (
-    <div className="mx-auto min-h-screen max-w-[1440px] px-3 pb-3 md:px-6">
+    <div className="relative mx-auto min-h-screen max-w-[2560px] px-3 pb-3 md:px-6">
       <AutoRefresh/>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-canvas">Skip to content</a>
       {/* Grouped pills: the logo, the page links in one tray, and the release links with the theme toggle.
-          Phones: logo and toggle on the first row, every page link visible below. */}
-      <header className="z-20 bg-canvas/85 pt-3 backdrop-blur-md md:sticky md:top-0 md:pt-0">
+          Phones: logo and toggle on the first row, every page link visible below in two rows of four. */}
+      <header className={overlay
+        ? "on-image absolute inset-x-3 top-3 z-20 px-3 pt-2 md:inset-x-6 md:px-5 md:pt-3"
+        : "z-20 bg-canvas/85 pt-3 backdrop-blur-md md:sticky md:top-0 md:pt-0"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 md:flex-nowrap">
           <Link href="/" className="pill-group order-1 shrink-0" aria-label="Frontier Drift, observatory home"><LogoLockup size={22}/></Link>
-          <nav className="pill-group order-3 !grid w-full grid-cols-3 md:order-2 md:!flex md:w-auto md:flex-1 md:justify-start" aria-label="Primary navigation">
+          <nav className="pill-group order-3 !grid w-full grid-cols-4 md:order-2 md:!flex md:w-auto md:flex-1 md:justify-start" aria-label="Primary navigation">
             {links.map((link) => (
               <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined} className="py-2 text-center md:py-1.5">{link.label}</Link>
             ))}
@@ -44,7 +50,7 @@ export function AppShell({children, active}: {children: React.ReactNode; active:
           </div>
         </div>
       </header>
-      <main id="main" className="flex flex-col gap-2">{children}</main>
+      <main id="main" className={overlay ? "flex flex-col gap-2 pt-3" : "flex flex-col gap-2"}>{children}</main>
       <footer className="card mt-3 p-6 text-sm md:p-10">
         <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
           <div>

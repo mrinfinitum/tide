@@ -1,6 +1,6 @@
 import type {Metadata} from "next";
+import Image from "next/image";
 import Link from "next/link";
-import {DriftLines} from "@/components/brand/drift-lines";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
@@ -35,25 +35,28 @@ export default async function Observatory(){
   const horizons=FORECAST_HORIZONS.map((horizon)=>{const items=forecastsFor({horizon});return {horizon,lead:items[0],count:items.length};});
   const latest=verified[0];
 
-  return <AppShell active="home">
+  return <AppShell active="home" overlay>
     <JsonLd data={{"@context":"https://schema.org","@type":"Dataset",name:SITE_NAME,description:SITE_DESCRIPTION,url:absoluteUrl("/"),isAccessibleForFree:true,
       creator:{"@type":"Organization",name:SITE_NAME},temporalCoverage:"2024/2045",keywords:["AI incidents","technology risk","agents","provenance","forecasting"],
       distribution:[{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:absoluteUrl("/api/v1/releases/latest.json")}]}}/>
 
-    <header className="card relative overflow-hidden px-6 pt-8 pb-7 md:px-12 md:pt-12 md:pb-9">
-      <DriftLines className="pointer-events-none absolute top-0 right-0 h-36 w-full md:h-full md:w-[58%]"/>
-      <div className="relative">
+    {/* Full-bleed hero over an AI-generated 2045 concept image (labelled as such). The navigation floats
+        over the top of it; the text and controls pin dark colours so they read in both themes. */}
+    <header className="on-image relative isolate flex min-h-[640px] flex-col overflow-hidden bg-[#0b0c0d] px-6 pt-48 pb-6 md:min-h-[min(86vh,820px)] md:px-12 md:pt-40 md:pb-8">
+      <Image src="/images/hero-2045.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[50%_62%]"/>
+      <div aria-hidden className="hero-photo-shade absolute inset-0 -z-10"/>
+      <div className="mx-auto flex max-w-4xl flex-1 flex-col items-center justify-center text-center">
         <p className="eyebrow">Observatory · taxonomy {CURRENT_TAXONOMY.version}</p>
-        <h1 className="display mt-24 text-[clamp(3rem,8.2vw,7.5rem)] leading-[.94] md:mt-28">Technology risk,<br/><span className="fade">on the record.</span></h1>
-        <p className="mt-6 max-w-md text-[15px] leading-7 text-muted">Verified AI incidents with hashed sources, and forecasts to 2045 that say what would prove them wrong.</p>
-        <div className="mt-8 flex flex-wrap gap-2">
-          <Link href="/horizon-2045" className="group pill pill-active">Read the forecast to 2045 <Arrow/></Link>
-          <Link href="/records" className="group pill">Browse the records <Arrow/></Link>
+        <h1 className="display mt-6 text-[clamp(2.9rem,7.4vw,6.75rem)] leading-[.96]">Technology risk,<br/><span className="text-muted">on the record.</span></h1>
+        <p className="mt-6 max-w-md text-[15px] leading-7 text-muted md:text-base">Verified AI incidents with hashed sources, and forecasts to 2045 that say what would prove them wrong.</p>
+        <div className="pill-group mt-9 !gap-1 !p-1">
+          <Link href="/horizon-2045" className="group inline-flex items-center gap-2 whitespace-nowrap !bg-[#ececec] !px-3 !py-2.5 !text-[#111214] sm:!px-4">Read the forecast <span className="max-sm:hidden"><Arrow/></span></Link>
+          <Link href="/records" className="group inline-flex items-center gap-2 whitespace-nowrap !px-3 !py-2.5 !text-[#f4f4f4] sm:!px-4">Browse the records <span className="max-sm:hidden"><Arrow/></span></Link>
         </div>
-        <div className="eyebrow mt-14 flex flex-wrap justify-between gap-x-6 gap-y-1">
-          <span>{verified.length} verified records · {scenarios.length} scenarios</span>
-          <span>{TIMELINE_START + 1} — {TIMELINE_END}</span>
-        </div>
+      </div>
+      <div className="eyebrow mt-12 flex flex-wrap justify-between gap-x-6 gap-y-1">
+        <span>{verified.length} verified records · {scenarios.length} scenarios · <span className="whitespace-nowrap">{TIMELINE_START + 1} — {TIMELINE_END}</span></span>
+        <span>Concept image of 2045 · AI-generated</span>
       </div>
     </header>
 

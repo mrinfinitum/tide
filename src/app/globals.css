@@ -160,6 +160,40 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
 }
 
+/* Navigation and hero text laid over the home page photograph: always dark, in both themes, with
+   translucent trays so the image shows through. */
+.on-image {
+  color-scheme: dark;
+  --ink: #f4f4f4; --muted: #c4c7cc; --canvas: #0b0b0b; --line: rgba(255,255,255,.16); --raised: rgba(255,255,255,.1);
+  --chip: rgba(14,15,17,.58); --chip-active: rgba(255,255,255,.17);
+  color: var(--ink);
+}
+.on-image .pill-group { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.hero-photo-shade {
+  background:
+    radial-gradient(60% 46% at 50% 50%, rgba(6,7,8,.5) 0%, transparent 100%),
+    linear-gradient(180deg, rgba(6,7,8,.68) 0%, rgba(6,7,8,.4) 30%, rgba(6,7,8,.34) 62%, rgba(6,7,8,.84) 100%);
+}
+
+/* The agent greeting: monospace text drawn as the dot-matrix FD. Dim characters are texture; the cells of
+   the mark render as dots and pulse in a slow wave, row by row. */
+.agent-greeting { font-family: var(--font-mono); font-size: clamp(4.6px, 1.02vw, 12.5px); line-height: 1.18; letter-spacing: .02em; color: transparent; white-space: pre; overflow: hidden; }
+.agent-greeting .glyph-on {
+  /* The characters stay in the text for machines; people see one round dot per two-character cell. */
+  display: inline-block; vertical-align: top; height: 1.18em; color: transparent;
+  background: radial-gradient(circle closest-side, #f2f2f0 74%, transparent 79%) 0 0 / 2ch 1.18em repeat; text-shadow: none;
+  filter: drop-shadow(0 0 6px rgba(255,255,255,.28));
+  animation: glyph-wave 5.5s ease-in-out infinite; animation-delay: calc(var(--row, 0) * -0.18s);
+}
+
+.agent-greeting .glyph-dim { position: relative; }
+.agent-greeting .glyph-dim::before { content: attr(data-glyphs); position: absolute; inset: 0; color: rgba(255,255,255,.15); pointer-events: none; }
+@keyframes glyph-wave { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .agent-greeting .glyph-on { animation: none; } }
+/* Thin guide lines that split a panel into a layout grid, as on a drafting sheet. */
+.guide-v { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.08); pointer-events: none; }
+.guide-h { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.08); pointer-events: none; }
+
 /* Page sections render as rounded panels nested in the canvas frame. */
 main > section, main > header { border-radius: 20px; }
 

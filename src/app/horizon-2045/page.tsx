@@ -74,7 +74,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     {!topic&&<section className="pt-16" aria-labelledby="renders">
       <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
         <p className="mono text-[13px] text-muted">2045</p>
-        <div><h2 id="renders" className="display text-[clamp(1.7rem,3vw,2.6rem)]">A page in 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Concept renders of ordinary pages if the forecasts hold. Everything in them is invented to illustrate a forecast; none of it is a real product.</p></div>
+        <div><h2 id="renders" className="display text-[clamp(1.7rem,3vw,2.6rem)]">A page in 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Concept renders of ordinary pages if the forecasts hold. Everything in them is invented to illustrate a forecast; none of it is a real product. For the wider world, see the <Link href="/gallery" className="text-link text-ink">scenes from 2045</Link>.</p></div>
       </div>
       <ConceptRenders/>
     </section>}
