@@ -20,7 +20,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
   const results=filterRecords(all,filters);
   const active=FILTER_KEYS.filter((key)=>filters[key]);
   return <AppShell active="records">
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <p className="eyebrow">Index · {all.length} records</p>
       <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4.2rem)]">Records</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted"><span className="text-ink">Verified incidents</span> cite their sources with retrieval times and hashes. <span className="text-ink">2045 scenarios</span> are modelled futures, marked and filterable separately.</p>

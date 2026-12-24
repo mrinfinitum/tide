@@ -7,6 +7,8 @@ export interface TimelineCrossing {
   label: string;
   detail: string;
   href: string;
+  /** Computed from data past its check date. */
+  stale?: boolean;
 }
 
 const YEARS = Array.from({length: TIMELINE_END - TIMELINE_START + 1}, (_, i) => TIMELINE_START + i);
@@ -54,7 +56,7 @@ export function HorizonTimeline({forecasts, now, crossings = []}: {forecasts: re
                 const right = pct > 62;
                 return <a key={crossing.label} href={crossing.href} className={`group absolute flex max-w-[15rem] items-start gap-2 ${right ? "flex-row-reverse text-right" : ""}`} style={{left: `${pct}%`, top: `${(i % 3) * 2.75}rem`, transform: right ? "translateX(calc(-100% + 6px))" : "translateX(-6px)"}}>
                   <span aria-hidden className="mt-1 h-3 w-3 shrink-0 rotate-45 border-2 border-[var(--ink)] bg-[var(--surface)] transition-colors group-hover:bg-[var(--ink)]"/>
-                  <span className="text-[13px] leading-tight"><span className="group-hover:underline">{crossing.label}</span><span className="mono mt-0.5 block text-[10px] text-muted">{crossing.detail}</span></span>
+                  <span className="text-[13px] leading-tight"><span className="group-hover:underline">{crossing.label}</span><span className={`mono mt-0.5 block text-[10px] ${crossing.stale ? "text-rust" : "text-muted"}`}>{crossing.detail}</span></span>
                 </a>;
               })}
             </div>

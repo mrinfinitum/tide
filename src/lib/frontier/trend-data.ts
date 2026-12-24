@@ -2,6 +2,7 @@
 // on stated components where marked "derived". Each source was fetched and hashed on the retrieval date.
 // Projections computed from these are scenarios ("if the fitted trend held"), never observations.
 import {fitSeries,PROJECT_TO,type TrendSeries} from "./trend-chart";
+import {trendFreshness} from "./trend-freshness";
 import {crossingYear,decimalYear} from "./trends";
 
 const RETRIEVED = "2026-12-24T06:05:27Z";
@@ -22,6 +23,7 @@ export const TREND_SERIES: readonly TrendSeries[] = [
       {value: 2000 * MIN_PER_HOUR, label: "A work year"},
     ],
     caveat: "Measured on METR's software tasks, not all work. A 50% success rate is not reliability. METR's own fits give doubling times from about 4 months (2023 on) to 6 months (all time), and it has stopped updating the series.",
+    cadence: {kind: "rolling", days: 90, note: "METR has paused this series; check each quarter for a new release."},
     sources: [
       {title: "Time Horizon 1.1 benchmark results (YAML)", publisher: "METR", uri: "https://metr.org/assets/benchmark_results_1_1.yaml", published: "2026-09", retrieved_at: RETRIEVED, content_hash: "aae31902b0519a4da73e16643915e5e8aca13cd3315c3aac893ce3d6dfe92ad9"},
       {title: "Task-completion time horizons of frontier AI models", publisher: "METR", uri: "https://metr.org/time-horizons/", published: "2026-09", retrieved_at: RETRIEVED, content_hash: "d05c77bf906a0e37bb9e3c8de2b32067a6ffe071a432699e8935515fd541c61a"},
@@ -61,6 +63,7 @@ export const TREND_SERIES: readonly TrendSeries[] = [
       {value: 2.1e31, label: "1,000,000× GPT-4"},
     ],
     caveat: "Epoch has no compute estimate for several recent frontier models, so records may be missed. Power, chip supply, cost and training data all limit how long this rate can continue. Most values are Epoch's estimates, not disclosed figures.",
+    cadence: {kind: "rolling", days: 60, note: "Epoch updates its model database every few weeks."},
     sources: [
       {title: "Data on AI models: notable AI models (CSV, CC BY 4.0)", publisher: "Epoch AI", uri: "https://epoch.ai/data/notable_ai_models.csv", published: "2026-12", retrieved_at: RETRIEVED, content_hash: "0f6f82dbd88f7d74f10cac2969fb4e8d0ab35d75939b7a3a57839ee0acb201d0"},
       {title: "Trends in artificial intelligence", publisher: "Epoch AI", uri: "https://epoch.ai/trends", published: "2026-11", retrieved_at: RETRIEVED, content_hash: "44f5ae98b3f757a24698881e5ac31d82cd6aca37b6e0de08963259ec8e6c9daa"},
@@ -112,6 +115,7 @@ export const TREND_SERIES: readonly TrendSeries[] = [
       {value: 90, label: "Nine in ten requests automated"},
     ],
     caveat: "One vendor's view of the traffic it protects, not the whole web. The fit uses 2019 on, the steady rise since bot traffic bottomed out; 2025 was stated as \"more than 53%\", plotted at 53%. Agents acting for people may be counted as bots.",
+    cadence: {kind: "annual", month: 4, graceDays: 45, note: "Thales publishes the Bad Bot Report each spring."},
     sources: [
       {title: "2022 Imperva Bad Bot Report (archived copy of imperva.com PDF)", publisher: "Imperva", uri: "https://web.archive.org/web/20251223034922/https://www.imperva.com/resources/reports/2022-Imperva-Bad-Bot-Report.pdf", published: "2022-05", retrieved_at: RETRIEVED, content_hash: "8ac2ca56706372a45509f2e65ce7cf52b520bd7b2e90694ad98cff163559e15c"},
       {title: "2023 Imperva Bad Bot Report (archived copy of imperva.com PDF)", publisher: "Imperva", uri: "https://web.archive.org/web/20261204091343/https://www.imperva.com/resources/reports/2023-Imperva-Bad-Bot-Report.pdf", published: "2023-05", retrieved_at: RETRIEVED, content_hash: "15897f006980b98d8b607c52d602ff7670d9ec9f694a2b0931799f8ba1e8b09d"},
@@ -147,6 +151,7 @@ export const TREND_SERIES: readonly TrendSeries[] = [
       {value: 95, label: "Nineteen in twenty people online"},
     ],
     caveat: "ITU revises the whole series each edition; these are all from the November 2026 edition, and 2026 is its estimate for the current year. The last offline people are the hardest and costliest to connect, so an S-curve may be optimistic at the top.",
+    cadence: {kind: "annual", month: 11, graceDays: 45, note: "ITU publishes new estimates each November."},
     sources: [
       {title: "Key ICT indicators for the world and special regions, November 2026 (XLSX)", publisher: "ITU", uri: "https://www.itu.int/en/ITU-D/Statistics/Documents/facts/ITU_regional_global_Key_ICT_indicator_aggregates_Nov_2026.xlsx", published: "2026-11", retrieved_at: RETRIEVED, content_hash: "f9a4f91991981105f05f536873ca6b6519a19b3bf57a92ffc4061bdc1dc5e0c7"},
     ],
@@ -170,8 +175,9 @@ const TIMELINE_PICKS: readonly [string, string, string][] = [
   ["bot-traffic", "Three in four requests automated", "Three in four web requests automated"],
 ];
 
-/** When each picked trend crosses its threshold, if the fitted trend held. Only future crossings up to 2045. */
-export function timelineCrossings(): {year: number; label: string; detail: string; href: string}[] {
+/** When each picked trend crosses its threshold, if the fitted trend held. Only future crossings up to 2045.
+ * A crossing computed from stale data says so. */
+export function timelineCrossings(nowMs: number): {year: number; label: string; detail: string; href: string; stale: boolean}[] {
   return TIMELINE_PICKS.flatMap(([key, threshold, label]) => {
     const series = trendSeries(key);
     const value = series?.thresholds.find((t) => t.label === threshold)?.value;
@@ -180,6 +186,7 @@ export function timelineCrossings(): {year: number; label: string; detail: strin
     const lastObserved = Math.max(...series.observations.filter((o) => !o.excluded).map((o) => decimalYear(o.date)));
     if (year === null || year <= lastObserved || year > PROJECT_TO) return [];
     const source = series.sources[0].publisher;
-    return [{year, label, detail: `${Math.floor(year)} · ${source} trend`, href: `#trend-${key}`}];
+    const stale = trendFreshness(series, nowMs).status === "stale";
+    return [{year, label, detail: `${Math.floor(year)} · ${source} trend${stale ? " · stale data" : ""}`, href: `#trend-${key}`, stale}];
   }).sort((a, b) => a.year - b.year);
 }

@@ -16,7 +16,7 @@ export default async function ReleasePage({params}:Params){
   const release=getRelease((await params).quarter);
   if(!release)notFound();
   return <AppShell active="records">
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="mono text-[12px] text-muted"><Link href="/releases" className="hover:text-ink">Releases</Link> / {release.quarter}</nav>
       <p className="eyebrow mt-6">Frozen {release.frozen_at.replace("T"," ").replace("Z"," UTC")}</p>
       <h1 className="display mt-3 text-[clamp(2.4rem,5vw,4.2rem)]">Release {release.quarter}</h1>

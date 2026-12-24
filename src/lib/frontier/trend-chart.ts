@@ -1,5 +1,6 @@
 // Chart geometry for trend extrapolations. Turns a sourced series and its fit into pixel paths, ticks,
 // threshold crossings and readable labels, so the React view only draws what this module computed.
+import type {TrendCadence} from "./trend-freshness";
 import {band,crossingYear,decimalYear,fitExponential,fitLogistic,predict,type Observation,type TrendFit} from "./trends";
 
 export type TrendUnit = "minutes" | "flop" | "percent";
@@ -39,6 +40,8 @@ export interface TrendSeries {
   floor: number;
   /** What the extrapolation cannot know. */
   caveat: string;
+  /** How often the sources publish new figures, which sets when the chart is stale. */
+  cadence: TrendCadence;
 }
 
 export const PROJECT_TO = 2045;

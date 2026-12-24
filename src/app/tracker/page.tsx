@@ -19,7 +19,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const now=Date.parse(asOf);
   const groups=ENTITY_GROUPS.filter((group)=>!groupKey||group.key===groupKey);
   return <AppShell active="tracker">
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <p className="eyebrow">Tracker · last {windowDays} days · {storyCount.toLocaleString("en-US")} headlines scanned</p>
       <h1 className="display mt-4 max-w-5xl text-[clamp(2.3rem,5vw,4.4rem)]"><span className="dim">Who is moving</span> the frontier<span className="dim">, from labs and models to</span> money and machines.</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">Free keyword matching over stored headlines from the news feeds. Counts show how often a name appears, not whether coverage is good or bad. Every story links to its publisher.</p>

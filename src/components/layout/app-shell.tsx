@@ -25,26 +25,27 @@ export function AppShell({children, active}: {children: React.ReactNode; active:
     <div className="mx-auto min-h-screen max-w-[1440px] px-3 pb-3 md:px-6">
       <AutoRefresh/>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-canvas">Skip to content</a>
-      {/* Phones: logo and theme toggle on the first row, every page link visible below.
-          Tablet and up: one sticky bar with the links centred. */}
+      {/* Grouped pills: the logo, the page links in one tray, and the release links with the theme toggle.
+          Phones: logo and toggle on the first row, every page link visible below. */}
       <header className="z-20 bg-canvas/85 pt-3 backdrop-blur-md md:sticky md:top-0 md:pt-0">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b hairline py-3 md:flex-nowrap md:py-4">
-          <Link href="/" className="order-1 shrink-0 rounded-md" aria-label="Frontier Drift, observatory home"><LogoLockup/></Link>
-          <nav className="order-3 grid w-full grid-cols-3 gap-1 md:order-2 md:flex md:w-auto md:flex-1 md:justify-center md:gap-0.5" aria-label="Primary navigation">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 md:flex-nowrap">
+          <Link href="/" className="pill-group order-1 shrink-0" aria-label="Frontier Drift, observatory home"><LogoLockup size={22}/></Link>
+          <nav className="pill-group order-3 !grid w-full grid-cols-3 md:order-2 md:!flex md:w-auto md:flex-1 md:justify-start" aria-label="Primary navigation">
             {links.map((link) => (
-              <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined}
-                className={`rounded-md px-3 py-2 text-center text-[13px] transition-colors md:py-1.5 ${active === link.key ? "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line)]" : "text-muted hover:text-ink"}`}>{link.label}</Link>
+              <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined} className="py-2 text-center md:py-1.5">{link.label}</Link>
             ))}
           </nav>
           <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
-            <Link href="/releases#machine-readable" className="pill !py-1.5 !text-[12px] max-lg:!hidden">API</Link>
-            <Link href="/releases" className="pill pill-active !py-1.5 !text-[12px] max-lg:!hidden">Latest release</Link>
+            <div className="pill-group max-lg:!hidden">
+              <Link href="/releases#machine-readable">API</Link>
+              <Link href="/releases">Latest release</Link>
+            </div>
             <ThemeToggle/>
           </div>
         </div>
       </header>
-      <main id="main" className="mt-3 flex flex-col gap-3">{children}</main>
-      <footer className="mt-16 border-t hairline pt-10 pb-8 text-sm">
+      <main id="main" className="flex flex-col gap-2">{children}</main>
+      <footer className="card mt-3 p-6 text-sm md:p-10">
         <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
           <div>
             <LogoLockup size={22}/>

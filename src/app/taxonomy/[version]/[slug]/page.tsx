@@ -23,7 +23,7 @@ export default async function TaxonomyEntryPage({params}:Params){
   const using=latestRecords().filter(({record})=>record.taxonomy.version===versionId&&(
     record.taxonomy.modes.includes(slug)||record.taxonomy.domains.includes(slug)||record.taxonomy.severity_tier===slug||eraSlug(record.taxonomy.era_tag)===slug||record.system.class===slug));
   return <AppShell active="records">
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="mono text-[12px] text-muted"><Link href="/taxonomy" className="hover:text-ink">Taxonomy</Link> / <Link href={`/taxonomy/${versionId}`} className="hover:text-ink">{versionId}</Link> / {slug}</nav>
       <p className="eyebrow mt-6">{entry.kind}{version.status==="legacy"?" · legacy code":""}</p>
       <h1 className="display mt-3 text-[clamp(2.2rem,4.5vw,3.8rem)]">{entry.label}</h1>

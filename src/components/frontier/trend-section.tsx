@@ -1,7 +1,20 @@
 import {buildTrendChart,type TrendSeries} from "@/lib/frontier/trend-chart";
+import {trendFreshness,type TrendFreshness} from "@/lib/frontier/trend-freshness";
 import {TrendChartView} from "./trend-chart-view";
 
-function TrendCard({series, now}: {series: TrendSeries; now: number}) {
+function FreshnessLine({freshness}: {freshness: TrendFreshness}) {
+  if (freshness.status === "stale") return <div role="note" className="mt-4 rounded-lg border border-[color-mix(in_srgb,var(--rust)_45%,transparent)] bg-[color-mix(in_srgb,var(--rust)_8%,var(--surface))] px-4 py-3 text-[13px] leading-5">
+    <p className="flex items-center gap-2 font-medium text-rust"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-rust"/>Stale data · {freshness.label}</p>
+    <p className="mt-1 text-muted">{freshness.detail}</p>
+  </div>;
+  return <div className="mt-3 text-[12px] leading-5">
+    <p className="flex items-center gap-2 text-ink"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--chart-measured)]"/>{freshness.label}</p>
+    <p className="pl-3.5 text-muted">{freshness.detail}</p>
+  </div>;
+}
+
+function TrendCard({series, now, nowMs}: {series: TrendSeries; now: number; nowMs: number}) {
+  const freshness = trendFreshness(series, nowMs);
   const desktop = buildTrendChart(series, {now, width: 760, height: 360});
   const mobile = buildTrendChart(series, {now, width: 360, height: 300});
   const crossings = desktop.thresholds.filter((t) => t.crossing !== null);
@@ -13,8 +26,9 @@ function TrendCard({series, now}: {series: TrendSeries; now: number}) {
           <p className="mono text-[13px] text-scenario">{desktop.rate}</p>
         </div>
         <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted">{series.question}</p>
+        <FreshnessLine freshness={freshness}/>
         <div className="mt-5">
-          <TrendChartView desktop={desktop} mobile={mobile} label={`${series.title}: ${desktop.summary} Sourced observations in teal, projection in amber with a 95% band for the fitted trend.`}/>
+          <TrendChartView desktop={desktop} mobile={mobile} label={`${series.title}: ${freshness.status === "stale" ? `Stale data, ${freshness.label.toLowerCase()}. ` : ""}${desktop.summary} Sourced observations in teal, projection in amber with a 95% band for the fitted trend.`}/>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-muted">
           <span className="inline-flex items-center gap-2"><span aria-hidden className="h-2 w-2 rounded-full bg-[var(--chart-measured)]"/>Sourced observation</span>
@@ -62,6 +76,6 @@ function TrendCard({series, now}: {series: TrendSeries; now: number}) {
   </article>;
 }
 
-export function TrendSection({series, now}: {series: readonly TrendSeries[]; now: number}) {
-  return <div className="grid gap-2">{series.map((s) => <TrendCard key={s.key} series={s} now={now}/>)}</div>;
+export function TrendSection({series, now, nowMs}: {series: readonly TrendSeries[]; now: number; nowMs: number}) {
+  return <div className="grid gap-2">{series.map((s) => <TrendCard key={s.key} series={s} now={now} nowMs={nowMs}/>)}</div>;
 }

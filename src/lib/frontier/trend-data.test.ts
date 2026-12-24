@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {buildTrendChart,fitSeries} from "./trend-chart";
 import {TREND_SERIES,timelineCrossings} from "./trend-data";
+import {trendFreshness} from "./trend-freshness";
 import {decimalYear} from "./trends";
 
 describe("trend data",()=>{
@@ -43,9 +44,22 @@ describe("trend data",()=>{
   });
   it("builds every chart and lists future timeline crossings in order",()=>{
     for(const series of TREND_SERIES)expect(()=>buildTrendChart(series,{now:2026.98})).not.toThrow();
-    const crossings=timelineCrossings();
+    const crossings=timelineCrossings(Date.parse("2026-12-24T12:00:00Z"));
+    expect(crossings.every((c)=>!c.stale)).toBe(true);
     expect(crossings.length).toBeGreaterThan(0);
     for(let i=1;i<crossings.length;i++)expect(crossings[i].year).toBeGreaterThanOrEqual(crossings[i-1].year);
     for(const c of crossings){expect(c.year).toBeGreaterThan(2026);expect(c.year).toBeLessThanOrEqual(2045);}
+  });
+  it("marks timeline crossings from stale data",()=>{
+    const later=timelineCrossings(Date.parse("2028-06-01T00:00:00Z"));
+    expect(later.length).toBeGreaterThan(0);
+    for(const c of later){expect(c.stale).toBe(true);expect(c.detail).toContain("stale data");}
+  });
+  it("gives every series a cadence that starts current at retrieval",()=>{
+    for(const series of TREND_SERIES){
+      const retrieved=Math.min(...series.sources.map((s)=>Date.parse(s.retrieved_at)));
+      expect(trendFreshness(series,retrieved).status,series.key).toBe("current");
+      expect(series.cadence.note.length).toBeGreaterThan(10);
+    }
   });
 });

@@ -24,7 +24,7 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
 
   return <>
     <JsonLd data={recordJsonLd(item)}/>
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="mono text-[12px] text-muted"><Link href="/records" className="hover:text-ink">Records</Link> / {record.id}{pinned&&<> / v{record.revisions.version}</>}</nav>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <StatusBadge status={record.status}/>

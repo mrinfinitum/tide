@@ -18,7 +18,7 @@ const ENDPOINTS=[
 export default function ReleasesPage(){
   const list=releases();
   return <AppShell active="records">
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <p className="eyebrow">Snapshots</p>
       <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4.2rem)]">Releases</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">Each quarter the index is <span className="text-ink">frozen</span>: a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>

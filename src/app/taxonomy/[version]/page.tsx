@@ -17,7 +17,7 @@ export default async function TaxonomyVersionPage({params}:Params){
   if(!version)notFound();
   const kinds=(Object.keys(KIND_TITLES) as TaxonomyKind[]).filter((kind)=>version.entries.some((entry)=>entry.kind===kind));
   return <AppShell active="records">
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="mono text-[12px] text-muted"><Link href="/taxonomy" className="hover:text-ink">Taxonomy</Link> / {version.version}</nav>
       <h1 className="display mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)]">Taxonomy {version.version}</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">{version.summary}</p>

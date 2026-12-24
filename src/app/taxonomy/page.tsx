@@ -7,7 +7,7 @@ export const metadata:Metadata={title:"Taxonomy",description:"Versioned Frontier
 
 export default function TaxonomyIndex(){
   return <AppShell active="records">
-    <header className="border-b hairline px-1 pt-10 pb-10 md:pt-16">
+    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <p className="eyebrow">Definitions</p>
       <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4.2rem)]">Taxonomy</h1>
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">Every record names the taxonomy version it was coded against. <span className="text-ink">Codes are never deleted:</span> a retired code keeps its page and points to what replaced it.</p>

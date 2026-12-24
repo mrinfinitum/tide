@@ -1,18 +1,24 @@
 @import "tailwindcss";
 
-/* Frontier Drift, 2045: a minimal near-black instrument. Small type, hairlines, plenty of empty space,
-   one sentence of bright words in dim ones, and colour reserved for meaning
-   (teal = verified record, amber = 2045 scenario or forecast). Light mode is opt-in. */
+/* Frontier Drift, 2045: soft cards nested in a frame. Light, large type; small precise labels; plenty of
+   empty space; colour reserved for meaning (teal = verified record, amber = 2045 scenario or forecast).
+   Dark is the default; light is opt-in. */
 :root {
   color-scheme: dark;
   --canvas: #0a0a0a;
   --paper: #0a0a0a;
-  --surface: #0d0e0f;
-  --raised: #121314;
+  --surface: #141415;
+  --raised: #1c1c1e;
   --ink: #ededed;
   --muted: #9a9ea4;
   --dim: #7d8288;
-  --line: #232527;
+  /* Large display text only (3:1 or better on --surface). */
+  --fade: #74787e;
+  --line: #26272a;
+  /* Grouped pill navigation and the cool tile. */
+  --chip: #161617;
+  --chip-active: #2a2a2d;
+  --tint-cool: #151b1f;
   --sea: #3ddbc4;
   --sea-pale: #0f2e2a;
   --rust: #ff6b7d;
@@ -37,20 +43,24 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --canvas: #f6f6f4;
-  --paper: #f6f6f4;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --ink: #0b0b0b;
-  --muted: #55595e;
-  --dim: #6b7075;
-  --line: #dcdcd8;
-  --sea: #0a7a6c;
+  --canvas: #e4e4e1;
+  --paper: #e4e4e1;
+  --surface: #f6f6f4;
+  --raised: #ececea;
+  --ink: #1b1e2b;
+  --muted: #4f5361;
+  --dim: #5a5e6c;
+  --fade: #898c96;
+  --line: #d4d4d0;
+  --chip: #d8d8d4;
+  --chip-active: #c5c5c0;
+  --tint-cool: #dde4e9;
+  --sea: #086a5e;
   --sea-pale: #d6efea;
   --rust: #c8203f;
-  --amber: #9a6100;
-  --verified: #0a7a6c;
-  --scenario: #9a6100;
+  --amber: #855300;
+  --verified: #086a5e;
+  --scenario: #855300;
   --series-a: #d81b60;
   --series-b: #1f6fd1;
   --chart-measured: #00826f;
@@ -60,7 +70,7 @@
   --inverse-text: #0b0b0b;
   --inverse-muted: #55595e;
   --inverse-line: #dcdcd8;
-  --inverse-positive: #0a7a6c;
+  --inverse-positive: #086a5e;
   --inverse-negative: #c8203f;
 }
 
@@ -73,6 +83,9 @@
   --color-muted: var(--muted);
   --color-dim: var(--dim);
   --color-line: var(--line);
+  --color-fade: var(--fade);
+  --color-chip: var(--chip);
+  --color-tint-cool: var(--tint-cool);
   --color-sea: var(--sea);
   --color-sea-pale: var(--sea-pale);
   --color-rust: var(--rust);
@@ -102,7 +115,9 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 /* Section tag: a quiet outlined label. */
 .tag { display: inline-flex; align-items: center; gap: .5em; border-radius: 4px; background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); padding: 3px 7px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; }
 .tag-muted { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.display { font-weight: 400; letter-spacing: -.035em; line-height: 1.04; }
+.display { font-weight: 300; letter-spacing: -.04em; line-height: 1.02; }
+/* The faded second line of a large headline. Large text only. */
+.fade { color: var(--fade); }
 .number { font-weight: 300; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .hairline { border-color: var(--line); }
 .positive { color: var(--sea); }
@@ -110,16 +125,23 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 /* Dim words inside a bright sentence, as in the hero statement. 4.5:1+ on the canvas. */
 .dim { color: var(--dim); }
 
-.card { border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.card { border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent); }
+/* A card nested inside a card. */
+.subcard { border-radius: 14px; background: var(--raised); }
 /* Coloured marker bar beside a card title: meaning, always paired with a text label. */
 .marker { display: inline-block; width: 3px; align-self: stretch; min-height: 1.6em; border-radius: 2px; background: var(--line); flex-shrink: 0; }
 .marker-verified { background: var(--verified); }
 .marker-scenario { background: var(--scenario); }
 .light-panel { --ink: #0b0b0b; --muted: #55595e; --dim: #6b7075; --line: #dcdcd8; --paper: #ffffff; --surface: #ffffff; --raised: #ffffff; --sea: #0a7a6c; --rust: #c8203f; background: #f3f3f1; color: var(--ink); }
 :root[data-theme="light"] .light-panel { background: #ffffff; }
-.pill { display: inline-flex; align-items: center; gap: .6em; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); padding: .45em .9em; font-size: 13px; color: var(--ink); transition: background-color .15s, box-shadow .15s, color .15s; }
+.pill { display: inline-flex; align-items: center; gap: .6em; border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); padding: .45em .9em; font-size: 13px; color: var(--ink); transition: background-color .15s, box-shadow .15s, color .15s; }
 .pill:hover { box-shadow: inset 0 0 0 1px var(--muted); }
 .pill-active { background: var(--ink); color: var(--canvas); box-shadow: none; }
+/* Grouped pills, as in the header: a tray with one raised chip for the current item. */
+.pill-group { display: inline-flex; align-items: center; gap: 2px; border-radius: 12px; background: var(--chip); padding: 3px; }
+.pill-group > * { border-radius: 9px; padding: .4em .8em; font-size: 13px; color: var(--muted); transition: background-color .15s, color .15s; }
+.pill-group > *:hover { color: var(--ink); }
+.pill-group > [aria-current] { background: var(--chip-active); color: var(--ink); }
 .text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 .text-link:hover { text-decoration-color: currentColor; }
 .accent-text { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -138,8 +160,8 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
 }
 
-/* Page sections render as rounded panels floating on the black canvas. */
-main > section, main > header { border-radius: 16px; }
+/* Page sections render as rounded panels nested in the canvas frame. */
+main > section, main > header { border-radius: 20px; }
 
 .theme-mode-light { display: none; }
 .theme-mode-dark { display: inline-flex; }
@@ -169,7 +191,8 @@ main > section, main > header { border-radius: 16px; }
 
 @media (max-width: 640px) {
   html { font-size: 16px; }
-  main > section, main > header { border-radius: 12px; }
+  main > section, main > header { border-radius: 16px; }
+  .card { border-radius: 16px; }
 }
 
 /* Threat meter: filled segments light up in order on load */

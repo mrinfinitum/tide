@@ -3,7 +3,7 @@ import {PROJECT_TO,buildTrendChart,formatTick,formatValue,type TrendSeries} from
 
 const source={title:"t",publisher:"p",uri:"https://example.org",published:"2025-01",retrieved_at:"2026-12-24T00:00:00Z",content_hash:"0".repeat(64)};
 const doubling:TrendSeries={
-  key:"test",title:"Test",question:"q",unit:"minutes",model:"exponential",caveat:"c",floor:0.01,ceiling:60*2000,
+  key:"test",title:"Test",question:"q",unit:"minutes",model:"exponential",caveat:"c",cadence:{kind:"rolling",days:90,note:"n"},floor:0.01,ceiling:60*2000,
   sources:[source],
   thresholds:[{value:60*8,label:"A work day"},{value:0.5,label:"Already passed"}],
   // Doubles every year from 1 minute in mid-2020.

@@ -1,124 +1,192 @@
 import type {Metadata} from "next";
 import Link from "next/link";
-import {ForecastCard} from "@/components/frontier/forecast-card";
+import {DriftLines} from "@/components/brand/drift-lines";
 import {JsonLd} from "@/components/frontier/json-ld";
-import {RecordRow} from "@/components/frontier/record-row";
+import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
-import {FORECAST_HORIZONS,forecastsFor} from "@/lib/frontier/forecasts";
+import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
+import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords,latestRelease} from "@/lib/frontier/records";
 import {SITE_DESCRIPTION,SITE_NAME,absoluteUrl} from "@/lib/frontier/site";
 import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
+import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} from "@/lib/frontier/timeline";
+import {timelineCrossings} from "@/lib/frontier/trend-data";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
 import {loadThreatPosture} from "@/lib/threat/live";
-import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
 
 export const metadata:Metadata={alternates:{canonical:"/"}};
 export const dynamic="force-dynamic";
 
-const ERAS=["2026",...FORECAST_HORIZONS.map(String)] as const;
-type Era=(typeof ERAS)[number];
+const AXIS_YEARS=[2025,2030,2035,2040,2045];
+const Arrow=()=><span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span>;
 
-export default async function Observatory({searchParams}:{searchParams:Promise<{era?:string|string[]}>}){
-  const raw=(await searchParams).era;
-  const requested=Array.isArray(raw)?raw[0]:raw;
-  const era:Era=(ERAS as readonly string[]).includes(requested??"")?requested as Era:"2026";
+export default async function Observatory(){
   const records=latestRecords();
   const verified=filterRecords(records,{status:"verified"});
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
   const {index,feeds,error}=await loadThreatPosture();
-  const forecasts=era==="2026"?[]:forecastsFor({horizon:Number(era)});
   const live=index?.status==="live"&&index.score!==null?index:null;
   const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
+  const nowMs=currentTimeMs();
+  const now=decimalYearAt(nowMs);
+  const crossings=timelineCrossings(nowMs);
+  const firstCrossing=crossings[0];
+  const horizons=FORECAST_HORIZONS.map((horizon)=>{const items=forecastsFor({horizon});return {horizon,lead:items[0],count:items.length};});
+  const latest=verified[0];
 
   return <AppShell active="home">
     <JsonLd data={{"@context":"https://schema.org","@type":"Dataset",name:SITE_NAME,description:SITE_DESCRIPTION,url:absoluteUrl("/"),isAccessibleForFree:true,
       creator:{"@type":"Organization",name:SITE_NAME},temporalCoverage:"2024/2045",keywords:["AI incidents","technology risk","agents","provenance","forecasting"],
       distribution:[{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:absoluteUrl("/api/v1/releases/latest.json")}]}}/>
 
-    <header className="px-1 pt-14 pb-16 md:pt-28 md:pb-24">
-      <p className="eyebrow">Observatory · {verified.length} verified records · {scenarios.length} scenarios · taxonomy {CURRENT_TAXONOMY.version}</p>
-      <h1 className="display mt-6 max-w-6xl text-[clamp(2.5rem,6.2vw,5.6rem)]">
-        <span className="dim">A public record of</span> how technology risk drifts<span className="dim">, from what agents broke in 2026 to</span> the web of 2045.
-      </h1>
-      <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4">
-        <Link href="/horizon-2045" className="group inline-flex items-center gap-4 text-lg text-link">Read the forecast to 2045 <span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span></Link>
-        <Link href="/records" className="inline-flex items-center gap-4 text-lg text-muted hover:text-ink">Browse the records <span aria-hidden className="mono">⟶</span></Link>
+    <header className="card relative overflow-hidden px-6 pt-8 pb-7 md:px-12 md:pt-12 md:pb-9">
+      <DriftLines className="pointer-events-none absolute top-0 right-0 h-36 w-full md:h-full md:w-[58%]"/>
+      <div className="relative">
+        <p className="eyebrow">Observatory · taxonomy {CURRENT_TAXONOMY.version}</p>
+        <h1 className="display mt-24 text-[clamp(3rem,8.2vw,7.5rem)] leading-[.94] md:mt-28">Technology risk,<br/><span className="fade">on the record.</span></h1>
+        <p className="mt-6 max-w-md text-[15px] leading-7 text-muted">Verified AI incidents with hashed sources, and forecasts to 2045 that say what would prove them wrong.</p>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <Link href="/horizon-2045" className="group pill pill-active">Read the forecast to 2045 <Arrow/></Link>
+          <Link href="/records" className="group pill">Browse the records <Arrow/></Link>
+        </div>
+        <div className="eyebrow mt-14 flex flex-wrap justify-between gap-x-6 gap-y-1">
+          <span>{verified.length} verified records · {scenarios.length} scenarios</span>
+          <span>{TIMELINE_START + 1} — {TIMELINE_END}</span>
+        </div>
       </div>
     </header>
 
-    <section aria-labelledby="posture" className="glow-panel grid items-center gap-8 rounded-2xl px-6 py-10 md:px-10 md:py-12 lg:grid-cols-[1fr_minmax(0,22rem)]">
+    <section aria-label="Explore" className="grid gap-2 md:grid-cols-3">
+      <Link href="/records" className="card group flex min-h-[23rem] min-w-0 flex-col overflow-hidden !bg-tint-cool p-6 md:p-7">
+        <h2 className="text-xl tracking-[-.02em]">Records</h2>
+        <p className="mt-1.5 max-w-xs text-[13px] leading-5 text-muted">{verified.length} verified incidents. Every source is retrieved, dated and hashed.</p>
+        <ul className="mt-auto grid min-w-0 gap-1.5 pt-8">{verified.slice(0,3).map((item)=><li key={item.record.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3.5 py-2.5">
+          <span className="mono block text-[11px] text-muted">{item.record.id} · {item.record.occurred_at}</span>
+          <span className="mt-0.5 block truncate text-[13px]">{item.record.title}</span>
+        </li>)}</ul>
+        <span className="mt-4 inline-flex items-center gap-3 text-[13px] text-muted group-hover:text-ink">All records <Arrow/></span>
+      </Link>
+
+      <Link href="/horizon-2045" className="card group flex min-h-[23rem] flex-col p-6 md:p-7">
+        <h2 className="text-xl tracking-[-.02em]">Forecast to 2045</h2>
+        <p className="mt-1.5 max-w-xs text-[13px] leading-5 text-muted">{FORECASTS.length} forecasts for 2030, 2035 and 2045, each naming what would prove it wrong.</p>
+        <div className="mt-auto pt-8">
+          <svg viewBox="0 0 200 90" className="w-full" aria-hidden="true">
+            <path d="M0 84H200" stroke="var(--line)" strokeWidth="1.2"/>
+            <path d="M0 84C80 84 96 14 200 14" fill="none" stroke="var(--chart-projected)" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round"/>
+            {[{x:42,y:74},{x:95,y:40},{x:196,y:14}].map((dot)=><circle key={dot.x} cx={dot.x} cy={dot.y} r="3.5" fill="var(--surface)" stroke="var(--chart-projected)" strokeWidth="1.8"/>)}
+          </svg>
+          <div className="mono mt-2 flex justify-between text-[11px] text-muted"><span>Now</span>{FORECAST_HORIZONS.map((h)=><span key={h}>{h}</span>)}</div>
+        </div>
+        <span className="mt-4 inline-flex items-center gap-3 text-[13px] text-muted group-hover:text-ink">The forecast <Arrow/></span>
+      </Link>
+
+      <section aria-labelledby="posture" className="glow-panel flex min-h-[23rem] flex-col rounded-[20px] p-6 md:p-7">
+        <h2 id="posture" className="text-xl tracking-[-.02em]">Threat index</h2>
+        <p className="mt-1.5 text-[13px] leading-5 text-inverse-muted">{error?"Unavailable right now. Nothing is estimated in its place."
+          :live?<>Pressure from news and incident reports, last {index?.windowDays??7} days. <span style={{color:LEVEL_COLOR[live.level]}}>{live.level}</span>{top.length>0&&<>: {top.map((c)=>c.label).join(", ")}</>}.</>
+          :"Not enough classified stories in the window yet to score it."}</p>
+        <div className="my-auto pt-4"><div className="mx-auto max-w-[15rem]">
+          <ThreatMeter score={live?.score??null} levels={THREAT_INDEX_CONFIG.levels} level={error?"Unavailable":live?live.level:"Insufficient data"}/>
+        </div></div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <Link href="/threat" className="group inline-flex items-center gap-3 text-[13px]">How it is scored <Arrow/></Link>
+          <span className={`mono text-[11px] ${feeds.stale?"text-inverse-negative":"text-inverse-muted"}`}>{feeds.stale?"Stale: feeds missed a run":feeds.minutesSinceRun!==null?`Feeds ${feeds.minutesSinceRun<90?`${feeds.minutesSinceRun} min`:`${Math.round(feeds.minutesSinceRun/60)} h`} ago`:"No feed run yet"}</span>
+        </div>
+      </section>
+    </section>
+
+    <section aria-labelledby="story" className="card grid gap-10 p-6 md:grid-cols-[1.4fr_1fr] md:p-12">
       <div>
-        <p className="eyebrow">Live threat posture · last {index?.windowDays??7} days</p>
-        <h2 id="posture" className="display mt-4 text-[clamp(2rem,4vw,3.4rem)]">{live?<>The AI Threat Index is <span style={{color:LEVEL_COLOR[live.level]}}>{live.level.toLowerCase()}</span></>:"The AI Threat Index"}</h2>
-        <p className="mt-4 max-w-xl leading-7 text-muted">{error?"Threat data is unavailable right now. Nothing is estimated in its place."
-          :live?`Daily pressure from news, incident reports and official sources. Hottest right now: ${top.map((component)=>component.label).join(", ")}.`
-          :"Not enough classified stories in the window yet to score the index."}</p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Link href="/threat" className="group inline-flex items-center gap-3 text-link">See how it is scored <span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span></Link>
-          <Link href="/news" className="inline-flex items-center gap-3 text-muted hover:text-ink">Stories behind it <span aria-hidden className="mono">⟶</span></Link>
-        </div>
-        <p className={`mono mt-6 text-[11px] ${feeds.stale?"text-inverse-negative":"text-muted"}`}>{feeds.stale?"Stale: news feeds have missed a scheduled run":feeds.minutesSinceRun!==null?`Feeds updated ${feeds.minutesSinceRun<90?`${feeds.minutesSinceRun} min`:`${Math.round(feeds.minutesSinceRun/60)} h`} ago`:"No completed feed run"}</p>
+        <h2 id="story" className="display max-w-xl text-[clamp(1.9rem,3.6vw,3rem)]">What has already happened, <span className="fade">and what comes next</span></h2>
+        <p className="mt-5 max-w-md text-[15px] leading-7 text-muted">A record of what AI systems actually broke in 2025 and 2026, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
       </div>
-      <ThreatMeter score={live?.score??null} levels={THREAT_INDEX_CONFIG.levels} level={error?"Unavailable":live?live.level:"Insufficient data"}/>
+      <dl className="grid content-start gap-7">
+        <div><dt className="sr-only">Verified records</dt><dd className="number text-[2.6rem] leading-none">{verified.length}</dd><dd className="mt-1.5 text-[13px] text-muted">Verified records, 2025–2026</dd></div>
+        <div><dt className="sr-only">Latest frozen release</dt><dd className="number text-[2.6rem] leading-none">{release?.quarter??"None yet"}</dd><dd className="mt-1.5 text-[13px] text-muted">{release?`Latest frozen release · ${release.record_count} records · SHA-256 manifest`:"Latest frozen release"}</dd></div>
+        <div><dt className="sr-only">First trend crossing</dt><dd className="number text-[2.6rem] leading-none">{firstCrossing?Math.floor(firstCrossing.year):"—"}</dd><dd className="mt-1.5 text-[13px] text-muted">{firstCrossing?<>First trend crossing, if the fitted trend held. {firstCrossing.label}{firstCrossing.stale&&<span className="text-rust"> · stale data</span>}</>:"No trend crosses a threshold before 2045"}</dd></div>
+      </dl>
     </section>
 
-    <section aria-label="Index status" className="grid gap-2 md:grid-cols-2">
-      <Link href="/records" className="card flex gap-4 p-6 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
-        <span aria-hidden className="marker marker-verified"/>
-        <span className="min-w-0 flex-1">
-          <span className="eyebrow block">Record index</span>
-          <span className="mt-3 flex items-baseline gap-3"><span className="number text-5xl">{verified.length}</span><span className="text-lg">verified</span></span>
-          <span className="mt-2 block text-[13px] leading-5 text-muted">Each cites sources with retrieval times and content hashes. Plus <span className="text-scenario">{scenarios.length} labelled 2045 scenarios</span>.</span>
-        </span>
-      </Link>
-      <Link href="/releases" className="card flex gap-4 p-6 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
-        <span aria-hidden className={`marker ${release?"marker-verified":""}`}/>
-        <span className="min-w-0 flex-1">
-          <span className="eyebrow block">Latest frozen release</span>
-          {release?<>
-            <span className="mt-3 flex items-baseline gap-3"><span className="number text-5xl">{release.quarter}</span></span>
-            <span className="mt-2 block text-[13px] leading-5 text-muted">{release.record_count} records · frozen {release.frozen_at.slice(0,10)} · SHA-256 manifest</span>
-          </>:<span className="mt-3 block text-sm leading-6 text-muted">No quarter has been frozen yet. Records are citable by version now; a frozen bundle with a SHA-256 manifest follows each quarter.</span>}
-        </span>
-      </Link>
+    <section aria-labelledby="road" className="card p-6 md:p-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 id="road" className="text-xl tracking-[-.02em]">The road to {TIMELINE_END}</h2>
+        <Link href="/horizon-2045#timeline" className="group inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">Full timeline <Arrow/></Link>
+      </div>
+      <div className="relative mt-8 h-14">
+        {AXIS_YEARS.map((year,i)=><span key={year} className={`mono absolute top-0 text-[11px] text-muted ${i===0?"":i===AXIS_YEARS.length-1?"-translate-x-full":"-translate-x-1/2"}`} style={{left:`${trackPercent(year)}%`}}>{year}</span>)}
+        <div className="absolute inset-x-0 top-8 h-px bg-[var(--line)]"/>
+        <div aria-hidden className="absolute top-5 h-7 w-0.5 rounded bg-[var(--verified)]" style={{left:`${trackPercent(now)}%`}}/>
+        {FORECAST_HORIZONS.map((h)=><span key={h} aria-hidden className="absolute top-[1.8rem] h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-[var(--chart-projected)] bg-[var(--surface)]" style={{left:`min(calc(100% - 5px), ${trackPercent(h)}%)`}}/>)}
+        {crossings.map((c)=><span key={c.label} aria-hidden title={`${c.label} · ${c.detail}`}
+          className={`absolute top-[1.75rem] h-3 w-3 -translate-x-1/2 rotate-45 border-2 bg-[var(--surface)] ${c.stale?"border-rust":"border-[var(--ink)]"}`} style={{left:`${trackPercent(c.year)}%`}}/>)}
+      </div>
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="hidden h-10 w-full md:block" aria-hidden="true">
+        {horizons.map(({horizon},i)=>{const x=Math.min(99.7,trackPercent(horizon));const cx=(i+.5)/horizons.length*100;
+          return <path key={horizon} d={`M${x} 0V18H${cx}V40`} fill="none" stroke="var(--line)" strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>;})}
+      </svg>
+      <ul className="mt-4 grid gap-2 md:mt-0 md:grid-cols-3">{horizons.map(({horizon,lead,count})=>lead&&<li key={horizon}>
+        <Link href={`/horizon-2045#${lead.id}`} className="subcard flex h-full flex-col p-5 hover:bg-chip">
+          <span className="mono text-[11px] text-scenario">{horizon} · {lead.id}</span>
+          <span className="mt-2 text-[15px] leading-snug">{lead.claim}</span>
+          <span className="mt-auto pt-4 text-[12px] text-muted">{count>1?`+${count-1} more for ${horizon}`:"Forecast"}</span>
+        </Link>
+      </li>)}</ul>
+      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-muted">
+        <span className="inline-flex items-center gap-2"><span aria-hidden className="h-3 w-0.5 rounded bg-[var(--verified)]"/>Now</span>
+        <span className="inline-flex items-center gap-2"><span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-[var(--chart-projected)]"/>Forecast horizon</span>
+        <Link href="/horizon-2045#trends" className="inline-flex items-center gap-2 hover:text-ink"><span aria-hidden className="h-2.5 w-2.5 rotate-45 border-2 border-[var(--ink)]"/><span><span className="text-link">Trend crossings</span>, if the fitted trend held</span></Link>
+      </p>
+      <ul className="sr-only">{crossings.map((c)=><li key={c.label}>{c.label}: {Math.floor(c.year)}, if the fitted trend held{c.stale?". Stale data":""}.</li>)}</ul>
     </section>
 
-    <section className="pt-20" aria-labelledby="eras">
-      <div className="flex flex-wrap items-end justify-between gap-6 border-t hairline pt-8">
-        <div><h2 id="eras" className="display text-[clamp(1.8rem,3.4vw,2.8rem)]">{era==="2026"?"What has already happened":`What we expect by ${era}`}</h2>
-          <p className="mt-3 max-w-xl leading-7 text-muted">{era==="2026"?"The baseline: verified incidents from 2025 and 2026.":"Forecasts, not observations. Each names its signals and what would prove it wrong."}</p></div>
-        <nav aria-label="Choose an era" className="flex gap-1 rounded-lg p-1 shadow-[inset_0_0_0_1px_var(--line)]">
-          {ERAS.map((value)=><Link key={value} href={value==="2026"?"/":`/?era=${value}`} scroll={false} aria-current={era===value?"true":undefined}
-            className={`mono rounded-md px-3 py-1.5 text-[13px] ${era===value?"bg-ink text-canvas":"text-muted hover:text-ink"}`}>{value}</Link>)}
-        </nav>
+    {latest&&<section aria-labelledby="latest" className="card grid gap-8 p-6 md:grid-cols-[1.25fr_auto_1fr] md:items-center md:gap-12 md:p-10">
+      <div>
+        <p className="eyebrow">Latest verified record</p>
+        <h2 id="latest" className="number mt-4 text-[clamp(2.2rem,4vw,3.2rem)] leading-none">{latest.record.id}</h2>
+        <p className="mt-4 text-lg leading-snug tracking-[-.015em]"><Link href={`/records/${latest.record.id}`} className="hover:underline">{latest.record.title}</Link></p>
+        <p className="mt-3 line-clamp-3 max-w-xl text-sm leading-6 text-muted">{latest.record.summary}</p>
       </div>
-      <div className="mt-6 grid gap-2">
-        {era==="2026"?verified.slice(0,6).map((item)=><RecordRow key={item.record.id} record={item.record}/>)
-          :forecasts.map((forecast)=><ForecastCard key={forecast.id} forecast={forecast}/>)}
-        {era==="2045"&&<Link href="/records?era=era%3A2045-horizon" className="card flex items-center justify-between gap-4 p-5 text-sm hover:shadow-[inset_0_0_0_1px_var(--muted)]"><span><span className="text-scenario">{scenarios.length} scenario records</span> <span className="text-muted">model 2045 incidents in the same format as real ones.</span></span><span aria-hidden className="mono">⟶</span></Link>}
+      <svg viewBox="0 0 48 48" className="hidden h-24 w-24 md:block" aria-hidden="true">
+        <path d="M6 40H42" stroke="var(--ink)" strokeWidth="1.6" strokeLinecap="round"/>
+        <path d="M6 40C22 40 24 8 42 8" fill="none" stroke="var(--verified)" strokeWidth="2.2" strokeLinecap="round"/>
+      </svg>
+      <div>
+        <dl className="text-[13px]">
+          {([
+            ["Status",<StatusBadge key="s" status={latest.record.status}/>],
+            ["Occurred",latest.record.occurred_at],
+            ["Severity",latest.record.taxonomy.severity_tier],
+            ["System",latest.record.system.identifier],
+            ["Sources",`${latest.record.evidence.length} · ${latest.record.evidence.filter((e)=>e.content_hash).length} hashed`],
+            ["Version",`v${latest.record.revisions.version}`],
+            ["SHA-256",`${latest.digests.sha256.slice(0,8)}…${latest.digests.sha256.slice(-4)}`],
+          ] as const).map(([label,value])=><div key={label} className="flex items-center justify-between gap-4 border-b border-dashed hairline py-2 last:border-0">
+            <dt className="text-muted">{label}</dt><dd className={label==="SHA-256"?"mono text-[12px]":"text-right"}>{value}</dd>
+          </div>)}
+        </dl>
+        <Link href={`/records/${latest.record.id}`} className="group mt-4 inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">Open the record <Arrow/></Link>
       </div>
-    </section>
+    </section>}
 
-    <section className="pt-20" aria-labelledby="search-h">
-      <div className="grid gap-8 border-t hairline pt-8 md:grid-cols-2">
-        <div>
-          <h2 id="search-h" className="display text-[clamp(1.8rem,3.4vw,2.8rem)]">Search the index</h2>
-          <form action="/records" method="get" role="search" className="mt-6 flex gap-2">
-            <label htmlFor="home-q" className="sr-only">Search records</label>
-            <input id="home-q" name="q" type="search" placeholder="Agent, model, failure mode…" className="min-w-0 flex-1 rounded-lg bg-surface px-4 py-2.5 text-sm text-ink shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--ink)]"/>
-            <button type="submit" className="pill pill-active cursor-pointer">Search</button>
-          </form>
-        </div>
-        <div>
-          <h2 className="eyebrow">Built to be read by agents too</h2>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li><a className="mono text-link" href="/llms.txt">/llms.txt</a> <span className="text-muted">plain-text guide for language models</span></li>
-            <li><a className="mono text-link" href="/api/v1/releases/latest.json">/api/v1/releases/latest.json</a> <span className="text-muted">release pointer</span></li>
-            <li><span className="mono">/api/v1/records/{"{id}"}.json</span> <span className="text-muted">every record, with SHA-256, ni and CID</span></li>
-            <li><Link className="mono text-link" href="/taxonomy">/taxonomy</Link> <span className="text-muted">versioned codes that never disappear</span></li>
-          </ul>
-        </div>
+    <section aria-label="Search and machine access" className="grid gap-2 md:grid-cols-2">
+      <div className="card p-6 md:p-10">
+        <h2 id="search-h" className="text-xl tracking-[-.02em]">Search the index</h2>
+        <form action="/records" method="get" role="search" aria-labelledby="search-h" className="mt-5 flex gap-2">
+          <label htmlFor="home-q" className="sr-only">Search records</label>
+          <input id="home-q" name="q" type="search" placeholder="Agent, model, failure mode…" className="min-w-0 flex-1 rounded-[10px] bg-raised px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--ink)]"/>
+          <button type="submit" className="pill pill-active cursor-pointer">Search</button>
+        </form>
+      </div>
+      <div className="card p-6 md:p-10">
+        <h2 className="text-xl tracking-[-.02em]">Built to be read by agents too</h2>
+        <ul className="mt-5 space-y-2 text-sm">
+          <li><a className="mono text-link" href="/llms.txt">/llms.txt</a> <span className="text-muted">plain-text guide for language models</span></li>
+          <li><a className="mono text-link" href="/api/v1/releases/latest.json">/api/v1/releases/latest.json</a> <span className="text-muted">release pointer</span></li>
+          <li><span className="mono">/api/v1/records/{"{id}"}.json</span> <span className="text-muted">every record, with SHA-256, ni and CID</span></li>
+          <li><Link className="mono text-link" href="/taxonomy">/taxonomy</Link> <span className="text-muted">versioned codes that never disappear</span></li>
+        </ul>
       </div>
     </section>
   </AppShell>;
