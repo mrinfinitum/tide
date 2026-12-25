@@ -37,3 +37,17 @@ describe("revision diffs",()=>{
     expect(diffRecords(before,after)).toEqual([{path:"harms.economic",before:"limited",after:"material"}]);
   });
 });
+
+describe("recordsByMonth", () => {
+  it("counts verified records per month over whole years and keeps empty months", async () => {
+    const {recordsByMonth, latestRecords, filterRecords} = await import("./records");
+    const verified = filterRecords(latestRecords(), {status: "verified"});
+    const months = recordsByMonth(verified, 2025, 2026);
+    expect(months).toHaveLength(24);
+    expect(months[0].month).toBe("2025-01");
+    expect(months.at(-1)?.month).toBe("2026-12");
+    const inRange = verified.filter((item) => /^202[56]-/.test(item.record.occurred_at)).length;
+    expect(months.reduce((sum, m) => sum + m.count, 0)).toBe(inRange);
+    expect(() => recordsByMonth(verified, 2026, 2025)).toThrow();
+  });
+});

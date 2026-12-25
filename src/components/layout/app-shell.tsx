@@ -52,8 +52,8 @@ export function AppShell({children, active, overlay = false}: {children: React.R
       </header>
       <main id="main" className={overlay ? "flex flex-col gap-2 pt-3" : "flex flex-col gap-2"}>{children}</main>
       <footer className="card mt-3 p-6 text-sm md:p-10">
-        <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
+          <div className="col-span-2 md:col-span-1">
             <LogoLockup size={22}/>
             <p className="mt-4 max-w-sm text-[13px] leading-6 text-muted">A non-commercial public reference. Verified records cite their sources with retrieval times and hashes; 2045 entries are scenarios and forecasts, never observations. Not financial advice.</p>
           </div>

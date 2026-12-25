@@ -83,3 +83,17 @@ export function releasesContaining(id:string):ReleaseManifest[]{ return INDEX.re
 
 /** Pointer to the newest frozen release, or null before the first freeze. */
 export function latestPointer():LatestPointer|null{ return INDEX.latest; }
+
+/**
+ * Records per month across whole calendar years, for a small strip chart. Months come from each record's
+ * occurred_at ("YYYY-MM" or "YYYY-MM-DD"); records outside the years are left out, and months with no
+ * record are kept at zero so the strip never implies a quiet month was missing data.
+ */
+export function recordsByMonth(items:readonly CompiledRecord[],fromYear:number,toYear:number):Array<{month:string;count:number}>{
+  if(toYear<fromYear) throw new Error("toYear must not be before fromYear");
+  const months:Array<{month:string;count:number}>=[];
+  for(let year=fromYear;year<=toYear;year++) for(let m=1;m<=12;m++) months.push({month:`${year}-${String(m).padStart(2,"0")}`,count:0});
+  const byKey=new Map(months.map((entry)=>[entry.month,entry]));
+  for(const item of items){ const entry=byKey.get(item.record.occurred_at.slice(0,7)); if(entry) entry.count++; }
+  return months;
+}

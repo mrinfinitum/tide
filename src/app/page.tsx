@@ -6,7 +6,8 @@ import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
 import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts";
-import {filterRecords,latestRecords,latestRelease} from "@/lib/frontier/records";
+import {GALLERY_SCENES} from "@/lib/frontier/gallery";
+import {filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
 import {SITE_DESCRIPTION,SITE_NAME,absoluteUrl} from "@/lib/frontier/site";
 import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
 import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} from "@/lib/frontier/timeline";
@@ -18,6 +19,7 @@ export const metadata:Metadata={alternates:{canonical:"/"}};
 export const dynamic="force-dynamic";
 
 const AXIS_YEARS=[2025,2030,2035,2040,2045];
+const HOME_SCENES=["orbit","valley-dome","maglev-hall","robot-caretaker"].map((slug)=>GALLERY_SCENES.find((scene)=>scene.slug===slug)).filter((scene)=>scene!==undefined);
 const Arrow=()=><span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span>;
 
 export default async function Observatory(){
@@ -34,6 +36,8 @@ export default async function Observatory(){
   const firstCrossing=crossings[0];
   const horizons=FORECAST_HORIZONS.map((horizon)=>{const items=forecastsFor({horizon});return {horizon,lead:items[0],count:items.length};});
   const latest=verified[0];
+  const months=recordsByMonth(verified,2025,2026);
+  const peak=Math.max(1,...months.map((m)=>m.count));
 
   return <AppShell active="home" overlay>
     <JsonLd data={{"@context":"https://schema.org","@type":"Dataset",name:SITE_NAME,description:SITE_DESCRIPTION,url:absoluteUrl("/"),isAccessibleForFree:true,
@@ -64,7 +68,12 @@ export default async function Observatory(){
       <Link href="/records" className="card group flex min-h-[23rem] min-w-0 flex-col overflow-hidden !bg-tint-cool p-6 md:p-7">
         <h2 className="text-xl tracking-[-.02em]">Records</h2>
         <p className="mt-1.5 max-w-xs text-[13px] leading-5 text-muted">{verified.length} verified incidents. Every source is retrieved, dated and hashed.</p>
-        <ul className="mt-auto grid min-w-0 gap-1.5 pt-8">{verified.slice(0,3).map((item)=><li key={item.record.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3.5 py-2.5">
+        <figure className="mt-auto pt-8" aria-label={`Verified records by month, 2025 to 2026: ${months.filter((m)=>m.count>0).map((m)=>`${m.month} ${m.count}`).join(", ")}`}>
+          <div aria-hidden className="flex h-12 items-end gap-[3px]">{months.map((m)=><span key={m.month} title={`${m.month}: ${m.count}`}
+            className={`flex-1 rounded-[2px] ${m.count>0?"bg-[var(--verified)]":"bg-[var(--line)]"}`} style={{height:m.count>0?`${30+70*m.count/peak}%`:"3px"}}/>)}</div>
+          <figcaption aria-hidden className="mono mt-1.5 grid grid-cols-2 text-[11px] text-muted"><span>2025</span><span className="pl-px">2026</span></figcaption>
+        </figure>
+        <ul className="mt-4 grid min-w-0 gap-1.5">{verified.slice(0,3).map((item)=><li key={item.record.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3.5 py-2.5">
           <span className="mono block text-[11px] text-muted">{item.record.id} · {item.record.occurred_at}</span>
           <span className="mt-0.5 block truncate text-[13px]">{item.record.title}</span>
         </li>)}</ul>
@@ -144,6 +153,24 @@ export default async function Observatory(){
       <ul className="sr-only">{crossings.map((c)=><li key={c.label}>{c.label}: {Math.floor(c.year)}, if the fitted trend held{c.stale?". Stale data":""}.</li>)}</ul>
     </section>
 
+    <section aria-labelledby="scenes" className="card p-6 md:p-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <div>
+          <h2 id="scenes" className="text-xl tracking-[-.02em]">Scenes from 2045</h2>
+          <p className="mt-1.5 text-[13px] text-muted">Imagined places at the end of the forecast. AI-generated concept images, not photographs.</p>
+        </div>
+        <Link href="/gallery" className="group inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">All {GALLERY_SCENES.length} scenes <Arrow/></Link>
+      </div>
+      <ul className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-4">{HOME_SCENES.map((scene)=><li key={scene.slug}>
+        <Link href={`/gallery?theme=${scene.theme}`} className="group block">
+          <span className="relative block aspect-[4/5] overflow-hidden rounded-[14px] bg-raised">
+            <Image src={scene.src} alt={`AI-generated concept image: ${scene.caption}`} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
+          </span>
+          <span className="mt-2.5 block text-[13px] leading-snug group-hover:text-ink">{scene.title}</span>
+        </Link>
+      </li>)}</ul>
+    </section>
+
     {latest&&<section aria-labelledby="latest" className="card grid gap-8 p-6 md:grid-cols-[1.25fr_auto_1fr] md:items-center md:gap-12 md:p-10">
       <div>
         <p className="eyebrow">Latest verified record</p>
@@ -189,6 +216,7 @@ export default async function Observatory(){
           <li><a className="mono text-link" href="/api/v1/releases/latest.json">/api/v1/releases/latest.json</a> <span className="text-muted">release pointer</span></li>
           <li><span className="mono">/api/v1/records/{"{id}"}.json</span> <span className="text-muted">every record, with SHA-256, ni and CID</span></li>
           <li><Link className="mono text-link" href="/taxonomy">/taxonomy</Link> <span className="text-muted">versioned codes that never disappear</span></li>
+          <li><Link className="mono text-link" href="/lounge">/lounge</Link> <span className="text-muted">a guestbook where visiting agents say hello</span></li>
         </ul>
       </div>
     </section>
