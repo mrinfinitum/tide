@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* Board tiles are size containers named "tile"; these variants restyle a widget by its shape: wide is two or
+   more squares across, wider three or more. */
+@custom-variant wide { @container tile (min-aspect-ratio: 3/2) { @slot; } }
+@custom-variant wider { @container tile (min-aspect-ratio: 5/2) { @slot; } }
 
 /* Frontier Drift, 2045: soft cards nested in a frame. Light, large type; small precise labels; plenty of
    empty space; colour reserved for meaning (teal = verified record, amber = 2045 scenario or forecast).
@@ -183,12 +187,6 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
     linear-gradient(180deg, rgba(6,7,8,.68) 0%, rgba(6,7,8,.4) 30%, rgba(6,7,8,.34) 62%, rgba(6,7,8,.84) 100%);
 }
 
-/* The hero's animated dot terrain fades out toward its horizon so the headline stays clear. */
-.dot-terrain {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 38%, #000 100%);
-}
-
 /* Home board: a grid of square cells. Rows are as tall as a column is wide (the wrapper is a size container,
    so 100cqw is the grid's width), and a tile spans one to four columns, never more than the screen has. */
 .board-wrap { container-type: inline-size; }
@@ -199,7 +197,7 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
 @media (width >= 96rem) { .board { --cols: 4; } .board > [data-span="4"] { grid-column: span 4; } }
 @media (width >= 1900px) { .board { --cols: 5; } }
 /* A dragged tile's body follows the pointer; the slot it will drop into stays behind as a dashed outline. */
-.tile { -webkit-touch-callout: none; }
+.tile { -webkit-touch-callout: none; container: tile / size; }
 .tile-body { transition: box-shadow .16s ease; }
 .tile-lifted { user-select: none; background: color-mix(in srgb, var(--ink) 4%, transparent); outline: 1.5px dashed color-mix(in srgb, var(--ink) 28%, transparent); outline-offset: -1.5px; }
 .tile-lifted > .tile-body { pointer-events: none; box-shadow: 0 24px 48px rgba(0,0,0,.34), 0 0 0 1px var(--line); }

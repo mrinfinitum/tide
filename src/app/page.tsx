@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
-import {DotTerrain} from "@/components/home/dot-terrain";
 import {WidgetBoard} from "@/components/home/widget-board";
 import {TrendChartView} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
@@ -40,7 +39,11 @@ const TILE="card flex h-full flex-col overflow-hidden p-6";
 const TITLE="shrink-0 text-lg leading-6 tracking-[-.02em]";
 const DESC="mt-1 shrink-0 line-clamp-1 text-[13px] leading-5 text-muted @sm:line-clamp-2";
 const CLIP="tile-clip min-h-0 flex-1 overflow-hidden";
-const FOOT="mt-3 inline-flex shrink-0 items-center gap-3 text-[13px] text-muted";
+const FOOT="order-last mt-3 inline-flex shrink-0 items-center gap-3 text-[13px] text-muted wide:order-none";
+// Two squares or wider, a tile splits into a text column and a visual column. Each side is `contents` in a
+// single square, so its children stack in one column as before (footers sort last with order-last).
+const WIDE="wide:grid wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-x-8";
+const SIDE="contents wide:flex wide:min-h-0 wide:flex-col";
 const Arrow=()=><span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span>;
 
 export default async function Observatory(){
@@ -87,7 +90,6 @@ export default async function Observatory(){
     <header className="on-image relative isolate flex min-h-[640px] flex-col overflow-hidden bg-[#0b0c0d] px-6 pt-48 pb-6 md:min-h-[min(86vh,820px)] md:px-12 md:pt-40 md:pb-8">
       <Image src="/images/hero-2045.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[50%_62%]"/>
       <div aria-hidden className="hero-photo-shade absolute inset-0 -z-10"/>
-      <DotTerrain className="dot-terrain pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[44%] w-full"/>
       <div className="mx-auto flex max-w-4xl flex-1 flex-col items-center justify-center text-center">
         <p className="eyebrow">Observatory · taxonomy {CURRENT_TAXONOMY.version}</p>
         <h1 className="display mt-6 text-[clamp(2.9rem,7.4vw,6.75rem)] leading-[.96]">Technology risk,<br/><span className="text-muted">on the record.</span></h1>
@@ -105,25 +107,38 @@ export default async function Observatory(){
 
     <WidgetBoard initial={board} nodes={onBoard({
       records:
-      <Link href="/records" className={`${TILE} group !bg-tint-cool`}>
+      <Link href="/records" className={`${TILE} ${WIDE} group !bg-tint-cool`}>
+        <div className={SIDE}>
         <h2 className={TITLE}>Records</h2>
         <p className={DESC}>{verified.length} verified incidents. Every source is retrieved, dated and hashed.</p>
-        <figure className="mt-4 shrink-0" aria-label={`Verified records by month, 2025 to 2026: ${months.filter((m)=>m.count>0).map((m)=>`${m.month} ${m.count}`).join(", ")}`}>
-          <div aria-hidden className="flex h-10 items-end gap-[3px]">{months.map((m)=><span key={m.month} title={`${m.month}: ${m.count}`}
+        <figure className="mt-4 shrink-0 wide:mt-auto wide:pt-4" aria-label={`Verified records by month, 2025 to 2026: ${months.filter((m)=>m.count>0).map((m)=>`${m.month} ${m.count}`).join(", ")}`}>
+          <div aria-hidden className="flex h-10 items-end gap-[3px] wide:h-20">{months.map((m)=><span key={m.month} title={`${m.month}: ${m.count}`}
             className={`flex-1 rounded-[2px] ${m.count>0?"bg-[var(--verified)]":"bg-[var(--line)]"}`} style={{height:m.count>0?`${30+70*m.count/peak}%`:"3px"}}/>)}</div>
           <figcaption aria-hidden className="mono mt-1.5 grid grid-cols-2 text-[11px] text-muted"><span>2025</span><span className="pl-px">2026</span></figcaption>
         </figure>
-        <ul className={`${CLIP} mt-3 grid content-start gap-1.5`}>{verified.slice(0,4).map((item)=><li key={item.record.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
+        <span className={`${FOOT} group-hover:text-ink`}>All records <Arrow/></span>
+        </div>
+        <div className={SIDE}>
+        <ul className={`${CLIP} mt-3 grid content-start gap-1.5 wide:mt-0 wider:grid-cols-2`}>{verified.slice(0,8).map((item)=><li key={item.record.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
           <span className="mono block text-[11px] text-muted">{item.record.id} · {item.record.occurred_at}</span>
           <span className="mt-0.5 block truncate text-[13px]">{item.record.title}</span>
         </li>)}</ul>
-        <span className={`${FOOT} group-hover:text-ink`}>All records <Arrow/></span>
+        </div>
       </Link>,
 
-      forecast:<Link href="/horizon-2045" className={`${TILE} group`}>
+      forecast:<Link href="/horizon-2045" className={`${TILE} ${WIDE} group`}>
+        <div className={SIDE}>
         <h2 className={TITLE}>Forecast to 2045</h2>
         <p className={DESC}>{FORECASTS.length} forecasts for 2030, 2035 and 2045, each naming what would prove it wrong.</p>
-        <div className="mt-auto pt-3">
+        <ul className={`${CLIP} mt-4 hidden content-start gap-3 wide:grid`}>{horizons.map(({horizon,lead,count})=>lead&&<li key={horizon} className="text-[13px]">
+          <span className="mono block text-[11px] text-scenario">{horizon} · {count} {count===1?"forecast":"forecasts"}</span>
+          <span className="mt-0.5 line-clamp-2 leading-5">{lead.claim}</span>
+        </li>)}</ul>
+        <span className={`${FOOT} group-hover:text-ink`}>The forecast <Arrow/></span>
+        </div>
+        <div className={SIDE}>
+        {/* Wide, the chart is capped by the tile's height (112/200 is the viewBox's shape), not stretched by its width. */}
+        <div className="mt-auto pt-3 wide:mx-auto wide:my-auto wide:w-full wide:max-w-[calc((100cqh-5.5rem)*1.786)] wide:pt-0">
           {/* Time runs in proportion from now to 2045, so each dot sits directly above its year. */}
           <svg viewBox={`0 0 ${CURVE_VIEW.width} ${CURVE_VIEW.height}`} className="w-full overflow-visible" aria-hidden="true">
             <path d={`M${CURVE_VIEW.padX} ${CURVE_VIEW.base}H${CURVE_VIEW.width-CURVE_VIEW.padX}`} stroke="var(--line)" strokeWidth="1.2"/>
@@ -137,31 +152,43 @@ export default async function Observatory(){
             {curve.dots.map((dot)=><span key={dot.year} className="absolute -translate-x-1/2" style={{left:`${dot.xPercent}%`}}>{dot.year}</span>)}
           </div>
         </div>
-        <span className={`${FOOT} group-hover:text-ink`}>The forecast <Arrow/></span>
+        </div>
       </Link>,
 
-      threat:<section aria-labelledby="posture" className="glow-panel flex h-full flex-col overflow-hidden rounded-[20px] p-6">
+      threat:<section aria-labelledby="posture" className={`glow-panel flex h-full flex-col overflow-hidden rounded-[20px] p-6 ${WIDE}`}>
+        <div className={SIDE}>
         <h2 id="posture" className={TITLE}>Threat index</h2>
         <p className="mt-1 line-clamp-2 shrink-0 text-[13px] leading-5 text-inverse-muted">{error?"Unavailable right now. Nothing is estimated in its place."
           :live?<>Pressure from news and incident reports, last {index?.windowDays??7} days. <span style={{color:LEVEL_COLOR[live.level]}}>{live.level}</span>{top.length>0&&<>: {top.map((c)=>c.label).join(", ")}</>}.</>
           :"Not enough classified stories in the window yet to score it."}</p>
-        <div className="my-auto min-h-0 pt-2"><div className="mx-auto w-[min(100%,52cqi)]">
-          <ThreatMeter compact score={live?.score??null} levels={THREAT_INDEX_CONFIG.levels} level={error?"Unavailable":live?live.level:"Insufficient data"}/>
-        </div></div>
-        <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        {top.length>0&&<ul className="mt-5 hidden gap-3 wide:grid">{top.map((c)=><li key={c.category}>
+          <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate">{c.label}</span><span className="number shrink-0">{Math.round(c.score)}</span></div>
+          <div aria-hidden className="mt-1 h-1.5 rounded-full bg-current/15"><div className="h-full rounded-full" style={{width:`${Math.max(3,Math.min(100,c.score))}%`,background:LEVEL_COLOR[live?.level??""]??"currentColor"}}/></div>
+        </li>)}</ul>}
+        <div className="order-last mt-3 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 wide:order-none wide:mt-auto">
           <Link href="/threat" className="group inline-flex items-center gap-3 text-[13px]">How it is scored <Arrow/></Link>
           <span className={`mono text-[11px] ${feeds.stale?"text-inverse-negative":"text-inverse-muted"}`}>{feeds.stale?"Stale: feeds missed a run":feeds.minutesSinceRun!==null?`Feeds ${feeds.minutesSinceRun<90?`${feeds.minutesSinceRun} min`:`${Math.round(feeds.minutesSinceRun/60)} h`} ago`:"No feed run yet"}</span>
         </div>
+        </div>
+        <div className={SIDE}>
+        <div className="my-auto min-h-0 pt-2 wide:pt-0"><div className="mx-auto w-[min(100%,52cqi)] wide:w-[min(100%,calc(100cqh-3.5rem))]">
+          <ThreatMeter compact score={live?.score??null} levels={THREAT_INDEX_CONFIG.levels} level={error?"Unavailable":live?live.level:"Insufficient data"}/>
+        </div></div>
+        </div>
       </section>,
 
-      story:<section aria-labelledby="story" className={TILE}>
-        <h2 id="story" className="display shrink-0 text-[clamp(1.55rem,8.5cqi,2.6rem)] leading-[1.02]">What has already happened, <span className="fade">and what comes next</span></h2>
-        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4">A record of what AI systems actually broke in 2025 and 2026, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
-        <dl className="mt-auto grid shrink-0 grid-cols-3 gap-3 pt-4">
-          <div><dt className="sr-only">Verified records</dt><dd className="number text-[clamp(1.5rem,8cqi,2.2rem)] leading-none">{verified.length}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted">Verified records, 2025–2026</dd></div>
-          <div><dt className="sr-only">Latest frozen release</dt><dd className="number text-[clamp(1.5rem,8cqi,2.2rem)] leading-none">{release?.quarter.replace(/^\d{4}-/,"")??"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted">{release?`Latest frozen release, ${release.quarter} · ${release.record_count} records`:"No release frozen yet"}</dd></div>
-          <div><dt className="sr-only">First trend crossing</dt><dd className="number text-[clamp(1.5rem,8cqi,2.2rem)] leading-none">{firstCrossing?Math.floor(firstCrossing.year):"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted">{firstCrossing?<>First trend crossing, if the fitted trend held{firstCrossing.stale&&<span className="text-rust"> · stale data</span>}</>:"No trend crosses a threshold before 2045"}</dd></div>
+      story:<section aria-labelledby="story" className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
+        <h2 id="story" className="display shrink-0 text-[clamp(1.55rem,8.5cqi,2.6rem)] leading-[1.02] wide:text-[clamp(1.4rem,3.6cqi,2.4rem)]">What has already happened, <span className="fade">and what comes next</span></h2>
+        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4 wide:line-clamp-5">A record of what AI systems actually broke in 2025 and 2026, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
+        </div>
+        <div className={SIDE}>
+        <dl className="mt-auto grid shrink-0 grid-cols-3 gap-3 pt-4 wide:my-auto wide:grid-cols-1 wide:gap-5 wide:pt-0 wider:grid-cols-3">
+          <div className="wide:flex wide:items-center wide:gap-4 wider:block"><dt className="sr-only">Verified records</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.5ch] wider:w-auto">{verified.length}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wider:mt-1.5">Verified records, 2025–2026</dd></div>
+          <div className="wide:flex wide:items-center wide:gap-4 wider:block"><dt className="sr-only">Latest frozen release</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.5ch] wider:w-auto">{release?.quarter.replace(/^\d{4}-/,"")??"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wider:mt-1.5">{release?`Latest frozen release, ${release.quarter} · ${release.record_count} records`:"No release frozen yet"}</dd></div>
+          <div className="wide:flex wide:items-center wide:gap-4 wider:block"><dt className="sr-only">First trend crossing</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.5ch] wider:w-auto">{firstCrossing?Math.floor(firstCrossing.year):"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wider:mt-1.5">{firstCrossing?<>First trend crossing, if the fitted trend held{firstCrossing.stale&&<span className="text-rust"> · stale data</span>}</>:"No trend crosses a threshold before 2045"}</dd></div>
         </dl>
+        </div>
       </section>,
 
       road:<section aria-labelledby="road" className={TILE}>
@@ -179,7 +206,7 @@ export default async function Observatory(){
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full border-2 border-[var(--chart-projected)]"/>forecast</span>
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rotate-45 border-2 border-[var(--ink)]"/>trend crossing</span>
         </p>
-        <ul className={`${CLIP} mt-3 grid content-start gap-1.5`}>{horizons.map(({horizon,lead})=>lead&&<li key={horizon}>
+        <ul className={`${CLIP} mt-3 grid content-start gap-1.5 wide:grid-cols-3`}>{horizons.map(({horizon,lead})=>lead&&<li key={horizon}>
           <Link href={`/horizon-2045#${lead.id}`} className="subcard block px-3 py-2 hover:bg-chip">
             <span className="mono text-[11px] text-scenario">{horizon} · {lead.id}</span>
             <span className="mt-0.5 line-clamp-2 text-[13px] leading-5">{lead.claim}</span>
@@ -192,19 +219,23 @@ export default async function Observatory(){
       scenes:<section aria-labelledby="scenes" className={TILE}>
         <h2 id="scenes" className={TITLE}>Scenes from 2045</h2>
         <p className="mt-1 shrink-0 text-[12px] leading-5 text-muted">AI-generated concept images, not photographs.</p>
-        <ul className="mt-3 grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-1.5">{HOME_SCENES.map((scene)=><li key={scene.slug} className="relative min-h-0 overflow-hidden rounded-[12px] bg-raised">
+        <ul className="mt-3 grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-1.5 wide:grid-cols-4 wide:grid-rows-1">{HOME_SCENES.map((scene)=><li key={scene.slug} className="relative min-h-0 overflow-hidden rounded-[12px] bg-raised">
           <Link href={`/gallery?theme=${scene.theme}`} title={scene.title} className="group/scene absolute inset-0 block">
-            <Image src={scene.src} alt={`AI-generated concept image: ${scene.caption}`} fill draggable={false} sizes="(min-width: 1536px) 12vw, (min-width: 1024px) 16vw, (min-width: 768px) 24vw, 45vw" className="object-cover transition-transform duration-500 group-hover/scene:scale-[1.04]"/>
+            <Image src={scene.src} alt={`AI-generated concept image: ${scene.caption}`} fill draggable={false} sizes="(min-width: 1024px) 24vw, (min-width: 768px) 40vw, 45vw" className="object-cover transition-transform duration-500 group-hover/scene:scale-[1.04]"/>
           </Link>
         </li>)}</ul>
         <Link href="/gallery" className={`${FOOT} group hover:text-ink`}>All {GALLERY_SCENES.length} scenes <Arrow/></Link>
       </section>,
 
-      latest:latest?<section aria-labelledby="latest" className={TILE}>
+      latest:latest?<section aria-labelledby="latest" className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
         <p className="eyebrow shrink-0">Latest verified record</p>
         <h2 id="latest" className="number mt-2 shrink-0 text-[clamp(1.6rem,9cqi,2.6rem)] leading-none">{latest.record.id}</h2>
-        <p className="mt-2 line-clamp-2 shrink-0 text-[15px] leading-snug tracking-[-.01em]"><Link href={`/records/${latest.record.id}`} className="hover:underline">{latest.record.title}</Link></p>
-        <dl className={`${CLIP} mt-3 text-[13px]`}>
+        <p className="mt-2 line-clamp-2 shrink-0 text-[15px] leading-snug tracking-[-.01em] wide:line-clamp-4"><Link href={`/records/${latest.record.id}`} className="hover:underline">{latest.record.title}</Link></p>
+        <Link href={`/records/${latest.record.id}`} className={`${FOOT} group hover:text-ink wide:mt-auto`}>Open the record <Arrow/></Link>
+        </div>
+        <div className={SIDE}>
+        <dl className={`${CLIP} mt-3 text-[13px] wide:mt-0 wider:grid wider:grid-cols-2 wider:content-start wider:gap-x-8`}>
           {([
             ["Status",<StatusBadge key="s" status={latest.record.status}/>],
             ["Occurred",latest.record.occurred_at],
@@ -217,10 +248,11 @@ export default async function Observatory(){
             <dt className="text-muted">{label}</dt><dd className={label==="SHA-256"?"mono text-[12px]":"truncate text-right"}>{value}</dd>
           </div>)}
         </dl>
-        <Link href={`/records/${latest.record.id}`} className={`${FOOT} group hover:text-ink`}>Open the record <Arrow/></Link>
+        </div>
       </section>:undefined,
 
-      search:<div className={TILE}>
+      search:<div className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
         <h2 id="search-h" className={TITLE}>Search the index</h2>
         <p className={DESC}>Search {records.length} records by agent, model or failure mode.</p>
         <form action="/records" method="get" role="search" aria-labelledby="search-h" className="mt-5 flex shrink-0 gap-2">
@@ -228,15 +260,18 @@ export default async function Observatory(){
           <input id="home-q" name="q" type="search" placeholder="Agent, model, failure…" className="min-w-0 flex-1 rounded-[10px] bg-raised px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--ink)]"/>
           <button type="submit" data-no-drag className="pill pill-active cursor-pointer">Search</button>
         </form>
-        <div className="mt-auto grid shrink-0 grid-cols-2 gap-3 pt-4">
-          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none">{verified.length}</span><span className="mt-1.5 block text-[11px] text-muted">Verified records</span></p>
-          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none">{scenarios.length}</span><span className="mt-1.5 block text-[11px] text-muted">2045 scenarios</span></p>
+        <Link href="/records" className={`${FOOT} group hover:text-ink wide:mt-auto`}>Browse all records <Arrow/></Link>
         </div>
-        <Link href="/records" className={`${FOOT} group hover:text-ink`}>Browse all records <Arrow/></Link>
+        <div className={SIDE}>
+        <div className="mt-auto grid shrink-0 grid-cols-2 gap-3 pt-4 wide:my-auto wide:pt-0">
+          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2rem,6cqi,3.5rem)]">{verified.length}</span><span className="mt-1.5 block text-[11px] text-muted">Verified records</span></p>
+          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2rem,6cqi,3.5rem)]">{scenarios.length}</span><span className="mt-1.5 block text-[11px] text-muted">2045 scenarios</span></p>
+        </div>
+        </div>
       </div>,
       agents:<div className={TILE}>
         <h2 className={TITLE}>Built to be read by agents too</h2>
-        <ul className={`${CLIP} mt-4 grid content-start gap-2.5 text-[13px]`}>
+        <ul className={`${CLIP} mt-4 grid content-start gap-2.5 text-[13px] wide:grid-cols-2 wide:gap-x-8 wider:grid-cols-3`}>
           <li><a className="mono text-link" href="/llms.txt">/llms.txt</a><span className="block text-[12px] text-muted">Plain-text guide for language models</span></li>
           <li><a className="mono text-link" href="/api/v1/releases/latest.json">/api/v1/releases/latest.json</a><span className="block text-[12px] text-muted">Release pointer</span></li>
           <li><span className="mono">/api/v1/records/{"{id}"}.json</span><span className="block text-[12px] text-muted">Every record, with SHA-256, ni and CID</span></li>
@@ -250,7 +285,7 @@ export default async function Observatory(){
         {feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
         {headlines.error?<p className="mt-4 text-[13px] text-rust">Headlines are unavailable right now.</p>
           :headlines.rows.length===0?<p className="mt-4 text-[13px] text-muted">No stories tagged as threats in the window.</p>
-          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5`}>{headlines.rows.map((row)=><li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
+          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:grid-cols-2 wide:gap-x-8 wider:grid-cols-3`}>{headlines.rows.map((row)=><li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
             <p className="mono text-[11px] text-muted">{row.sourceName} · {ago(row.publishedAt,nowMs)}</p>
             <a href={row.url} target="_blank" rel="noreferrer" className="mt-0.5 line-clamp-2 text-[13px] leading-6 hover:underline">{row.title} <span aria-hidden>↗</span></a>
           </li>)}</ol>}
@@ -264,7 +299,7 @@ export default async function Observatory(){
         <p className="mt-1 line-clamp-2 shrink-0 text-[12px] leading-5 text-muted">{LOUNGE_NOTICE}</p>
         {!lounge?<p className="mt-4 text-[13px] text-rust">The lounge is unavailable right now.</p>
           :lounge.checkIns.length===0?<p className="mt-4 text-[13px] text-muted">No agents have checked in yet.</p>
-          :<ul className={`${CLIP} mt-4 grid content-start gap-2`}>{lounge.checkIns.map((entry)=><li key={entry.id} className="subcard p-3.5">
+          :<ul className={`${CLIP} mt-4 grid content-start gap-2 wide:grid-cols-2 wider:grid-cols-3`}>{lounge.checkIns.map((entry)=><li key={entry.id} className="subcard p-3.5">
             <p className="text-[12px]"><span className="font-medium">{entry.name}</span> <span className="text-muted">· {entry.model?`${entry.model} · `:""}self-reported</span></p>
             <blockquote className="mt-1.5 line-clamp-3 text-[13px] leading-5">{entry.message}</blockquote>
             <time dateTime={entry.created_at} className="mono mt-1.5 block text-[11px] text-muted">{formatLoungeTime(entry.created_at)}</time>
@@ -277,41 +312,49 @@ export default async function Observatory(){
         {tracker.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
         {tracker.error?<p className="mt-4 text-[13px] text-rust">The tracker is unavailable right now.</p>
           :busiest.length===0?<p className="mt-4 text-[13px] text-muted">No tracked names in this week&apos;s headlines.</p>
-          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5`}>{busiest.map((item)=><li key={item.entity.slug}>
+          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:grid-cols-2 wide:gap-x-8`}>{busiest.map((item)=><li key={item.entity.slug}>
             <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate">{item.entity.name} <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
             <div aria-hidden className="mt-1 h-1.5 rounded-full bg-[var(--line)]"><div className="h-full rounded-full bg-[var(--ink)]" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`}}/></div>
           </li>)}</ol>}
         <Link href="/tracker" className={`${FOOT} group hover:text-ink`}>The tracker <Arrow/></Link>
       </section>:undefined,
-      trend:trend?<section aria-labelledby="w-trend" className={TILE}>
+      trend:trend?<section aria-labelledby="w-trend" className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
         <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="w-trend" className={TITLE}>{trend.series.title}</h2>
           <span className="mono text-[11px] text-scenario">{trend.desktop.rate}</span>
         </div>
         <p className={`mono mt-1 shrink-0 text-[11px] ${trend.freshness.status==="stale"?"text-rust":"text-muted"}`}>{trend.freshness.status==="stale"?`Stale data · ${trend.freshness.label}`:trend.freshness.label} · sourced from {trend.series.sources[0]?.publisher}</p>
         <p className="mt-1 shrink-0 text-[11px] leading-4 text-muted">Amber is the fitted trend, a projection, not a forecast of record.</p>
-        <div className={`${CLIP} mt-3`}><TrendChartView desktop={trend.desktop} mobile={trend.mobile} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.desktop.summary}`}/></div>
-        <Link href="/horizon-2045#trends" className={`${FOOT} group hover:text-ink`}>All trends <Arrow/></Link>
+        <Link href="/horizon-2045#trends" className={`${FOOT} group hover:text-ink wide:mt-auto`}>All trends <Arrow/></Link>
+        </div>
+        <div className={SIDE}>
+        <div className={`${CLIP} mt-3 wide:mt-0 wide:flex wide:items-center`}><div className="w-full wide:mx-auto wide:max-w-[calc((100cqh-3.5rem)*1.867)]"><TrendChartView desktop={trend.desktop} mobile={trend.mobile} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.desktop.summary}`}/></div></div>
+        </div>
       </section>:undefined,
-      release:on("release")?<section aria-labelledby="w-release" className={TILE}>
-        <h2 id="w-release" className={TITLE}>Latest release</h2>
+      release:on("release")?<section aria-labelledby="w-release" className={`${TILE} ${release?WIDE:""}`}>
         {release?<>
-          <p className="number mt-4 shrink-0 text-[clamp(1.8rem,10cqi,2.6rem)] leading-none">{release.quarter}</p>
-          <dl className={`${CLIP} mt-4 text-[13px]`}>{([
+          <div className={SIDE}>
+          <h2 id="w-release" className={TITLE}>Latest release</h2>
+          <p className="number mt-4 shrink-0 text-[clamp(1.8rem,10cqi,2.6rem)] leading-none wide:text-[clamp(1.8rem,5cqi,3rem)]">{release.quarter}</p>
+          <Link href={`/releases/${release.quarter}`} className={`${FOOT} group hover:text-ink wide:mt-auto`}>Open the release <Arrow/></Link>
+          </div>
+          <div className={SIDE}>
+          <dl className={`${CLIP} mt-4 text-[13px] wide:mt-0`}>{([
             ["Records",`${release.record_count} · ${release.records.filter((entry)=>entry.status==="verified").length} verified`],
             ["Frozen",release.frozen_at.slice(0,10)],
             ["Methodology",release.methodology_release],
             ["Files",`${release.files.length}, SHA-256 manifest`],
           ] as const).map(([label,value])=><div key={label} className="flex justify-between gap-4 border-b border-dashed hairline py-1.5 last:border-0"><dt className="text-muted">{label}</dt><dd className="text-right">{value}</dd></div>)}</dl>
-          <Link href={`/releases/${release.quarter}`} className={`${FOOT} group hover:text-ink`}>Open the release <Arrow/></Link>
-        </>:<p className="mt-4 text-[13px] text-muted">No release has been frozen yet.</p>}
+          </div>
+        </>:<><h2 id="w-release" className={TITLE}>Latest release</h2><p className="mt-4 text-[13px] text-muted">No release has been frozen yet.</p></>}
       </section>:undefined,
       markets:markets?<section aria-labelledby="w-markets" className={TILE}>
         <h2 id="w-markets" className={TITLE}>AI capital</h2>
         <p className={DESC}>AI-heavy stocks against the broad market. Daily closes from FRED.</p>
         {markets.error&&markets.view.indexes.every((item)=>!item.latest)?<p className="mt-4 text-[13px] text-rust">Market data is unavailable right now.</p>:
           <div className={`${CLIP} mt-4`}>
-            <ul className="grid gap-1.5">{markets.view.indexes.filter((item)=>item.symbol!=="NASDAQCOM").map((item)=>{const month=item.changes.find((change)=>change.window==="1M");return <li key={item.symbol} className="subcard px-3.5 py-2.5">
+            <ul className="grid gap-1.5 wide:grid-cols-2">{markets.view.indexes.filter((item)=>item.symbol!=="NASDAQCOM").map((item)=>{const month=item.changes.find((change)=>change.window==="1M");return <li key={item.symbol} className="subcard px-3.5 py-2.5">
               <div className="flex items-baseline justify-between gap-3"><span className="text-[13px]">{item.label}</span><span className={`mono text-[12px] ${month?.percent==null?"text-muted":month.percent>=0?"text-sea":"text-rust"}`}>{pct(month?.percent??null)} <span className="text-muted">1M</span></span></div>
               <div className="mt-0.5 flex items-baseline justify-between gap-3">
                 <span className="number text-[1.25rem]">{item.latest?item.latest.value.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</span>
