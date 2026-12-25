@@ -1,12 +1,18 @@
 import type {Metadata} from "next";
 import {Geist_Mono,Inter_Tight} from "next/font/google";
 import {cookies} from "next/headers";
+import Script from "next/script";
 import {SITE_DESCRIPTION,SITE_NAME,SITE_URL} from "@/lib/frontier/site";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: visitors' browsers never contact Google.
 const display=Inter_Tight({subsets:["latin"],weight:["300","400","500","600"],variable:"--font-display",display:"swap"});
 const code=Geist_Mono({subsets:["latin"],weight:["400","500"],variable:"--font-code",display:"swap"});
+
+// Google Tag Manager, loaded on production builds only so local development never sends analytics.
+// The security policy in next.config.ts allows exactly these Google hosts.
+const GTM_ID="GTM-53LTV5R7";
+const ANALYTICS=process.env.NODE_ENV==="production";
 
 export const metadata:Metadata={
   metadataBase:new URL(SITE_URL),
@@ -23,7 +29,13 @@ export default async function RootLayout({children}:Readonly<{children:React.Rea
   const theme=savedTheme==="light"||savedTheme==="dark"?savedTheme:undefined;
   return (
     <html lang="en" data-theme={theme} className={`${display.variable} ${code.variable}`} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        {children}
+        {ANALYTICS&&<>
+          <Script id="gtm-init" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`}</Script>
+          <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}/>
+        </>}
+      </body>
     </html>
   );
 }

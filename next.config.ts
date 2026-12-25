@@ -2,14 +2,15 @@ import type {NextConfig} from "next";
 
 const isDev=process.env.NODE_ENV==="development";
 
-// Every asset is first-party: fonts are self-hosted by next/font, and client code only calls this site's API.
+// Assets are first-party: fonts are self-hosted by next/font, and client code only calls this site's API.
+// Exception: Google Tag Manager and Google Analytics, for visitor analytics (see app/layout.tsx).
 const csp=[
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev?" 'unsafe-eval'":""}`,
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev?" 'unsafe-eval'":""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
