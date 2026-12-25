@@ -1,4 +1,5 @@
 import type {NextConfig} from "next";
+import {FEED_IMAGE_HOSTS} from "./src/lib/future-feed/image-hosts";
 import {NEWS_IMAGE_HOSTS} from "./src/lib/news/image-hosts";
 
 const isDev=process.env.NODE_ENV==="development";
@@ -14,6 +15,8 @@ const csp=[
   "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self'",
   "media-src 'self' https://upload.wikimedia.org",
+  // Instagram posts in the 2045 feed are embedded only after a visitor presses "Load the post".
+  "frame-src https://www.instagram.com",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -24,10 +27,10 @@ const csp=[
 
 const nextConfig:NextConfig={
   poweredByHeader:false,
-  // News images: publisher feed images, resized and served first-party by /_next/image. Only listed hosts
+  // News images and 2045 feed images (src/lib/future-feed/image-hosts.ts): publisher and open-source images, resized and served first-party by /_next/image. Only listed hosts
   // and paths are fetched, redirects are not followed, and results are cached for a week.
   images:{
-    remotePatterns:NEWS_IMAGE_HOSTS.map(({hostname,pathname})=>({protocol:"https" as const,hostname,port:"",pathname})),
+    remotePatterns:[...NEWS_IMAGE_HOSTS,...FEED_IMAGE_HOSTS].map(({hostname,pathname})=>({protocol:"https" as const,hostname,port:"",pathname})),
     maximumRedirects:0,
     minimumCacheTTL:604800,
     qualities:[75],

@@ -3,12 +3,13 @@
 
 export type PageSection="Start here"|"Records and forecasts"|"Live signals"|"Reference"|"For agents";
 
-export interface SitePage{path:string;title:string;about:string;section:PageSection;changeFrequency:"daily"|"weekly"|"monthly"}
+export interface SitePage{path:string;title:string;about:string;section:PageSection;changeFrequency:"hourly"|"daily"|"weekly"|"monthly"}
 
 export const SITE_PAGES:readonly SitePage[]=[
   {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your watchlist.",section:"Start here",changeFrequency:"daily"},
   {path:"/records",title:"Records",about:"Verified AI incidents with hashed sources, and clearly labelled 2045 scenarios. Filterable.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045",title:"Forecast to 2045",about:"Forecasts in four chapters, each with its present-day signals and what would prove it wrong.",section:"Records and forecasts",changeFrequency:"weekly"},
+  {path:"/horizon-2045/feed",title:"The 2045 feed",about:"A live feed of concept art and renders of the future from NASA, Wikimedia Commons and Mastodon, each credited and linked.",section:"Records and forecasts",changeFrequency:"hourly"},
   {path:"/horizon-2045/pages",title:"A page in 2045",about:"Fictional concept renders of an ordinary web page if the forecasts hold.",section:"Records and forecasts",changeFrequency:"monthly"},
   {path:"/gallery",title:"Scenes from 2045",about:"AI-generated concept images, each kept with its prompt and model. Illustrations, not evidence.",section:"Records and forecasts",changeFrequency:"monthly"},
   {path:"/threat",title:"AI threat index",about:"Daily index from keyword-tagged news; every category score traces to its stories. Flagged when stale.",section:"Live signals",changeFrequency:"daily"},

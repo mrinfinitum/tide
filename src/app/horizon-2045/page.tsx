@@ -7,6 +7,9 @@ import {TrendSection} from "@/components/frontier/trend-section";
 import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
+import {FeedGrid,FeedStatus} from "@/components/future/feed-grid";
+import {mixSources} from "@/lib/future-feed/format";
+import {loadFutureFeed} from "@/lib/future-feed/live";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
 import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,MATURITY_LABELS,SIGNALS,SIGNAL_MATURITY,TOPIC_LABELS,forecastsFor,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
@@ -26,6 +29,9 @@ const HERO_SCENE=scene("ring-city");
 
 const isTopic=(value:string|undefined):value is ForecastTopic=>FORECAST_TOPICS.includes(value as ForecastTopic);
 
+// Page views may refresh the 2045 feed after the response is sent (see lib/future-feed/live.ts).
+export const maxDuration=60;
+
 export default async function HorizonPage({searchParams}:{searchParams:Promise<{topic?:string|string[]}>}){
   const raw=(await searchParams).topic;
   const topic=isTopic(Array.isArray(raw)?raw[0]:raw)?(Array.isArray(raw)?raw[0]:raw) as ForecastTopic:undefined;
@@ -36,6 +42,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
   const now=decimalYearAt(nowMs);
   const chapterCount=FORECAST_THEMES.filter((theme)=>all.some((forecast)=>forecast.theme===theme.key)).length;
   const themeTitle=(key:string)=>FORECAST_THEMES.find((theme)=>theme.key===key)?.title??key;
+  const feed=topic?null:await loadFutureFeed({limit:90,now:new Date(nowMs)});
+  const feedAsOf=feed?Date.parse(feed.asOf):nowMs;
 
   return <AppShell active="horizon">
     <PageHero tone="amber" eyebrow="Forecast · 2026 → 2045" title="Forecast to 2045"
@@ -83,6 +91,14 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
         </div>
       </details>
     </section>
+
+    {feed&&<section className="pt-16" aria-labelledby="live-feed">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t hairline pt-8">
+        <div><h2 id="live-feed" className="display text-[clamp(1.7rem,3vw,2.6rem)]">The future, as people picture it now</h2><p className="mt-3 max-w-2xl leading-7 text-muted">A live feed of concept art, renders and photos of tomorrow&apos;s machines, from NASA, Wikimedia Commons and Mastodon hashtags like #solarpunk. Each picture belongs to its maker and links to where it was posted.</p><div className="mt-2"><FeedStatus lastRunAt={feed.lastRun?.completedAt??null} stale={feed.stale} asOfMs={feedAsOf}/></div></div>
+        <Link href="/horizon-2045/feed" className="pill">See the whole feed →</Link>
+      </div>
+      {feed.error?<p className="card p-6 text-muted">{feed.error}</p>:feed.items.length===0?<p className="card p-6 text-muted">The first pictures are being gathered. They appear here within a few minutes.</p>:<FeedGrid items={mixSources(feed.items,12)} asOfMs={feedAsOf}/>}
+    </section>}
 
     {!topic&&<section className="pt-16" aria-labelledby="trends">
       <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">

@@ -152,14 +152,21 @@ export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:nu
   }
 }
 
-async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,imageColumn:"n.image_url"|"null::text as image_url"):Promise<NewsDeskRow[]>{
+/** One stored story with its classification, or null when the id is unknown. */
+export async function loadNewsStory(promptVersion:number,id:string):Promise<NewsDeskRow|null>{
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return null;
+  const rows=await deskRows(promptVersion,"1970-01-01T00:00:00Z",1,false,"n.image_url",id);
+  return rows[0]??null;
+}
+
+async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,imageColumn:"n.image_url"|"null::text as image_url",storyId:string|null=null):Promise<NewsDeskRow[]>{
   const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,${imageColumn},
       c.status,c.model,c.classified_at,c.relevant,c.stage,c.domains,c.signals,c.entities,c.neutral_summary,c.economic_relevance
     from public.news_items n
     left join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1
-    where n.published_at >= $2 and ($4::boolean is false or (c.status='classified' and c.relevant))
+    where n.published_at >= $2 and ($4::boolean is false or (c.status='classified' and c.relevant)) and ($5::uuid is null or n.id=$5::uuid)
     order by n.published_at desc
-    limit $3`,[promptVersion,sinceIso,limit,relevantOnly]);
+    limit $3`,[promptVersion,sinceIso,limit,relevantOnly,storyId]);
   const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
   return rows.map((row)=>({
     ...mapItem(row),

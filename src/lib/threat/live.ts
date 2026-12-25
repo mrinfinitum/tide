@@ -1,6 +1,6 @@
 import "server-only";
 import {getFredHistories} from "@/lib/data/repositories/fred-observations";
-import {countUnclassifiedSince,latestIngestionRun,listThreatSnapshots,loadClassifiedStories,loadNewsDesk,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
+import {countUnclassifiedSince,latestIngestionRun,listThreatSnapshots,loadClassifiedStories,loadNewsDesk,loadNewsStory,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
 import {buildExposureMetric,EXPOSURE_METRICS,type ExposureMetric} from "./economic-exposure";
 import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./engine";
 import {activeTagger,type ActiveTagger} from "./tagger-config";
@@ -109,4 +109,11 @@ export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{ return {rows:await loadNewsDesk(activeTagger().version,since,limit,true),error:null}; }
   catch(error){ return {rows:[],error:error instanceof Error?error.message:"News data is unavailable"}; }
+}
+
+/** One story for its own page, with its classification under the active tagger. */
+export async function loadStory(id:string):Promise<{row:NewsDeskRow|null;tagger:ActiveTagger;error:string|null}>{
+  const tagger=activeTagger();
+  try{return {row:await loadNewsStory(tagger.version,id),tagger,error:null};}
+  catch{return {row:null,tagger,error:"This story could not be loaded right now."};}
 }
