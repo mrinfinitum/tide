@@ -93,8 +93,8 @@ function PersonalGuideForm({initialPreferences}:{initialPreferences:PersonalPref
           </label>)}
         </div>
         <div className="mt-9 flex flex-wrap items-center gap-4 border-t hairline pt-6">
-          <button type="submit" disabled={loading} className="bg-inverse px-5 py-3 font-mono text-[11px] font-semibold uppercase tracking-[.1em] text-inverse-text disabled:cursor-wait disabled:opacity-60">{loading?"Calculating…":guide?"Update my guide →":"Build my guide →"}</button>
-          {saved&&<button type="button" onClick={reset} className="px-2 py-3 font-mono text-[11px] font-semibold uppercase tracking-[.1em] text-muted hover:text-ink">Clear saved answers</button>}
+          <button type="submit" disabled={loading} className="bg-inverse px-5 py-3 text-[12px] font-semibold text-inverse-text disabled:cursor-wait disabled:opacity-60">{loading?"Calculating…":guide?"Update my guide →":"Build my guide →"}</button>
+          {saved&&<button type="button" onClick={reset} className="px-2 py-3 text-[12px] font-semibold text-muted hover:text-ink">Clear saved answers</button>}
           <p className="text-xs text-muted" aria-live="polite">{dirty&&saved?"Changes are not applied yet.":saved?"Saved in this browser.":"Nothing is saved until you apply it."}</p>
         </div>
         {error&&<p role="alert" className="mt-5 border-l-2 border-rust pl-4 text-sm text-rust">{error}</p>}
@@ -114,7 +114,7 @@ function PersonalGuideForm({initialPreferences}:{initialPreferences:PersonalPref
           {guide.conclusions.map((item)=><article key={item.label} className={`${toneRow[item.tone]} grid gap-5 border-b hairline px-4 py-6 xl:grid-cols-[.75fr_1.25fr_1fr] xl:px-6`}>
             <div><p className="eyebrow text-ink">{item.label}</p><h4 className={`mt-3 text-lg font-semibold uppercase tracking-[-.02em] ${toneText[item.tone]}`}>{item.state}</h4><p className="mt-3 text-sm leading-6 text-muted">{item.explanation}</p></div>
             <div><p className="eyebrow text-ink">Your answers</p><dl className="mt-3 grid gap-2 sm:grid-cols-2">{item.personalEvidence.map((evidence)=><div key={`${evidence.label}-${evidence.value}`}><dt className="text-xs text-muted">{evidence.label}</dt><dd className="text-sm font-medium">{evidence.value}</dd></div>)}</dl></div>
-            <div><p className="eyebrow text-ink">Market evidence</p>{item.marketEvidence.map((evidence)=><div key={evidence.label} className="mt-3"><p className="text-sm font-medium">{evidence.label}: {evidence.value}</p><p className="mt-1 font-mono text-[10px] uppercase leading-4 tracking-[.06em] text-muted">{evidence.source}<br/>{evidence.observedAt}</p></div>)}</div>
+            <div><p className="eyebrow text-ink">Market evidence</p>{item.marketEvidence.map((evidence)=><div key={evidence.label} className="mt-3"><p className="text-sm font-medium">{evidence.label}: {evidence.value}</p><p className="mt-1 text-[12px] leading-4 text-muted">{evidence.source}<br/>{evidence.observedAt}</p></div>)}</div>
           </article>)}
         </div>
       </div>

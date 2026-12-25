@@ -4,6 +4,31 @@ import type {Dataset,WithContext} from "schema-dts";
 import type {CompiledRecord} from "@/lib/schema";
 import {apa,bibtex,cslJson} from "./citation";
 import {SITE_NAME,absoluteUrl} from "./site";
+import {taxonomyEntry} from "./taxonomy";
+
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+/** "2045" → "2045", "2026-12" → "December 2026", "2026-12-23" → "23 December 2026". Anything else is returned as given. */
+export function readableDate(iso:string):string{
+  const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(iso);
+  if(!m)return iso;
+  const [,year,month,day]=m;
+  if(!month)return year;
+  const name=MONTHS[Number(month)-1];
+  if(!name)return iso;
+  return day?`${Number(day)} ${name} ${year}`:`${name} ${year}`;
+}
+
+/** "2026-12-24T04:40:38Z" → "24 December 2026, 04:40 UTC". */
+export function readableTimestamp(iso:string):string{
+  const m=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(iso);
+  return m?`${readableDate(m[1])}, ${m[2]} UTC`:iso;
+}
+
+/** The human label for a taxonomy code ("T2-cascade" → "T2 · Cascade"), or the code itself if unknown. */
+export function taxonomyLabel(version:string,slug:string):string{
+  return taxonomyEntry(version,slug)?.label??slug;
+}
 
 export function versionPath(id:string,version:number){ return `/records/${id}/v${version}`; }
 

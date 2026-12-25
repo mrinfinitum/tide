@@ -11,7 +11,7 @@ export function CitationPanel({formats}:{formats:readonly CitationFormat[]}){
   if(!current)return null;
   return <div className="card p-5 md:p-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="eyebrow">Cite this version</p>
+      <p className="text-[16px] font-medium">Cite this version</p>
       <div role="tablist" aria-label="Citation format" className="flex gap-1">
         {formats.map((format)=><button key={format.key} type="button" role="tab" id={`cite-tab-${format.key}`} aria-selected={format.key===current.key} aria-controls="cite-panel"
           onClick={()=>setActive(format.key)} className={`cursor-pointer rounded-md px-2.5 py-1 text-[12px] ${format.key===current.key?"bg-ink text-canvas":"text-muted hover:text-ink"}`}>{format.label}</button>)}

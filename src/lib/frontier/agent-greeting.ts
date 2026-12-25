@@ -51,3 +51,12 @@ export function agentGreetingRows(message: string = AGENT_GREETING): GlyphRun[][
     return runs;
   });
 }
+
+/** The same layout as a grid: which cells belong to the mark, and the greeting character at each cell. */
+export function agentGreetingGrid(message: string = AGENT_GREETING): {mask: boolean[][]; text: string[]} {
+  const rows = agentGreetingRows(message);
+  return {
+    mask: rows.map((runs) => runs.flatMap((run) => Array.from(run.text, () => run.on))),
+    text: rows.map((runs) => runs.map((run) => run.text).join("")),
+  };
+}

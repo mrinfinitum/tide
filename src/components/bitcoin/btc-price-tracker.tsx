@@ -39,7 +39,7 @@ export function BtcPriceTracker({initialQuote,initialLive}:{initialQuote:BtcSpot
         <div className="flex flex-wrap items-center gap-3">
           <p className="eyebrow text-ink">BTC / USD spot</p>
           <span className={`h-2.5 w-2.5 rounded-full ${status==="live"?"animate-pulse bg-sea":status==="delayed"?"bg-rust":"bg-muted"}`} aria-hidden="true"/>
-          <p className={`font-mono text-xs font-semibold uppercase tracking-[.12em] ${status==="delayed"?"text-rust":"text-muted"}`}>{statusLabel}</p>
+          <p className={`text-xs font-semibold ${status==="delayed"?"text-rust":"text-muted"}`}>{statusLabel}</p>
         </div>
         <p className="number mt-4 text-[clamp(3rem,7vw,5.5rem)] leading-none">{quote?usd.format(quote.price):"—"}</p>
       </div>
@@ -48,7 +48,7 @@ export function BtcPriceTracker({initialQuote,initialLive}:{initialQuote:BtcSpot
         <div><p className="eyebrow text-ink">Ask</p><p className="mt-2 font-mono text-base font-semibold">{quote?.ask!==null&&quote?.ask!==undefined?usd.format(quote.ask):"—"}</p></div>
         <div><p className="eyebrow text-ink">24H volume</p><p className="mt-2 font-mono text-base font-semibold">{quote?.volume24h!==null&&quote?.volume24h!==undefined?`${btcVolume.format(quote.volume24h)} BTC`:"—"}</p></div>
         <div><p className="eyebrow text-ink">Last trade</p><p className="mt-2 font-mono text-sm font-semibold">{quote?`${new Date(quote.marketTime).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",timeZone:"UTC"})} UTC`:"—"}</p></div>
-        <p className="col-span-2 font-mono text-[11px] uppercase tracking-wider text-muted sm:col-span-4">{quote?`${quote.source} · received ${new Date(quote.fetchedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",timeZone:"UTC"})} UTC`:"Waiting for a verified Coinbase observation"}</p>
+        <p className="col-span-2 text-[12px] text-muted sm:col-span-4">{quote?`${quote.source} · received ${new Date(quote.fetchedAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",second:"2-digit",timeZone:"UTC"})} UTC`:"Waiting for a verified Coinbase observation"}</p>
       </div>
     </div>
   </section>;

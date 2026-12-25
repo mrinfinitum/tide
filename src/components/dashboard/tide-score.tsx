@@ -11,13 +11,13 @@ export function TideScore({ tide, index }: { tide: TideIndicator; index: number 
       </div>
       <div>
         <p className="number text-7xl md:text-6xl xl:text-8xl">{tide.score}</p>
-        <p className={`mt-3 font-mono text-sm font-semibold uppercase tracking-[.14em] ${tide.tone}`}>{tide.state}</p>
+        <p className={`mt-3 text-sm font-semibold ${tide.tone}`}>{tide.state}</p>
       </div>
       <div className="text-sm leading-relaxed text-muted">
         {tide.change7d !== undefined && <p className="mb-2 font-mono text-ink">7D +{tide.change7d} · 30D +{tide.change30d}</p>}
         <p>{tide.detail}</p>
-        {tide.source && <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-sea">{tide.source}</p>}
-        {tide.scoreSource && <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-ink">{tide.scoreSource}{tide.scoreConfidence !== undefined ? ` · ${Math.round(tide.scoreConfidence*100)}% coverage` : ""}</p>}
+        {tide.source && <p className="mt-2 text-[12px] text-sea">{tide.source}</p>}
+        {tide.scoreSource && <p className="mt-2 text-[12px] text-ink">{tide.scoreSource}{tide.scoreConfidence !== undefined ? ` · ${Math.round(tide.scoreConfidence*100)}% coverage` : ""}</p>}
       </div>
     </article>
   );

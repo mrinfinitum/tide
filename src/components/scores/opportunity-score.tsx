@@ -8,9 +8,9 @@ export function OpportunityScore({ score }: { score: CompositeScoreView | null }
         <p className="eyebrow !text-inverse-muted">Bitcoin signal · Analytical classification</p>
         <div className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
           <p className="number text-[clamp(5rem,12vw,10rem)] leading-none">{score.score}</p>
-          <p className="mb-2 font-mono text-sm font-semibold uppercase tracking-[.14em] text-inverse-muted md:mb-4">Out of 100</p>
+          <p className="mb-2 text-sm font-semibold text-inverse-muted md:mb-4">Out of 100</p>
         </div>
-        <p className="mt-4 font-mono text-base font-semibold uppercase tracking-[.16em] text-inverse-positive">{score.state}</p>
+        <p className="mt-4 text-base font-semibold text-inverse-positive">{score.state}</p>
         <div className="mt-8 flex flex-wrap gap-6 font-mono text-sm text-inverse-muted">{score.isLive?<><span>LIVE v{score.version??1}</span><span>{Math.round((score.confidence??0)*100)}% COVERAGE</span>{score.timestamp&&<span>AS OF {score.timestamp.slice(0,10)}</span>}</>:<span>TYPED MOCK</span>}</div>
       </div>
       <div className="flex flex-col justify-between gap-10 md:border-l md:border-inverse-line md:pl-10">

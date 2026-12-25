@@ -43,7 +43,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </header>
 
     <section className="pt-10" aria-labelledby="timeline">
-      <h2 id="timeline" className="eyebrow mb-4">Timeline · 2025 → 2045</h2>
+      <h2 id="timeline" className="section-title mb-4">Timeline · 2025 → 2045</h2>
       <HorizonTimeline forecasts={all} now={now} crossings={topic?[]:timelineCrossings(nowMs)}/>
       <details className="mt-2 card p-5">
         <summary className="cursor-pointer text-sm text-muted">Timeline as a table</summary>

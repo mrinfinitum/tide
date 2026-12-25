@@ -10,7 +10,7 @@ export function EconomicRegime({ regime, asOf, dataStatus }: Pick<TodayDashboard
         {dataStatus && <p className="eyebrow mt-6 text-ink">{dataStatus}</p>}
       </div>
       <div className="flex flex-wrap items-end gap-7 md:pb-1">
-        {regime.score!==undefined&&<div className="min-w-28 border-l hairline pl-5"><p className="eyebrow">Tide score</p><p className="number mt-2 text-5xl leading-none">{regime.score}</p><p className="mt-2 font-mono text-xs font-semibold uppercase tracking-[.14em] text-muted">Out of 100</p>{regime.isLive&&<p className="eyebrow mt-3 text-ink">Live v{regime.version??1}</p>}</div>}
+        {regime.score!==undefined&&<div className="min-w-28 border-l hairline pl-5"><p className="eyebrow">Tide score</p><p className="number mt-2 text-5xl leading-none">{regime.score}</p><p className="mt-2 text-xs font-semibold text-muted">Out of 100</p>{regime.isLive&&<p className="eyebrow mt-3 text-ink">Live v{regime.version??1}</p>}</div>}
         <div className="min-w-32 border-l hairline pl-5">
           <p className="eyebrow">Confidence</p>
           <p className="number mt-2 text-5xl">{regime.confidence}<span className="text-xl text-muted">%</span></p>

@@ -51,7 +51,7 @@ function Plot({chart, active, setActive, className, compact = false}: {chart: Tr
           <path d={`M${x - 5},${plot.top + 7} L${x},${plot.top} L${x + 5},${plot.top + 7}`} fill="none" stroke="var(--chart-projected)" strokeWidth={2} strokeLinecap="round"/>
           <text x={x + 9} y={plot.top + 9} className="fill-[var(--ink)] text-[11px]">off the chart by {Math.floor(chart.exitsAt)}</text>
           {plot.right - x > 200 && <g>
-            <text x={(x + plot.right) / 2 + 20} y={(plot.top + plot.bottom) / 2 - 8} textAnchor="middle" className="mono fill-[var(--muted)] text-[10px] uppercase tracking-[.08em]">if it held to 2045</text>
+            <text x={(x + plot.right) / 2 + 20} y={(plot.top + plot.bottom) / 2 - 8} textAnchor="middle" className="fill-[var(--muted)] text-[12px]">if it held to 2045</text>
             <text x={(x + plot.right) / 2 + 20} y={(plot.top + plot.bottom) / 2 + 14} textAnchor="middle" className="fill-[var(--ink)] text-[17px]">{chart.at2045}</text>
           </g>}
         </g>;

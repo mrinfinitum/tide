@@ -32,12 +32,12 @@ export default async function TaxonomyEntryPage({params}:Params){
       <dl className="mono mt-6 grid max-w-2xl gap-1 text-[12px] text-muted"><div>code <span className="text-ink">{versionId}/{slug}</span></div><div>stable URL /taxonomy/{versionId}/{slug}</div></dl>
     </header>
     {replacements.length>0&&<section className="card mt-6 p-6" aria-labelledby="sup">
-      <h2 id="sup" className="eyebrow !text-scenario">Superseded by</h2>
+      <h2 id="sup" className="section-title !text-scenario">Superseded by</h2>
       <ul className="mt-3 space-y-2">{replacements.map(({version:v,entry:next})=><li key={`${v}/${next.slug}`}><Link href={`/taxonomy/${v}/${next.slug}`} className="text-link">{next.label}</Link> <span className="mono text-[12px] text-muted">{v}/{next.slug}</span></li>)}</ul>
       <p className="mt-4 text-sm text-muted">This code still resolves so older data and links keep working.</p>
     </section>}
     <section className="pt-10" aria-labelledby="used">
-      <h2 id="used" className="eyebrow mb-3">Records coded with {versionId}/{slug} · {using.length}</h2>
+      <h2 id="used" className="section-title mb-3">Records coded with {versionId}/{slug} · {using.length}</h2>
       {using.length?<div className="grid gap-2">{using.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>:<p className="text-sm text-muted">No current records use this code.</p>}
     </section>
   </AppShell>;

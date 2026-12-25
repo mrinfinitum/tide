@@ -24,14 +24,14 @@ export default function ReleasesPage(){
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">Each quarter the index is <span className="text-ink">frozen</span>: a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>
     </header>
     <section className="pt-8" aria-labelledby="list">
-      <h2 id="list" className="eyebrow mb-3">Frozen releases · {list.length}</h2>
+      <h2 id="list" className="section-title mb-3">Frozen releases · {list.length}</h2>
       {list.length?<div className="grid gap-2">{list.map((release,index)=><Link key={release.quarter} href={`/releases/${release.quarter}`} className="card flex flex-wrap items-center gap-x-6 gap-y-2 p-5 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
         <span className="mono text-lg">{release.quarter}</span>{index===0&&<span className="tag">latest</span>}
         <span className="text-sm text-muted">{release.record_count} records · frozen {release.frozen_at.slice(0,10)} · methodology {release.methodology_release}</span>
       </Link>)}</div>:<p className="text-sm text-muted">No release has been frozen yet.</p>}
     </section>
     <section id="machine-readable" className="pt-12" aria-labelledby="mr">
-      <h2 id="mr" className="eyebrow mb-3">Machine-readable endpoints</h2>
+      <h2 id="mr" className="section-title mb-3">Machine-readable endpoints</h2>
       <div className="card divide-y divide-[var(--line)]">{ENDPOINTS.map(([path,about])=><div key={path} className="grid gap-1 p-4 md:grid-cols-[22rem_1fr] md:gap-6">
         <code className="mono break-all text-[12px]">{path.includes("{")?path:<a className="text-link" href={path}>{path}</a>}</code><p className="text-sm text-muted">{about}</p>
       </div>)}</div>

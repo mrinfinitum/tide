@@ -109,11 +109,16 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 ::selection { background: var(--ink); color: var(--canvas); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 
-/* Small uppercase label, set in mono like an instrument readout. */
-.eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 500; line-height: 1.45; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* Type hierarchy, largest to smallest:
+   .display (page titles) > .section-title (a section or card heading) > body text >
+   .eyebrow (a short kicker above a heading) > .meta (source, date and other supporting detail).
+   Mono is for values that are read character by character: IDs, hashes, timestamps, code. */
+.section-title { font-size: 1.2rem; font-weight: 500; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
+.eyebrow { font-size: 11.5px; font-weight: 600; line-height: 1.45; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 /* Section tag: a quiet outlined label. */
-.tag { display: inline-flex; align-items: center; gap: .5em; border-radius: 4px; background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); padding: 3px 7px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; }
+.tag { display: inline-flex; align-items: center; gap: .5em; border-radius: 6px; background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); padding: 3px 8px; font-size: 11.5px; font-weight: 500; line-height: 1.2; }
 .tag-muted { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
 .display { font-weight: 300; letter-spacing: -.04em; line-height: 1.02; }
 /* The faded second line of a large headline. Large text only. */
@@ -178,6 +183,23 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
     linear-gradient(180deg, rgba(6,7,8,.68) 0%, rgba(6,7,8,.4) 30%, rgba(6,7,8,.34) 62%, rgba(6,7,8,.84) 100%);
 }
 
+/* The hero's animated dot terrain fades out toward its horizon so the headline stays clear. */
+.dot-terrain {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 38%, #000 100%);
+}
+
+/* Home board tiles: equal rounded squares that can be dragged. The lifted tile rises while it moves. */
+.tile { -webkit-touch-callout: none; transition: transform .16s ease, box-shadow .16s ease; }
+.tile-lifted { transform: scale(1.025); box-shadow: 0 18px 40px rgba(0,0,0,.28), 0 0 0 1px var(--line); user-select: none; }
+.tile-lifted > div:first-child { opacity: .94; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile-lifted { transform: none; } }
+/* The flexible middle of a tile clips what does not fit and fades it out rather than cutting a line. */
+.tile-clip {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+}
+
 /* The agent greeting: monospace text drawn as the dot-matrix FD. Dim characters are texture; the cells of
    the mark render as dots and pulse in a slow wave, row by row. */
 .agent-greeting { font-family: var(--font-mono); font-size: clamp(4.6px, 1.02vw, 12.5px); line-height: 1.18; letter-spacing: .02em; color: transparent; white-space: pre; overflow: hidden; }
@@ -193,6 +215,9 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
 .agent-greeting .glyph-dim::before { content: attr(data-glyphs); position: absolute; inset: 0; color: rgba(255,255,255,.15); pointer-events: none; }
 @keyframes glyph-wave { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .agent-greeting .glyph-on { animation: none; } }
+/* While the ASCII canvas runs, it replaces the dot rendering; the text stays underneath for machines. */
+.ascii-mark[data-ascii-live] .agent-greeting .glyph-on { background: none; filter: none; animation: none; }
+.ascii-mark[data-ascii-live] .agent-greeting .glyph-dim::before { display: none; }
 /* Thin guide lines that split a panel into a layout grid, as on a drafting sheet. */
 .guide-v { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.08); pointer-events: none; }
 .guide-h { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.08); pointer-events: none; }

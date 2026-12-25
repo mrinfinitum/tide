@@ -23,9 +23,9 @@ export default async function ReleasePage({params}:Params){
       <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">{release.notes}</p>
       <p className="mono mt-4 text-[12px] text-muted">{release.record_count} records · schema {release.schema_version} · methodology {release.methodology_release}</p>
     </header>
-    <section className="pt-8" aria-labelledby="files"><h2 id="files" className="eyebrow mb-3">Files</h2><ReleaseFiles release={release}/></section>
+    <section className="pt-8" aria-labelledby="files"><h2 id="files" className="section-title mb-3">Files</h2><ReleaseFiles release={release}/></section>
     <section className="pt-10" aria-labelledby="verify">
-      <h2 id="verify" className="eyebrow mb-3">Verify a download</h2>
+      <h2 id="verify" className="section-title mb-3">Verify a download</h2>
       <div className="card p-5 text-sm leading-6 text-muted">
         <p>Download the files keeping their <code className="mono text-ink">data/…</code> paths, then from the folder that contains <code className="mono text-ink">data/</code> run:</p>
         <pre className="mono mt-3 overflow-x-auto rounded-lg bg-canvas p-4 text-[12px] text-ink shadow-[inset_0_0_0_1px_var(--line)]">shasum -a 256 -c data/releases/{release.quarter}/manifest.sha256</pre>
@@ -33,7 +33,7 @@ export default async function ReleasePage({params}:Params){
       </div>
     </section>
     <section className="pt-10" aria-labelledby="recs">
-      <h2 id="recs" className="eyebrow mb-3">Records in this release</h2>
+      <h2 id="recs" className="section-title mb-3">Records in this release</h2>
       <div className="card divide-y divide-[var(--line)]">{release.records.map((entry)=>{
         const title=getRecord(entry.id,entry.version)?.record.title;
         return <div key={entry.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 p-4">

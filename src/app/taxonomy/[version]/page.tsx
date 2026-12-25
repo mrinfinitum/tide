@@ -24,7 +24,7 @@ export default async function TaxonomyVersionPage({params}:Params){
       <p className="mono mt-4 text-[12px] text-muted">{version.status} · published {version.published}</p>
     </header>
     {kinds.map((kind)=><section key={kind} className="pt-10" aria-labelledby={`k-${kind}`}>
-      <h2 id={`k-${kind}`} className="eyebrow mb-3">{KIND_TITLES[kind]}</h2>
+      <h2 id={`k-${kind}`} className="section-title mb-3">{KIND_TITLES[kind]}</h2>
       <div className="grid gap-2 md:grid-cols-2">{version.entries.filter((entry)=>entry.kind===kind).map((entry)=>
         <Link key={entry.slug} href={`/taxonomy/${version.version}/${entry.slug}`} className="card p-5 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
           <span className="mono text-[12px] text-muted">{entry.slug}</span>
