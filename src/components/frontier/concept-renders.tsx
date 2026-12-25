@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type {ReactNode} from "react";
 
 // Concept renders: what an ordinary web page might look like in 2045 if the forecasts hold.
@@ -11,7 +12,7 @@ function Render({title, forecast, caption, glow, label, children}: {title: strin
     <figcaption className="border-t hairline p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="tag !text-scenario"><span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-scenario"/>Concept render · fictional</span>
-        <a href={`#${forecast}`} className="mono text-[11px] text-link">{forecast}</a>
+        <Link href={`/horizon-2045#${forecast}`} className="mono text-[11px] text-link">{forecast} · read the forecast</Link>
       </div>
       <p className="mt-3 text-lg leading-snug tracking-[-.01em]">{title}</p>
       <p className="mt-1.5 text-sm leading-6 text-muted">{caption}</p>

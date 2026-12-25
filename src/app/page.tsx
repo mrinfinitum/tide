@@ -22,7 +22,7 @@ import {timelineCrossings} from "@/lib/frontier/trend-data";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
 import {loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
 import {loadTracker} from "@/lib/frontier/tracker-live";
-import {buildTrendChart} from "@/lib/frontier/trend-chart";
+import {buildTrendCharts} from "@/lib/frontier/trend-chart";
 import {trendSeries} from "@/lib/frontier/trend-data";
 import {trendFreshness} from "@/lib/frontier/trend-freshness";
 import {loadAiIndexView} from "@/lib/markets/ai-index-data";
@@ -71,7 +71,8 @@ export default async function Observatory(){
   const latest=verified[0];
   const horizonSeries=on("trend")?trendSeries("agent-horizon"):undefined;
   const trend=horizonSeries?{series:horizonSeries,freshness:trendFreshness(horizonSeries,nowMs),
-    desktop:buildTrendChart(horizonSeries,{now,width:560,height:300}),mobile:buildTrendChart(horizonSeries,{now,width:360,height:280})}:null;
+    // One aspect ratio at every width, so the wide-tile height cap below (×1.867) holds whichever width is shown.
+    charts:buildTrendCharts(horizonSeries,{now,height:(width)=>width/1.867})}:null;
   const busiest=tracker?topEntities(tracker.activity,5):[];
   const groupTitle=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key)?.title??key;
   const pct=(value:number|null)=>value===null?"—":`${value>0?"+":value<0?"−":""}${Math.abs(value).toFixed(1)}%`;
@@ -322,14 +323,14 @@ export default async function Observatory(){
         <div className={SIDE}>
         <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="w-trend" className={TITLE}>{trend.series.title}</h2>
-          <span className="mono text-[11px] text-scenario">{trend.desktop.rate}</span>
+          <span className="mono text-[11px] text-scenario">{trend.charts[1].rate}</span>
         </div>
         <p className={`mono mt-1 shrink-0 text-[11px] ${trend.freshness.status==="stale"?"text-rust":"text-muted"}`}>{trend.freshness.status==="stale"?`Stale data · ${trend.freshness.label}`:trend.freshness.label} · sourced from {trend.series.sources[0]?.publisher}</p>
         <p className="mt-1 shrink-0 text-[11px] leading-4 text-muted">Amber is the fitted trend, a projection, not a forecast of record.</p>
         <Link href="/horizon-2045#trends" className={`${FOOT} group hover:text-ink wide:mt-auto`}>All trends <Arrow/></Link>
         </div>
         <div className={SIDE}>
-        <div className={`${CLIP} mt-3 wide:mt-0 wide:flex wide:items-center`}><div className="w-full wide:mx-auto wide:max-w-[calc((100cqh-3.5rem)*1.867)]"><TrendChartView desktop={trend.desktop} mobile={trend.mobile} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.desktop.summary}`}/></div></div>
+        <div className={`${CLIP} mt-3 wide:mt-0 wide:flex wide:items-center`}><div className="w-full wide:mx-auto wide:max-w-[calc((100cqh-3.5rem)*1.867)]"><TrendChartView charts={trend.charts} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.charts[1].summary}`}/></div></div>
         </div>
       </section>:undefined,
       release:on("release")?<section aria-labelledby="w-release" className={`${TILE} ${release?WIDE:""}`}>

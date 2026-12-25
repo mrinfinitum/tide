@@ -1,3 +1,4 @@
+import {hueClass} from "./palette";
 // The Frontier Drift forecast: how the web changes from the 2026 baseline to 2045.
 // Every forecast is a prediction, labelled as one, and kept apart from verified records.
 // Each names the present-day signals it extrapolates from, what to watch, and what would prove it wrong.
@@ -71,6 +72,8 @@ export const FORECAST_THEMES = [
   {key: "breakage", number: "04", title: "What breaks first", summary: "The failures that arrive before the benefits: proof rot, permission laundering between agents, and models learning from their own unanchored output."},
 ] as const;
 export type ForecastTheme = (typeof FORECAST_THEMES)[number]["key"];
+/** Each chapter's identity hue (hue-1 … hue-4), in chapter order. */
+export const chapterHue = (theme: ForecastTheme) => hueClass(FORECAST_THEMES.findIndex((t) => t.key === theme));
 
 export interface Forecast {
   id: string;

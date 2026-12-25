@@ -112,6 +112,14 @@ export interface TrendChart {
   rate: string;
 }
 
+/** Widths each trend chart is drawn at. The view shows the one closest to its container, so text and lines stay near their designed size instead of being stretched. */
+export const TREND_CHART_WIDTHS = [360, 560, 760, 1000, 1280, 1640] as const;
+
+/** One chart per width in TREND_CHART_WIDTHS; height is chosen per width. */
+export function buildTrendCharts(series: TrendSeries, opts: {now: number; height: (width: number) => number}): TrendChart[] {
+  return TREND_CHART_WIDTHS.map((width) => buildTrendChart(series, {now: opts.now, width, height: Math.round(opts.height(width))}));
+}
+
 export function buildTrendChart(series: TrendSeries, opts: {width?: number; height?: number; now: number}): TrendChart {
   const width = opts.width ?? 640, height = opts.height ?? 340;
   const plot = {left: 52, right: width - 16, top: 16, bottom: height - 30};

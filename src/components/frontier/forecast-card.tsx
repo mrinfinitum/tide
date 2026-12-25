@@ -1,16 +1,16 @@
 import Link from "next/link";
-import {signalFor,type Forecast} from "@/lib/frontier/forecasts";
+import {FORECAST_THEMES,chapterHue,signalFor,type Forecast} from "@/lib/frontier/forecasts";
 import {getRecord} from "@/lib/frontier/records";
 import {StatusBadge} from "./status-badge";
 
 const CONFIDENCE:Record<Forecast["confidence"],string>={high:"Strong present-day signals",medium:"Some present-day signals",low:"Weak present-day signals"};
 
 export function ForecastCard({forecast}:{forecast:Forecast}){
-  return <article id={forecast.id} className="card flex scroll-mt-24 gap-4 p-5 md:p-7">
-    <span aria-hidden className="marker marker-scenario"/>
+  const chapter=FORECAST_THEMES.find((theme)=>theme.key===forecast.theme);
+  return <article id={forecast.id} className={`card hue-edge ${chapterHue(forecast.theme)} flex scroll-mt-24 gap-4 p-5 pl-6 md:p-7 md:pl-8`}>
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="mono text-[12px] text-muted">{forecast.id}</span>
+        <span className="mono text-[12px] hue-text">{chapter?.number} · {forecast.id}</span>
         <StatusBadge status="forecast"/>
         <span className="mono text-[11px] text-muted">by {forecast.horizon} · {CONFIDENCE[forecast.confidence]}</span>
       </div>

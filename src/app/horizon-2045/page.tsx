@@ -1,12 +1,11 @@
 import type {Metadata} from "next";
 import Link from "next/link";
-import {ConceptRenders} from "@/components/frontier/concept-renders";
 import {ForecastCard} from "@/components/frontier/forecast-card";
 import {HorizonTimeline} from "@/components/frontier/horizon-timeline";
 import {TrendSection} from "@/components/frontier/trend-section";
 import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
-import {FORECAST_HORIZONS,FORECAST_THEMES,FORECAST_TOPICS,MATURITY_LABELS,SIGNALS,SIGNAL_MATURITY,TOPIC_LABELS,forecastsFor,type ForecastTopic} from "@/lib/frontier/forecasts";
+import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,MATURITY_LABELS,SIGNALS,SIGNAL_MATURITY,TOPIC_LABELS,forecastsFor,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
 import {currentTimeMs,decimalYearAt} from "@/lib/frontier/timeline";
 import {TREND_SERIES,timelineCrossings} from "@/lib/frontier/trend-data";
@@ -30,7 +29,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
   const themeTitle=(key:string)=>FORECAST_THEMES.find((theme)=>theme.key===key)?.title??key;
 
   return <AppShell active="horizon">
-    <header className="card px-6 md:px-12 pt-10 pb-12 md:pt-20 md:pb-16">
+    <header className="card brand-glow px-6 md:px-12 pt-10 pb-12 md:pt-20 md:pb-16">
       <p className="eyebrow">Forecast · 2026 → 2045</p>
       <h1 className="display mt-5 max-w-5xl text-[clamp(2.3rem,5.4vw,4.8rem)]">
         <span className="dim">The web stops being a place people visit</span> and becomes a place agents negotiate<span className="dim">, with proof that outlives the servers it came from.</span>
@@ -71,21 +70,20 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       <TrendSection series={TREND_SERIES} now={now} nowMs={nowMs}/>
     </section>}
 
-    {!topic&&<section className="pt-16" aria-labelledby="renders">
-      <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
-        <p className="mono text-[13px] text-muted">2045</p>
-        <div><h2 id="renders" className="display text-[clamp(1.7rem,3vw,2.6rem)]">A page in 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Concept renders of ordinary pages if the forecasts hold. Everything in them is invented to illustrate a forecast; none of it is a real product. For the wider world, see the <Link href="/gallery" className="text-link text-ink">scenes from 2045</Link>.</p></div>
-      </div>
-      <ConceptRenders/>
+    {!topic&&<section className="pt-10" aria-label="A page in 2045">
+      <Link href="/horizon-2045/pages" className="card group flex flex-wrap items-center justify-between gap-4 px-6 py-6 transition-colors hover:bg-raised md:px-12">
+        <span><span className="eyebrow block">Concept renders · fictional</span><span className="mt-1 block text-xl tracking-[-.02em] md:text-2xl">A page in 2045</span><span className="mt-1 block text-sm text-muted">What an ordinary web page might look like if the forecasts hold.</span></span>
+        <span aria-hidden className="text-2xl text-muted transition-transform group-hover:translate-x-1">→</span>
+      </Link>
     </section>}
 
     {FORECAST_THEMES.map((theme)=>{
       const items=all.filter((forecast)=>forecast.theme===theme.key);
       if(!items.length)return null;
       return <section key={theme.key} className="pt-16" aria-labelledby={`theme-${theme.key}`}>
-        <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
-          <p className="mono text-[13px] text-muted">{theme.number}</p>
-          <div><h2 id={`theme-${theme.key}`} className="display text-[clamp(1.7rem,3vw,2.6rem)]">{theme.title}</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{theme.summary}</p></div>
+        <div className={`mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[9rem_1fr] ${chapterHue(theme.key)}`}>
+          <p aria-hidden className="number hue-text text-[clamp(3.2rem,6vw,5.5rem)] leading-[.85] tracking-[-.05em]">{theme.number}</p>
+          <div><p className="eyebrow inline-flex items-center gap-2"><span className="hue-dot h-2 w-2 rounded-full"/>Chapter {theme.number}</p><h2 id={`theme-${theme.key}`} className="display mt-2 text-[clamp(1.7rem,3vw,2.6rem)]">{theme.title}</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{theme.summary}</p></div>
         </div>
         <div className="grid gap-2">{items.map((forecast)=><ForecastCard key={forecast.id} forecast={forecast}/>)}</div>
       </section>;

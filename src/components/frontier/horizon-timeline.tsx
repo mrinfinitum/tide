@@ -1,6 +1,6 @@
 import type {CSSProperties} from "react";
 import {TIMELINE_END,TIMELINE_ERAS,TIMELINE_START,timelineLanes,trackPercent} from "@/lib/frontier/timeline";
-import type {Forecast} from "@/lib/frontier/forecasts";
+import {chapterHue,type Forecast} from "@/lib/frontier/forecasts";
 
 export interface TimelineCrossing {
   year: number;
@@ -64,7 +64,7 @@ export function HorizonTimeline({forecasts, now, crossings = []}: {forecasts: re
 
           {/* One lane per chapter */}
           {lanes.map((lane) => <section key={lane.key} aria-label={lane.title} className="relative mt-7 border-t hairline pt-4">
-            <p className="eyebrow mb-3"><span className="text-dim">{lane.number}</span> {lane.title}</p>
+            <p className={`eyebrow mb-3 inline-flex items-center gap-2 ${chapterHue(lane.key as Forecast["theme"])}`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/><span className="hue-text">{lane.number}</span> {lane.title}</p>
             <div className="grid grid-flow-row-dense grid-cols-[repeat(20,minmax(0,1fr))] gap-y-3">
               <ul className="flex flex-wrap content-start gap-x-3 gap-y-1.5 pr-4" style={{gridColumn: "1 / 6"}}>
                 {lane.signals.map(({signal, short, year, beforeTrack}) => <li key={signal.key}>

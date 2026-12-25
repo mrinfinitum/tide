@@ -1,3 +1,4 @@
+import {hueClass} from "./palette";
 // Free, deterministic entity tagging for the tracker: which companies, people, models, crypto assets
 // and physical-AI programmes a story names. Pure functions over title and summary text; no model calls.
 
@@ -9,6 +10,8 @@ export const ENTITY_GROUPS=[
   {key:"physical",title:"Physical AI",summary:"Robots, robotaxis and space: AI leaving the screen."},
 ] as const;
 export type EntityGroup=(typeof ENTITY_GROUPS)[number]["key"];
+/** Each group's identity hue (hue-1 … hue-5), in group order. */
+export const groupHue=(group:EntityGroup)=>hueClass(ENTITY_GROUPS.findIndex((g)=>g.key===group));
 
 export interface EntityDefinition{
   slug:string;

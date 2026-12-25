@@ -1,4 +1,4 @@
-import {buildTrendChart,type TrendSeries} from "@/lib/frontier/trend-chart";
+import {buildTrendCharts,type TrendSeries} from "@/lib/frontier/trend-chart";
 import {trendFreshness,type TrendFreshness} from "@/lib/frontier/trend-freshness";
 import {TrendChartView} from "./trend-chart-view";
 
@@ -15,8 +15,9 @@ function FreshnessLine({freshness}: {freshness: TrendFreshness}) {
 
 function TrendCard({series, now, nowMs}: {series: TrendSeries; now: number; nowMs: number}) {
   const freshness = trendFreshness(series, nowMs);
-  const desktop = buildTrendChart(series, {now, width: 760, height: 360});
-  const mobile = buildTrendChart(series, {now, width: 360, height: 300});
+  // Height grows gently with width (300px on a phone, 420px on a very wide screen) so wide charts don't turn into thin strips.
+  const charts = buildTrendCharts(series, {now, height: (width) => Math.min(420, Math.max(300, 240 + width * 0.13))});
+  const desktop = charts[2];
   const crossings = desktop.thresholds.filter((t) => t.crossing !== null);
   return <article id={`trend-${series.key}`} className="card flex scroll-mt-24 flex-col p-5 md:p-7">
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10">
@@ -28,7 +29,7 @@ function TrendCard({series, now, nowMs}: {series: TrendSeries; now: number; nowM
         <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted">{series.question}</p>
         <FreshnessLine freshness={freshness}/>
         <div className="mt-5">
-          <TrendChartView desktop={desktop} mobile={mobile} label={`${series.title}: ${freshness.status === "stale" ? `Stale data, ${freshness.label.toLowerCase()}. ` : ""}${desktop.summary} Sourced observations in teal, projection in amber with a 95% band for the fitted trend.`}/>
+          <TrendChartView charts={charts} label={`${series.title}: ${freshness.status === "stale" ? `Stale data, ${freshness.label.toLowerCase()}. ` : ""}${desktop.summary} Sourced observations in teal, projection in amber with a 95% band for the fitted trend.`}/>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-muted">
           <span className="inline-flex items-center gap-2"><span aria-hidden className="h-2 w-2 rounded-full bg-[var(--chart-measured)]"/>Sourced observation</span>

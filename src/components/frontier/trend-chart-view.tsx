@@ -71,17 +71,28 @@ function Plot({chart, active, setActive, className, compact = false}: {chart: Tr
   </div>;
 }
 
-/** Trend chart with a crosshair readout. The data is also in a table beside it, so the tooltip never gates a value. */
-export function TrendChartView({desktop, mobile, label}: {desktop: TrendChart; mobile: TrendChart; label: string}) {
+/** Which drawn width shows at which container width (one entry per TREND_CHART_WIDTHS: 360, 560, 760, 1000, 1280, 1640).
+ * Each switch sits halfway between two drawn widths, so a chart is never scaled more than about 15% up or down. */
+const VARIANTS = [
+  "block @min-[460px]:hidden",
+  "hidden @min-[460px]:block @min-[660px]:hidden",
+  "hidden @min-[660px]:block @min-[880px]:hidden",
+  "hidden @min-[880px]:block @min-[1140px]:hidden",
+  "hidden @min-[1140px]:block @min-[1460px]:hidden",
+  "hidden @min-[1460px]:block",
+] as const;
+
+/** Trend chart with a crosshair readout. The data is also in a table beside it, so the tooltip never gates a value.
+ * `charts` comes from buildTrendCharts: the same chart drawn at each width, so labels keep their size on any screen. */
+export function TrendChartView({charts, label}: {charts: TrendChart[]; label: string}) {
   const [active, setActive] = useState<number | null>(null);
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
-    const last = desktop.samples.length - 1;
+    const last = charts[0].samples.length - 1;
     setActive((current) => current === null ? (event.key === "ArrowRight" ? 0 : last) : Math.min(last, Math.max(0, current + (event.key === "ArrowRight" ? 1 : -1))));
   };
-  return <div role="img" aria-label={`${label} Use the left and right arrow keys to read values by year.`} tabIndex={0} onKeyDown={onKey} onBlur={() => setActive(null)} className="rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--ink)]">
-    <Plot chart={desktop} active={active} setActive={setActive} className="hidden md:block"/>
-    <Plot chart={mobile} active={active} setActive={setActive} className="md:hidden" compact/>
+  return <div role="img" aria-label={`${label} Use the left and right arrow keys to read values by year.`} tabIndex={0} onKeyDown={onKey} onBlur={() => setActive(null)} className="@container rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--ink)]">
+    {charts.map((chart, i) => <Plot key={chart.width} chart={chart} active={active} setActive={setActive} className={VARIANTS[i] ?? "hidden"} compact={chart.width < 500}/>)}
   </div>;
 }
