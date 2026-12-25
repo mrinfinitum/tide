@@ -8,7 +8,13 @@ import {TrendChartView} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
-import {ENTITY_GROUPS,groupHue,topEntities} from "@/lib/frontier/entities";
+import {ENTITIES,ENTITY_GROUPS,groupHue,topEntities} from "@/lib/frontier/entities";
+import {EntityAvatar} from "@/components/frontier/entity-avatar";
+import {WatchlistEditor} from "@/components/home/watchlist-editor";
+import {WATCH_COOKIE,parseWatchlist} from "@/lib/frontier/watchlist";
+import {arrangeStories} from "@/lib/news/arrange";
+import {displayableNewsImage} from "@/lib/news/image-hosts";
+import {splitHeadline} from "@/lib/headline";
 import {CURVE_VIEW,forecastCurve} from "@/lib/frontier/forecast-curve";
 import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts";
 import {LOUNGE_NOTICE,formatLoungeTime} from "@/lib/frontier/lounge";
@@ -20,7 +26,7 @@ import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
 import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} from "@/lib/frontier/timeline";
 import {timelineCrossings} from "@/lib/frontier/trend-data";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
-import {loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
+import {loadLatestNews,loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
 import {loadTracker} from "@/lib/frontier/tracker-live";
 import {buildTrendCharts} from "@/lib/frontier/trend-chart";
 import {trendSeries} from "@/lib/frontier/trend-data";
@@ -32,7 +38,19 @@ export const metadata:Metadata={alternates:{canonical:"/"}};
 export const dynamic="force-dynamic";
 
 const AXIS_YEARS=[2025,2030,2035,2040,2045];
-const HOME_SCENES=["orbit","valley-dome","maglev-hall","robot-caretaker"].map((slug)=>GALLERY_SCENES.find((scene)=>scene.slug===slug)).filter((scene)=>scene!==undefined);
+// Ordered for the scenes card's mosaic: a landscape lead, two portraits, then squares. A one-square card shows
+// the first four as a 2×2; a two-square card the lead plus four; three or four squares the lead, both portraits
+// at full height and four squares. Each slot gets an image of roughly its own shape, so little is cropped.
+const HOME_SCENES=["orbit","maglev-hall","robot-caretaker","valley-dome","microgrid","field-robots","headland-turbine"].map((slug)=>GALLERY_SCENES.find((scene)=>scene.slug===slug)).filter((scene)=>scene!==undefined);
+const SCENE_SLOT=[
+  {li:"wide:col-span-2 wide:row-span-2",sizes:"(min-width: 1024px) 30vw, 45vw",lead:true},
+  {li:"wider:row-span-2",sizes:"(min-width: 1024px) 14vw, 45vw",lead:false},
+  {li:"wider:row-span-2",sizes:"(min-width: 1024px) 14vw, 45vw",lead:false},
+  {li:"",sizes:"(min-width: 1024px) 14vw, 45vw",lead:false},
+  {li:"hidden wide:block",sizes:"(min-width: 1024px) 14vw, 45vw",lead:false},
+  {li:"hidden wider:block",sizes:"(min-width: 1024px) 14vw, 45vw",lead:false},
+  {li:"hidden wider:block",sizes:"(min-width: 1024px) 14vw, 45vw",lead:false},
+];
 const ago=(iso:string,nowMs:number)=>{const minutes=Math.max(0,Math.round((nowMs-Date.parse(iso))/60000));return minutes<60?`${minutes} min ago`:minutes<48*60?`${Math.round(minutes/60)} h ago`:`${Math.round(minutes/1440)} d ago`;};
 // Every board widget is the same rounded square: a header, a middle that clips what does not fit, a footer.
 const TILE="card flex h-full flex-col overflow-hidden p-6";
@@ -51,15 +69,18 @@ export default async function Observatory(){
   const verified=filterRecords(records,{status:"verified"});
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
-  const board=parseBoard((await cookies()).get(BOARD_COOKIE)?.value);
+  const jar=await cookies();
+  const board=parseBoard(jar.get(BOARD_COOKIE)?.value);
+  const watchlist=parseWatchlist(jar.get(WATCH_COOKIE)?.value,new Set(ENTITIES.map((entity)=>entity.slug)));
   const on=(id:WidgetId)=>board.some((item)=>item.id===id);
   const nowMs=currentTimeMs();
-  const [{index,feeds,error},headlines,lounge,tracker,markets]=await Promise.all([
+  const [{index,feeds,error},headlines,lounge,tracker,markets,news]=await Promise.all([
     loadThreatPosture(),
     on("headlines")?loadThreatHeadlines(5,new Date(nowMs)):null,
     on("lounge")?listLoungeCheckIns(2).catch(()=>null):null,
-    on("tracker")?loadTracker(new Date(nowMs)):null,
+    on("tracker")||on("watch")?loadTracker(new Date(nowMs)):null,
     on("markets")?loadAiIndexView(new Date(nowMs)):null,
+    on("news")?loadLatestNews(40,new Date(nowMs)):null,
   ]);
   const live=index?.status==="live"&&index.score!==null?index:null;
   const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
@@ -74,6 +95,11 @@ export default async function Observatory(){
     // One aspect ratio at every width, so the wide-tile height cap below (×1.867) holds whichever width is shown.
     charts:buildTrendCharts(horizonSeries,{now,height:(width)=>width/1.867})}:null;
   const busiest=tracker?topEntities(tracker.activity,5):[];
+  const hasImage=(row:{imageUrl:string|null})=>displayableNewsImage(row.imageUrl)!==null;
+  const newsLayout=news?arrangeStories(news.rows,hasImage,{featuredCount:2}):null;
+  const newsPictures=(newsLayout?.featured.length??0)>=2;
+  const watched=tracker?watchlist.slugs.map((slug)=>tracker.activity.find((item)=>item.entity.slug===slug)).filter((item)=>item!==undefined):[];
+  const watchOptions=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:entity.group,groupTitle:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group,hue:groupHue(entity.group)}));
   const groupTitle=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key)?.title??key;
   const pct=(value:number|null)=>value===null?"—":`${value>0?"+":value<0?"−":""}${Math.abs(value).toFixed(1)}%`;
   // Only the widgets on this visitor's board are sent to the browser.
@@ -218,14 +244,68 @@ export default async function Observatory(){
         <Link href="/horizon-2045#timeline" className={`${FOOT} group hover:text-ink`}>Full timeline <Arrow/></Link>
       </section>,
 
+      news:news?<section aria-labelledby="w-news" className={TILE}>
+        <div className="flex shrink-0 items-baseline justify-between gap-3"><h2 id="w-news" className={TITLE}>Latest news</h2>{news.feeds.stale&&<span className="mono text-[11px] text-rust">Stale</span>}</div>
+        {news.error?<p className="mt-4 text-[13px] text-rust">News is unavailable right now.</p>
+          :!newsLayout?.lead?<p className="mt-4 text-[13px] text-muted">No stories in the last three days.</p>
+          :<div className={`mt-3 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden gap-3 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-5 ${newsPictures?"wider:grid-cols-[minmax(0,6fr)_minmax(0,4fr)_minmax(0,5fr)]":""}`}>
+            {(()=>{const row=newsLayout.lead,image=displayableNewsImage(row.imageUrl),{headline,publisher}=splitHeadline(row.title,row.sourceName);
+              return image?<a href={row.url} target="_blank" rel="noreferrer" className="group/lead relative block min-h-0 overflow-hidden rounded-[14px] bg-raised">
+                <Image src={image} alt="" fill draggable={false} sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover transition-transform duration-500 group-hover/lead:scale-[1.03]"/>
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-3.5 text-white">
+                  <span className="mono block text-[10px] tracking-[.12em] uppercase opacity-80">{publisher} · {ago(row.publishedAt,nowMs)}</span>
+                  <span className="mt-1 line-clamp-3 text-[15px] leading-snug font-medium wide:text-[clamp(15px,min(2.4cqi,6cqh),22px)]">{headline}</span>
+                </span>
+              </a>
+              :<a href={row.url} target="_blank" rel="noreferrer" className="flex min-h-0 flex-col justify-end overflow-hidden rounded-[14px] bg-[var(--raised)] p-4 hover:bg-[var(--chip-active)]">
+                <span className="mono text-[10px] tracking-[.12em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
+                <span className="display mt-1.5 line-clamp-3 text-[clamp(1rem,min(5cqi,4.8cqh),1.6rem)] leading-[1.15] wide:line-clamp-5 wide:text-[clamp(1.2rem,min(3.4cqi,7cqh),2.2rem)]">{headline}</span>
+              </a>;})()}
+            {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-3 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <a key={row.id} href={row.url} target="_blank" rel="noreferrer" className="group/pic flex min-h-0 flex-col overflow-hidden">
+              <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[12px] bg-raised"><Image src={displayableNewsImage(row.imageUrl)!} alt="" fill draggable={false} sizes="20vw" className="object-cover transition-transform duration-500 group-hover/pic:scale-[1.04]"/></span>
+              <span className="mono mt-1.5 block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher}</span>
+              <span className="line-clamp-2 text-[13px] leading-snug group-hover/pic:underline">{headline}</span>
+            </a>;})}</div>}
+            <ol className="min-h-0 space-y-2.5 overflow-hidden [&>li:nth-child(n+2)]:hidden wide:[&>li:nth-child(n+2)]:block">{newsLayout.rest.slice(0,6).map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id}>
+              <a href={row.url} target="_blank" rel="noreferrer" className="group/row block">
+                <span className="mono block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
+                <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug group-hover/row:underline">{headline}</span>
+              </a>
+            </li>;})}</ol>
+          </div>}
+        <Link href="/news" className={`${FOOT} group hover:text-ink`}>The news desk <Arrow/></Link>
+      </section>:undefined,
+
+      watch:on("watch")?<section aria-labelledby="w-watch" className={TILE}>
+        <h2 id="w-watch" className={TITLE}>Watchlist</h2>
+        <p className={DESC}>{watchlist.starter?"A starter list. Choose the names you want to follow.":`Headlines naming each, last ${tracker?.windowDays??7} days.`}</p>
+        {tracker?.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
+        {tracker?.error?<p className="mt-4 text-[13px] text-rust">The tracker is unavailable right now.</p>
+          :watched.length===0?<p className="mt-4 text-[13px] text-muted">Your watchlist is empty. Choose names to follow.</p>
+          :<ul className={`${CLIP} mt-3 grid content-start gap-2 wide:grid-cols-2 wide:gap-x-3 wider:grid-cols-3 [&>li:nth-child(n+4)]:hidden wide:[&>li:nth-child(n+4)]:block`}>{watched.map((item)=>{const story=item.stories[0];return <li key={item.entity.slug} className={`subcard ${groupHue(item.entity.group)} px-3 py-2`}>
+            <div className="flex items-center gap-3">
+              <EntityAvatar slug={item.entity.slug} name={item.entity.name}/>
+              <div className="min-w-0 flex-1"><Link href={`/tracker/${item.entity.slug}`} className="block truncate text-[14px] hover:underline">{item.entity.name}</Link><p className="mono truncate text-[11px] text-muted">{ENTITY_GROUPS.find((group)=>group.key===item.entity.group)?.title}</p></div>
+              <span className="text-right"><span className="number hue-text block text-[22px] leading-none">{item.count}</span><span className="mono text-[10px] text-muted">{item.count===1?"story":"stories"}</span></span>
+            </div>
+            {story?<a href={story.url} target="_blank" rel="noreferrer" className="mt-2 hidden text-[12.5px] leading-snug text-muted hover:text-ink hover:underline wide:line-clamp-2">{splitHeadline(story.title,story.sourceName).headline}</a>
+              :<p className="mt-2 hidden text-[12.5px] text-muted wide:block">No headlines this week.</p>}
+          </li>;})}</ul>}
+        <div className="order-last mt-3 flex shrink-0 items-center justify-between gap-3">
+          <Link href="/tracker" className="group inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">All tracked names <Arrow/></Link>
+          <WatchlistEditor initial={watchlist.starter?[]:watchlist.slugs} options={watchOptions} label={watchlist.starter?"Choose names":"Edit list"}/>
+        </div>
+      </section>:undefined,
+
       scenes:<section aria-labelledby="scenes" className={TILE}>
         <h2 id="scenes" className={TITLE}>Scenes from 2045</h2>
         <p className="mt-1 shrink-0 text-[12px] leading-5 text-muted">AI-generated concept images, not photographs.</p>
-        <ul className="mt-3 grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-1.5 wide:grid-cols-4 wide:grid-rows-1">{HOME_SCENES.map((scene)=><li key={scene.slug} className="relative min-h-0 overflow-hidden rounded-[12px] bg-raised">
+        <ul className="mt-3 grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-1.5 wide:grid-cols-4 wider:grid-cols-6">{HOME_SCENES.map((scene,index)=>{const slot=SCENE_SLOT[index];return <li key={scene.slug} className={`relative min-h-0 min-w-0 overflow-hidden rounded-[12px] bg-raised ${slot.li}`}>
           <Link href={`/gallery?theme=${scene.theme}`} title={scene.title} className="group/scene absolute inset-0 block">
-            <Image src={scene.src} alt={`AI-generated concept image: ${scene.caption}`} fill draggable={false} sizes="(min-width: 1024px) 24vw, (min-width: 768px) 40vw, 45vw" className="object-cover transition-transform duration-500 group-hover/scene:scale-[1.04]"/>
+            <Image src={scene.src} alt={`AI-generated concept image: ${scene.caption}`} fill draggable={false} sizes={slot.sizes} className="object-cover transition-transform duration-500 group-hover/scene:scale-[1.04]"/>
+            <span className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-3 pt-8 pb-2.5 text-[12px] leading-4 text-white opacity-0 transition-opacity group-hover/scene:opacity-100 ${slot.lead?"wide:px-4 wide:pb-3.5 wide:text-[15px] wide:leading-5 wide:opacity-100":""}`}>{scene.title}</span>
           </Link>
-        </li>)}</ul>
+        </li>;})}</ul>
         <Link href="/gallery" className={`${FOOT} group hover:text-ink`}>All {GALLERY_SCENES.length} scenes <Arrow/></Link>
       </section>,
 

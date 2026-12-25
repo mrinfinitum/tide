@@ -93,6 +93,15 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
   }
 }
 
+/** The newest stories of every kind for the home news card (last three days), or an honest error. */
+export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:NewsDeskRow[];feeds:ReturnType<typeof freshness>;error:string|null}>{
+  const since=new Date(now.getTime()-3*DAY_MS).toISOString();
+  try{
+    const [rows,run]=await Promise.all([loadNewsDesk(activeTagger().version,since,limit,false),latestIngestionRun("news")]);
+    return {rows,feeds:freshness(run,now),error:null};
+  }catch(error){ return {rows:[],feeds:freshness(null,now),error:error instanceof Error?error.message:"News data is unavailable"}; }
+}
+
 /** The newest threat-relevant headlines for the home widget: a short list, or an honest error. */
 export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
