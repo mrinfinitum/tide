@@ -1,25 +1,27 @@
 import type {ReactNode} from "react";
 
-export type HeroTone="rose"|"teal"|"amber"|"violet"|"blue"|"green";
-const TONE:Record<HeroTone,string>={rose:"",teal:"glow-teal",amber:"glow-amber",violet:"glow-violet",blue:"glow-blue",green:"glow-green"};
+export type HeroTone="teal"|"amber"|"violet"|"blue"|"green";
+const TONE:Record<HeroTone,string>={teal:"glow-teal",amber:"glow-amber",violet:"glow-violet",blue:"glow-blue",green:"glow-green"};
 
 export type HeroStat={value:ReactNode;label:string};
 
 /**
- * The colored page header, after the threat index: a dark glowing panel with the title, a short lede, up to
- * three stat tiles and actions on the left, and the page's own visual on the right.
+ * The page header: a dark panel with a soft wash in the page's colour (a calmer cousin of the threat index's
+ * glow), the title and a short lede on the left and, where the page has one, its own visual on the right.
+ * Stat tiles are for pages whose numbers are the point; pages without a visual get the compact form.
  */
-export function PageHero({tone,tag,title,lede,stats,actions,note,visual,id}:{tone:HeroTone;tag:string;title:ReactNode;lede:ReactNode;stats?:HeroStat[];actions?:ReactNode;note?:ReactNode;visual?:ReactNode;id?:string}){
-  return <header id={id} className={`glow-panel ${TONE[tone]} grid items-center gap-10 rounded-[20px] px-6 py-10 md:px-10 md:py-14 ${visual?"lg:grid-cols-[1.1fr_.9fr]":""}`}>
+export function PageHero({tone,eyebrow,title,lede,stats,actions,note,visual,id}:{tone:HeroTone;eyebrow:string;title:ReactNode;lede:ReactNode;stats?:HeroStat[];actions?:ReactNode;note?:ReactNode;visual?:ReactNode;id?:string}){
+  const compact=!visual;
+  return <header id={id} className={`glow-panel glow-soft ${TONE[tone]} grid items-center gap-10 rounded-[20px] px-6 md:px-10 ${compact?"py-9 md:py-11":"py-10 md:py-12 lg:grid-cols-[1.05fr_.95fr]"}`}>
     <div className="min-w-0">
-      <p className="tag !bg-white !text-black">{tag}</p>
-      <h1 className="display mt-5 text-[clamp(2.6rem,6vw,5.25rem)] leading-[.95]">{title}</h1>
-      <div className="mt-5 max-w-xl text-lg leading-8 text-inverse-muted">{lede}</div>
-      {stats&&stats.length>0&&<dl className="mt-7 grid max-w-xl grid-cols-3 gap-2">{stats.map((stat)=><div key={stat.label} className="flex flex-col-reverse rounded-2xl bg-white/[.06] p-4 ring-1 ring-white/10 backdrop-blur-sm">
-        <dt className="eyebrow mt-2 !text-inverse-muted">{stat.label}</dt><dd className="number text-3xl">{stat.value}</dd>
+      <p className="eyebrow inline-flex items-center gap-2 !text-inverse-muted"><span aria-hidden className="size-1.5 rounded-full bg-[var(--glow-a)]"/>{eyebrow}</p>
+      <h1 className="display mt-4 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1]">{title}</h1>
+      <div className="mt-4 max-w-xl text-[17px] leading-7 text-inverse-muted">{lede}</div>
+      {stats&&stats.length>0&&<dl className="mt-7 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5">{stats.map((stat)=><div key={stat.label} className="flex flex-col-reverse">
+        <dt className="eyebrow mt-1 !text-inverse-muted">{stat.label}</dt><dd className="number text-[28px] leading-none">{stat.value}</dd>
       </div>)}</dl>}
       {actions&&<div className="mt-7 flex flex-wrap items-center gap-2">{actions}</div>}
-      {note&&<p className="eyebrow mt-6 !text-inverse-muted">{note}</p>}
+      {note&&<p className="meta mt-5 !text-inverse-muted">{note}</p>}
     </div>
     {visual&&<div className="min-w-0">{visual}</div>}
   </header>;

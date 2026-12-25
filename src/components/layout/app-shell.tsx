@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {CookieSettingsButton} from "./consent";
 import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
 import {ThemeToggle} from "./theme-toggle";
@@ -64,6 +65,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
             </nav>
           ))}
         </div>
+        <p className="mt-10 flex flex-wrap items-center gap-x-4 border-t hairline pt-5 text-[12px] text-muted"><span>Analytics run only with your consent.</span><CookieSettingsButton/></p>
       </footer>
     </div>
   );

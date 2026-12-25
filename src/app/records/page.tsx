@@ -37,8 +37,8 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
   const grid=harmGrid(all);
   const version=all[0]?.record.taxonomy.version??"v2026.1";
   return <AppShell active="records">
-    <PageHero tone="teal" tag={`Index · ${all.length} records`} title={<>Records<span className="text-inverse-muted">, on the record.</span></>}
-      lede={<p><span className="text-white">Verified incidents</span> cite their sources with retrieval times and hashes. <span className="text-white">2045 scenarios</span> are modelled futures, marked and filterable separately.</p>}
+    <PageHero tone="teal" eyebrow={`Index · ${all.length} records`} title="Records"
+      lede={<p>Verified AI incidents, each citing its sources with retrieval times and hashes, alongside modelled 2045 scenarios that are labelled and filtered separately.</p>}
       stats={[{value:verified.length,label:"Verified"},{value:scenarios,label:"2045 scenarios"},{value:`${evidence.hashed}/${evidence.sources}`,label:"Sources hashed"}]}
       actions={<form action="/records" method="get" role="search" className="flex w-full max-w-xl gap-2">
         {FILTER_KEYS.map((key)=>filters[key]?<input key={key} type="hidden" name={key} value={filters[key]}/>:null)}

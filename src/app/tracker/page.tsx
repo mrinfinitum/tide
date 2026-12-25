@@ -45,8 +45,8 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const groupTotals=ENTITY_GROUPS.map((group)=>({group,total:activity.filter((item)=>item.entity.group===group.key).reduce((sum,item)=>sum+item.count,0)}));
   const allMentions=groupTotals.reduce((sum,g)=>sum+g.total,0);
   return <AppShell active="tracker">
-    <PageHero tone="violet" tag={`Tracker · last ${windowDays} days`} title={<>Who is moving<span className="text-inverse-muted"> the frontier.</span></>}
-      lede={<p>Labs, models, money and machines, counted across stored news headlines. A count shows <span className="text-white">how often a name appears</span>, not whether the coverage is good or bad. Every story links to its publisher.</p>}
+    <PageHero tone="violet" eyebrow={`Tracker · last ${windowDays} days`} title="Tracker"
+      lede={<p>The labs, people, models, money and machines named in this week&apos;s headlines. A count shows how often a name appears, not whether the coverage is good or bad.</p>}
       stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
       note={<span className={feeds.stale||error?"!text-[#ff8a9a]":""}>{error?"Tracker data is unavailable right now; nothing is shown in its place.":feeds.stale?"Stale: news feeds have missed a scheduled run.":feeds.lastRun?.completedAt?`Feeds last updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:"No completed feed run yet."}</span>}
       visual={!error&&max>0?<figure>

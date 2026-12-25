@@ -6,6 +6,8 @@ import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./e
 import {activeTagger,type ActiveTagger} from "./tagger-config";
 
 const DAY_MS=86_400_000;
+/** The news desk shows at most this many stories; a full page means there were more. */
+export const NEWS_DESK_LIMIT=400;
 // Ingestion runs once a day, and Vercel Hobby may start it anywhere in its scheduled hour,
 // so feeds count as stale only after a run has been missed.
 export const NEWS_STALE_AFTER_MINUTES=27*60;
@@ -86,7 +88,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
   const tagger=activeTagger();
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([loadNewsDesk(tagger.version,since,400,relevantOnly),latestIngestionRun("news")]);
+    const [rows,run]=await Promise.all([loadNewsDesk(tagger.version,since,NEWS_DESK_LIMIT,relevantOnly),latestIngestionRun("news")]);
     return {rows,feeds:freshness(run,now),tagger,error:null};
   }catch(error){
     return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};

@@ -4,7 +4,7 @@ import {PageHero} from "@/components/layout/page-hero";
 import {NewsEmpty,NewsFilters,NewsHeadlines,NewsLead,NewsPictureGrid,hasNewsImage} from "@/components/news/news-desk";
 import {byDay} from "@/lib/frontier/entity-news";
 import {arrangeStories} from "@/lib/news/arrange";
-import {loadNewsDeskData} from "@/lib/threat/live";
+import {NEWS_DESK_LIMIT,loadNewsDeskData} from "@/lib/threat/live";
 import {filterDeskRows,parseDeskFilters} from "@/lib/threat/news-desk";
 
 export const metadata:Metadata={title:"News desk",description:"Stories behind the threat index, each with its source, publication time and how it was tagged.",alternates:{canonical:"/news"}};
@@ -20,14 +20,13 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const {lead,featured,rest}=arrangeStories(visible,hasNewsImage);
   const pictures=(lead&&hasNewsImage(lead)?1:0)+featured.length;
   return <AppShell active="news">
-    <PageHero tone="blue" tag={`News desk · ${filters.view==="threats"?"threat-relevant stories":"every story"} · last 7 days`} title={<>News<span className="text-inverse-muted">, sourced.</span></>}
-      lede={<p>Breaking stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, and <span className="text-white">tagged for how it threatens people or systems</span>.</p>}
-      stats={[{value:rows.length.toLocaleString("en-US"),label:filters.view==="threats"?"Threat stories":"Stories"},{value:classified.toLocaleString("en-US"),label:"Classified"},{value:new Set(rows.map((row)=>row.sourceName)).size,label:"Publishers"}]}
+    <PageHero tone="blue" eyebrow={`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} ${filters.view==="threats"?"threat-relevant stories":"stories"} · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`} title="News desk"
+      lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems.</p>}
       note={feeds.stale?<span className="!text-[#ff8a9a]">Stale: the news feeds have missed a scheduled run.</span>:undefined}/>
     <section className="pt-2">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
       <NewsFilters filters={filters}/>
-      <p className="meta mt-6 mb-3 px-1">{visible.length} {visible.length===1?"story":"stories"} shown</p>
+      <p className="meta mt-6 mb-3 px-1">{visible.length} {visible.length===1?"story":"stories"} shown{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>
       {!lead?<NewsEmpty/>:<div className="space-y-2">
         <NewsLead row={lead} now={now.getTime()}/>
         <NewsPictureGrid rows={featured} now={now.getTime()}/>

@@ -38,8 +38,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
   const themeTitle=(key:string)=>FORECAST_THEMES.find((theme)=>theme.key===key)?.title??key;
 
   return <AppShell active="horizon">
-    <PageHero tone="amber" tag="Forecast · 2026 → 2045" title={<>The web<span className="text-inverse-muted">, 2045.</span></>}
-      lede={<p>The web stops being a place people visit and becomes <span className="text-white">a place agents negotiate</span>, with proof that outlives the servers it came from. Each forecast names its signals and <span className="text-white">what would prove it wrong</span>. Predictions, not observations.</p>}
+    <PageHero tone="amber" eyebrow="Forecast · 2026 → 2045" title="Forecast to 2045"
+      lede={<p>How the web changes as agents start negotiating for people and proof outlives the servers it came from. Each forecast names its signals and what would prove it wrong. Predictions, not observations.</p>}
       stats={[{value:all.length,label:topic?`${TOPIC_LABELS[topic]} forecasts`:"Forecasts"},{value:chapterCount,label:"Chapters"},{value:SIGNALS.length,label:"Sourced signals"}]}
       actions={<nav aria-label="Filter forecasts by topic" className="flex flex-wrap gap-1.5">
         <Link href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill !py-1 !text-[12px] ${!topic?"pill-active":"text-muted"}`}>All topics</Link>

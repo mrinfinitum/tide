@@ -8,9 +8,8 @@ export const metadata:Metadata={title:"Taxonomy",description:"Versioned Frontier
 
 export default function TaxonomyIndex(){
   return <AppShell active="records">
-    <PageHero tone="teal" tag="Definitions · versioned" title={<>Taxonomy<span className="text-inverse-muted">, kept.</span></>}
-      lede={<p>Every record names the taxonomy version it was coded against. <span className="text-white">Codes are never deleted:</span> a retired code keeps its page and points to what replaced it.</p>}
-      stats={[{value:TAXONOMY_VERSIONS.length,label:TAXONOMY_VERSIONS.length===1?"Version":"Versions"},{value:TAXONOMY_VERSIONS.find((version)=>version.status==="current")?.entries.length??0,label:"Current codes"},{value:TAXONOMY_VERSIONS.find((version)=>version.status==="current")?.version??"—",label:"Current version"}]}/>
+    <PageHero tone="teal" eyebrow={`Definitions · ${TAXONOMY_VERSIONS.length} versions`} title="Taxonomy"
+      lede={<p>Every record names the taxonomy version it was coded against. Codes are never deleted: a retired code keeps its page and points to what replaced it.</p>}/>
     <div className="grid gap-2 pt-6 md:grid-cols-2">
       {TAXONOMY_VERSIONS.map((version)=><Link key={version.version} href={`/taxonomy/${version.version}`} className="card flex gap-4 p-6 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
         <span aria-hidden className={`marker ${version.status==="current"?"marker-verified":""}`}/>

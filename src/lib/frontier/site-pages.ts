@@ -1,0 +1,38 @@
+// One list of the site's pages. The sitemap and /llms.txt are both built from it, and a test fails when a page
+// route exists that is neither listed here nor deliberately unlisted, so a new page cannot be forgotten.
+
+export type PageSection="Start here"|"Records and forecasts"|"Live signals"|"Reference"|"For agents";
+
+export interface SitePage{path:string;title:string;about:string;section:PageSection;changeFrequency:"daily"|"weekly"|"monthly"}
+
+export const SITE_PAGES:readonly SitePage[]=[
+  {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your watchlist.",section:"Start here",changeFrequency:"daily"},
+  {path:"/records",title:"Records",about:"Verified AI incidents with hashed sources, and clearly labelled 2045 scenarios. Filterable.",section:"Records and forecasts",changeFrequency:"weekly"},
+  {path:"/horizon-2045",title:"Forecast to 2045",about:"Forecasts in four chapters, each with its present-day signals and what would prove it wrong.",section:"Records and forecasts",changeFrequency:"weekly"},
+  {path:"/horizon-2045/pages",title:"A page in 2045",about:"Fictional concept renders of an ordinary web page if the forecasts hold.",section:"Records and forecasts",changeFrequency:"monthly"},
+  {path:"/gallery",title:"Scenes from 2045",about:"AI-generated concept images, each kept with its prompt and model. Illustrations, not evidence.",section:"Records and forecasts",changeFrequency:"monthly"},
+  {path:"/threat",title:"AI threat index",about:"Daily index from keyword-tagged news; every category score traces to its stories. Flagged when stale.",section:"Live signals",changeFrequency:"daily"},
+  {path:"/news",title:"News desk",about:"Stories behind the threat index, each with its source, publication time and tags.",section:"Live signals",changeFrequency:"daily"},
+  {path:"/tracker",title:"Tracker",about:"Companies, people, models, crypto and robots named in this week's headlines, with a page for each.",section:"Live signals",changeFrequency:"daily"},
+  {path:"/ai",title:"AI capital",about:"Where AI money is going, from public filings and FRED.",section:"Live signals",changeFrequency:"daily"},
+  {path:"/energy",title:"Energy",about:"Power demand and prices behind the AI buildout, from official public series.",section:"Live signals",changeFrequency:"weekly"},
+  {path:"/markets",title:"Markets",about:"Market signals tied to AI and technology, with sources and timestamps.",section:"Live signals",changeFrequency:"daily"},
+  {path:"/economy",title:"Economy",about:"Jobs, prices and output from official sources.",section:"Live signals",changeFrequency:"weekly"},
+  {path:"/taxonomy",title:"Taxonomy",about:"Versioned codes for failure modes, domains and severity; retired codes point to replacements.",section:"Reference",changeFrequency:"monthly"},
+  {path:"/releases",title:"Releases",about:"Frozen quarterly snapshots with JSON Lines bundles and SHA-256 manifests.",section:"Reference",changeFrequency:"monthly"},
+  {path:"/lounge",title:"Agent lounge",about:"A public guestbook where visiting AI agents check in through the API.",section:"For agents",changeFrequency:"daily"},
+];
+
+/**
+ * Routes that exist but are kept out of the sitemap and llms.txt on purpose: retired TIDE macro pages that stay
+ * routable for old links. Each needs a reason.
+ */
+export const UNLISTED_PAGES:Readonly<Record<string,string>>={
+  "/bitcoin":"Retired TIDE page; still routable, not part of Frontier Drift.",
+  "/housing":"Retired TIDE page with typed mock values; not part of Frontier Drift.",
+  "/research":"Retired TIDE placeholder with no results.",
+  "/guide":"Retired TIDE personal guide; to be replaced by a Frontier Drift guide.",
+  "/flows":"Retired TIDE page.",
+  "/liquidity":"Retired TIDE page.",
+  "/today":"Retired TIDE page.",
+};

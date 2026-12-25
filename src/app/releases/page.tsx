@@ -19,8 +19,8 @@ const ENDPOINTS=[
 export default function ReleasesPage(){
   const list=releases();
   return <AppShell active="records">
-    <PageHero tone="green" tag="Snapshots · frozen quarterly" title={<>Releases<span className="text-inverse-muted">, frozen.</span></>}
-      lede={<p>Each quarter the index is <span className="text-white">frozen</span>: a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>}
+    <PageHero tone="green" eyebrow="Snapshots · frozen quarterly" title="Releases"
+      lede={<p>Each quarter the index is frozen as a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>}
       stats={[{value:list.length,label:"Releases"},{value:list[0]?.record_count??0,label:"Records in latest"},{value:list[0]?.files.length??0,label:"Hashed files"}]}
       visual={list[0]&&<Link href={`/releases/${list[0].quarter}`} className="block rounded-2xl bg-black/25 p-5 ring-1 ring-white/10 transition-colors hover:bg-black/35">
         <p className="eyebrow !text-inverse-muted">Latest release</p>

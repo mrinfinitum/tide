@@ -221,6 +221,13 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
 .glow-violet { --glow-a: #7b63ec; --glow-b: #e24d8b; --glow-base: #120f1b; }
 .glow-blue   { --glow-a: #2f7fe0; --glow-b: #3ddbc4; --glow-base: #0c1219; }
 .glow-green  { --glow-a: #17a63a; --glow-b: #3ddbc4; --glow-base: #0c160f; }
+/* Page headers use a calmer version of the glow than the threat meter: one low wash from a corner. */
+.glow-soft {
+  background:
+    radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--glow-a) 26%, transparent) 0%, transparent 70%),
+    radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, var(--glow-b) 10%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, #0d0d0e 0%, var(--glow-base) 100%);
+}
 
 /* Navigation and hero text laid over the home page photograph: always dark, in both themes, with
    translucent trays so the image shows through. */
