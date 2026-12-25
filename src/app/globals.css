@@ -208,11 +208,19 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
   --inverse-text: #f4f4f4; --inverse-muted: #b9bcc1; --inverse-negative: #ff8a9a;
   color: var(--inverse-text);
   background:
-    radial-gradient(90% 70% at 85% 110%, color-mix(in srgb, var(--accent-from) 55%, transparent) 0%, transparent 60%),
-    radial-gradient(70% 60% at 100% 60%, color-mix(in srgb, var(--accent-to) 22%, transparent) 0%, transparent 65%),
-    linear-gradient(180deg, #0b0b0b 0%, #1a1114 100%);
+    radial-gradient(90% 70% at 85% 110%, color-mix(in srgb, var(--glow-a, var(--accent-from)) 55%, transparent) 0%, transparent 60%),
+    radial-gradient(70% 60% at 100% 60%, color-mix(in srgb, var(--glow-b, var(--accent-to)) 22%, transparent) 0%, transparent 65%),
+    linear-gradient(180deg, #0b0b0b 0%, var(--glow-base, #1a1114) 100%);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
 }
+
+/* The same panel in each page's own colour (page headers). Fixed dark-theme values: the panel is always dark.
+   Teal: verified records. Amber: forecasts. Violet: the tracker. Blue: news. Green: releases. */
+.glow-teal   { --glow-a: #19b9a6; --glow-b: #338ced; --glow-base: #0c1716; }
+.glow-amber  { --glow-a: #f2a12d; --glow-b: #ff6a3d; --glow-base: #1a140b; }
+.glow-violet { --glow-a: #7b63ec; --glow-b: #e24d8b; --glow-base: #120f1b; }
+.glow-blue   { --glow-a: #2f7fe0; --glow-b: #3ddbc4; --glow-base: #0c1219; }
+.glow-green  { --glow-a: #17a63a; --glow-b: #3ddbc4; --glow-base: #0c160f; }
 
 /* Navigation and hero text laid over the home page photograph: always dark, in both themes, with
    translucent trays so the image shows through. */

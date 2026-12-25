@@ -1,10 +1,13 @@
 import type {Metadata} from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {ForecastCard} from "@/components/frontier/forecast-card";
 import {HorizonTimeline} from "@/components/frontier/horizon-timeline";
 import {TrendSection} from "@/components/frontier/trend-section";
 import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
+import {PageHero} from "@/components/layout/page-hero";
+import {GALLERY_SCENES} from "@/lib/frontier/gallery";
 import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,MATURITY_LABELS,SIGNALS,SIGNAL_MATURITY,TOPIC_LABELS,forecastsFor,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
 import {currentTimeMs,decimalYearAt} from "@/lib/frontier/timeline";
@@ -16,6 +19,11 @@ export const metadata:Metadata={
   alternates:{canonical:"/horizon-2045"},
 };
 
+// One AI-generated concept image per chapter, from the Scenes from 2045 gallery. Illustrations, not evidence.
+const CHAPTER_SCENE:Record<string,string>={delegation:"robot-caretaker",identity:"photonic-chip",infrastructure:"desert-compute",breakage:"arctic-datacenter"};
+const scene=(slug:string)=>GALLERY_SCENES.find((item)=>item.slug===slug);
+const HERO_SCENE=scene("ring-city");
+
 const isTopic=(value:string|undefined):value is ForecastTopic=>FORECAST_TOPICS.includes(value as ForecastTopic);
 
 export default async function HorizonPage({searchParams}:{searchParams:Promise<{topic?:string|string[]}>}){
@@ -26,20 +34,34 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
   const scenarios=filterRecords(latestRecords(),{era:"era:2045-horizon"});
   const nowMs=currentTimeMs();
   const now=decimalYearAt(nowMs);
+  const chapterCount=FORECAST_THEMES.filter((theme)=>all.some((forecast)=>forecast.theme===theme.key)).length;
   const themeTitle=(key:string)=>FORECAST_THEMES.find((theme)=>theme.key===key)?.title??key;
 
   return <AppShell active="horizon">
-    <header className="card brand-glow px-6 md:px-12 pt-10 pb-12 md:pt-20 md:pb-16">
-      <p className="eyebrow">Forecast · 2026 → 2045</p>
-      <h1 className="display mt-5 max-w-5xl text-[clamp(2.3rem,5.4vw,4.8rem)]">
-        <span className="dim">The web stops being a place people visit</span> and becomes a place agents negotiate<span className="dim">, with proof that outlives the servers it came from.</span>
-      </h1>
-      <p className="mt-7 max-w-2xl text-lg leading-8 text-muted">{all.length} forecasts in four chapters. Each names the present-day signals it builds on, what to watch, and <span className="text-ink">what would prove it wrong</span>. These are predictions, not observations.</p>
-      <nav aria-label="Filter forecasts by topic" className="mt-8 flex flex-wrap gap-1.5">
+    <PageHero tone="amber" tag="Forecast · 2026 → 2045" title={<>The web<span className="text-inverse-muted">, 2045.</span></>}
+      lede={<p>The web stops being a place people visit and becomes <span className="text-white">a place agents negotiate</span>, with proof that outlives the servers it came from. Each forecast names its signals and <span className="text-white">what would prove it wrong</span>. Predictions, not observations.</p>}
+      stats={[{value:all.length,label:topic?`${TOPIC_LABELS[topic]} forecasts`:"Forecasts"},{value:chapterCount,label:"Chapters"},{value:SIGNALS.length,label:"Sourced signals"}]}
+      actions={<nav aria-label="Filter forecasts by topic" className="flex flex-wrap gap-1.5">
         <Link href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill !py-1 !text-[12px] ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
         {FORECAST_TOPICS.map((key)=><Link key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill !py-1 !text-[12px] ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
-      </nav>
-    </header>
+      </nav>}
+      visual={HERO_SCENE&&<figure>
+        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10">
+          <Image src={HERO_SCENE.src} alt={`AI-generated concept image: ${HERO_SCENE.caption}`} fill loading="eager" sizes="(min-width: 1024px) 42vw, 92vw" className="object-cover"/>
+          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-[13px] text-white">{HERO_SCENE.title}</span>
+        </div>
+        <figcaption className="mono mt-2 text-[11px] text-inverse-muted">Concept image · AI-generated · <Link href="/gallery" className="underline hover:text-white">all 2045 scenes</Link></figcaption>
+      </figure>}/>
+
+    {topic&&<section aria-labelledby="filtered" className="glow-panel glow-amber mt-2 rounded-[20px] px-6 py-6 md:px-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="filtered" className="text-xl tracking-[-.02em]">{TOPIC_LABELS[topic]}: {all.length} {all.length===1?"forecast":"forecasts"} in {chapterCount} {chapterCount===1?"chapter":"chapters"}</h2>
+        <Link href="/horizon-2045" className="pill !py-1 !text-[12px]">Show all topics <span aria-hidden>×</span></Link>
+      </div>
+      <ol className="mt-4 grid gap-2 md:grid-cols-2">{all.map((forecast)=><li key={forecast.id}><a href={`#${forecast.id}`} className="flex gap-3 rounded-xl bg-white/[.06] p-3 ring-1 ring-white/10 hover:bg-white/[.1]">
+        <span className="mono shrink-0 text-[12px] text-[#f2b33d]">{forecast.id}</span><span className="text-[14px] leading-snug">{forecast.claim}</span>
+      </a></li>)}</ol>
+    </section>}
 
     <section className="pt-10" aria-labelledby="timeline">
       <h2 id="timeline" className="section-title mb-4">Timeline · 2025 → 2045</h2>
@@ -81,17 +103,25 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       const items=all.filter((forecast)=>forecast.theme===theme.key);
       if(!items.length)return null;
       return <section key={theme.key} className="pt-16" aria-labelledby={`theme-${theme.key}`}>
-        <div className={`mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[9rem_1fr] ${chapterHue(theme.key)}`}>
-          <p aria-hidden className="number hue-text text-[clamp(3.2rem,6vw,5.5rem)] leading-[.85] tracking-[-.05em]">{theme.number}</p>
-          <div><p className="eyebrow inline-flex items-center gap-2"><span className="hue-dot h-2 w-2 rounded-full"/>Chapter {theme.number}</p><h2 id={`theme-${theme.key}`} className="display mt-2 text-[clamp(1.7rem,3vw,2.6rem)]">{theme.title}</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{theme.summary}</p></div>
-        </div>
-        <div className="grid gap-2">{items.map((forecast)=><ForecastCard key={forecast.id} forecast={forecast}/>)}</div>
+        {(()=>{const image=scene(CHAPTER_SCENE[theme.key]);return <div className={`card hue-glow mb-2 grid items-center gap-6 overflow-hidden p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,.9fr)] ${chapterHue(theme.key)}`}>
+          <div className="min-w-0">
+            <div className="flex items-end gap-5"><p aria-hidden className="number hue-text text-[clamp(3.2rem,6vw,5.5rem)] leading-[.8] tracking-[-.05em]">{theme.number}</p><p className="eyebrow inline-flex items-center gap-2 pb-1"><span className="hue-dot h-2 w-2 rounded-full"/>Chapter {theme.number} · {items.length} {items.length===1?"forecast":"forecasts"}</p></div>
+            <h2 id={`theme-${theme.key}`} className="display mt-5 text-[clamp(1.7rem,3vw,2.6rem)]">{theme.title}</h2>
+            <p className="mt-3 max-w-2xl leading-7 text-muted">{theme.summary}</p>
+            <ul className="mt-5 flex flex-wrap gap-1.5">{items.map((forecast)=><li key={forecast.id}><a href={`#${forecast.id}`} className="pill !py-1 !text-[12px] text-muted hover:text-ink"><span className="mono hue-text">{forecast.id}</span> by {forecast.horizon}</a></li>)}</ul>
+          </div>
+          {image&&<figure className="min-w-0">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] bg-raised"><Image src={image.src} alt={`AI-generated concept image: ${image.caption}`} fill sizes="(min-width: 1024px) 40vw, 92vw" className="object-cover"/></div>
+            <figcaption className="mono mt-2 text-[11px] text-muted">{image.title} · concept image, AI-generated</figcaption>
+          </figure>}
+        </div>;})()}
+        <div className="grid gap-2 lg:grid-cols-2">{items.map((forecast)=><ForecastCard key={forecast.id} forecast={forecast}/>)}</div>
       </section>;
     })}
 
     {!topic&&<section className="pt-16" aria-labelledby="scenarios">
       <div className="mb-6 border-t hairline pt-8"><h2 id="scenarios" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Scenario records</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Modelled 2045 incidents written in the same record format as real ones, so analysts can test what the taxonomy would need to capture. Nothing in them has happened.</p></div>
-      <div className="grid gap-2">{scenarios.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
+      <div className="grid gap-2 lg:grid-cols-2">{scenarios.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
     </section>}
 
     <section className="pt-16" aria-labelledby="signals">

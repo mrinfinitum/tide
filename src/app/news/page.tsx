@@ -1,6 +1,6 @@
 import type {Metadata} from "next";
 import {AppShell} from "@/components/layout/app-shell";
-import {PageHeader} from "@/components/layout/page-header";
+import {PageHero} from "@/components/layout/page-hero";
 import {NewsEmpty,NewsFilters,NewsHeadlines,NewsLead,NewsPictureGrid,hasNewsImage} from "@/components/news/news-desk";
 import {byDay} from "@/lib/frontier/entity-news";
 import {arrangeStories} from "@/lib/news/arrange";
@@ -20,8 +20,11 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const {lead,featured,rest}=arrangeStories(visible,hasNewsImage);
   const pictures=(lead&&hasNewsImage(lead)?1:0)+featured.length;
   return <AppShell active="news">
-    <PageHeader eyebrow="AI threat news desk" title="News" description="Breaking stories across the AI industry, big tech, the arts, security, and policy, tagged for how they threaten people or systems." status={`${filters.view==="threats"?`${rows.length} threat-relevant stories this week`:`${rows.length} stories this week · ${classified} classified`}${feeds.stale?" · Feeds stale":""}`}/>
-    <section className="pt-3">
+    <PageHero tone="blue" tag={`News desk · ${filters.view==="threats"?"threat-relevant stories":"every story"} · last 7 days`} title={<>News<span className="text-inverse-muted">, sourced.</span></>}
+      lede={<p>Breaking stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, and <span className="text-white">tagged for how it threatens people or systems</span>.</p>}
+      stats={[{value:rows.length.toLocaleString("en-US"),label:filters.view==="threats"?"Threat stories":"Stories"},{value:classified.toLocaleString("en-US"),label:"Classified"},{value:new Set(rows.map((row)=>row.sourceName)).size,label:"Publishers"}]}
+      note={feeds.stale?<span className="!text-[#ff8a9a]">Stale: the news feeds have missed a scheduled run.</span>:undefined}/>
+    <section className="pt-2">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
       <NewsFilters filters={filters}/>
       <p className="meta mt-6 mb-3 px-1">{visible.length} {visible.length===1?"story":"stories"} shown</p>

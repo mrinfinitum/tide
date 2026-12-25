@@ -7,7 +7,7 @@ const CONFIDENCE:Record<Forecast["confidence"],string>={high:"Strong present-day
 
 export function ForecastCard({forecast}:{forecast:Forecast}){
   const chapter=FORECAST_THEMES.find((theme)=>theme.key===forecast.theme);
-  return <article id={forecast.id} className={`card hue-edge ${chapterHue(forecast.theme)} flex scroll-mt-24 gap-4 p-5 pl-6 md:p-7 md:pl-8`}>
+  return <article id={forecast.id} className={`@container card hue-edge ${chapterHue(forecast.theme)} flex scroll-mt-24 gap-4 p-5 pl-6 md:p-7 md:pl-8`}>
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="mono text-[12px] hue-text">{chapter?.number} · {forecast.id}</span>
@@ -16,7 +16,7 @@ export function ForecastCard({forecast}:{forecast:Forecast}){
       </div>
       <h3 className="mt-3 text-xl leading-snug tracking-[-.02em] md:text-2xl">{forecast.claim}</h3>
       <p className="mt-3 max-w-3xl leading-7 text-muted">{forecast.story}</p>
-      <div className="mt-5 grid gap-5 text-sm md:grid-cols-2">
+      <div className="mt-5 grid gap-5 text-sm @2xl:grid-cols-2">
         <div>
           <p className="eyebrow">Built on</p>
           {forecast.signals.length?<ul className="mt-2 space-y-1.5">{forecast.signals.map((ref)=>{

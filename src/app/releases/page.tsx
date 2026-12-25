@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import Link from "next/link";
 import {AppShell} from "@/components/layout/app-shell";
+import {PageHero} from "@/components/layout/page-hero";
 import {releases} from "@/lib/frontier/records";
 
 export const metadata:Metadata={title:"Releases",description:"Frozen quarterly snapshots of the Frontier Drift index with JSON Lines bundles and SHA-256 manifests.",alternates:{canonical:"/releases"}};
@@ -18,11 +19,18 @@ const ENDPOINTS=[
 export default function ReleasesPage(){
   const list=releases();
   return <AppShell active="records">
-    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
-      <p className="eyebrow">Snapshots</p>
-      <h1 className="display mt-4 text-[clamp(2.4rem,5vw,4.2rem)]">Releases</h1>
-      <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">Each quarter the index is <span className="text-ink">frozen</span>: a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>
-    </header>
+    <PageHero tone="green" tag="Snapshots · frozen quarterly" title={<>Releases<span className="text-inverse-muted">, frozen.</span></>}
+      lede={<p>Each quarter the index is <span className="text-white">frozen</span>: a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>}
+      stats={[{value:list.length,label:"Releases"},{value:list[0]?.record_count??0,label:"Records in latest"},{value:list[0]?.files.length??0,label:"Hashed files"}]}
+      visual={list[0]&&<Link href={`/releases/${list[0].quarter}`} className="block rounded-2xl bg-black/25 p-5 ring-1 ring-white/10 transition-colors hover:bg-black/35">
+        <p className="eyebrow !text-inverse-muted">Latest release</p>
+        <p className="number mt-2 text-5xl">{list[0].quarter}</p>
+        <p className="mono mt-2 text-[11px] text-inverse-muted">frozen {list[0].frozen_at.slice(0,10)} · methodology {list[0].methodology_release}</p>
+        <ul className="mt-5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">{list[0].records.map((entry)=><li key={entry.id} title={`sha256 ${entry.sha256}`} className="rounded-lg bg-white/[.06] px-2.5 py-2 ring-1 ring-white/10">
+          <span className={`mono block text-[11px] ${entry.status==="scenario-2045"?"text-[#f2b33d]":"text-[#3ddbc4]"}`}>{entry.id}</span>
+          <span className="mono block truncate text-[10px] text-inverse-muted">{entry.sha256.slice(0,12)}…</span>
+        </li>)}</ul>
+      </Link>}/>
     <section className="pt-8" aria-labelledby="list">
       <h2 id="list" className="section-title mb-3">Frozen releases · {list.length}</h2>
       {list.length?<div className="grid gap-2">{list.map((release,index)=><Link key={release.quarter} href={`/releases/${release.quarter}`} className="card flex flex-wrap items-center gap-x-6 gap-y-2 p-5 hover:shadow-[inset_0_0_0_1px_var(--muted)]">

@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import {cookies} from "next/headers";
 import {AppShell} from "@/components/layout/app-shell";
+import {PageHero} from "@/components/layout/page-hero";
 import {ENTITY_GROUPS,entityBySlug,groupHue,topEntities,type EntityActivity} from "@/lib/frontier/entities";
 import {loadTracker} from "@/lib/frontier/tracker-live";
 import {splitHeadline} from "@/lib/headline";
@@ -44,23 +45,19 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const groupTotals=ENTITY_GROUPS.map((group)=>({group,total:activity.filter((item)=>item.entity.group===group.key).reduce((sum,item)=>sum+item.count,0)}));
   const allMentions=groupTotals.reduce((sum,g)=>sum+g.total,0);
   return <AppShell active="tracker">
-    <header className="card brand-glow grid gap-10 px-6 pt-10 pb-10 md:px-12 md:pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
-      <div>
-        <p className="eyebrow">Tracker · last {windowDays} days · {storyCount.toLocaleString("en-US")} headlines scanned</p>
-        <h1 className="display mt-4 max-w-4xl text-[clamp(2.3rem,4.6vw,4.2rem)]"><span className="dim">Who is moving</span> the frontier<span className="dim">, from labs and models to</span> money and machines.</h1>
-        <p className="mt-5 max-w-xl text-[17px] leading-7 text-muted">Keyword matches over stored news headlines. A count shows how often a name appears, not whether the coverage is good or bad. Every story links to its publisher.</p>
-        <p className={`meta mt-4 ${feeds.stale||error?"!text-rust":""}`}>{error?"Tracker data is unavailable right now; nothing is shown in its place.":feeds.stale?"Stale: news feeds have missed a scheduled run.":feeds.lastRun?.completedAt?`Feeds last updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:"No completed feed run yet."}</p>
-      </div>
-      {!error&&max>0&&<figure className="self-end">
-        <figcaption className="eyebrow mb-4 flex items-baseline justify-between gap-3"><span>Most mentioned</span><span className="normal-case tracking-normal text-dim">headlines, last {windowDays} days</span></figcaption>
+    <PageHero tone="violet" tag={`Tracker · last ${windowDays} days`} title={<>Who is moving<span className="text-inverse-muted"> the frontier.</span></>}
+      lede={<p>Labs, models, money and machines, counted across stored news headlines. A count shows <span className="text-white">how often a name appears</span>, not whether the coverage is good or bad. Every story links to its publisher.</p>}
+      stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
+      note={<span className={feeds.stale||error?"!text-[#ff8a9a]":""}>{error?"Tracker data is unavailable right now; nothing is shown in its place.":feeds.stale?"Stale: news feeds have missed a scheduled run.":feeds.lastRun?.completedAt?`Feeds last updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:"No completed feed run yet."}</span>}
+      visual={!error&&max>0?<figure>
+        <figcaption className="eyebrow mb-4 flex items-baseline justify-between gap-3"><span>Most mentioned</span><span className="normal-case tracking-normal text-inverse-muted">headlines, last {windowDays} days</span></figcaption>
         <MentionBars items={leaders} max={max} showGroup/>
         {allMentions>0&&<div className="mt-6">
           <p className="eyebrow mb-2">Share of mentions by group</p>
           <div aria-hidden className="flex h-2.5 gap-[2px] overflow-hidden rounded-full">{groupTotals.filter((g)=>g.total).map(({group,total})=><span key={group.key} className={`${groupHue(group.key)} hue-dot`} style={{flexGrow:total}}/>)}</div>
           <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} inline-flex items-center gap-1.5`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{group.title} <span className="mono text-ink">{Math.round((total/allMentions)*100)}%</span></li>)}</ul>
         </div>}
-      </figure>}
-    </header>
+      </figure>:undefined}/>
 
     <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">
       <Link href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill !py-1 !text-[12px] ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
