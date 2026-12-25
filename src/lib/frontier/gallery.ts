@@ -1,11 +1,44 @@
-// Scenes from 2045: AI-generated concept images. None of these places exist; each is an illustration of where
-// present-day trends could lead, kept with the exact prompt and model that produced it so it can be reproduced.
+// Scenes from 2045: AI-generated illustrations of real projects, imagined as they might look in 2045. Every scene
+// names a project that exists today as a build, a plan or a published concept, with a source fetched on the
+// retrieval date (and hashed where the page could be captured), and keeps the exact prompt and model that made it.
+// The images are illustrations, never photographs of the real thing.
 
 export const GALLERY_THEMES = ["cities", "compute", "energy", "robotics", "space", "everyday"] as const;
 export type GalleryTheme = typeof GALLERY_THEMES[number];
 
 export const GALLERY_THEME_LABELS: Record<GalleryTheme, string> = {
   cities: "Cities", compute: "Compute", energy: "Energy", robotics: "Robotics", space: "Space", everyday: "Everyday life",
+};
+
+/** How far along the real project was, as its source described it on the retrieval date. */
+export const PROJECT_STATUSES = ["in-the-works", "planned", "concept"] as const;
+export type ProjectStatus = typeof PROJECT_STATUSES[number];
+
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  "in-the-works": "In the works", planned: "Planned", concept: "Concept",
+};
+
+/** Same shape as the site's other external observations: who said it, when, when we fetched it, and a hash. */
+export type GallerySource = {
+  title: string;
+  publisher: string;
+  uri: string;
+  /** Publication date as the source gives it (YYYY, YYYY-MM or YYYY-MM-DD), or null when the page is undated. */
+  published: string | null;
+  /** When Frontier Drift fetched the source. */
+  retrieved_at: string;
+  /** SHA-256 of the HTTP response body as retrieved, or null when the page refused an automated fetch. */
+  content_hash: string | null;
+};
+
+export type GalleryProject = {
+  /** The real project's name. */
+  name: string;
+  status: ProjectStatus;
+  /** One or two sentences on what the sources actually say: the facts the illustration starts from. */
+  note: string;
+  /** The main source first; a second where it adds the current status or a design change. */
+  sources: [GallerySource, ...GallerySource[]];
 };
 
 export type GalleryScene = {
@@ -17,96 +50,174 @@ export type GalleryScene = {
   width: number;
   height: number;
   prompt: string;
+  /** Date the image was generated. */
+  created: string;
+  project: GalleryProject;
 };
 
 /** How every scene was made. */
 export const GALLERY_PROVENANCE = {
   tool: "Magnific image generator (credit-free mode)",
   model: "Google Nano Banana 2.1",
-  created: "2026-12-24",
 } as const;
+
+const FIRST_BATCH = "2026-12-24";
+const SECOND_BATCH = "2026-12-25";
+const RETRIEVED = "2026-12-25T13:56:00Z";
 
 const STYLE = "Realistic cinematic photography, muted graphite and teal palette";
 const DAYLIGHT = "Photorealistic, surreal sense of scale, clean minimal composition";
 
 // Ordered for the collage: wide, tall and square images alternate so the columns stay balanced.
 export const GALLERY_SCENES: GalleryScene[] = [
-  {slug: "desert-city", title: "A datacenter city at twilight", theme: "cities", src: "/images/hero-2045.webp", width: 1376, height: 768,
-    caption: "Hyperscale compute halls in the foreground, a solar- and wind-powered skyline behind.",
-    prompt: `Wide low-angle aerial photograph at twilight of a 2045 desert city where a massive AI datacenter dominates the foreground: monolithic dark halls with solar roofs and rows of cooling units, beyond it a skyline of futuristic towers powered by solar and wind, endless panels on the desert floor, faint drone light trails in the sky. ${STYLE}, sand and teal palette, dark twilight sky filling the upper half, high detail, no text, no logos, no people.`},
-  {slug: "vertical-farm", title: "A farm forty stories tall", theme: "everyday", src: "/images/2045/vertical-farm.webp", width: 896, height: 1200,
-    caption: "Crops grown floor by floor in the city, tended by small drones.",
-    prompt: `Vertical farm skyscraper in a 2045 city at night: dozens of glass floors of glowing green crops, small drones tending plants, rain-wet streets far below, faint mist. ${STYLE} with warm accents, high detail, no text, no logos.`},
-  {slug: "meadow-monolith", title: "A datacenter in the Alps", theme: "compute", src: "/images/2045/meadow-monolith.webp", width: 896, height: 1200,
-    caption: "A white compute tower rising from an alpine meadow into the clouds; hikers and cows for scale.",
-    prompt: `A colossal smooth white monolith datacenter tower in the year 2045 rising from a green alpine meadow straight into low clouds, a few hikers tiny at its base, cows grazing. ${DAYLIGHT}, soft natural daylight, crisp detail, editorial photography, no text, no logos.`},
-  {slug: "compute-hall", title: "Inside a compute hall", theme: "compute", src: "/images/2045/compute-hall.webp", width: 1376, height: 768,
+  {slug: "desert-city", title: "Abu Dhabi's AI campus, fully grown", theme: "cities", src: "/images/hero-2045.webp", width: 1376, height: 768, created: FIRST_BATCH,
+    caption: "Imagined at full size: compute halls in the foreground, a solar- and wind-powered skyline behind.",
+    prompt: `Wide low-angle aerial photograph at twilight of a 2045 desert city where a massive AI datacenter dominates the foreground: monolithic dark halls with solar roofs and rows of cooling units, beyond it a skyline of futuristic towers powered by solar and wind, endless panels on the desert floor, faint drone light trails in the sky. ${STYLE}, sand and teal palette, dark twilight sky filling the upper half, high detail, no text, no logos, no people.`,
+    project: {name: "UAE–US AI Campus, Abu Dhabi (including Stargate UAE)", status: "in-the-works",
+      note: "Khazna Data Centers (G42) has finished the first two buildings, designed for the campus's first 200 MW, and begun commissioning them. Stargate UAE is a planned 1 GW cluster inside a campus planned for 5 GW.",
+      sources: [{title: "UAE-US AI Campus: Construction of first 200MW completed, commissioning phase begins", publisher: "Khaleej Times", uri: "https://www.khaleejtimes.com/uae-us-ai-campus-construction-of-first-200mw-completed-commissioning-phase-begins", published: "2026-12-08", retrieved_at: RETRIEVED, content_hash: "088b6ced76ae7f6632564c5885ad8b66b021abdf7dd594d8e1a76657c43f31e0"}]}},
+  {slug: "robot-caretaker", title: "The morning shop", theme: "robotics", src: "/images/2045/robot-caretaker.webp", width: 896, height: 1200, created: FIRST_BATCH,
+    caption: "A home humanoid walks back with the groceries; delivery pods wait at the kerb.",
+    prompt: `A humanoid robot caretaker walking down a quiet tree-lined residential street at dawn in 2045, carrying groceries, small autonomous delivery pods parked at the curb, soft fog, solar tiles on the houses. ${STYLE} with warm accents, high detail, no text, no logos.`,
+    project: {name: "NEO home humanoid (1X Technologies)", status: "in-the-works",
+      note: "A home humanoid on sale for delivery in the US from 2026, built to fold laundry, tidy, fetch things and keep grocery lists. Tasks it cannot yet do are guided remotely by a 1X operator.",
+      sources: [{title: "1X NEO Home Robot", publisher: "1X Technologies", uri: "https://1x.tech/discover/neo-home-robot", published: "2025-10-28", retrieved_at: RETRIEVED, content_hash: "b8e3b6c5083bf6330509cf43c0d059a462a33c14babc923e45a5a9c591c62d19"}]}},
+  {slug: "energy-island", title: "An island built for power", theme: "energy", src: "/images/2045/energy-island.webp", width: 1024, height: 1024, created: SECOND_BATCH,
+    caption: "A ring of concrete caissons filled with sand, a substation on top, wind farms all around.",
+    prompt: "Aerial photograph of an artificial energy island far out in the North Sea in 2045: a compact rectangular island walled by a ring of massive concrete caissons, grey high-voltage substation halls and transformer yards on the sand fill, a small harbour and helipad, subsea cables running out, offshore wind turbines in rows to the horizon in every direction, overcast sky, choppy grey water. Realistic architectural photography, muted graphite and teal palette, calm and serious mood, high detail, no text, no logos.",
+    project: {name: "Princess Elisabeth Island (Elia)", status: "in-the-works",
+      note: "A six-hectare artificial island 45 km off the Belgian coast, walled by 23 concrete caissons now filled with sand, to collect power from offshore wind farms. Electrical equipment is due from 2029 to 2031; part of the high-voltage design is being reworked after costs rose.",
+      sources: [
+        {title: "Sand fill completed at Belgium's Princess Elisabeth Island", publisher: "Baird Maritime", uri: "https://www.bairdmaritime.com/offshore/exploration-development/offshore-construction/princess-elisabeth-island-sand-fill", published: "2026-12-15", retrieved_at: RETRIEVED, content_hash: "f23498c8a589114a1adf4314b2b379c2a16ba38b9b3281712acf04fe0585004b"},
+        {title: "Belgium to develop alternative concepts for energy island as HVDC costs soar", publisher: "Riviera Maritime Media", uri: "https://www.rivieramm.com/news-content-hub/belgium-to-develop-alternative-concepts-for-energy-island-as-hvdc-costs-soar-85106", published: "2025-06-06", retrieved_at: RETRIEVED, content_hash: "d140249bc7bb37d42ec90370aba1b009349667900766407cf60a19ff4799b6d1"},
+      ]}},
+  {slug: "compute-hall", title: "Inside a compute hall", theme: "compute", src: "/images/2045/compute-hall.webp", width: 1376, height: 768, created: FIRST_BATCH,
     caption: "Liquid-cooled racks to the vanishing point, serviced by robot arms on overhead rails.",
-    prompt: `Wide photograph inside an immense AI compute hall in the year 2045: endless aisles of liquid-cooled server racks with faint teal status lights, slim robotic maintenance arms on overhead rails, polished concrete floor, haze, deep perspective toward a vanishing point. Realistic cinematic photography, dim moody light, muted graphite and teal palette, lots of dark negative space in the upper half, high detail, no text, no logos, no people.`},
-  {slug: "microgrid", title: "A neighborhood that is its own power plant", theme: "energy", src: "/images/2045/microgrid.webp", width: 1024, height: 1024,
-    caption: "Solar roofs, home batteries and small turbines sharing power street by street.",
-    prompt: "Top-down aerial photograph of a 2045 neighbourhood microgrid: rooftops covered in dark solar tiles, home battery units, small vertical wind turbines, tree-lined streets with autonomous shuttles, geometric pattern. Realistic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos."},
-  {slug: "kneeling-robot", title: "Service day", theme: "robotics", src: "/images/2045/kneeling-robot.webp", width: 1024, height: 1024,
-    caption: "A giant humanoid kneels in a sunflower field, wrapped in maintenance scaffolding.",
-    prompt: `A giant humanoid robot kneeling in a sunflower field in 2045, wrapped in maintenance scaffolding, two farmers tiny at its feet, a tractor parked nearby, bright summer daylight, blue sky. ${DAYLIGHT}, crisp detail, editorial photography, no text, no logos.`},
-  {slug: "robot-caretaker", title: "The morning shop", theme: "robotics", src: "/images/2045/robot-caretaker.webp", width: 896, height: 1200,
-    caption: "A humanoid caretaker walks home with the groceries; delivery pods wait at the curb.",
-    prompt: `A humanoid robot caretaker walking down a quiet tree-lined residential street at dawn in 2045, carrying groceries, small autonomous delivery pods parked at the curb, soft fog, solar tiles on the houses. ${STYLE} with warm accents, high detail, no text, no logos.`},
-  {slug: "orbit", title: "The night side, from orbit", theme: "space", src: "/images/2045/orbit.webp", width: 1376, height: 768,
-    caption: "City lights under the arcs of satellite constellations; an orbital solar array in silhouette.",
-    prompt: `Photograph from low Earth orbit in the year 2045: the night side of Earth with city lights, a dense constellation of satellites as fine glowing lines arcing over the horizon, a vast thin space-based solar array in the foreground silhouette. ${STYLE}, deep black space filling the upper half, high detail, no text, no logos.`},
-  {slug: "salt-flat-maglev", title: "Across the salt flat", theme: "everyday", src: "/images/2045/salt-flat-maglev.webp", width: 896, height: 1200,
-    caption: "A white maglev mirrored in a film of water, pylons running to the horizon.",
-    prompt: `A silent white maglev train in the year 2045 gliding above a vast white salt flat at noon, perfect mirror reflection in a thin layer of water, a single line of slender track pylons running to the horizon, enormous empty sky. ${DAYLIGHT}, bright natural daylight, crisp detail, editorial photography, no text, no logos.`},
-  {slug: "ring-city", title: "A planned city in the desert", theme: "cities", src: "/images/2045/ring-city.webp", width: 1376, height: 768,
-    caption: "Concentric districts laced with solar fields, two solar power towers on the horizon.",
-    prompt: "High altitude aerial photograph of a sprawling solar-powered urban metropolis in a desert in the year 2045, seen at blue hour: concentric districts of towers and parks, a giant low datacenter complex the size of a city district with cooling systems venting faint steam, solar canopies over every street, concentrated solar power towers glowing softly on the outskirts. Realistic architectural photography, dark sky across the top third, muted desaturated graphite and teal palette, serious mood, high detail, no text, no logos."},
-  {slug: "fusion-hall", title: "A fusion plant at work", theme: "energy", src: "/images/2045/fusion-hall.webp", width: 896, height: 1200,
-    caption: "A toroidal reactor ringed with magnets; two engineers on the gantry for scale.",
-    prompt: `Interior of a 2045 fusion power plant: an enormous toroidal reactor chamber ringed with superconducting magnets and cables, two engineers tiny for scale on a gantry, soft violet-teal plasma glow through a viewport. ${STYLE}, high detail, no text, no logos.`},
-  {slug: "headland-turbine", title: "Taller than the lighthouse", theme: "energy", src: "/images/2045/headland-turbine.webp", width: 1024, height: 1024,
-    caption: "A single giant turbine on an Atlantic headland, the old lighthouse dwarfed beside it.",
-    prompt: `A single enormous white wind turbine in 2045 with blades longer than skyscrapers standing on a rocky Atlantic headland, an old lighthouse dwarfed beside it, sheep on the grass, clear bright daylight, calm sea. ${DAYLIGHT}, crisp detail, editorial photography, no text, no logos.`},
-  {slug: "robot-floor", title: "Where the humanoids are made", theme: "robotics", src: "/images/2045/robot-floor.webp", width: 1376, height: 768,
+    prompt: `Wide photograph inside an immense AI compute hall in the year 2045: endless aisles of liquid-cooled server racks with faint teal status lights, slim robotic maintenance arms on overhead rails, polished concrete floor, haze, deep perspective toward a vanishing point. Realistic cinematic photography, dim moody light, muted graphite and teal palette, lots of dark negative space in the upper half, high detail, no text, no logos, no people.`,
+    project: {name: "Crusoe AI data center campus, Abilene, Texas", status: "in-the-works",
+      note: "Eight buildings, about 4 million square feet and 1.2 GW, cooled by direct-to-chip liquid cooling in a closed loop that recirculates water instead of evaporating it.",
+      sources: [{title: "Crusoe expands AI data center campus in Abilene to 1.2 gigawatts", publisher: "Crusoe", uri: "https://www.crusoe.ai/resources/newsroom/crusoe-expands-ai-data-center-campus-in-abilene-to-1-2-gigawatts", published: "2025-03-18", retrieved_at: RETRIEVED, content_hash: "ed2e334afd15e6144522cb7fc7a1f17243700bca9ff64bbbe1a318148919400d"}]}},
+  {slug: "moon-base", title: "A base at the lunar south pole", theme: "space", src: "/images/2045/moon-base.webp", width: 896, height: 1200, created: SECOND_BATCH,
+    caption: "A shielded habitat, rovers and a small fission power unit near the south pole, Earth low on the horizon.",
+    prompt: "A permanent lunar outpost near the Moon's south pole in the year 2045: a white cylindrical pressurized habitation module half covered in grey regolith shielding, a small fission power unit set apart behind a low berm with a radiator panel, a large pressurized rover and two open unpressurized lunar rovers parked on the dust, one with mesh tyres and folded solar wings, astronauts tiny for scale, low grazing sunlight and very long black shadows, crater rims on the horizon, Earth low in a black sky. Realistic cinematic photography, muted graphite and teal palette, black sky filling the upper half, high detail, no text, no logos, no flags.",
+    project: {name: "Moon Base (NASA, with international partners)", status: "planned",
+      note: "NASA plans a permanent outpost near the lunar south pole in three phases: robotic missions first, then power and logistics from 2029 including a 20 kW fission reactor, then a crewed outpost from 2032 with an Italian-built habitation module and rovers.",
+      sources: [{title: "Moon Base Phases", publisher: "NASA", uri: "https://www.nasa.gov/moonbase-phases/", published: null, retrieved_at: RETRIEVED, content_hash: "da99414813586ca0f9c9ff723efaf9ff5881972e4737a94cb109c1fa53f9e8d1"}]}},
+  {slug: "microgrid", title: "A neighbourhood that is its own power plant", theme: "energy", src: "/images/2045/microgrid.webp", width: 1024, height: 1024, created: FIRST_BATCH,
+    caption: "Solar roofs and home batteries run together as one power plant, street by street.",
+    prompt: "Top-down aerial photograph of a 2045 neighbourhood microgrid: rooftops covered in dark solar tiles, home battery units, small vertical wind turbines, tree-lined streets with autonomous shuttles, geometric pattern. Realistic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.",
+    project: {name: "South Australia's Virtual Power Plant", status: "in-the-works",
+      note: "Rooftop solar and home batteries on public-housing homes, operated together as one power plant. Tenants of more than 6,500 homes take part; AGL now develops it with the state government.",
+      sources: [{title: "South Australia's Virtual Power Plant", publisher: "Department for Energy and Mining, Government of South Australia", uri: "https://energymining.sa.gov.au/consumers/solar-and-batteries/south-australias-virtual-power-plant", published: null, retrieved_at: RETRIEVED, content_hash: "80e255667eb863cc217c55ed903c4c4ae9091efe60d6a9e7531c29d978f21fc3"}]}},
+  {slug: "floating-city", title: "A city that floats", theme: "cities", src: "/images/2045/floating-city.webp", width: 1376, height: 768, created: SECOND_BATCH,
+    caption: "Linked platforms off Busan with homes, gardens and floating solar, joined to the shore by bridges.",
+    prompt: "Aerial photograph off the coast of Busan, South Korea, in the year 2045: a floating city of three large linked platforms on calm sea, low terraced timber buildings with rooftop gardens and solar panels, floating solar arrays on the water, link-span bridges joining the platforms to each other and to the shore, more platforms being added at the edge, small electric ferries, the port city and green mountains behind in soft blue hour light. Realistic architectural photography, muted desaturated graphite and grey-teal palette, calm and serious mood, wide shot, high detail, no text, no logos, no people in close-up.",
+    project: {name: "OCEANIX Busan", status: "concept",
+      note: "A prototype floating city designed for Busan: three linked platforms on 6.3 hectares for about 12,000 residents and visitors, joined to land by bridges and able to grow past 20 platforms. In 2024 Busan officials said it had stalled at the concept stage.",
+      sources: [
+        {title: "UN-Habitat and partners unveil OCEANIX Busan, the world's first prototype floating city", publisher: "UN-Habitat", uri: "https://unhabitat.org/news/27-apr-2022/un-habitat-and-partners-unveil-oceanix-busan-the-worlds-first-prototype-floating", published: "2022-04-27", retrieved_at: RETRIEVED, content_hash: "5742745ce6e433e4b46035d2b15325d29103d6c3ca06215baa9125c1287476f9"},
+        {title: "Busan North Port's world-first floating city project loses momentum after failed Expo bid (in Korean)", publisher: "Newsis", uri: "https://www.newsis.com/view/NISX20241126_0002972969", published: "2024-11-26", retrieved_at: RETRIEVED, content_hash: "de218a003d21d2df20fa009ff320c9598ecf2705a93a917974e924e0d33fdc05"},
+      ]}},
+  {slug: "fusion-hall", title: "A fusion plant at work", theme: "energy", src: "/images/2045/fusion-hall.webp", width: 896, height: 1200, created: FIRST_BATCH,
+    caption: "A tokamak ringed with superconducting magnets; two engineers on the gantry for scale.",
+    prompt: `Interior of a 2045 fusion power plant: an enormous toroidal reactor chamber ringed with superconducting magnets and cables, two engineers tiny for scale on a gantry, soft violet-teal plasma glow through a viewport. ${STYLE}, high detail, no text, no logos.`,
+    project: {name: "ITER", status: "in-the-works",
+      note: "A tokamak under construction in southern France, aiming for 500 MW of fusion power from 50 MW of heating. The 2024 baseline starts research operation in 2034 and deuterium–tritium operation in 2039.",
+      sources: [
+        {title: "Press Conference Summary: Summary of Presentation by Pietro Barabaschi, ITER Director-General", publisher: "ITER Organization", uri: "https://iter.org/sites/default/files/media/2024-07/baseline_press_conference_summary_july-2024_b.pdf", published: "2024-07-03", retrieved_at: RETRIEVED, content_hash: "9bcb8cb3350d7c2dfae40f8a1e1573ea1db2f69b75a8084208599ae4f1a4795c"},
+        {title: "37th ITER Council press release", publisher: "ITER Organization", uri: "https://www.iter.org/sites/default/files/media/2025-11/ic-37_press_release_final.pdf", published: "2025-11-20", retrieved_at: RETRIEVED, content_hash: "58df675baef8314477a0a47fbcf1f3d088015da74315fc2dfb22b2bc4c2c1103"},
+      ]}},
+  {slug: "autonomous-tractor", title: "Tilling with no one in the cab", theme: "robotics", src: "/images/2045/autonomous-tractor.webp", width: 1024, height: 1024, created: SECOND_BATCH,
+    caption: "A driverless tracked tractor sees the field through camera pods; the farmer watches from the edge.",
+    prompt: "A large driverless four-track tractor in 2045 tilling a vast flat field at golden hour, camera pods mounted around the empty cab giving a 360 degree view, a long tillage implement behind raising dust, a farmer at the field edge watching on a phone, a grain elevator far away. Realistic cinematic photography, neutral grey and white paint, muted graphite and teal palette with warm gold accents, high detail, no text, no logos.",
+    project: {name: "John Deere second-generation autonomy (autonomous 9RX tractor)", status: "planned",
+      note: "Deere showed a driverless 9RX tillage tractor at CES 2025 with 16 cameras in pods for a 360-degree view, so the farmer can leave it working. The kit is to come factory-fitted or as a retrofit for some existing machines.",
+      sources: [{title: "John Deere Reveals New Autonomous Machines and Technology at CES 2025", publisher: "Deere & Company", uri: "https://www.deere.com/en-us/john-deere-news/autonomous-9rx", published: "2025-01-06", retrieved_at: RETRIEVED, content_hash: "88da5c99908b93634487204ed0790c809d12de9b2b9fd1deb64702054425eb68"}]}},
+  {slug: "orbit", title: "The night side, from orbit", theme: "space", src: "/images/2045/orbit.webp", width: 1376, height: 768, created: FIRST_BATCH,
+    caption: "City lights under satellite constellations; an orbital solar array in silhouette.",
+    prompt: `Photograph from low Earth orbit in the year 2045: the night side of Earth with city lights, a dense constellation of satellites as fine glowing lines arcing over the horizon, a vast thin space-based solar array in the foreground silhouette. ${STYLE}, deep black space filling the upper half, high detail, no text, no logos.`,
+    project: {name: "Caltech Space Solar Power Project", status: "concept",
+      note: "Caltech's 2023 demonstrator beamed power wirelessly in orbit and to a receiver on Earth. The full system, a constellation of modular spacecraft beaming solar power down as microwaves, is still a design.",
+      sources: [{title: "In a First, Caltech's Space Solar Power Demonstrator Wirelessly Transmits Power in Space", publisher: "Caltech", uri: "https://www.caltech.edu/about/news/in-a-first-caltechs-space-solar-power-demonstrator-wirelessly-transmits-power-in-space", published: "2023-06-01", retrieved_at: RETRIEVED, content_hash: "b69d3f0d791228eab687a4181da59dd7fd280bf28ae4a134236790e296c3dd38"}]}},
+  {slug: "seabed-datacenter", title: "Servers on the seabed", theme: "compute", src: "/images/2045/seabed-datacenter.webp", width: 896, height: 1200, created: FIRST_BATCH,
+    caption: "Sealed datacenter modules cooled by the sea, fish drifting past.",
+    prompt: `Underwater datacenter modules resting on the seabed in 2045: long sealed cylinders with faint teal status lights, cables running into the dark, a school of fish passing, light rays from the surface far above. ${STYLE}, high detail, no text, no logos.`,
+    project: {name: "Shanghai Lingang undersea data center demonstration project", status: "in-the-works",
+      note: "Operating since May 2026 about 10 km off Shanghai, powered directly by an offshore wind farm through subsea cables and cooled by seawater; planned capacity 24 MW.",
+      sources: [{title: "Waves with world's first wind power undersea data center", publisher: "Shanghai Municipal People's Government (from China Daily)", uri: "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260601/89a94ac072f842eeacf82fcf0cce8261.html", published: "2026-06-01", retrieved_at: RETRIEVED, content_hash: "603edca8b49c56d9dbf80cc76e50baef3e20f65b438a36a070b327c47c4e71ce"}]}},
+  {slug: "robotaxi-kerb", title: "No one at the wheel", theme: "everyday", src: "/images/2045/robotaxi-kerb.webp", width: 1024, height: 1024, created: SECOND_BATCH,
+    caption: "Driverless taxis with roof sensors queue at an airport kerb at dusk.",
+    prompt: "Driverless electric robotaxis with roof-mounted sensor domes and cameras lined up at an airport arrivals kerb at dusk in 2045, empty driver seats, a traveller with a suitcase stepping into one, a terminal of glass and concrete behind, wet pavement reflecting lights. Realistic cinematic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.",
+    project: {name: "Waymo driverless ride-hailing", status: "in-the-works",
+      note: "Waymo went from 5 to 15 US cities with commercial driverless service in 2026, added more than 1,200 square miles of operating area and now serves six major airports.",
+      sources: [{title: "From 5 cities to 15: How Waymo scaled in 2026", publisher: "Waymo", uri: "https://waymo.com/blog/2026/12/2026-year-in-review/", published: "2026-12-22", retrieved_at: RETRIEVED, content_hash: "a5ad39d91cb734ed8a0208c62fab1031284050b16a6e770cbb6dc2053f5920f0"}]}},
+  {slug: "ring-city", title: "A planned city in the desert", theme: "cities", src: "/images/2045/ring-city.webp", width: 1376, height: 768, created: FIRST_BATCH,
+    caption: "Concentric districts laced with solar fields, solar power towers on the horizon.",
+    prompt: "High altitude aerial photograph of a sprawling solar-powered urban metropolis in a desert in the year 2045, seen at blue hour: concentric districts of towers and parks, a giant low datacenter complex the size of a city district with cooling systems venting faint steam, solar canopies over every street, concentrated solar power towers glowing softly on the outskirts. Realistic architectural photography, dark sky across the top third, muted desaturated graphite and teal palette, serious mood, high detail, no text, no logos.",
+    project: {name: "Telosa", status: "concept",
+      note: "A proposed new US city for 1 million people within 10–20 years and 5 million within 40, on land held by an endowment. It has no site yet: the project says it is still scouting.",
+      sources: [{title: "Telosa", publisher: "City of Telosa", uri: "https://cityoftelosa.com/", published: null, retrieved_at: RETRIEVED, content_hash: "49e0e8c997f756f150c6b5b35e9525b9b25d0968359c06f0ab5c85dc55d81bf5"}]}},
+  {slug: "drone-delivery", title: "The parcel comes down on a line", theme: "everyday", src: "/images/2045/drone-delivery.webp", width: 896, height: 1200, created: SECOND_BATCH,
+    caption: "A light delivery drone lowers a box onto the lawn; more head back towards the store.",
+    prompt: "A small lightweight delivery drone hovering over a suburban back garden in 2045, lowering a cardboard parcel on a thin tether onto the lawn, a family watching from the patio, two more delivery drones crossing the sky toward a big-box store on the horizon, warm late afternoon light, tidy fences and trees. Realistic cinematic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.",
+    project: {name: "Wing drone delivery from Walmart stores", status: "in-the-works",
+      note: "Wing flies light drones from Walmart stores, carrying up to five pounds at up to 60 mph, and is expanding towards more than 270 stores, adding Denver and Seattle in 2027.",
+      sources: [{title: "Wing and Walmart name new metros to expand the nation's largest drone delivery network", publisher: "Wing", uri: "https://wing.com/news/wing-walmart-new-metros-nations-largest-drone-delivery-network", published: "2026-10-05", retrieved_at: RETRIEVED, content_hash: "80838534941f377f6180aec31c5291ed388b2f75eae91617ead5057ba91a983f"}]}},
+  {slug: "robot-floor", title: "Where the humanoids are made", theme: "robotics", src: "/images/2045/robot-floor.webp", width: 1376, height: 768, created: FIRST_BATCH,
     caption: "Rows of half-built humanoid robots on gantries in a hazy assembly hall.",
-    prompt: `Wide photograph of a humanoid robot assembly floor in the year 2045: long rows of identical half-finished humanoid robots on gantries, precise robotic arms, a few work lamps, dark industrial hall, haze, deep perspective. ${STYLE}, low key lighting, dark negative space in the upper half, high detail, no text, no logos, no humans.`},
-  {slug: "space-elevator", title: "The line into the sky", theme: "space", src: "/images/2045/space-elevator.webp", width: 896, height: 1200,
-    caption: "A space elevator tether rising from an ocean platform, a climber on its way up.",
-    prompt: `A space elevator tether rising from a vast ocean platform straight up through the clouds at dusk in 2045, a climber car ascending, ships around the base, the thin line vanishing into a darkening sky. ${STYLE} with warm accents, high detail, no text, no logos.`},
-  {slug: "desert-compute", title: "Compute that runs on sunlight", theme: "energy", src: "/images/2045/desert-compute.webp", width: 1376, height: 768,
-    caption: "Data halls in a sea of solar panels, autonomous trucks streaking past at night.",
-    prompt: `Aerial photograph at night of a vast desert solar and AI compute complex in the year 2045: endless fields of solar panels reflecting moonlight, long low data halls with faint teal lights, battery storage blocks, a straight road with autonomous trucks leaving light trails, mountains on the horizon. Realistic architectural photography, deep shadows, muted graphite and teal palette, dark sky in the upper half, high detail, no text, no logos.`},
-  {slug: "field-robots", title: "Harvest without a driver", theme: "robotics", src: "/images/2045/field-robots.webp", width: 1024, height: 1024,
-    caption: "Electric field robots working the rows, a drone swarm overhead.",
-    prompt: `Autonomous farming in 2045 at golden hour: slim electric field robots moving in rows through a wheat field, a swarm of small drones above, a distant agri-research station, long shadows. ${STYLE} with warm gold accents, high detail, no text, no logos.`},
-  {slug: "coastal-city", title: "A coastal city at blue hour", theme: "cities", src: "/images/2045/coastal-city.webp", width: 1376, height: 768,
-    caption: "Towers with vertical gardens, a maglev viaduct, offshore wind on the horizon.",
-    prompt: "Aerial photograph of a coastal megacity in the year 2045 at blue hour: slender towers with vertical gardens, a maglev line on a curved viaduct, offshore wind turbines on the horizon, a harbor of autonomous electric ships, drone traffic as faint light trails. Realistic architectural photography, overcast, muted desaturated graphite and grey-teal palette, deep shadows, calm and serious mood, wide shot, high detail, no text, no logos, no people in close-up."},
-  {slug: "valley-dome", title: "A village under glass", theme: "cities", src: "/images/2045/valley-dome.webp", width: 1024, height: 1024,
-    caption: "A greenhouse dome over a whole highland village and its fields.",
-    prompt: `An enormous glass greenhouse dome in 2045 covering an entire highland village and its fields in a green Scottish valley, morning mist, a single road winding in, sheep outside. ${DAYLIGHT}, soft natural daylight, crisp detail, editorial photography, no text, no logos.`},
-  {slug: "seabed-datacenter", title: "Servers on the seabed", theme: "compute", src: "/images/2045/seabed-datacenter.webp", width: 896, height: 1200,
-    caption: "Sealed datacenter modules cooled by the ocean, fish drifting past.",
-    prompt: `Underwater datacenter modules resting on the seabed in 2045: long sealed cylinders with faint teal status lights, cables running into the dark, a school of fish passing, light rays from the surface far above. ${STYLE}, high detail, no text, no logos.`},
-  {slug: "photonic-chip", title: "Light instead of electrons", theme: "compute", src: "/images/2045/photonic-chip.webp", width: 1376, height: 768,
-    caption: "A photonic chip up close: waveguides carrying light across the silicon.",
-    prompt: "Extreme close-up macro photograph of a 2045 photonic AI chip: a silicon wafer surface with intricate microscopic waveguides carrying faint teal light, shallow depth of field, reflections, dark background fading to black at the top. Realistic macro photography, low key lighting, muted graphite and teal palette, high detail, no text, no logos."},
-  {slug: "maglev-hall", title: "The morning train", theme: "everyday", src: "/images/2045/maglev-hall.webp", width: 896, height: 1200,
-    caption: "A timber-and-glass maglev station; luggage robots follow their travelers.",
-    prompt: `A 2045 maglev transit hall: a vast vaulted station of timber ribs and glass, a sleek train gliding in, a few travellers with small luggage robots, early morning light and long shadows. Realistic cinematic architectural photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.`},
-  {slug: "drone-murmuration", title: "The morning flock", theme: "everyday", src: "/images/2045/drone-murmuration.webp", width: 896, height: 1200,
-    caption: "Delivery drones gather like starlings over an old stone square.",
-    prompt: `Hundreds of small delivery drones gathering like a murmuration of starlings above an old European stone plaza on a clear morning in 2045, people on the square looking up, a cathedral in the background. ${DAYLIGHT}, soft natural daylight, crisp detail, editorial photography, no text, no logos.`},
-  {slug: "desert-megacity", title: "A city built around its datacenter", theme: "cities", src: "/images/2045/desert-megacity.webp", width: 1376, height: 768,
-    caption: "A teal-lit compute campus at the center, towers ringed around it, a highway of light.",
-    prompt: "Night aerial photograph of a 2045 desert megacity built around an enormous AI datacenter campus: grid of glowing data halls with faint teal lights, a ring of skyscrapers with rooftop solar, vast dark solar farms reflecting moonlight, a broad highway of autonomous vehicles leaving long light trails, desert mountains in silhouette. Realistic cinematic photography, very dark night sky in the upper half, muted graphite and teal palette with warm city light accents, high detail, no text, no logos."},
-  {slug: "arctic-datacenter", title: "Cooling with the cold", theme: "compute", src: "/images/2045/arctic-datacenter.webp", width: 1376, height: 768,
-    caption: "Snow-buried halls venting steam under an aurora at polar night.",
-    prompt: "Photograph of an arctic data center campus in the year 2045 at polar night: low dark buildings half buried in snow, heat exchangers venting soft steam, a fjord, a faint green-teal aurora across a deep dark sky that fills the upper half. Realistic architectural photography, quiet and serious mood, muted graphite and teal palette, high detail, no text, no logos, no people."},
-  {slug: "tech-campus", title: "A campus with its own star", theme: "energy", src: "/images/2045/tech-campus.webp", width: 1376, height: 768,
-    caption: "Data halls with solar roofs beside a glass fusion research dome.",
-    prompt: "Aerial photograph of a vast futuristic technology campus in the year 2045 at dusk: rows of modular AI data center halls with solar roofs, cooling towers, a glass fusion research dome, transmission lines, autonomous electric freight vehicles on clean roads, drone corridors. Realistic architectural photography, overcast soft light, muted desaturated graphite and grey-teal palette, deep shadows, wide shot, high detail, calm and serious mood, no text, no logos, no people in close-up."},
+    prompt: `Wide photograph of a humanoid robot assembly floor in the year 2045: long rows of identical half-finished humanoid robots on gantries, precise robotic arms, a few work lamps, dark industrial hall, haze, deep perspective. ${STYLE}, low key lighting, dark negative space in the upper half, high detail, no text, no logos, no humans.`,
+    project: {name: "BotQ humanoid robot factory (Figure AI)", status: "in-the-works",
+      note: "Figure's first production line is built to make up to 12,000 humanoids a year, with a supply chain it says can scale to 100,000 robots in four years.",
+      sources: [{title: "BotQ: A High-Volume Manufacturing Facility for Humanoid Robots", publisher: "Figure AI", uri: "https://figure.ai/news/botq", published: "2025-03-15", retrieved_at: RETRIEVED, content_hash: "651f723bd4d55c91bf423efe60037394ed98e342f411bec93d91cea03667f887"}]}},
+  {slug: "maglev-hall", title: "The morning train", theme: "everyday", src: "/images/2045/maglev-hall.webp", width: 896, height: 1200, created: FIRST_BATCH,
+    caption: "A timber-and-glass maglev station; luggage robots follow their travellers.",
+    prompt: `A 2045 maglev transit hall: a vast vaulted station of timber ribs and glass, a sleek train gliding in, a few travellers with small luggage robots, early morning light and long shadows. Realistic cinematic architectural photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.`,
+    project: {name: "Chuo Shinkansen (JR Central)", status: "in-the-works",
+      note: "A superconducting maglev line from Tokyo to Nagoya and later Osaka, about 438 km at up to 505 km/h. It is under construction but late: there is no official opening year, and 2036 is the earliest date being discussed.",
+      sources: [
+        {title: "Can Japan's Maglev Line Project Stay on Track for 2036?", publisher: "Nippon.com", uri: "https://www.nippon.com/en/japan-data/h02838/", published: "2026-07-30", retrieved_at: RETRIEVED, content_hash: "f002129f0fb062dd0cc630a9b6e7f05ef39f9ecfd22b3a0465676c7710dac79f"},
+        {title: "Notice Concerning Total Construction Costs for the Chuo Shinkansen Section between Shinagawa and Nagoya", publisher: "Central Japan Railway Company", uri: "https://global.jr-central.co.jp/en/news/_pdf/2025/0008.pdf", published: "2025-10-29", retrieved_at: RETRIEVED, content_hash: "9215d3fc0f5454fa21109541529c956869b4729e06f55ddf6d60fcece2b7e7ff"},
+      ]}},
+  {slug: "desert-compute", title: "Compute with its own power plant", theme: "energy", src: "/images/2045/desert-compute.webp", width: 1376, height: 768, created: FIRST_BATCH,
+    caption: "Data halls in a sea of solar panels and batteries, trucks streaking past at night.",
+    prompt: `Aerial photograph at night of a vast desert solar and AI compute complex in the year 2045: endless fields of solar panels reflecting moonlight, long low data halls with faint teal lights, battery storage blocks, a straight road with autonomous trucks leaving light trails, mountains on the horizon. Realistic architectural photography, deep shadows, muted graphite and teal palette, dark sky in the upper half, high detail, no text, no logos.`,
+    project: {name: "Intersect co-located data center and power parks (Alphabet)", status: "in-the-works",
+      note: "Intersect builds data centers next to their own dedicated gas and renewable generation. Alphabet agreed to buy it; the first co-located site with Google is under construction in Haskell County, Texas.",
+      sources: [{title: "Alphabet Announces Agreement to Acquire Intersect to Advance U.S. Energy Innovation", publisher: "Alphabet Investor Relations", uri: "https://abc.xyz/investor/news/news-details/2025/Alphabet-Announces-Agreement-to-Acquire-Intersect-to-Advance-U-S--Energy-Innovation-2025-DVIuVDM9wW/", published: "2025-12-22", retrieved_at: RETRIEVED, content_hash: null}]}},
+  {slug: "photonic-chip", title: "Light instead of electrons", theme: "compute", src: "/images/2045/photonic-chip.webp", width: 1376, height: 768, created: FIRST_BATCH,
+    caption: "Silicon photonics up close: waveguides carrying light across the chip.",
+    prompt: "Extreme close-up macro photograph of a 2045 photonic AI chip: a silicon wafer surface with intricate microscopic waveguides carrying faint teal light, shallow depth of field, reflections, dark background fading to black at the top. Realistic macro photography, low key lighting, muted graphite and teal palette, high detail, no text, no logos.",
+    project: {name: "NVIDIA Spectrum-X and Quantum-X Photonics", status: "in-the-works",
+      note: "Network switches with the optics packaged next to the switch chip instead of in plug-in transceivers. NVIDIA says Spectrum-X Photonics is in full production.",
+      sources: [{title: "NVIDIA Silicon Photonics", publisher: "NVIDIA", uri: "https://www.nvidia.com/en-us/networking/products/silicon-photonics/", published: null, retrieved_at: RETRIEVED, content_hash: "66bdf865be86ca7770765315873077f3c661b3a261660e95acfeabbdbe51f1ec"}]}},
+  {slug: "arctic-datacenter", title: "Cooling with the cold", theme: "compute", src: "/images/2045/arctic-datacenter.webp", width: 1376, height: 768, created: FIRST_BATCH,
+    caption: "Snow-buried halls by a fjord, venting steam under an aurora at polar night.",
+    prompt: "Photograph of an arctic data center campus in the year 2045 at polar night: low dark buildings half buried in snow, heat exchangers venting soft steam, a fjord, a faint green-teal aurora across a deep dark sky that fills the upper half. Realistic architectural photography, quiet and serious mood, muted graphite and teal palette, high detail, no text, no logos, no people.",
+    project: {name: "Nscale Narvik campus (announced as Stargate Norway)", status: "in-the-works",
+      note: "Announced in 2025 near Narvik as 230 MW rising to 520 MW, on hydropower with closed-loop liquid cooling. In 2026 the venture was folded into Nscale, which plans to rent the capacity to Microsoft from 2027.",
+      sources: [
+        {title: "Introducing Stargate Norway", publisher: "OpenAI", uri: "https://openai.com/index/introducing-stargate-norway", published: "2025-07-31", retrieved_at: RETRIEVED, content_hash: "ed89bf98e6e4f0b517fce44301a479b4176f5acbdf2f19e30e5180c32c13f4c0"},
+        {title: "Has another OpenAI Stargate project hit the rocks?", publisher: "ITPro", uri: "https://www.itpro.com/uk/infrastructure/has-another-openai-stargate-project-hit-the-rocks", published: "2026-04-15", retrieved_at: RETRIEVED, content_hash: "50dacbc60cf52bcd92a5ef47ad3951a3db5efc5cd399b8be366777767d4d64a7"},
+      ]}},
+  {slug: "tech-campus", title: "A campus with its own star", theme: "energy", src: "/images/2045/tech-campus.webp", width: 1376, height: 768, created: FIRST_BATCH,
+    caption: "Data halls with solar roofs beside a fusion plant.",
+    prompt: "Aerial photograph of a vast futuristic technology campus in the year 2045 at dusk: rows of modular AI data center halls with solar roofs, cooling towers, a glass fusion research dome, transmission lines, autonomous electric freight vehicles on clean roads, drone corridors. Realistic architectural photography, overcast soft light, muted desaturated graphite and grey-teal palette, deep shadows, wide shot, high detail, calm and serious mood, no text, no logos, no people in close-up.",
+    project: {name: "ARC fusion power plant (Commonwealth Fusion Systems), with Google offtake", status: "planned",
+      note: "CFS plans its first ARC plant in Chesterfield County, Virginia, to put about 400 MW on the grid in the early 2030s. Google agreed to buy 200 MW of it. Fusion electricity has not yet been shown anywhere.",
+      sources: [
+        {title: "ARC: Putting fusion energy on the grid", publisher: "Commonwealth Fusion Systems", uri: "https://cfs.energy/technology/arc", published: null, retrieved_at: RETRIEVED, content_hash: "b37c5cb0c6084a731759ae85f92b3aa8c06e136c32806cf387f940deea93e173"},
+        {title: "Our latest bet on a fusion-powered future", publisher: "Google", uri: "https://blog.google/outreach-initiatives/sustainability/our-latest-bet-on-a-fusion-powered-future/", published: "2025-06-30", retrieved_at: RETRIEVED, content_hash: "2853aca18c83b771015a754198eeeb8d72bdc087edc577e0f6c223552e9dcc96"},
+      ]}},
 ];
+
+/** "2025-03-18" → "18 Mar 2025"; "2025-03" → "Mar 2025"; null → "undated". */
+export function formatSourceDate(date: string | null): string {
+  if (!date) return "undated";
+  const [year, month, day] = date.split("-");
+  if (!month) return year;
+  const name = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(month) - 1];
+  return day ? `${Number(day)} ${name} ${year}` : `${name} ${year}`;
+}
 
 export function galleryScenes(theme?: string): GalleryScene[] {
   return GALLERY_THEMES.includes(theme as GalleryTheme) ? GALLERY_SCENES.filter((scene) => scene.theme === theme) : GALLERY_SCENES;

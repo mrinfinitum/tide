@@ -1,8 +1,8 @@
-import {existsSync} from "node:fs";
+import {existsSync, readdirSync} from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import {describe, expect, it} from "vitest";
-import {GALLERY_SCENES, GALLERY_THEMES, galleryScenes} from "./gallery";
+import {GALLERY_SCENES, GALLERY_THEMES, PROJECT_STATUSES, formatSourceDate, galleryScenes} from "./gallery";
 
 describe("2045 gallery", () => {
   it("has unique slugs and a prompt, title and caption for every scene", () => {
@@ -21,6 +21,41 @@ describe("2045 gallery", () => {
       const meta = await sharp(file).metadata();
       expect([meta.width, meta.height], scene.slug).toEqual([scene.width, scene.height]);
     }
+  });
+
+  it("ties every scene to a real project with a status and a sourced, timestamped citation", () => {
+    for (const scene of GALLERY_SCENES) {
+      const {project} = scene;
+      expect(project.name.length, scene.slug).toBeGreaterThan(2);
+      expect(PROJECT_STATUSES, scene.slug).toContain(project.status);
+      expect(project.note.length, scene.slug).toBeGreaterThan(40);
+      expect(project.sources.length, scene.slug).toBeGreaterThan(0);
+      for (const source of project.sources) {
+        expect(source.uri, scene.slug).toMatch(/^https:\/\/[^\s]+$/);
+        expect(source.title.length, scene.slug).toBeGreaterThan(2);
+        expect(source.publisher.length, scene.slug).toBeGreaterThan(1);
+        if (source.published !== null) expect(source.published, scene.slug).toMatch(/^\d{4}(-\d{2}(-\d{2})?)?$/);
+        expect(Number.isNaN(Date.parse(source.retrieved_at)), scene.slug).toBe(false);
+        expect(source.retrieved_at, scene.slug).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+        if (source.content_hash !== null) expect(source.content_hash, scene.slug).toMatch(/^[0-9a-f]{64}$/);
+        // A source cannot be published after we retrieved it.
+        if (source.published !== null) expect(source.published <= source.retrieved_at.slice(0, 10), scene.slug).toBe(true);
+      }
+      expect(scene.created, scene.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("serves no gallery image that no scene uses", () => {
+    const used = new Set(GALLERY_SCENES.map((scene) => scene.src));
+    const files = readdirSync(path.join(process.cwd(), "public/images/2045")).map((file) => `/images/2045/${file}`);
+    expect(files.filter((file) => !used.has(file))).toEqual([]);
+  });
+
+  it("formats source dates for display", () => {
+    expect(formatSourceDate("2025-03-18")).toBe("18 Mar 2025");
+    expect(formatSourceDate("2025-03")).toBe("Mar 2025");
+    expect(formatSourceDate("2025")).toBe("2025");
+    expect(formatSourceDate(null)).toBe("undated");
   });
 
   it("filters by a known theme and ignores unknown ones", () => {

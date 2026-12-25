@@ -63,7 +63,7 @@ const AXIS_YEARS=[2025,2030,2035,2040,2045];
 // Ordered for the scenes card's mosaic: a landscape lead, two portraits, then squares. A one-square card shows
 // the first four as a 2×2; a two-square card the lead plus four; three or four squares the lead, both portraits
 // at full height and four squares. Each slot gets an image of roughly its own shape, so little is cropped.
-const HOME_SCENES=["orbit","maglev-hall","robot-caretaker","valley-dome","microgrid","field-robots","headland-turbine"].map((slug)=>GALLERY_SCENES.find((scene)=>scene.slug===slug)).filter((scene)=>scene!==undefined);
+const HOME_SCENES=["orbit","maglev-hall","robot-caretaker","energy-island","microgrid","autonomous-tractor","robotaxi-kerb"].map((slug)=>GALLERY_SCENES.find((scene)=>scene.slug===slug)).filter((scene)=>scene!==undefined);
 const SCENE_SLOT=[
   {li:"wide:col-span-2 wide:row-span-2",sizes:"(min-width: 1024px) 30vw, 45vw",lead:true},
   {li:"wider:row-span-2",sizes:"(min-width: 1024px) 14vw, 45vw",lead:false},
@@ -316,7 +316,7 @@ export default async function Observatory(){
 
       scenes:<section aria-labelledby="scenes" className={TILE}>
         <h2 id="scenes" className={TITLE}>Scenes from 2045</h2>
-        <p className="mt-1 shrink-0 text-[12px] leading-5 text-muted">AI-generated concept images, not photographs.</p>
+        <p className="mt-1 shrink-0 text-[12px] leading-5 text-muted">Real projects, imagined in 2045. AI-generated illustrations, not photographs.</p>
         <ul className="mt-3 grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-1.5 wide:grid-cols-4 wider:grid-cols-6">{HOME_SCENES.map((scene,index)=>{const slot=SCENE_SLOT[index];return <li key={scene.slug} className={`relative min-h-0 min-w-0 overflow-hidden rounded-[12px] bg-raised ${slot.li}`}>
           <Link href={`/gallery?theme=${scene.theme}`} title={scene.title} className="group/scene absolute inset-0 block">
             <Image src={scene.src} alt={`AI-generated concept image: ${scene.caption}`} fill draggable={false} sizes={slot.sizes} className="object-cover transition-transform duration-500 group-hover/scene:scale-[1.04]"/>
