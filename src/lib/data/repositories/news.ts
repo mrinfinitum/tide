@@ -1,5 +1,6 @@
 import "server-only";
 import {databaseTimestampString,queryRows} from "@/lib/db/server";
+import {uniqueByUrl} from "@/lib/news/unique";
 import type {ClassifiedStory,ThreatIndexResult,ThreatSignal} from "@/lib/threat/engine";
 import {isThreatCategory,type SourceKind,type ThreatStage} from "@/lib/threat/taxonomy";
 
@@ -12,6 +13,8 @@ export interface NewsItemWrite {
   summary:string|null;
   publishedAt:string;
   availableAt:string;
+  /** The image the publisher attached in its feed, if any. */
+  imageUrl?:string|null;
 }
 
 export interface StoredNewsItem {
@@ -23,28 +26,32 @@ export interface StoredNewsItem {
   summary:string|null;
   publishedAt:string;
   availableAt:string;
+  imageUrl:string|null;
 }
 
 type Timestamp=string|Date;
 
 /** Append-only: an existing URL is never overwritten, preserving the first observation. */
-export async function insertNewsItems(rows:readonly NewsItemWrite[]):Promise<number>{
+export async function insertNewsItems(input:readonly NewsItemWrite[]):Promise<number>{
+  const rows=uniqueByUrl(input);
   let written=0;
   for(let start=0;start<rows.length;start+=100){
     const chunk=rows.slice(start,start+100);
     const values:unknown[]=[];
-    const tuples=chunk.map((row)=>{const offset=values.length;values.push(row.url,row.sourceSlug,row.sourceName,row.sourceKind,row.title,row.summary,row.publishedAt,row.availableAt);return `(${Array.from({length:8},(_,index)=>`$${offset+index+1}`).join(",")})`;});
-    const inserted=await queryRows<{id:string}>(`insert into public.news_items (url,source_slug,source_name,source_kind,title,summary,published_at,available_at)
+    const tuples=chunk.map((row)=>{const offset=values.length;values.push(row.url,row.sourceSlug,row.sourceName,row.sourceKind,row.title,row.summary,row.publishedAt,row.availableAt,row.imageUrl??null);return `(${Array.from({length:9},(_,index)=>`$${offset+index+1}`).join(",")})`;});
+    // A story already stored keeps every field as first observed; only a missing image may be filled in.
+    const inserted=await queryRows<{inserted:boolean}>(`insert into public.news_items (url,source_slug,source_name,source_kind,title,summary,published_at,available_at,image_url)
       values ${tuples.join(",")}
-      on conflict (url) do nothing
-      returning id`,values);
-    written+=inserted.length;
+      on conflict (url) do update set image_url=excluded.image_url
+        where public.news_items.image_url is null and excluded.image_url is not null
+      returning (xmax = 0) as inserted`,values);
+    written+=inserted.filter((row)=>row.inserted).length;
   }
   return written;
 }
 
-function mapItem(row:{id:string;url:string;source_name:string;source_kind:SourceKind;title:string;summary:string|null;published_at:Timestamp;available_at:Timestamp}):StoredNewsItem{
-  return {id:row.id,url:row.url,sourceName:row.source_name,sourceKind:row.source_kind,title:row.title,summary:row.summary,publishedAt:databaseTimestampString(row.published_at),availableAt:databaseTimestampString(row.available_at)};
+function mapItem(row:{id:string;url:string;source_name:string;source_kind:SourceKind;title:string;summary:string|null;published_at:Timestamp;available_at:Timestamp;image_url?:string|null}):StoredNewsItem{
+  return {id:row.id,url:row.url,sourceName:row.source_name,sourceKind:row.source_kind,title:row.title,summary:row.summary,publishedAt:databaseTimestampString(row.published_at),availableAt:databaseTimestampString(row.available_at),imageUrl:row.image_url??null};
 }
 
 export async function listUnclassifiedItems(promptVersion:number,sinceIso:string,limit:number):Promise<StoredNewsItem[]>{
@@ -130,11 +137,23 @@ export async function listThreatSnapshots(definitionVersion:number,promptVersion
 
 export interface NewsDeskRow {
   id:string;url:string;title:string;summary:string|null;sourceName:string;sourceKind:SourceKind;publishedAt:string;availableAt:string;
+  /** The publisher's own feed image, or null when its feed had none. */
+  imageUrl:string|null;
   classification:null|{status:"classified"|"refused";model:string;classifiedAt:string;relevant:boolean|null;stage:ThreatStage|null;domains:string[];signals:ThreatSignal[];entities:string[];neutralSummary:string|null;economicRelevance:string|null};
 }
 
 export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number,relevantOnly=false):Promise<NewsDeskRow[]>{
-  const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,
+  try{ return await deskRows(promptVersion,sinceIso,limit,relevantOnly,"n.image_url"); }
+  catch(error){
+    // Until migration 202612250014 adds the image column, stories are read without images (Postgres 42703:
+    // undefined column). Any other error is real and is raised.
+    if((error as {code?:string})?.code!=="42703"&&!/image_url/.test(String((error as Error)?.message)))throw error;
+    return deskRows(promptVersion,sinceIso,limit,relevantOnly,"null::text as image_url");
+  }
+}
+
+async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,imageColumn:"n.image_url"|"null::text as image_url"):Promise<NewsDeskRow[]>{
+  const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,${imageColumn},
       c.status,c.model,c.classified_at,c.relevant,c.stage,c.domains,c.signals,c.entities,c.neutral_summary,c.economic_relevance
     from public.news_items n
     left join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1

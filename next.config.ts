@@ -1,4 +1,5 @@
 import type {NextConfig} from "next";
+import {NEWS_IMAGE_HOSTS} from "./src/lib/news/image-hosts";
 
 const isDev=process.env.NODE_ENV==="development";
 
@@ -23,6 +24,14 @@ const csp=[
 
 const nextConfig:NextConfig={
   poweredByHeader:false,
+  // News images: publisher feed images, resized and served first-party by /_next/image. Only listed hosts
+  // and paths are fetched, redirects are not followed, and results are cached for a week.
+  images:{
+    remotePatterns:NEWS_IMAGE_HOSTS.map(({hostname,pathname})=>({protocol:"https" as const,hostname,port:"",pathname})),
+    maximumRedirects:0,
+    minimumCacheTTL:604800,
+    qualities:[75],
+  },
   async headers(){
     return [
       {source:"/(.*)",headers:[

@@ -11,6 +11,8 @@ export interface ParsedFeedItem {
   summary:string;
   /** Original publisher, when the feed is a curated briefing that links to other outlets. */
   publisher?:string;
+  /** The image the publisher attached to the story in its own feed (https only). Never looked up elsewhere. */
+  image?:string;
 }
 
 const MAX_SUMMARY=600;
@@ -60,6 +62,61 @@ function asArray(value:unknown):unknown[]{
 
 const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:"@_",trimValues:true});
 
+// Feed images: media:content / media:thumbnail / an image enclosure first, then the first real <img> in
+// the story's own HTML. Tracking pixels, avatars and spacers are skipped; only https URLs are kept.
+// d41d8cd9… is the MD5 of an empty file: feeds that use it are pointing at a placeholder, not a picture.
+const NOT_A_PICTURE=/pixel|tracking|feedburner|spacer|1x1|gravatar|avatar|emoji|\/icons?\/|d41d8cd98f00b204e9800998ecf8427e|\bd_fallback\b/i;
+const IMAGE_FILE=/\.(jpe?g|png|webp|avif|gif)(\?|$)/i;
+
+function httpsImage(value:unknown):string|null{
+  if(typeof value!=="string")return null;
+  const url=validUrl(value.trim().replace(/&amp;|&#0*38;|&#x0*26;/gi,"&"));
+  if(!url||!url.startsWith("https://")||NOT_A_PICTURE.test(url))return null;
+  // BBC feeds list only a 240px thumbnail; the same photo is published at 976px on the same path.
+  return url.replace(/^(https:\/\/ichef\.bbci\.co\.uk\/ace\/standard)\/240\//,"$1/976/");
+}
+
+function mediaImage(record:Record<string,unknown>):string|null{
+  const group=record["media:group"] as Record<string,unknown>|undefined;
+  const candidates:{url:string;width:number}[]=[];
+  for(const node of [...asArray(record["media:content"]),...asArray(group?.["media:content"])]){
+    if(!node||typeof node!=="object")continue;
+    const media=node as Record<string,unknown>;
+    const medium=media["@_medium"], type=String(media["@_type"]??"");
+    const url=httpsImage(media["@_url"]);
+    if(!url)continue;
+    if(medium==="image"||type.startsWith("image/")||(!medium&&!type&&IMAGE_FILE.test(url)))candidates.push({url,width:Number(media["@_width"])||0});
+  }
+  for(const node of [...asArray(record["media:thumbnail"]),...asArray(group?.["media:thumbnail"])]){
+    const url=node&&typeof node==="object"?httpsImage((node as Record<string,unknown>)["@_url"]):null;
+    if(url)candidates.push({url,width:Number((node as Record<string,unknown>)["@_width"])||0});
+  }
+  for(const node of [...asArray(record.enclosure),...asArray(record.link)]){
+    if(!node||typeof node!=="object")continue;
+    const link=node as Record<string,unknown>;
+    if(!String(link["@_type"]??"").startsWith("image/"))continue;
+    const url=httpsImage(link["@_url"]??link["@_href"]);
+    if(url)candidates.push({url,width:Number(link["@_width"])||0});
+  }
+  // The widest offered, since feeds often list a thumbnail beside the full image.
+  return candidates.sort((a,b)=>b.width-a.width)[0]?.url??null;
+}
+
+function htmlImage(...htmls:unknown[]):string|null{
+  for(const html of htmls){
+    const text=textOf(html);
+    for(const match of text.matchAll(/<img\b[^>]*>/gi)){
+      const tag=match[0];
+      if(/\b(width|height)=["']?1["'\s>]/i.test(tag))continue;
+      const url=httpsImage(/\ssrc=["']([^"']+)["']/i.exec(tag)?.[1]);
+      if(url)return url;
+    }
+  }
+  return null;
+}
+
+const feedImage=(record:Record<string,unknown>)=>mediaImage(record)??htmlImage(record["content:encoded"],record.content,record.description,record.summary);
+
 function atomLink(value:unknown):string{
   for(const link of asArray(value)){
     if(typeof link==="string")return link;
@@ -89,7 +146,8 @@ export function parseXmlFeed(xml:string):ParsedFeedItem[]{
     const publishedAt=validDate(textOf(record.pubDate)||textOf(record["dc:date"]));
     const title=plainText(textOf(record.title));
     if(!url||!publishedAt||!title)continue;
-    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.description)))});
+    const image=feedImage(record);
+    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.description))),...(image?{image}:{})});
   }
 
   const feed=root.feed as Record<string,unknown>|undefined;
@@ -100,12 +158,13 @@ export function parseXmlFeed(xml:string):ParsedFeedItem[]{
     const publishedAt=validDate(textOf(record.published)||textOf(record.updated));
     const title=plainText(textOf(record.title));
     if(!url||!publishedAt||!title)continue;
-    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.summary)||textOf(record.content)))});
+    const image=feedImage(record);
+    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.summary)||textOf(record.content))),...(image?{image}:{})});
   }
   return items;
 }
 
-const gdeltSchema=z.object({articles:z.array(z.object({url:z.string(),title:z.string(),seendate:z.string(),domain:z.string().optional(),language:z.string().optional()}).passthrough()).optional()});
+const gdeltSchema=z.object({articles:z.array(z.object({url:z.string(),title:z.string(),seendate:z.string(),domain:z.string().optional(),language:z.string().optional(),socialimage:z.string().optional()}).passthrough()).optional()});
 
 // GDELT seendate format: 20261222T143000Z
 function gdeltDate(value:string){
@@ -122,7 +181,8 @@ export function parseGdeltArticles(json:unknown):ParsedFeedItem[]{
     const publishedAt=gdeltDate(article.seendate);
     const title=plainText(article.title);
     if(!url||!publishedAt||!title)return[];
-    return[{title,url,publishedAt,summary:article.domain?`Reported by ${article.domain}`:""}];
+    const image=httpsImage(article.socialimage);
+    return[{title,url,publishedAt,summary:article.domain?`Reported by ${article.domain}`:"",...(image?{image}:{})}];
   });
 }
 

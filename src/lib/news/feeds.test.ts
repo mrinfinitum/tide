@@ -29,6 +29,36 @@ describe("parseXmlFeed",()=>{
   });
 });
 
+describe("feed images",()=>{
+  const rss=(item:string)=>`<?xml version="1.0"?><rss xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item><title>T</title><link>https://example.com/a</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate>${item}</item></channel></rss>`;
+  it("prefers the widest media:content image",()=>{
+    const [item]=parseXmlFeed(rss(`<media:content url="https://cdn.example.com/small.jpg" medium="image" width="200"/><media:content url="https://cdn.example.com/large.jpg" medium="image" width="1200"/>`));
+    expect(item.image).toBe("https://cdn.example.com/large.jpg");
+  });
+  it("reads media:thumbnail and image enclosures",()=>{
+    expect(parseXmlFeed(rss(`<media:thumbnail url="https://cdn.example.com/t.jpg" width="240"/>`))[0].image).toBe("https://cdn.example.com/t.jpg");
+    expect(parseXmlFeed(rss(`<enclosure url="https://cdn.example.com/e.png" type="image/png" length="1"/>`))[0].image).toBe("https://cdn.example.com/e.png");
+  });
+  it("falls back to the first real image in the story HTML, skipping tracking pixels",()=>{
+    const [item]=parseXmlFeed(rss(`<content:encoded><![CDATA[<img src="https://media.example.com/tracking/pixel.png" width="1" height="1"/><p>x</p><img src="https://cdn.example.com/photo.webp?w=800&amp;q=80" alt=""/>]]></content:encoded>`));
+    expect(item.image).toBe("https://cdn.example.com/photo.webp?w=800&q=80");
+  });
+  it("keeps no image when there is none, and never keeps plain http images or video media",()=>{
+    expect(parseXmlFeed(rss(""))[0].image).toBeUndefined();
+    expect(parseXmlFeed(rss(`<media:content url="http://cdn.example.com/a.jpg" medium="image"/>`))[0].image).toBeUndefined();
+    expect(parseXmlFeed(rss(`<media:content url="https://cdn.example.com/a.mp4" medium="video"/>`))[0].image).toBeUndefined();
+  });
+  it("decodes entities in image URLs, skips empty-file placeholders and asks BBC for its larger size",()=>{
+    expect(parseXmlFeed(rss(`<content:encoded><![CDATA[<img src="https://cdn.example.com/a.jpg?quality=90&#038;w=800"/>]]></content:encoded>`))[0].image).toBe("https://cdn.example.com/a.jpg?quality=90&w=800");
+    expect(parseXmlFeed(rss(`<enclosure url="https://res.cloudinary.com/x/image/upload/d_fallback.jpg,w_800/v1/legacy/d41d8cd98f00b204e9800998ecf8427e" type="image/jpeg"/>`))[0].image).toBeUndefined();
+    expect(parseXmlFeed(rss(`<media:thumbnail width="240" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/x/live/y.jpg"/>`))[0].image).toBe("https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/x/live/y.jpg");
+  });
+  it("reads GDELT social images",()=>{
+    const [item]=parseGdeltArticles({articles:[{url:"https://example.com/a",title:"T",seendate:"20261222T143000Z",socialimage:"https://example.com/i.jpg"}]});
+    expect(item.image).toBe("https://example.com/i.jpg");
+  });
+});
+
 describe("parseGdeltArticles",()=>{
   it("normalizes GDELT seendate timestamps",()=>{
     expect(parseGdeltArticles({articles:[{url:"https://news.example/x",title:"AI outage",seendate:"20261222T143000Z",domain:"news.example"},{url:"https://news.example/y",title:"Bad",seendate:"yesterday"}]}))

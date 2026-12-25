@@ -49,7 +49,7 @@ export async function fetchAllNewsSources(fetchedAt:string,sources:readonly News
         .filter((item)=>!source.requiresAiMention||mentionsAi(item.title,item.summary))
         .sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt))
         .slice(0,source.maxItems)
-        .map((item):NewsItemWrite=>({url:canonicalUrl(item.url),sourceSlug:source.slug,sourceName:item.publisher?`${source.name} · ${item.publisher}`:source.name,sourceKind:source.kind,title:item.title.slice(0,500),summary:item.summary||null,publishedAt:item.publishedAt,availableAt:fetchedAt}));
+        .map((item):NewsItemWrite=>({url:canonicalUrl(item.url),sourceSlug:source.slug,sourceName:item.publisher?`${source.name} · ${item.publisher}`:source.name,sourceKind:source.kind,title:item.title.slice(0,500),summary:item.summary||null,publishedAt:item.publishedAt,availableAt:fetchedAt,imageUrl:item.image??null}));
       if(parsed.length===0)return {source,items,parsed:0,error:"Feed returned no parseable items"};
       return {source,items,parsed:parsed.length,error:null};
     }catch(error){
