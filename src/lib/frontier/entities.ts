@@ -118,3 +118,9 @@ export function trackEntities(stories:readonly (TrackedStory&{summary?:string|nu
   for(const story of unique)for(const slug of matchEntities(story.title,story.summary))buckets.get(slug)!.push(story);
   return ENTITIES.map((entity)=>{const list=buckets.get(entity.slug)!;return {entity,count:list.length,stories:list.slice(0,perEntity).map(({id,url,title,sourceName,publishedAt})=>({id,url,title,sourceName,publishedAt}))};});
 }
+
+/** The most-mentioned entities, most stories first (ties keep definition order), leaving out any with none. */
+export function topEntities(activity:readonly EntityActivity[],limit=5):EntityActivity[]{
+  return activity.map((item,index)=>({item,index})).filter(({item})=>item.count>0)
+    .sort((a,b)=>b.item.count-a.item.count||a.index-b.index).slice(0,limit).map(({item})=>item);
+}

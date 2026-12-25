@@ -42,3 +42,13 @@ describe("trackEntities",()=>{
     expect(waymo.stories.map((item)=>item.id)).toEqual(["3","2"]);
   });
 });
+
+describe("topEntities", () => {
+  it("ranks by story count, keeps definition order on ties and drops entities with no stories", async () => {
+    const {topEntities, ENTITIES} = await import("./entities");
+    const activity = ENTITIES.slice(0, 4).map((entity, i) => ({entity, count: [2, 0, 5, 2][i], stories: []}));
+    expect(topEntities(activity, 5).map((a) => a.count)).toEqual([5, 2, 2]);
+    expect(topEntities(activity, 5)[1].entity.slug).toBe(ENTITIES[0].slug);
+    expect(topEntities(activity, 1)).toHaveLength(1);
+  });
+});

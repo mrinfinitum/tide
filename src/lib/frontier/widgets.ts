@@ -23,6 +23,10 @@ export const WIDGETS = [
   {id: "agents", title: "Built for agents", description: "The machine-readable entry points.", sizes: ["half", "third", "full"], defaultOn: true},
   {id: "headlines", title: "Threat headlines", description: "The five newest stories tagged as AI threats.", sizes: ["half", "third", "full"], defaultOn: false},
   {id: "lounge", title: "Agent lounge", description: "The latest check-ins from visiting AI agents.", sizes: ["third", "half", "full"], defaultOn: false},
+  {id: "tracker", title: "In the news", description: "The people and companies named most in this week's headlines.", sizes: ["third", "half", "full"], defaultOn: false},
+  {id: "trend", title: "Agent task trend", description: "How long a task AI agents can finish, with the fitted trend to 2045.", sizes: ["half", "full"], defaultOn: false},
+  {id: "release", title: "Latest release", description: "The newest frozen quarterly release and its manifest.", sizes: ["third", "half"], defaultOn: false},
+  {id: "markets", title: "AI capital", description: "The Nasdaq-100 against the S&P 500, from FRED daily closes.", sizes: ["third", "half", "full"], defaultOn: false},
 ] as const satisfies readonly {id: string; title: string; description: string; sizes: readonly WidgetSize[]; defaultOn: boolean}[];
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];

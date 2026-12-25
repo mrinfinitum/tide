@@ -6,7 +6,15 @@ describe("observatory board", () => {
     expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(WIDGETS.length);
     for (const widget of WIDGETS) expect(widget.sizes.length).toBeGreaterThan(0);
     expect(defaultBoard().map((i) => i.id)).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
-    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge"]);
+    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "tracker", "trend", "release", "markets"]);
+    expect(WIDGETS.filter((w) => !w.defaultOn).every((w) => !defaultBoard().some((i) => i.id === w.id))).toBe(true);
+  });
+
+  it("keeps a full board within the cookie's length limit", () => {
+    const everything = WIDGETS.reduce((board, w) => addItem(board, w.id), defaultBoard());
+    expect(everything).toHaveLength(WIDGETS.length);
+    expect(serializeBoard(everything).length).toBeLessThanOrEqual(400);
+    expect(parseBoard(serializeBoard(everything))).toEqual(everything);
   });
 
   it("round-trips through the cookie format", () => {

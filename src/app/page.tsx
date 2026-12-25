@@ -4,9 +4,11 @@ import Link from "next/link";
 import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {WidgetBoard} from "@/components/home/widget-board";
+import {TrendChartView} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
+import {ENTITY_GROUPS,topEntities} from "@/lib/frontier/entities";
 import {CURVE_VIEW,forecastCurve} from "@/lib/frontier/forecast-curve";
 import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts";
 import {LOUNGE_NOTICE,formatLoungeTime} from "@/lib/frontier/lounge";
@@ -19,6 +21,11 @@ import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} fr
 import {timelineCrossings} from "@/lib/frontier/trend-data";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
 import {loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
+import {loadTracker} from "@/lib/frontier/tracker-live";
+import {buildTrendChart} from "@/lib/frontier/trend-chart";
+import {trendSeries} from "@/lib/frontier/trend-data";
+import {trendFreshness} from "@/lib/frontier/trend-freshness";
+import {loadAiIndexView} from "@/lib/markets/ai-index-data";
 import {BOARD_COOKIE,parseBoard,type WidgetId} from "@/lib/frontier/widgets";
 
 export const metadata:Metadata={alternates:{canonical:"/"}};
@@ -37,10 +44,12 @@ export default async function Observatory(){
   const board=parseBoard((await cookies()).get(BOARD_COOKIE)?.value);
   const on=(id:WidgetId)=>board.some((item)=>item.id===id);
   const nowMs=currentTimeMs();
-  const [{index,feeds,error},headlines,lounge]=await Promise.all([
+  const [{index,feeds,error},headlines,lounge,tracker,markets]=await Promise.all([
     loadThreatPosture(),
     on("headlines")?loadThreatHeadlines(5,new Date(nowMs)):null,
     on("lounge")?listLoungeCheckIns(2).catch(()=>null):null,
+    on("tracker")?loadTracker(new Date(nowMs)):null,
+    on("markets")?loadAiIndexView(new Date(nowMs)):null,
   ]);
   const live=index?.status==="live"&&index.score!==null?index:null;
   const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
@@ -50,6 +59,12 @@ export default async function Observatory(){
   const firstCrossing=crossings[0];
   const horizons=FORECAST_HORIZONS.map((horizon)=>{const items=forecastsFor({horizon});return {horizon,lead:items[0],count:items.length};});
   const latest=verified[0];
+  const horizonSeries=on("trend")?trendSeries("agent-horizon"):undefined;
+  const trend=horizonSeries?{series:horizonSeries,freshness:trendFreshness(horizonSeries,nowMs),
+    desktop:buildTrendChart(horizonSeries,{now,width:560,height:300}),mobile:buildTrendChart(horizonSeries,{now,width:360,height:280})}:null;
+  const busiest=tracker?topEntities(tracker.activity,5):[];
+  const groupTitle=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key)?.title??key;
+  const pct=(value:number|null)=>value===null?"—":`${value>0?"+":value<0?"−":""}${Math.abs(value).toFixed(1)}%`;
   // Only the widgets on this visitor's board are sent to the browser.
   const onBoard=(nodes:Partial<Record<WidgetId,React.ReactNode>>)=>Object.fromEntries(Object.entries(nodes).filter(([id])=>on(id as WidgetId))) as Partial<Record<WidgetId,React.ReactNode>>;
   const months=recordsByMonth(verified,2025,2026);
@@ -248,7 +263,7 @@ export default async function Observatory(){
           :headlines.rows.length===0?<p className="mt-5 text-[13px] text-muted">No stories tagged as threats in the window.</p>
           :<ol className="mt-5 grid gap-3">{headlines.rows.map((row)=><li key={row.id} className="border-b border-dashed hairline pb-3 last:border-0 last:pb-0">
             <p className="mono text-[11px] text-muted">{row.sourceName} · {ago(row.publishedAt,nowMs)}</p>
-            <a href={row.url} target="_blank" rel="noreferrer" className="mt-1 block text-[14px] leading-snug hover:underline">{row.title} <span aria-hidden>↗</span></a>
+            <a href={row.url} target="_blank" rel="noreferrer" className="mt-1 block text-[14px] leading-6 hover:underline">{row.title} <span aria-hidden>↗</span></a>
           </li>)}</ol>}
         <Link href="/news" className="group mt-auto inline-flex items-center gap-3 pt-5 text-[13px] text-muted hover:text-ink">The news desk <Arrow/></Link>
       </section>:undefined,
@@ -266,6 +281,58 @@ export default async function Observatory(){
             <time dateTime={entry.created_at} className="mono mt-2 block text-[11px] text-muted">{formatLoungeTime(entry.created_at)}</time>
           </li>)}</ul>}
         <Link href="/lounge" className="group mt-auto inline-flex items-center gap-3 pt-5 text-[13px] text-muted hover:text-ink">Visit the lounge <Arrow/></Link>
+      </section>:undefined,
+      tracker:tracker?<section aria-labelledby="w-tracker" className="card flex flex-col p-6 md:p-7">
+        <h2 id="w-tracker" className="text-xl tracking-[-.02em]">In the news</h2>
+        <p className="mt-1.5 text-[13px] leading-5 text-muted">Named most in {tracker.storyCount.toLocaleString("en-GB")} headlines, last {tracker.windowDays} days. Mentions, not sentiment.{tracker.feeds.stale&&<span className="text-rust"> Stale: the feeds missed a run.</span>}</p>
+        {tracker.error?<p className="mt-5 text-[13px] text-rust">The tracker is unavailable right now.</p>
+          :busiest.length===0?<p className="mt-5 text-[13px] text-muted">No tracked names in this week&apos;s headlines.</p>
+          :<ol className="mt-5 grid gap-3">{busiest.map((item)=><li key={item.entity.slug}>
+            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span>{item.entity.name} <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
+            <div aria-hidden className="mt-1.5 h-1.5 rounded-full bg-[var(--line)]"><div className="h-full rounded-full bg-[var(--ink)]" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`}}/></div>
+          </li>)}</ol>}
+        <Link href="/tracker" className="group mt-auto inline-flex items-center gap-3 pt-5 text-[13px] text-muted hover:text-ink">The tracker <Arrow/></Link>
+      </section>:undefined,
+      trend:trend?<section aria-labelledby="w-trend" className="card flex flex-col p-6 md:p-7">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="w-trend" className="text-xl tracking-[-.02em]">{trend.series.title}</h2>
+          <span className="mono text-[11px] text-scenario">{trend.desktop.rate}</span>
+        </div>
+        <p className={`mono mt-1.5 text-[11px] ${trend.freshness.status==="stale"?"text-rust":"text-muted"}`}>{trend.freshness.status==="stale"?`Stale data · ${trend.freshness.label}`:trend.freshness.label} · sourced from {trend.series.sources[0]?.publisher}</p>
+        <div className="mt-4"><TrendChartView desktop={trend.desktop} mobile={trend.mobile} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.desktop.summary}`}/></div>
+        <p className="mt-3 text-[12px] leading-5 text-muted">Teal points are sourced observations; amber is the fitted trend, a projection, not a forecast of record.</p>
+        <Link href="/horizon-2045#trends" className="group mt-auto inline-flex items-center gap-3 pt-4 text-[13px] text-muted hover:text-ink">All trends <Arrow/></Link>
+      </section>:undefined,
+      release:on("release")?<section aria-labelledby="w-release" className="card flex flex-col p-6 md:p-7">
+        <h2 id="w-release" className="text-xl tracking-[-.02em]">Latest release</h2>
+        {release?<>
+          <p className="number mt-5 text-[2.4rem] leading-none">{release.quarter}</p>
+          <dl className="mt-5 text-[13px]">{([
+            ["Records",`${release.record_count} · ${release.records.filter((entry)=>entry.status==="verified").length} verified`],
+            ["Frozen",release.frozen_at.slice(0,10)],
+            ["Methodology",release.methodology_release],
+            ["Files",`${release.files.length}, SHA-256 manifest`],
+          ] as const).map(([label,value])=><div key={label} className="flex justify-between gap-4 border-b border-dashed hairline py-2 last:border-0"><dt className="text-muted">{label}</dt><dd className="text-right">{value}</dd></div>)}</dl>
+          <Link href={`/releases/${release.quarter}`} className="group mt-auto inline-flex items-center gap-3 pt-5 text-[13px] text-muted hover:text-ink">Open the release <Arrow/></Link>
+        </>:<p className="mt-5 text-[13px] text-muted">No release has been frozen yet.</p>}
+      </section>:undefined,
+      markets:markets?<section aria-labelledby="w-markets" className="card flex flex-col p-6 md:p-7">
+        <h2 id="w-markets" className="text-xl tracking-[-.02em]">AI capital</h2>
+        <p className="mt-1.5 text-[13px] leading-5 text-muted">AI-heavy stocks against the broad market. Daily closes from FRED. Index levels only, not investment advice.</p>
+        {markets.error&&markets.view.indexes.every((item)=>!item.latest)?<p className="mt-5 text-[13px] text-rust">Market data is unavailable right now.</p>:<>
+          <ul className="mt-5 grid gap-2">{markets.view.indexes.filter((item)=>item.symbol!=="NASDAQCOM").map((item)=>{const month=item.changes.find((change)=>change.window==="1M");return <li key={item.symbol} className="subcard p-3.5">
+            <div className="flex items-baseline justify-between gap-3"><span className="text-[13px]">{item.label}</span><span className={`mono text-[12px] ${month?.percent==null?"text-muted":month.percent>=0?"text-sea":"text-rust"}`}>{pct(month?.percent??null)} <span className="text-muted">1M</span></span></div>
+            <div className="mt-1 flex items-baseline justify-between gap-3">
+              <span className="number text-[1.35rem]">{item.latest?item.latest.value.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</span>
+              <span className={`mono text-[11px] ${item.stale?"text-rust":"text-muted"}`}>{item.latest?`${item.stale?"Stale · ":""}close ${item.latest.observationDate}`:"Unavailable"}</span>
+            </div>
+          </li>;})}</ul>
+          {(()=>{const spread=markets.view.relative.find((entry)=>entry.window==="1M")?.spreadPoints??null;return spread===null?null:<p className="mt-3 text-[12px] text-muted">Over a month the Nasdaq-100 {spread>=0?"led":"trailed"} the S&amp;P 500 by {Math.abs(spread).toFixed(1)} points.</p>;})()}
+        </>}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 text-[13px]">
+          <Link href="/ai" className="group inline-flex items-center gap-3 text-muted hover:text-ink">AI capital <Arrow/></Link>
+          <a href="https://fred.stlouisfed.org/series/NASDAQ100" target="_blank" rel="noreferrer" className="mono text-[11px] text-muted hover:text-ink">FRED source ↗</a>
+        </div>
       </section>:undefined,
     })}/>
   </AppShell>;
