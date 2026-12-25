@@ -1,27 +1,18 @@
 "use client";
 
 import {useRouter} from "next/navigation";
-import {useEffect, useLayoutEffect, useRef, useState, useTransition, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode} from "react";
+import {useEffect, useRef, useState, useTransition, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode} from "react";
+import {useDragReorder} from "@/components/dnd/use-drag-reorder";
 import {
   BOARD_COOKIE, addItem, availableWidgets, defaultBoard, moveItem, removeItem, resizeItem, serializeBoard, widgetDef,
   type BoardItem, type WidgetId,
 } from "@/lib/frontier/widgets";
 
-const DRAG_DISTANCE = 6; // pixels a mouse or pen moves before a press becomes a drag
-const HOLD_MS = 280; // how long a finger rests before a press becomes a drag, so swipes still scroll
-const SWAP_PAUSE_MS = 220; // ignore new swaps while tiles slide into place
-
 function saveBoard(items: readonly BoardItem[]) {
   document.cookie = `${BOARD_COOKIE}=${serializeBoard(items)}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
 }
 
-const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-type Press = {id: WidgetId; pointerId: number; x: number; y: number; touch: boolean; timer: number | null};
-type Drag = {id: WidgetId; lastOver: WidgetId | null; swappedAt: number; grabX: number; grabY: number; x: number; y: number};
-
 const tileEl = (grid: HTMLElement | null, id: WidgetId) => grid?.querySelector<HTMLElement>(`[data-widget-id="${id}"]`) ?? null;
-const bodyEl = (tile: HTMLElement | null) => tile?.querySelector<HTMLElement>(":scope > [data-tile-body]") ?? null;
 const gridCols = (grid: HTMLElement | null) => (grid ? Number(getComputedStyle(grid).getPropertyValue("--cols")) || 1 : 1);
 
 // The home page's widgets, as rounded tiles one square tall and one to four squares wide. Any tile can be
@@ -34,19 +25,20 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
   const router = useRouter();
   const [items, setItems] = useState(initial);
   const [editing, setEditing] = useState(false);
-  const [dragging, setDragging] = useState<WidgetId | null>(null);
   const [resizing, setResizing] = useState<WidgetId | null>(null);
   const [menu, setMenu] = useState<{id: WidgetId; x: number | null; y: number | null} | null>(null);
   const [cols, setCols] = useState(3);
   const [status, setStatus] = useState("");
   const [refreshing, startRefresh] = useTransition();
-  const press = useRef<Press | null>(null);
-  const drag = useRef<Drag | null>(null);
-  const swallowClick = useRef(false);
-  const grid = useRef<HTMLDivElement>(null);
-  const rects = useRef(new Map<string, DOMRect>());
   const saved = useRef(serializeBoard(initial));
   const latest = useRef(items); // the board as of the last render, for handlers that outlive it
+  const {grid, dragging: draggingId, onPointerDown, onClickCapture, busy, touchPressing} = useDragReorder({
+    attr: "data-widget-id",
+    order: items.map((item) => item.id),
+    move: (id, over) => setItems((prev) => moveItem(prev, id as WidgetId, prev.findIndex((item) => item.id === over))),
+    onDrop: (id) => announceMove(latest.current, id as WidgetId),
+  });
+  const dragging = draggingId as WidgetId | null;
 
   useEffect(() => {
     latest.current = items;
@@ -63,7 +55,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
     const observer = new ResizeObserver(read);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [grid]);
 
   // The card menu closes on Escape or a press anywhere outside it.
   useEffect(() => {
@@ -85,7 +77,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
 
   // Right-click a card for its menu, opened where the pointer is.
   const openMenuAt = (event: MouseEvent<HTMLDivElement>, id: WidgetId) => {
-    if (press.current?.touch || drag.current) { event.preventDefault(); return; }
+    if (touchPressing()) { event.preventDefault(); return; }
     if ((event.target as HTMLElement).closest("input, textarea, select")) return;
     event.preventDefault();
     const rect = event.currentTarget.getBoundingClientRect();
@@ -101,45 +93,6 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
     event.preventDefault();
     options[next]?.focus();
   };
-
-  // Keep the dragged tile under the pointer: its slot may have moved in the grid since the last frame.
-  const follow = () => {
-    const active = drag.current;
-    const tile = tileEl(grid.current, active?.id as WidgetId);
-    const body = bodyEl(tile);
-    if (!active || !tile || !body) return;
-    const slot = tile.getBoundingClientRect();
-    const lift = reducedMotion() ? "" : " scale(1.02)";
-    body.style.transform = `translate(${active.x - active.grabX - slot.left}px, ${active.y - active.grabY - slot.top}px)${lift}`;
-  };
-
-  // Slide tiles from where they were to where they are now (FLIP), so a reorder reads as movement.
-  useLayoutEffect(() => {
-    const tiles = grid.current?.querySelectorAll<HTMLElement>("[data-widget-id]") ?? [];
-    const animate = !reducedMotion();
-    const next = new Map<string, DOMRect>();
-    tiles.forEach((tile) => {
-      const id = tile.dataset.widgetId!;
-      const now = tile.getBoundingClientRect();
-      next.set(id, now);
-      const before = rects.current.get(id);
-      if (!animate || !before || id === drag.current?.id) return; // the dragged tile follows the pointer instead
-      const dx = before.left - now.left, dy = before.top - now.top;
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-      tile.animate([{transform: `translate(${dx}px, ${dy}px)`}, {transform: "translate(0, 0)"}], {duration: 200, easing: "cubic-bezier(.2,.7,.3,1)"});
-    });
-    rects.current = next;
-    follow();
-  }, [items]);
-
-  // Once a finger drag has started, stop the page from scrolling under it.
-  useEffect(() => {
-    const el = grid.current;
-    if (!el) return;
-    const block = (event: TouchEvent) => { if (drag.current) event.preventDefault(); };
-    el.addEventListener("touchmove", block, {passive: false});
-    return () => el.removeEventListener("touchmove", block);
-  }, []);
 
   const commit = (next: BoardItem[]) => {
     setItems(next);
@@ -184,7 +137,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
 
   // Drag the corner grip sideways: the tile snaps to however many columns the pointer covers.
   const onResizeDown = (event: PointerEvent<HTMLButtonElement>, id: WidgetId) => {
-    if (event.button !== 0 || press.current || drag.current) return;
+    if (event.button !== 0 || busy()) return;
     event.preventDefault();
     event.stopPropagation();
     const pointerId = event.pointerId;
@@ -216,85 +169,6 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", end);
     window.addEventListener("pointercancel", end);
-  };
-
-  // Window listeners rather than pointer capture: tiles move in the page while a drag is under way.
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>, id: WidgetId) => {
-    if (event.button !== 0 || press.current || drag.current) return;
-    const target = event.target as HTMLElement;
-    if (target.closest("input, textarea, select, [data-no-drag]")) return;
-    const touch = event.pointerType === "touch";
-    if (!touch) event.preventDefault(); // no text selection or native link drag while the mouse moves
-    const current: Press = {id, pointerId: event.pointerId, x: event.clientX, y: event.clientY, touch, timer: null};
-    press.current = current;
-
-    const begin = () => {
-      const slot = tileEl(grid.current, id)?.getBoundingClientRect();
-      drag.current = {id, lastOver: null, swappedAt: 0, grabX: current.x - (slot?.left ?? 0), grabY: current.y - (slot?.top ?? 0), x: current.x, y: current.y};
-      swallowClick.current = true;
-      document.documentElement.classList.add("board-dragging");
-      window.addEventListener("scroll", follow, {passive: true});
-      setDragging(id);
-      if (touch) navigator.vibrate?.(8);
-    };
-    if (touch) current.timer = window.setTimeout(begin, HOLD_MS);
-
-    const move = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== current.pointerId) return;
-      if (!drag.current) {
-        const far = Math.hypot(e.clientX - current.x, e.clientY - current.y) > DRAG_DISTANCE;
-        if (!far) return;
-        if (touch) { end(); return; } // the finger moved before the hold: let the page scroll
-        begin();
-      }
-      const active = drag.current!;
-      active.x = e.clientX;
-      active.y = e.clientY;
-      follow();
-      if (e.clientY < 72) window.scrollBy(0, -14); else if (e.clientY > window.innerHeight - 72) window.scrollBy(0, 14);
-      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-widget-id]")?.dataset.widgetId as WidgetId | undefined;
-      if (!over || over === active.id) { active.lastOver = null; return; }
-      const now = performance.now();
-      if (over === active.lastOver || now - active.swappedAt < SWAP_PAUSE_MS) return;
-      active.lastOver = over;
-      active.swappedAt = now;
-      setItems((prev) => moveItem(prev, active.id, prev.findIndex((item) => item.id === over)));
-    };
-    const end = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
-      if (current.timer !== null) window.clearTimeout(current.timer);
-      press.current = null;
-      if (drag.current) {
-        drag.current = null;
-        window.removeEventListener("scroll", follow);
-        document.documentElement.classList.remove("board-dragging");
-        // Settle the tile into its slot from wherever the pointer let go of it.
-        const body = bodyEl(tileEl(grid.current, id));
-        if (body) {
-          if (!reducedMotion()) {
-            body.style.transition = "transform .22s cubic-bezier(.2,.7,.3,1)";
-            body.addEventListener("transitionend", () => { body.style.transition = ""; }, {once: true});
-          }
-          body.style.transform = "";
-        }
-        setDragging(null);
-        announceMove(latest.current, id);
-        // A click follows pointerup on the same element; forget the swallow if none comes.
-        window.setTimeout(() => { swallowClick.current = false; }, 0);
-      }
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
-  };
-
-  const onClickCapture = (event: MouseEvent) => {
-    if (!swallowClick.current) return;
-    swallowClick.current = false;
-    event.preventDefault();
-    event.stopPropagation();
   };
 
   const available = availableWidgets(items);
@@ -367,9 +241,10 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
           {cols > 1 && <button type="button" data-no-drag="" title={`Drag to resize · ${span} of ${cols} wide`}
             aria-label={`Width of ${def.title}: ${span === 1 ? "one square" : `${span} squares`}. Use the left and right arrow keys, or drag.`}
             onPointerDown={(event) => onResizeDown(event, item.id)} onKeyDown={(event) => onWidthKey(event, item)}
-            className={`resize-edge group/edge absolute top-5 right-0 bottom-5 z-10 flex w-4 cursor-ew-resize touch-none items-center justify-center ${sizing ? "is-sizing" : ""}`}>
-            <span aria-hidden className={`block h-12 w-[5px] rounded-full bg-[var(--ink)] shadow-[0_0_0_2px_var(--canvas)] transition-[opacity,height]
-              ${sizing ? "h-20 opacity-90" : editing ? "opacity-45" : "opacity-0 group-hover/tile:opacity-45 group-hover/edge:h-16 group-hover/edge:opacity-90 group-focus-visible/edge:opacity-90"}`}/>
+            className={`resize-edge group/edge absolute top-1/2 -right-2.5 z-10 grid h-9 w-5 -translate-y-1/2 cursor-ew-resize touch-none place-items-center rounded-full bg-[var(--raised)] text-[var(--ink)] shadow-[0_2px_8px_rgba(0,0,0,.25),inset_0_0_0_1px_var(--line)] transition-opacity
+              ${sizing ? "is-sizing opacity-100" : editing ? "opacity-80" : "opacity-0 group-hover/tile:opacity-80 hover:!opacity-100 focus-visible:opacity-100"}`}>
+            {/* A double-headed arrow on a tab that sits on the card's edge: reads as "drag to resize", not as a scrollbar. */}
+            <svg aria-hidden viewBox="0 0 12 12" className="h-3 w-3 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6h9M3.5 3.5 1.5 6l2 2.5M8.5 3.5l2 2.5-2 2.5"/></svg>
           </button>}
           {menuOpen && <div data-card-menu="" data-no-drag="" role="menu" aria-label={`${def.title} options`} onKeyDown={onMenuKey}
             style={menu.x === null ? undefined : {left: menu.x, top: menu.y ?? 0}}

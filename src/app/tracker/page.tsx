@@ -1,9 +1,14 @@
 import type {Metadata} from "next";
+import Link from "next/link";
+import {cookies} from "next/headers";
 import {AppShell} from "@/components/layout/app-shell";
 import {ENTITY_GROUPS,entityBySlug,groupHue,topEntities,type EntityActivity} from "@/lib/frontier/entities";
 import {loadTracker} from "@/lib/frontier/tracker-live";
 import {splitHeadline} from "@/lib/headline";
 import {EntityAvatar,EntityImageCredits} from "@/components/frontier/entity-avatar";
+import {SortableCards} from "@/components/frontier/sortable-cards";
+import {ENTITIES} from "@/lib/frontier/entities";
+import {TRACKER_ORDER_COOKIE,applyOrder,parseTrackerOrder} from "@/lib/frontier/tracker-order";
 
 export const metadata:Metadata={
   title:"Tracker",
@@ -18,11 +23,11 @@ const groupOf=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key);
 /** Horizontal bars of headline mentions, longest first. Each bar carries its group's hue and the name beside it. */
 function MentionBars({items,max,showGroup=false}:{items:readonly EntityActivity[];max:number;showGroup?:boolean}){
   return <ol className="space-y-2.5">{items.map(({entity,count})=><li key={entity.slug} className={groupHue(entity.group)}>
-    <a href={showGroup?`/tracker#${entity.slug}`:`#${entity.slug}`} className="group grid grid-cols-[minmax(0,9.5rem)_1fr_2.5rem] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,12rem)_1fr_3rem]">
+    <Link href={`/tracker/${entity.slug}`} className="group grid grid-cols-[minmax(0,9.5rem)_1fr_2.5rem] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,12rem)_1fr_3rem]">
       <span className="truncate group-hover:underline">{entity.name}{showGroup&&<span className="meta block truncate">{groupOf(entity.group)?.title}</span>}</span>
       <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_70%,transparent)]"><span className="hue-dot block h-full rounded-full" style={{width:`${max?Math.max(3,(count/max)*100):0}%`}}/></span>
       <span className="mono text-right text-ink">{count}</span>
-    </a>
+    </Link>
   </li>)}</ol>;
 }
 
@@ -31,6 +36,8 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const groupKey=ENTITY_GROUPS.some((group)=>group.key===raw)?raw as string:undefined;
   const {asOf,activity,storyCount,windowDays,feeds,error}=await loadTracker();
   const now=Date.parse(asOf);
+  const known=Object.fromEntries(ENTITY_GROUPS.map((group)=>[group.key,ENTITIES.filter((entity)=>entity.group===group.key).map((entity)=>entity.slug)]));
+  const savedOrder=parseTrackerOrder((await cookies()).get(TRACKER_ORDER_COOKIE)?.value,known);
   const groups=ENTITY_GROUPS.filter((group)=>!groupKey||group.key===groupKey);
   const leaders=topEntities(activity,6);
   const max=leaders[0]?.count??0;
@@ -56,8 +63,8 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
     </header>
 
     <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">
-      <a href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill !py-1 !text-[12px] ${!groupKey?"pill-active":"text-muted"}`}>Everything</a>
-      {ENTITY_GROUPS.map((group)=><a key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</a>)}
+      <Link href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill !py-1 !text-[12px] ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
+      {ENTITY_GROUPS.map((group)=><Link key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
     </nav>
 
     {groups.map((group)=>{
@@ -75,10 +82,14 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
           </div>
           {groupMax>0?<MentionBars items={items} max={groupMax}/>:<p className="self-center text-sm text-muted">No mentions in the last {windowDays} days.</p>}
         </div>
-        <div className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-3">{items.map(({entity,count,stories})=><article key={entity.slug} id={entity.slug} className="card flex scroll-mt-24 flex-col p-5 md:p-6">
+        <SortableCards group={group.key} title={group.title}
+          defaultOrder={items.map((item)=>item.entity.slug)}
+          initial={applyOrder(items,savedOrder[group.key],(item)=>item.entity.slug).map((item)=>item.entity.slug)}
+          names={Object.fromEntries(items.map((item)=>[item.entity.slug,item.entity.name]))}
+          cards={Object.fromEntries(items.map(({entity,count,stories})=>[entity.slug,<article key={entity.slug} id={entity.slug} className="card flex scroll-mt-24 flex-col p-5 md:p-6">
           <div className="flex items-start gap-3">
             <EntityAvatar slug={entity.slug} name={entity.name}/>
-            <div className="min-w-0 flex-1"><h3 className="text-lg font-medium leading-tight tracking-[-.015em]">{entity.name}</h3><p className="meta mt-0.5">{count===1?"1 story":`${count} stories`}</p></div>
+            <div className="min-w-0 flex-1"><h3 className="text-lg font-medium leading-tight tracking-[-.015em]"><Link href={`/tracker/${entity.slug}`} data-no-drag="" className="hover:underline">{entity.name}</Link></h3><p className="meta mt-0.5">{count===1?"1 story":`${count} stories`}</p></div>
             <span aria-hidden className="number hue-text text-[2rem] leading-none">{count}</span>
           </div>
           {entity.context&&<p className="mt-3 text-[13px] leading-5 text-muted">{entity.context.text} <a href={entity.context.source} target="_blank" rel="noreferrer" className="text-link">{entity.context.publisher}, {entity.context.published}</a></p>}
@@ -86,8 +97,9 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
             <a href={story.url} target="_blank" rel="noreferrer" className="hover:underline">{headline}</a>
             <span className="meta mt-1 block">{publisher} · {timeAgo(story.publishedAt,now)}</span>
           </li>;})}</ul>:<p className="mt-4 flex-1 border-t hairline pt-3 text-sm text-muted">No stories in the last {windowDays} days.</p>}
-          {entity.related?.length?<p className="meta mt-3 border-t hairline pt-3">Related: {entity.related.map((slug,i)=><span key={slug}>{i?", ":""}<a className="hover:text-ink" href={`/tracker#${slug}`}>{entityBySlug(slug)?.name??slug}</a></span>)}</p>:null}
-        </article>)}</div>
+          <Link href={`/tracker/${entity.slug}`} data-no-drag="" className="group mt-4 inline-flex items-center gap-2 self-start rounded-full bg-[var(--raised)] px-3.5 py-1.5 text-[13px] hover:bg-[var(--chip-active)]">Learn more<span aria-hidden className="hue-text transition-transform group-hover:translate-x-0.5">→</span><span className="sr-only"> about {entity.name}: profile, photos, videos and all headlines</span></Link>
+          {entity.related?.length?<p className="meta mt-3 border-t hairline pt-3">Related: {entity.related.map((slug,i)=><span key={slug}>{i?", ":""}<Link className="hover:text-ink" href={`/tracker/${slug}`}>{entityBySlug(slug)?.name??slug}</Link></span>)}</p>:null}
+        </article>]))}/>
       </section>;
     })}
     <EntityImageCredits slugs={activity.filter((item)=>groups.some((group)=>group.key===item.entity.group)).map((item)=>item.entity.slug)}/>

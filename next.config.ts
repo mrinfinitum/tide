@@ -3,13 +3,16 @@ import type {NextConfig} from "next";
 const isDev=process.env.NODE_ENV==="development";
 
 // Assets are first-party: fonts are self-hosted by next/font, and client code only calls this site's API.
-// Exception: Google Tag Manager and Google Analytics, for visitor analytics (see app/layout.tsx).
+// Exceptions: Google Tag Manager and Google Analytics, for visitor analytics (see app/layout.tsx); and
+// tracker pages stream public-domain and freely licensed videos from Wikimedia Commons, only
+// when a visitor presses play (they are too large to self-host). Their posters are self-hosted.
 const csp=[
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev?" 'unsafe-eval'":""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self'",
+  "media-src 'self' https://upload.wikimedia.org",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",

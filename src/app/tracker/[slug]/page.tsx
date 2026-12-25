@@ -1,0 +1,152 @@
+import type {Metadata} from "next";
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {AppShell} from "@/components/layout/app-shell";
+import {entityImage} from "@/components/frontier/entity-avatar";
+import {ENTITY_GROUPS,entityBySlug,groupHue} from "@/lib/frontier/entities";
+import {byDay} from "@/lib/frontier/entity-news";
+import {loadEntityNews} from "@/lib/frontier/entity-live";
+import {entityProfile} from "@/lib/frontier/entity-profiles";
+import {splitHeadline} from "@/lib/headline";
+
+type Params={params:Promise<{slug:string}>};
+export const dynamic="force-dynamic";
+
+export async function generateMetadata({params}:Params):Promise<Metadata>{
+  const entity=entityBySlug((await params).slug);
+  if(!entity)return {title:"Not tracked"};
+  const profile=entityProfile(entity.slug);
+  return {
+    title:`${entity.name} · Tracker`,
+    description:`${entity.name}${profile?.description?`, ${profile.description}`:""}: public profile, photos and videos from Wikimedia Commons, and every stored headline that names them in the last 90 days.`,
+    alternates:{canonical:`/tracker/${entity.slug}`},
+  };
+}
+
+const dayLabel=(day:string)=>new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const timeLabel=(iso:string)=>iso.slice(11,16);
+const credit=(m:{artist:string;license:string})=>`${m.artist} · ${m.license}`;
+
+export default async function EntityPage({params}:Params){
+  const entity=entityBySlug((await params).slug);
+  if(!entity)notFound();
+  const profile=entityProfile(entity.slug);
+  const image=entityImage(entity.slug);
+  const group=ENTITY_GROUPS.find((g)=>g.key===entity.group);
+  const news=await loadEntityNews(entity);
+  const peak=Math.max(1,...news.series.map((b)=>b.count));
+  const unit=news.bucketDays===1?"day":"week";
+  const since=news.collectedFrom?new Date(news.collectedFrom).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):null;
+  const days=byDay(news.stories.slice(0,240));
+  const related=(entity.related??[]).map(entityBySlug).filter((e)=>e!==undefined);
+
+  return <AppShell active="tracker">
+    <div className={groupHue(entity.group)}>
+    <header className="card hue-glow grid gap-10 px-6 pt-8 pb-10 md:px-12 md:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+      <div>
+        <nav aria-label="Breadcrumb" className="eyebrow"><Link href="/tracker" className="hover:text-ink">Tracker</Link> <span aria-hidden>/</span> <Link href={`/tracker?group=${entity.group}`} className="inline-flex items-center gap-1.5 hover:text-ink"><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group?.title}</Link></nav>
+        <div className="mt-6 flex items-center gap-5">
+          {image?.kind==="portrait"
+            // eslint-disable-next-line @next/next/no-img-element -- pre-sized self-hosted thumbnail
+            ?<img src={image.src} alt="" width={88} height={88} className="size-20 shrink-0 rounded-full bg-raised object-cover object-top md:size-24"/>
+            :image?.kind==="logo"
+              // eslint-disable-next-line @next/next/no-img-element -- pre-sized self-hosted thumbnail
+              ?<span className="flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl bg-white p-3 md:h-24 md:w-32"><img src={image.src} alt="" width={image.width} height={image.height} className="max-h-full w-full object-contain"/></span>
+              :null}
+          <div className="min-w-0">
+            <h1 className="display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1]">{entity.name}</h1>
+            {profile?.description&&<p className="mt-2 text-lg text-muted first-letter:uppercase">{profile.description}</p>}
+          </div>
+        </div>
+        {entity.context&&<p className="mt-6 max-w-xl leading-7 text-muted">{entity.context.text} <a href={entity.context.source} target="_blank" rel="noreferrer" className="text-link">{entity.context.publisher}, {entity.context.published}</a></p>}
+        <nav aria-label="Elsewhere" className="mt-6 flex flex-wrap gap-1.5">
+          {profile?.summary&&<a href={profile.summary.url} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Wikipedia ↗</a>}
+          {profile?.website&&<a href={profile.website} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Official site ↗</a>}
+          {profile&&<a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Wikidata ↗</a>}
+          {profile?.commonsCategory&&<a href={`https://commons.wikimedia.org/wiki/Category:${encodeURIComponent(profile.commonsCategory.replace(/ /g,"_"))}`} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Commons ↗</a>}
+        </nav>
+      </div>
+      <figure className="self-end">
+        <div className="flex items-end gap-8">
+          <p><span className="number hue-text block text-[clamp(3rem,6vw,5rem)] leading-none">{news.error?"—":news.stories.length}</span><span className="mt-2 block text-sm text-muted">{since?"headlines stored so far":`headlines, last ${news.windowDays} days`}</span></p>
+          <p><span className="number block text-[clamp(2rem,3.5vw,3rem)] leading-none">{news.error?"—":news.lastWeek}</span><span className="mt-2 block text-sm text-muted">this week</span></p>
+        </div>
+        {!news.error&&news.series.length>0&&<>
+          <div aria-hidden className="mt-6 flex h-24 items-end gap-1">{news.series.map((b)=><span key={b.start} title={`${unit==="day"?"":"Week of "}${b.start}: ${b.count}`} className="hue-dot flex-1 rounded-t-[3px]" style={{height:b.count?`${8+92*b.count/peak}%`:"2px",opacity:b.count?1:.35}}/>)}</div>
+          <figcaption className="mono mt-2 flex justify-between text-[11px] text-muted"><span>{news.series[0].start}</span><span>Headlines per {unit}</span><span>{unit==="day"?"today":"this week"}</span></figcaption>
+          <p className="sr-only">Headlines per {unit}: {news.series.map((b)=>`${unit==="day"?"":"week of "}${b.start}, ${b.count}`).join("; ")}.</p>
+        </>}
+        <p className={`meta mt-3 ${news.feeds.stale||news.error?"!text-rust":""}`}>{news.error?"News is unavailable right now; nothing is shown in its place.":news.feeds.stale?"Stale: news feeds have missed a scheduled run.":`Keyword matches over stored headlines. Mentions, not sentiment.${since?` Collection began ${since}; older stories are those the feeds still listed then, so counts before it are incomplete.`:""}`}</p>
+      </figure>
+    </header>
+
+    {profile&&(profile.summary||profile.facts.length>0)&&<section aria-labelledby="profile" className="mt-2 card grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
+      <div>
+        <p className="eyebrow inline-flex items-center gap-2"><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>Public profile</p>
+        <h2 id="profile" className="display mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)]">About {entity.name}</h2>
+        {profile.summary?<>
+          <p className="mt-4 max-w-2xl text-[17px] leading-8">{profile.summary.text}</p>
+          <p className="meta mt-4">From <a href={profile.summary.url} target="_blank" rel="noreferrer" className="text-link">Wikipedia, “{profile.summary.title}”</a>, <a href={profile.summary.licenseUrl} target="_blank" rel="noreferrer" className="text-link">{profile.summary.license}</a> · retrieved {profile.summary.retrievedAt.slice(0,10)} · <span className="mono" title={profile.summary.sha256}>sha256 {profile.summary.sha256.slice(0,10)}…</span></p>
+        </>:<p className="mt-4 text-muted">No English Wikipedia article is linked from Wikidata.</p>}
+      </div>
+      {profile.facts.length>0&&<div>
+        <dl className="divide-y divide-[var(--line)] border-y hairline text-[15px]">{profile.facts.map((fact)=><div key={fact.label} className="flex justify-between gap-6 py-3">
+          <dt className="text-muted">{fact.label}</dt><dd className="text-right">{fact.value}</dd>
+        </div>)}</dl>
+        <p className="meta mt-3">Facts from <a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="text-link">Wikidata {profile.wikidata}</a> (CC0) · retrieved {profile.retrievedAt.slice(0,10)}</p>
+      </div>}
+    </section>}
+
+    <section aria-labelledby="images" className="pt-12">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="display text-[clamp(1.5rem,2.4vw,2rem)]">Images</h2>{profile?.images.length?<p className="meta">From Wikimedia Commons. Select an image for its source and licence.</p>:null}</div>
+      {!profile?.images.length?<p className="card p-6 text-muted">{profile?"Wikimedia Commons has no freely licensed photographs matched to this name yet.":`${entity.name} is a topic rather than a single person or company, with no linked Wikidata item, so there is no gallery.`}</p>
+      :<ul className="columns-2 gap-2 md:columns-3 xl:columns-4">{profile.images.map((img)=><li key={img.src} className="mb-2 break-inside-avoid">
+        <a href={img.sourcePage} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-[16px] bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element -- self-hosted, pre-sized WebP */}
+          <img src={img.src} alt={img.caption} width={img.width} height={img.height} loading="lazy" className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"/>
+          <span className="block px-3.5 py-3"><span className="line-clamp-2 text-[13px] leading-5">{img.caption}</span><span className="meta mt-1 block truncate">{credit(img)}</span></span>
+        </a>
+      </li>)}</ul>}
+    </section>
+
+    <section aria-labelledby="videos" className="pt-12">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="videos" className="display text-[clamp(1.5rem,2.4vw,2rem)]">Videos</h2>{profile?.videos.length?<p className="meta">Streamed from Wikimedia Commons only when you press play.</p>:null}</div>
+      {!profile?.videos.length?<p className="card p-6 text-muted">No freely licensed videos of {entity.name} are on Wikimedia Commons yet.</p>
+      :<ul className="grid gap-2 md:grid-cols-2">{profile.videos.map((video)=><li key={video.url} className="card overflow-hidden">
+        <video controls preload="none" poster={video.poster??undefined} className="aspect-video w-full bg-black">
+          <source src={video.url} type={video.mime}/>
+          Your browser cannot play this video. <a href={video.sourcePage}>Open it on Wikimedia Commons</a>.
+        </video>
+        <div className="p-4"><p className="line-clamp-2 text-[14px] leading-6">{video.caption}</p><p className="meta mt-1"><a href={video.sourcePage} target="_blank" rel="noreferrer" className="text-link">{credit(video)}</a></p></div>
+      </li>)}</ul>}
+    </section>
+
+    <section aria-labelledby="news" className="pt-12">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="news" className="display text-[clamp(1.5rem,2.4vw,2rem)]">In the news</h2><p className="meta">{news.error||!news.stories.length?"":`${news.stories.length} headlines naming ${entity.name}, ${since?`stored since ${since}`:`last ${news.windowDays} days`}${news.stories.length>240?" · newest 240 shown":""}${news.truncated?" · the busiest names may be cut short":""}`}</p></div>
+      {news.error?<p className="card p-6 text-rust">News is unavailable right now.</p>
+        :days.length===0?<p className="card p-6 text-muted">No stored headlines name {entity.name} {since?`since collection began on ${since}`:`in the last ${news.windowDays} days`}.</p>
+        :<div className="card divide-y divide-[var(--line)]">{days.map(({day,stories})=><div key={day} className="grid gap-2 p-5 md:grid-cols-[10rem_1fr] md:gap-8 md:p-6">
+          <h3 className="mono text-[12px] text-muted md:pt-1">{dayLabel(day)}</h3>
+          <ul className="space-y-3">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="leading-snug">
+            <a href={story.url} target="_blank" rel="noreferrer" className="text-[15px] hover:underline">{headline}</a>
+            <span className="meta mt-0.5 block">{publisher} · {timeLabel(story.publishedAt)} UTC</span>
+          </li>;})}</ul>
+        </div>)}</div>}
+    </section>
+
+    {related.length>0&&<section aria-labelledby="related" className="pt-12">
+      <h2 id="related" className="eyebrow mb-3 px-1">Related</h2>
+      <ul className="flex flex-wrap gap-2">{related.map((other)=><li key={other.slug}><Link href={`/tracker/${other.slug}`} className={`pill ${groupHue(other.group)} inline-flex items-center gap-2`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{other.name}</Link></li>)}</ul>
+    </section>}
+
+    {(profile?.images.length||image)&&<details className="group mt-12 card p-5 md:p-6">
+      <summary className="meta cursor-pointer list-none hover:text-ink"><span aria-hidden className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>Image and video credits</summary>
+      <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-[13px] text-muted sm:grid-cols-2">
+        {image&&<li><a className="text-link hover:text-ink" href={image.sourcePage} target="_blank" rel="noreferrer">{image.file}</a> · {image.artist} · {image.license} · retrieved {image.retrievedAt.slice(0,10)}</li>}
+        {[...(profile?.images??[]),...(profile?.videos??[])].map((m)=><li key={m.sourcePage}><a className="text-link hover:text-ink" href={m.sourcePage} target="_blank" rel="noreferrer">{m.file}</a> · {m.artist} · {m.licenseUrl?<a className="text-link hover:text-ink" href={m.licenseUrl} target="_blank" rel="noreferrer">{m.license}</a>:m.license} · retrieved {m.retrievedAt.slice(0,10)}</li>)}
+      </ul>
+      <p className="meta mt-3">Logos are trademarks of their owners, shown only to identify them. Nothing here implies endorsement.</p>
+    </details>}
+    </div>
+  </AppShell>;
+}

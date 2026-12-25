@@ -8,7 +8,7 @@ import {TrendChartView} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
-import {ENTITY_GROUPS,topEntities} from "@/lib/frontier/entities";
+import {ENTITY_GROUPS,groupHue,topEntities} from "@/lib/frontier/entities";
 import {CURVE_VIEW,forecastCurve} from "@/lib/frontier/forecast-curve";
 import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts";
 import {LOUNGE_NOTICE,formatLoungeTime} from "@/lib/frontier/lounge";
@@ -179,22 +179,22 @@ export default async function Observatory(){
       </section>,
 
       story:<section aria-labelledby="story" className={`${TILE} ${WIDE}`}>
-        <div className={SIDE}>
-        <h2 id="story" className="display shrink-0 text-[clamp(1.55rem,8.5cqi,2.6rem)] leading-[1.02] wide:text-[clamp(1.4rem,3.6cqi,2.4rem)]">What has already happened, <span className="fade">and what comes next</span></h2>
-        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4 wide:line-clamp-5">A record of what AI systems actually broke in 2025 and 2026, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
+        <div className={`${SIDE} wide:justify-between`}>
+        <h2 id="story" className="display shrink-0 text-[clamp(1.55rem,8.5cqi,2.6rem)] leading-[1.02] wide:text-[clamp(1.6rem,min(4.6cqi,11cqh),3.4rem)] wider:text-[clamp(1.6rem,min(3.4cqi,12cqh),3.8rem)]">What has already happened, <span className="fade">and what comes next</span></h2>
+        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4 wide:line-clamp-5 wide:max-w-md wide:text-[15px] wide:leading-6">A record of what AI systems actually broke in 2025 and 2026, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
         </div>
         <div className={SIDE}>
-        <dl className="mt-auto grid shrink-0 grid-cols-3 gap-3 pt-4 wide:my-auto wide:grid-cols-1 wide:gap-5 wide:pt-0 wider:grid-cols-3">
-          <div className="wide:flex wide:items-center wide:gap-4 wider:block"><dt className="sr-only">Verified records</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.5ch] wider:w-auto">{verified.length}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wider:mt-1.5">Verified records, 2025–2026</dd></div>
-          <div className="wide:flex wide:items-center wide:gap-4 wider:block"><dt className="sr-only">Latest frozen release</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.5ch] wider:w-auto">{release?.quarter.replace(/^\d{4}-/,"")??"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wider:mt-1.5">{release?`Latest frozen release, ${release.quarter} · ${release.record_count} records`:"No release frozen yet"}</dd></div>
-          <div className="wide:flex wide:items-center wide:gap-4 wider:block"><dt className="sr-only">First trend crossing</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.5ch] wider:w-auto">{firstCrossing?Math.floor(firstCrossing.year):"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wider:mt-1.5">{firstCrossing?<>First trend crossing, if the fitted trend held{firstCrossing.stale&&<span className="text-rust"> · stale data</span>}</>:"No trend crosses a threshold before 2045"}</dd></div>
+        <dl className="mt-auto grid shrink-0 grid-cols-3 gap-3 pt-4 wide:mt-0 wide:h-full wide:grid-cols-1 wide:grid-rows-3 wide:gap-0 wide:divide-y wide:divide-[var(--line)] wide:pt-0 wider:grid-cols-3 wider:grid-rows-1 wider:divide-x wider:divide-y-0 wider:items-end wider:pb-1">
+          <div className="wide:flex wide:items-center wide:gap-5 wider:block wider:px-5 wider:first:pl-0"><dt className="sr-only">Verified records</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.2ch] wide:text-[clamp(2rem,min(6cqi,17cqh),4.4rem)] wider:w-auto wider:text-[clamp(2.4rem,min(5cqi,22cqh),5.5rem)]">{verified.length}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wide:text-[13px] wide:leading-5 wider:mt-2">Verified records, 2025–2026</dd></div>
+          <div className="wide:flex wide:items-center wide:gap-5 wider:block wider:px-5 wider:first:pl-0"><dt className="sr-only">Latest frozen release</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.2ch] wide:text-[clamp(2rem,min(6cqi,17cqh),4.4rem)] wider:w-auto wider:text-[clamp(2.4rem,min(5cqi,22cqh),5.5rem)]">{release?.quarter.replace(/^\d{4}-/,"")??"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wide:text-[13px] wide:leading-5 wider:mt-2">{release?`Latest frozen release, ${release.quarter} · ${release.record_count} records`:"No release frozen yet"}</dd></div>
+          <div className="wide:flex wide:items-center wide:gap-5 wider:block wider:px-5 wider:first:pl-0"><dt className="sr-only">First trend crossing</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.2ch] wide:text-[clamp(2rem,min(6cqi,17cqh),4.4rem)] wider:w-auto wider:text-[clamp(2.4rem,min(5cqi,22cqh),5.5rem)]">{firstCrossing?Math.floor(firstCrossing.year):"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wide:text-[13px] wide:leading-5 wider:mt-2">{firstCrossing?<>First trend crossing, if the fitted trend held{firstCrossing.stale&&<span className="text-rust"> · stale data</span>}</>:"No trend crosses a threshold before 2045"}</dd></div>
         </dl>
         </div>
       </section>,
 
       road:<section aria-labelledby="road" className={TILE}>
         <h2 id="road" className={TITLE}>The road to {TIMELINE_END}</h2>
-        <div className="relative mt-4 h-11 shrink-0">
+        <div className="relative mt-3 h-11 shrink-0 wide:mt-4">
           {AXIS_YEARS.filter((_,i)=>i%2===0).map((year,i,list)=><span key={year} className={`mono absolute top-0 text-[11px] text-muted ${i===0?"":i===list.length-1?"-translate-x-full":"-translate-x-1/2"}`} style={{left:`${trackPercent(year)}%`}}>{year}</span>)}
           <div className="absolute inset-x-0 top-7 h-px bg-[var(--line)]"/>
           <div aria-hidden className="absolute top-4 h-7 w-0.5 rounded bg-[var(--verified)]" style={{left:`${trackPercent(now)}%`}}/>
@@ -207,10 +207,11 @@ export default async function Observatory(){
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full border-2 border-[var(--chart-projected)]"/>forecast</span>
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rotate-45 border-2 border-[var(--ink)]"/>trend crossing</span>
         </p>
-        <ul className={`${CLIP} mt-3 grid content-start gap-1.5 wide:grid-cols-3`}>{horizons.map(({horizon,lead})=>lead&&<li key={horizon}>
-          <Link href={`/horizon-2045#${lead.id}`} className="subcard block px-3 py-2 hover:bg-chip">
+        <ul className={`${CLIP} mt-2 grid content-start gap-1 wide:mt-3 wide:grid-cols-3 wide:grid-rows-[minmax(0,1fr)] wide:content-stretch wide:gap-2`}>{horizons.map(({horizon,lead})=>lead&&<li key={horizon} className="wide:min-h-0">
+          <Link href={`/horizon-2045#${lead.id}`} className="subcard flex flex-col px-3 py-1.5 hover:bg-chip wide:h-full wide:min-h-0 wide:overflow-hidden wide:px-4 wide:py-3.5">
             <span className="mono text-[11px] text-scenario">{horizon} · {lead.id}</span>
-            <span className="mt-0.5 line-clamp-2 text-[13px] leading-5">{lead.claim}</span>
+            <span className="mt-0.5 line-clamp-1 text-[13px] leading-5 @[22rem]:line-clamp-2 wide:mt-1.5 wide:line-clamp-3 wide:text-[15px] wide:leading-snug">{lead.claim}</span>
+            <span className="mt-2 hidden min-h-0 overflow-hidden text-[12px] leading-5 text-muted wide:line-clamp-4">{lead.story}</span>
           </Link>
         </li>)}</ul>
         <ul className="sr-only">{crossings.map((c)=><li key={c.label}>{c.label}: {Math.floor(c.year)}, if the fitted trend held{c.stale?". Stale data":""}.</li>)}</ul>
@@ -236,7 +237,7 @@ export default async function Observatory(){
         <Link href={`/records/${latest.record.id}`} className={`${FOOT} group hover:text-ink wide:mt-auto`}>Open the record <Arrow/></Link>
         </div>
         <div className={SIDE}>
-        <dl className={`${CLIP} mt-3 text-[13px] wide:mt-0 wider:grid wider:grid-cols-2 wider:content-start wider:gap-x-8`}>
+        <dl className={`${CLIP} mt-3 text-[13px] wide:mt-0 wide:flex wide:flex-col wide:justify-center wider:grid wider:grid-cols-2 wider:content-center wider:gap-x-8`}>
           {([
             ["Status",<StatusBadge key="s" status={latest.record.status}/>],
             ["Occurred",latest.record.occurred_at],
@@ -265,14 +266,14 @@ export default async function Observatory(){
         </div>
         <div className={SIDE}>
         <div className="mt-auto grid shrink-0 grid-cols-2 gap-3 pt-4 wide:my-auto wide:pt-0">
-          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2rem,6cqi,3.5rem)]">{verified.length}</span><span className="mt-1.5 block text-[11px] text-muted">Verified records</span></p>
-          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2rem,6cqi,3.5rem)]">{scenarios.length}</span><span className="mt-1.5 block text-[11px] text-muted">2045 scenarios</span></p>
+          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2.2rem,min(7cqi,22cqh),4.5rem)]">{verified.length}</span><span className="mt-1.5 block text-[11px] text-muted">Verified records</span></p>
+          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2.2rem,min(7cqi,22cqh),4.5rem)]">{scenarios.length}</span><span className="mt-1.5 block text-[11px] text-muted">2045 scenarios</span></p>
         </div>
         </div>
       </div>,
       agents:<div className={TILE}>
         <h2 className={TITLE}>Built to be read by agents too</h2>
-        <ul className={`${CLIP} mt-4 grid content-start gap-2.5 text-[13px] wide:grid-cols-2 wide:gap-x-8 wider:grid-cols-3`}>
+        <ul className={`${CLIP} mt-4 grid content-start gap-2.5 text-[13px] wide:grid-cols-2 wide:content-evenly wide:gap-x-8 wider:grid-cols-3`}>
           <li><a className="mono text-link" href="/llms.txt">/llms.txt</a><span className="block text-[12px] text-muted">Plain-text guide for language models</span></li>
           <li><a className="mono text-link" href="/api/v1/releases/latest.json">/api/v1/releases/latest.json</a><span className="block text-[12px] text-muted">Release pointer</span></li>
           <li><span className="mono">/api/v1/records/{"{id}"}.json</span><span className="block text-[12px] text-muted">Every record, with SHA-256, ni and CID</span></li>
@@ -313,9 +314,9 @@ export default async function Observatory(){
         {tracker.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
         {tracker.error?<p className="mt-4 text-[13px] text-rust">The tracker is unavailable right now.</p>
           :busiest.length===0?<p className="mt-4 text-[13px] text-muted">No tracked names in this week&apos;s headlines.</p>
-          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:grid-cols-2 wide:gap-x-8`}>{busiest.map((item)=><li key={item.entity.slug}>
-            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate">{item.entity.name} <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
-            <div aria-hidden className="mt-1 h-1.5 rounded-full bg-[var(--line)]"><div className="h-full rounded-full bg-[var(--ink)]" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`}}/></div>
+          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:content-evenly wider:grid-cols-2 wider:gap-x-10`}>{busiest.map((item)=><li key={item.entity.slug}>
+            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate"><Link href={`/tracker/${item.entity.slug}`} className="hover:underline">{item.entity.name}</Link> <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
+            <div aria-hidden className={`mt-1 h-1.5 rounded-full bg-[var(--line)] wide:h-2 ${groupHue(item.entity.group)}`}><div className="hue-dot h-full rounded-full" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`}}/></div>
           </li>)}</ol>}
         <Link href="/tracker" className={`${FOOT} group hover:text-ink`}>The tracker <Arrow/></Link>
       </section>:undefined,
@@ -337,11 +338,11 @@ export default async function Observatory(){
         {release?<>
           <div className={SIDE}>
           <h2 id="w-release" className={TITLE}>Latest release</h2>
-          <p className="number mt-4 shrink-0 text-[clamp(1.8rem,10cqi,2.6rem)] leading-none wide:text-[clamp(1.8rem,5cqi,3rem)]">{release.quarter}</p>
+          <p className="number mt-4 shrink-0 text-[clamp(1.8rem,10cqi,2.6rem)] leading-none wide:my-auto wide:text-[clamp(2.2rem,min(6cqi,22cqh),4.5rem)]">{release.quarter}</p>
           <Link href={`/releases/${release.quarter}`} className={`${FOOT} group hover:text-ink wide:mt-auto`}>Open the release <Arrow/></Link>
           </div>
           <div className={SIDE}>
-          <dl className={`${CLIP} mt-4 text-[13px] wide:mt-0`}>{([
+          <dl className={`${CLIP} mt-4 text-[13px] wide:mt-0 wide:flex wide:flex-col wide:justify-center wide:text-[14px]`}>{([
             ["Records",`${release.record_count} · ${release.records.filter((entry)=>entry.status==="verified").length} verified`],
             ["Frozen",release.frozen_at.slice(0,10)],
             ["Methodology",release.methodology_release],
@@ -355,10 +356,10 @@ export default async function Observatory(){
         <p className={DESC}>AI-heavy stocks against the broad market. Daily closes from FRED.</p>
         {markets.error&&markets.view.indexes.every((item)=>!item.latest)?<p className="mt-4 text-[13px] text-rust">Market data is unavailable right now.</p>:
           <div className={`${CLIP} mt-4`}>
-            <ul className="grid gap-1.5 wide:grid-cols-2">{markets.view.indexes.filter((item)=>item.symbol!=="NASDAQCOM").map((item)=>{const month=item.changes.find((change)=>change.window==="1M");return <li key={item.symbol} className="subcard px-3.5 py-2.5">
+            <ul className="grid gap-1.5 wide:h-[calc(100%-2rem)] wide:grid-cols-2 wide:auto-rows-fr">{markets.view.indexes.filter((item)=>item.symbol!=="NASDAQCOM").map((item)=>{const month=item.changes.find((change)=>change.window==="1M");return <li key={item.symbol} className="subcard flex flex-col px-3.5 py-2.5 wide:justify-between wide:p-5">
               <div className="flex items-baseline justify-between gap-3"><span className="text-[13px]">{item.label}</span><span className={`mono text-[12px] ${month?.percent==null?"text-muted":month.percent>=0?"text-sea":"text-rust"}`}>{pct(month?.percent??null)} <span className="text-muted">1M</span></span></div>
-              <div className="mt-0.5 flex items-baseline justify-between gap-3">
-                <span className="number text-[1.25rem]">{item.latest?item.latest.value.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</span>
+              <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="number text-[1.25rem] wide:text-[clamp(1.6rem,min(4cqi,12cqh),3rem)]">{item.latest?item.latest.value.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—"}</span>
                 <span className={`mono text-[11px] ${item.stale?"text-rust":"text-muted"}`}>{item.latest?`${item.stale?"Stale · ":""}close ${item.latest.observationDate}`:"Unavailable"}</span>
               </div>
             </li>;})}</ul>

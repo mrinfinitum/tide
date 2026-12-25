@@ -1,0 +1,46 @@
+// Pure helpers for an entity's own page: which stored headlines name it, and how many per week.
+import {matchEntities,type TrackedStory} from "./entities";
+
+export interface EntityStory extends TrackedStory {summary:string|null}
+
+/** Keeps stories that really name the entity (aliases and exclusions, as the tracker counts them),
+ *  drops syndicated copies of the same headline, and sorts newest first. */
+export function storiesNaming(slug:string,stories:readonly EntityStory[]):EntityStory[]{
+  const seen=new Set<string>();
+  return [...stories].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)).filter((story)=>{
+    if(!matchEntities(story.title,story.summary).includes(slug))return false;
+    const key=story.title.toLowerCase().replace(/\s+-\s+[^-]+$/,"").replace(/[^a-z0-9]+/g," ").trim();
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  });
+}
+
+/** Mentions per bucket of `bucketDays` days, oldest first, for the `buckets` buckets ending at `asOf`
+ *  (the last bucket ends now). Stories outside that span are ignored. */
+export function countsPer(stories:readonly {publishedAt:string}[],asOf:string,bucketDays:number,buckets:number):{start:string;count:number}[]{
+  const end=Date.parse(asOf);
+  const size=bucketDays*86_400_000;
+  const out=Array.from({length:buckets},(_,i)=>({start:new Date(end-(buckets-i)*size).toISOString().slice(0,10),count:0}));
+  for(const story of stories){
+    const age=end-Date.parse(story.publishedAt);
+    if(age<0)continue;
+    const index=buckets-1-Math.floor(age/size);
+    if(index>=0)out[index].count++;
+  }
+  return out;
+}
+
+/** How to chart mentions when headlines have only been collected since `collectedFrom`: daily bars for the
+ *  first three weeks of collection (at least a week of them), weekly bars after, never past `maxDays`. */
+export function chartBuckets(collectedFrom:string|null,asOf:string,maxDays:number):{bucketDays:1|7;buckets:number}{
+  const days=collectedFrom?Math.max(1,Math.ceil((Date.parse(asOf)-Date.parse(collectedFrom))/86_400_000)):maxDays;
+  const span=Math.min(days,maxDays);
+  return span<=21?{bucketDays:1,buckets:Math.max(7,span)}:{bucketDays:7,buckets:Math.ceil(span/7)};
+}
+
+/** Groups stories by UTC day, newest day first, for a dated list. */
+export function byDay<T extends {publishedAt:string}>(stories:readonly T[]):{day:string;stories:T[]}[]{
+  const days=new Map<string,T[]>();
+  for(const story of stories){const day=story.publishedAt.slice(0,10);if(!days.has(day))days.set(day,[]);days.get(day)!.push(story);}
+  return [...days.entries()].sort(([a],[b])=>b.localeCompare(a)).map(([day,list])=>({day,stories:list}));
+}

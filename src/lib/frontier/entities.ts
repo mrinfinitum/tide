@@ -1,4 +1,3 @@
-import {hueClass} from "./palette";
 // Free, deterministic entity tagging for the tracker: which companies, people, models, crypto assets
 // and physical-AI programmes a story names. Pure functions over title and summary text; no model calls.
 
@@ -11,7 +10,8 @@ export const ENTITY_GROUPS=[
 ] as const;
 export type EntityGroup=(typeof ENTITY_GROUPS)[number]["key"];
 /** Each group's identity hue (hue-1 … hue-5), in group order. */
-export const groupHue=(group:EntityGroup)=>hueClass(ENTITY_GROUPS.findIndex((g)=>g.key===group));
+// Kept free of imports: build scripts load this file directly with Node. Five groups, five hues (see palette.ts).
+export const groupHue=(group:EntityGroup)=>`hue-${ENTITY_GROUPS.findIndex((g)=>g.key===group)+1}` as "hue-1"|"hue-2"|"hue-3"|"hue-4"|"hue-5";
 
 export interface EntityDefinition{
   slug:string;
@@ -29,6 +29,9 @@ export interface EntityDefinition{
   /** Wikidata items whose portrait (P18) or logo (P154) represents this entity, first match wins.
    *  Read only by scripts/fetch-entity-images.ts; the page uses the self-hosted result. */
   wikidata?:readonly string[];
+  /** Wikidata item for the entity's profile page (summary, facts, gallery), when it differs from wikidata[0].
+   *  Read only by scripts/fetch-entity-profiles.ts. */
+  profileWikidata?:string;
 }
 
 export const ENTITIES:readonly EntityDefinition[]=[
@@ -50,7 +53,7 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"microsoft",name:"Microsoft",group:"companies",aliases:["Microsoft","Copilot","Azure"],related:["satya-nadella","openai"],wikidata:["Q2283"]},
   {slug:"amazon",name:"Amazon",group:"companies",aliases:["Amazon","AWS","Alexa"],exclude:["Amazon rainforest","the Amazon basin","Amazon River"],related:["jeff-bezos"],wikidata:["Q3884"]},
   {slug:"blue-origin",name:"Blue Origin",group:"companies",aliases:["Blue Origin","New Glenn"],related:["jeff-bezos"],wikidata:["Q885836"]},
-  {slug:"project-prometheus",name:"Project Prometheus",group:"companies",aliases:["Project Prometheus"],related:["jeff-bezos","blue-origin"],
+  {slug:"project-prometheus",profileWikidata:"Q136910520",name:"Project Prometheus",group:"companies",aliases:["Project Prometheus"],related:["jeff-bezos","blue-origin"],
     context:{text:"AI for engineering and manufacturing of computers, cars and spacecraft; Jeff Bezos is co-CEO with Vik Bajaj.",source:"https://fortune.com/2025/11/17/jeff-bezos-project-prometheus-co-ceo-ai-startup-6-2-billion",publisher:"Fortune",published:"2025-11-17"}},
   {slug:"apple",name:"Apple",group:"companies",aliases:["Apple","iPhone","Siri"],exclude:["apple orchard","Big Apple"],wikidata:["Q312"]},
   {slug:"nvidia",name:"Nvidia",group:"companies",aliases:["Nvidia","NVIDIA"],related:["jensen-huang"],wikidata:["Q182477"]},
@@ -72,16 +75,16 @@ export const ENTITIES:readonly EntityDefinition[]=[
   // Crypto
   {slug:"bitcoin",name:"Bitcoin",group:"crypto",aliases:["BTC"],caseInsensitive:["bitcoin"],wikidata:["Q131723"]},
   {slug:"ethereum",name:"Ethereum",group:"crypto",aliases:["ETH"],caseInsensitive:["ethereum","ether"],wikidata:["Q16783523"]},
-  {slug:"stablecoins",name:"Stablecoins",group:"crypto",aliases:["USDC","USDT","Tether","GENIUS Act"],caseInsensitive:["stablecoins?"]},
+  {slug:"stablecoins",profileWikidata:"Q55582088",name:"Stablecoins",group:"crypto",aliases:["USDC","USDT","Tether","GENIUS Act"],caseInsensitive:["stablecoins?"]},
   {slug:"coinbase",name:"Coinbase",group:"crypto",aliases:["Coinbase","x402"],wikidata:["Q16972754"]},
   // Physical AI
   {slug:"optimus",name:"Tesla Optimus",group:"physical",aliases:["Optimus"],exclude:["Optimus Prime"],related:["tesla"],wikidata:["Q108167797","Q478214"]},
-  {slug:"tesla-fsd",name:"Tesla FSD and robotaxi",group:"physical",aliases:["FSD","Cybercab"],caseInsensitive:["full self-driving","tesla robotaxi"],related:["tesla"],wikidata:["Q478214"]},
+  {slug:"tesla-fsd",profileWikidata:"Q27150149",name:"Tesla FSD and robotaxi",group:"physical",aliases:["FSD","Cybercab"],caseInsensitive:["full self-driving","tesla robotaxi"],related:["tesla"],wikidata:["Q478214"]},
   {slug:"waymo",name:"Waymo",group:"physical",aliases:["Waymo"],related:["google"],wikidata:["Q15330"]},
   {slug:"figure",name:"Figure",group:"physical",aliases:["Figure AI","Figure 0\\d"],wikidata:["Q124989007"]},
-  {slug:"boston-dynamics",name:"Boston Dynamics",group:"physical",aliases:["Boston Dynamics","Atlas robot"],wikidata:["Q57334737"]},
+  {slug:"boston-dynamics",profileWikidata:"Q2298325",name:"Boston Dynamics",group:"physical",aliases:["Boston Dynamics","Atlas robot"],wikidata:["Q57334737"]},
   {slug:"unitree",name:"Unitree",group:"physical",aliases:["Unitree"],wikidata:["Q106369174"]},
-  {slug:"humanoids",name:"Humanoid robots",group:"physical",aliases:[],caseInsensitive:["humanoids?","humanoid robots?"]},
+  {slug:"humanoids",profileWikidata:"Q584529",name:"Humanoid robots",group:"physical",aliases:[],caseInsensitive:["humanoids?","humanoid robots?"]},
 ];
 
 const escapeFree=(pattern:string)=>pattern.replace(/ /g,"\\s+");
@@ -105,6 +108,13 @@ export function matchEntities(...texts:(string|null|undefined)[]):string[]{
     const stripped=text.replace(new RegExp(exclude.source,"giu")," ");
     return parts.some((pattern)=>pattern.test(stripped));
   }).map(({entity})=>entity.slug);
+}
+
+/** ILIKE patterns that match at least every headline the entity's aliases match (a database pre-filter;
+ *  matchEntities makes the final call). Optional characters ("stablecoins?") are dropped, which only widens it. */
+export function entityLikePatterns(entity:EntityDefinition):string[]{
+  const loose=(pattern:string)=>pattern.replace(/.\?/g,"").replace(/[\\^$*+()[\]{}|]/g,"").replace(/[%_]/g,(c)=>`\\${c}`).trim();
+  return [...new Set([...entity.aliases,...(entity.caseInsensitive??[])].map(loose).filter((p)=>p.length>=2).map((p)=>`%${p}%`))];
 }
 
 export function entityBySlug(slug:string):EntityDefinition|undefined{ return ENTITIES.find((entity)=>entity.slug===slug); }

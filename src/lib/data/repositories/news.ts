@@ -166,3 +166,18 @@ export async function loadRecentHeadlines(sinceIso:string,asOfIso:string,limit:n
     order by published_at desc limit $3`,[sinceIso,asOfIso,limit]);
   return rows.map(mapItem);
 }
+
+/** Headlines whose title or summary contains any of the given ILIKE patterns, newest first. */
+export async function loadHeadlinesLike(patterns:readonly string[],sinceIso:string,asOfIso:string,limit:number):Promise<StoredNewsItem[]>{
+  if(!patterns.length)return [];
+  const rows=await queryRows<Parameters<typeof mapItem>[0]>(`select id,url,source_name,source_kind,title,summary,published_at,available_at
+    from public.news_items where published_at >= $1 and available_at <= $2 and (title ilike any($3::text[]) or summary ilike any($3::text[]))
+    order by published_at desc limit $4`,[sinceIso,asOfIso,[...patterns],limit]);
+  return rows.map(mapItem);
+}
+
+/** When headline collection began: the earliest time any stored headline became available. */
+export async function firstHeadlineAvailableAt():Promise<string|null>{
+  const rows=await queryRows<{first:Timestamp|null}>(`select min(available_at) as first from public.news_items`,[]);
+  return rows[0]?.first?databaseTimestampString(rows[0].first):null;
+}
