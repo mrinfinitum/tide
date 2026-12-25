@@ -1,10 +1,10 @@
 import {describe, expect, it} from "vitest";
-import {WIDGETS, addItem, availableWidgets, cycleSize, defaultBoard, moveItem, parseBoard, removeItem, serializeBoard} from "./widgets";
+import {WIDGETS, addItem, availableWidgets, defaultBoard, moveItem, parseBoard, removeItem, resizeItem, serializeBoard} from "./widgets";
 
 describe("observatory board", () => {
-  it("has unique widgets, each with at least one size, and a default board of the default-on ones", () => {
+  it("has unique widgets and a default board of the default-on ones, one square each", () => {
     expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(WIDGETS.length);
-    for (const widget of WIDGETS) expect(widget.sizes.length).toBeGreaterThan(0);
+    expect(defaultBoard().every((i) => i.span === 1)).toBe(true);
     expect(defaultBoard().map((i) => i.id)).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
     expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "tracker", "trend", "release", "markets"]);
     expect(WIDGETS.filter((w) => !w.defaultOn).every((w) => !defaultBoard().some((i) => i.id === w.id))).toBe(true);
@@ -18,19 +18,21 @@ describe("observatory board", () => {
   });
 
   it("round-trips through the cookie format", () => {
-    const board = cycleSize(addItem(moveItem(defaultBoard(), "threat", 0), "lounge"), "records");
+    const board = resizeItem(resizeItem(addItem(moveItem(defaultBoard(), "threat", 0), "lounge"), "records", 3), "lounge", 4);
     expect(parseBoard(serializeBoard(board))).toEqual(board);
     expect(serializeBoard([])).toBe("none");
     expect(parseBoard("none")).toEqual([]);
   });
 
-  it("falls back to the default for missing or junk cookies, and drops unknown ids, duplicates and bad sizes", () => {
+  it("falls back to the default for missing or junk cookies, and drops unknown ids, duplicates and bad widths", () => {
     expect(parseBoard(undefined)).toEqual(defaultBoard());
     expect(parseBoard("<script>")).toEqual(defaultBoard());
     expect(parseBoard("x".repeat(500))).toEqual(defaultBoard());
-    expect(parseBoard("lounge:f,evil:s,lounge:s,story:s,records:z")).toEqual([
-      {id: "lounge", size: "full"}, {id: "story", size: "full"}, {id: "records", size: "third"},
+    expect(parseBoard("lounge:4,evil:1,lounge:2,story:9,records:z,threat:2")).toEqual([
+      {id: "lounge", span: 4}, {id: "story", span: 1}, {id: "records", span: 1}, {id: "threat", span: 2},
     ]);
+    // Cookies from the older size codes load as single squares, which is how the board showed them.
+    expect(parseBoard("records:h,threat:f").map((i) => i.span)).toEqual([1, 1]);
   });
 
   it("moves, adds, removes and resizes widgets", () => {
@@ -39,10 +41,11 @@ describe("observatory board", () => {
     expect(moveItem(board, "records", 99).at(-1)?.id).toBe("records");
     expect(moveItem(board, "records", -5)[0].id).toBe("records");
     expect(addItem(board, "records")).toEqual(board);
-    expect(addItem(board, "headlines").at(-1)).toEqual({id: "headlines", size: "half"});
+    expect(addItem(board, "headlines").at(-1)).toEqual({id: "headlines", span: 1});
     expect(removeItem(board, "story").some((i) => i.id === "story")).toBe(false);
-    expect(cycleSize(board, "records").find((i) => i.id === "records")?.size).toBe("half");
-    expect(cycleSize(cycleSize(board, "records"), "records").find((i) => i.id === "records")?.size).toBe("third");
-    expect(cycleSize(board, "story")).toEqual(board);
+    expect(resizeItem(board, "records", 3).find((i) => i.id === "records")?.span).toBe(3);
+    expect(resizeItem(board, "records", 9).find((i) => i.id === "records")?.span).toBe(4);
+    expect(resizeItem(board, "records", 0).find((i) => i.id === "records")?.span).toBe(1);
+    expect(resizeItem(board, "records", 2).filter((i) => i.id !== "records")).toEqual(board.filter((i) => i.id !== "records"));
   });
 });
