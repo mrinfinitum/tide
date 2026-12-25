@@ -92,3 +92,10 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
     return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};
   }
 }
+
+/** The newest threat-relevant headlines for the home widget: a short list, or an honest error. */
+export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
+  const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
+  try{ return {rows:await loadNewsDesk(activeTagger().version,since,limit,true),error:null}; }
+  catch(error){ return {rows:[],error:error instanceof Error?error.message:"News data is unavailable"}; }
+}
