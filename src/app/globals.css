@@ -300,6 +300,23 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
     linear-gradient(180deg, #0d0d0e 0%, var(--glow-base) 100%);
 }
 
+/* News story with no publisher photo: the page-header glow plus a fading dot grid, so the tile reads as type on
+   a pattern, never as a picture of the story. Children sit above the grid with position:relative. */
+.news-cover::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.3px); background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(155deg, #000 0%, transparent 75%); mask-image: linear-gradient(155deg, #000 0%, transparent 75%);
+}
+/* Three glow placements so neighbouring tiles differ; picked from the story id. */
+.news-cover-1 { background:
+  radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--glow-a) 26%, transparent) 0%, transparent 70%),
+  radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, var(--glow-b) 12%, transparent) 0%, transparent 70%),
+  linear-gradient(180deg, #0d0d0e 0%, var(--glow-base) 100%); }
+.news-cover-2 { background:
+  radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--glow-a) 24%, transparent) 0%, transparent 70%),
+  radial-gradient(50% 60% at 0% 100%, color-mix(in srgb, var(--glow-b) 10%, transparent) 0%, transparent 70%),
+  linear-gradient(0deg, #0d0d0e 0%, var(--glow-base) 100%); }
+
 /* Navigation and hero text laid over the home page photograph: always dark, in both themes, with
    translucent trays so the image shows through. */
 .on-image {

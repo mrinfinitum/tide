@@ -100,17 +100,27 @@ function SourceLine({publisher,row,now,className=""}:{publisher:string;row:NewsD
 const Arrow=()=><span aria-hidden className="mt-0.5 shrink-0 text-[18px] leading-none text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink">↗</span>;
 const HighRisk=({className=""}:{className?:string})=><p className={`text-[12px] font-medium text-rust ${className}`}>High-severity threat signal</p>;
 
+/** The story's threat type, else its first area, as a short label for the no-photo tile. */
+const topicOf=(row:NewsDeskRow)=>{
+  const signal=row.classification?.signals.find((item)=>isThreatCategory(item.category));
+  if(signal&&isThreatCategory(signal.category))return CATEGORY_DEFINITIONS[signal.category].short;
+  const domain=row.classification?.domains[0] as NewsDomain|undefined;
+  return domain&&domain!=="other"?DOMAIN_LABELS[domain]:"News";
+};
+
 /** The newest story, large: the publisher's photo across the page with a frosted panel over its foot holding the
  *  headline, a short summary and the source. Without a photo it is a plain text card. */
 export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
   const s=story(row);
   const photo=displayableNewsImage(row.imageUrl);
-  if(!photo)return <article className="card group relative p-6 md:p-10">
-    <p className="tag">Lead story</p>
-    <h2 className="display mt-5 max-w-4xl text-[clamp(1.7rem,2.8vw,2.5rem)] leading-[1.08]"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
-    {s.summary&&<p className="mt-4 line-clamp-2 max-w-3xl text-[16px] leading-7 text-muted">{s.summary}</p>}
-    <SourceLine publisher={s.publisher} row={row} now={now} className="mt-6"/>
-    {s.severity>=3&&<HighRisk className="mt-3"/>}
+  if(!photo)return <article className="news-cover glow-panel glow-soft glow-blue group relative overflow-hidden rounded-panel p-6 md:p-10">
+    <p className="relative flex items-center justify-between gap-3"><span className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">Lead story · {topicOf(row)}</span><span className="mono text-[10px] tracking-[.08em] text-inverse-muted uppercase">No photo</span></p>
+    <h2 className="display relative mt-10 max-w-4xl text-[clamp(1.7rem,3.2vw,2.75rem)] leading-[1.06] text-white md:mt-16"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+    {s.summary&&<p className="relative mt-4 line-clamp-2 max-w-3xl text-[16px] leading-7 text-inverse-muted">{s.summary}</p>}
+    <p className="relative mt-6 flex flex-wrap items-center gap-x-2 text-[13px] text-inverse-muted">
+      <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
+      {s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-[#ff8a9a]">High-severity threat signal</span></>}
+    </p>
   </article>;
   return <article className="group relative overflow-hidden rounded-panel bg-raised">
     <StoryPicture src={photo} sizes="(min-width: 1280px) 1200px, 100vw" eager className="aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/7]"/>
@@ -135,51 +145,46 @@ const dayHeading=(day:string,now:number)=>{
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
 };
 
-const PICTURE_GRID={1:"",2:"sm:grid-cols-2",3:"sm:grid-cols-2 xl:grid-cols-3"} as const;
-/** Columns for a day's photos at the widest size: 1 shows a wide feature, and larger sets avoid a lone item on
- *  the last row where they can (4 and 10 go two across rather than leave one alone under three). */
-export const pictureColumns=(count:number):1|2|3=>count<=1?1:count===2||count%3===1&&count%2===0?2:3;
 
-/** Every other story, newest day first, one panel a day. Stories that came with a publisher photo are open picture
- *  items (photo, headline, summary, source); the rest follow as the same items without a picture, so no story
- *  gets a made-up one. */
-export function NewsCards({days,now}:{days:readonly {day:string;stories:NewsDeskRow[]}[];now:number}){
-  return <div className="space-y-2">{days.map(({day,stories})=>{
-    const pictured=stories.filter((row)=>displayableNewsImage(row.imageUrl));
-    const plain=stories.filter((row)=>!displayableNewsImage(row.imageUrl));
-    return <section key={day} aria-labelledby={`day-${day}`} className="card px-5 py-7 md:px-10 md:py-9">
-      <div className="flex items-center justify-between gap-4"><h2 id={`day-${day}`} className="text-[20px] font-semibold tracking-[-.015em] md:text-[22px]">{dayHeading(day,now)}</h2><span className="pill pill-sm text-muted">{stories.length} {stories.length===1?"story":"stories"}</span></div>
-      {pictured.length>0&&<ul className={`mt-7 grid gap-x-7 gap-y-10 ${PICTURE_GRID[pictureColumns(pictured.length)]}`}>{pictured.map((row)=>{
-        const s=story(row);
-        const wide=pictured.length===1;
-        return <li key={row.id} className={`group relative flex flex-col ${wide?"md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:gap-x-10":""}`}>
-          <StoryPicture src={displayableNewsImage(row.imageUrl)!} sizes={wide?"(min-width: 768px) 55vw, 100vw":"(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw"} className="aspect-[16/10] rounded-[16px] shadow-[inset_0_0_0_1px_var(--hairline)]"/>
-          <div className={wide?"flex flex-col":"contents"}>
-          <div className="mt-4 flex items-start justify-between gap-3 md:mt-4">
-            <h3 className="line-clamp-3 text-[18px] leading-snug font-semibold tracking-[-.015em]"><Link href={storyHref(row)} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3><Arrow/>
-          </div>
-          {s.summary&&<p className="mt-2 line-clamp-2 text-[14px] leading-6 text-muted">{s.summary}</p>}
-          <SourceLine publisher={s.publisher} row={row} now={now} className={wide?"pt-4":"mt-auto pt-4"}/>
-          {s.severity>=3&&<HighRisk className="mt-2"/>}
-          </div>
-        </li>;
-      })}</ul>}
-      {plain.length>0&&<div className={pictured.length?"mt-10 border-t hairline pt-6":"mt-5"}>
-        {pictured.length>0&&<h3 className="eyebrow">More stories</h3>}
-        <ul className="mt-2 grid gap-x-10 lg:grid-cols-2">{plain.map((row)=>{
-          const s=story(row);
-          return <li key={row.id} className="group relative flex flex-col border-b hairline py-4">
-            <div className="flex items-start justify-between gap-3">
-              <h4 className="line-clamp-2 text-[16px] leading-snug font-semibold tracking-[-.01em]"><Link href={storyHref(row)} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h4><Arrow/>
-            </div>
-            {s.summary&&<p className="mt-1.5 line-clamp-1 text-[14px] leading-6 text-muted">{s.summary}</p>}
-            <SourceLine publisher={s.publisher} row={row} now={now} className="mt-3"/>
-            {s.severity>=3&&<HighRisk className="mt-2"/>}
-          </li>;
-        })}</ul>
+/** A stable 0..2 from the story id, to vary where the no-photo tile's glow sits. Decoration only. */
+const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(0))%3,0);
+
+/** One story as a blog card. With a publisher photo: the photo across the top, then the headline, a short summary
+ *  and the source. Without one: the headline itself is set large on a plain dark tile in the news page's colour,
+ *  marked "No photo", so the tile never reads as a picture of the story. High-severity stories carry a 3px rust
+ *  rule under the top and the "High-severity threat signal" label. */
+function StoryCard({row,now}:{row:NewsDeskRow;now:number}){
+  const s=story(row);
+  const link=<Link href={storyHref(row)} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link>;
+  return <li className="card group relative flex flex-col overflow-hidden">
+    {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
+      :<div className={`news-cover news-cover-${coverVariant(row.id)} glow-panel glow-soft glow-blue relative flex aspect-[16/10] grow flex-col gap-4 p-5 md:p-6`}>
+        <p className="relative flex items-center justify-between gap-3">
+          <span className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">{topicOf(row)}</span>
+          <span className="mono text-[10px] tracking-[.08em] text-inverse-muted uppercase">No photo</span>
+        </p>
+        <h3 className="display relative mt-auto line-clamp-4 text-[clamp(1.3rem,1.85vw,1.6rem)] leading-[1.12] text-white">{link}</h3>
       </div>}
-    </section>;
-  })}</div>;
+    {s.severity>=3&&<span aria-hidden className="h-[3px] bg-rust"/>}
+    {/* With a photo the body takes a taller row's spare height; without one the tile above grows instead. */}
+    <div className={`flex flex-col p-5 md:p-6 ${s.image?"flex-1":""}`}>
+      {s.image&&<div className="flex items-start justify-between gap-3">
+        <h3 className="line-clamp-3 text-[17px] leading-snug font-semibold tracking-[-.015em] md:text-[18px]">{link}</h3><Arrow/>
+      </div>}
+      {s.summary&&<p className={`line-clamp-3 text-[14px] leading-6 text-muted ${s.image?"mt-2":""}`}>{s.summary}</p>}
+      {s.severity>=3&&<HighRisk className="mt-3"/>}
+      <div className={`mt-auto flex items-center justify-between gap-3 ${s.image||s.summary||s.severity>=3?"pt-5":""}`}><SourceLine publisher={s.publisher} row={row} now={now}/>{!s.image&&<Arrow/>}</div>
+    </div>
+  </li>;
+}
+
+/** Every other story, newest day first: a day heading, then a grid of story cards in time order. Stories that came
+ *  with a publisher photo show it; the rest get the no-photo tile, so no story gets a made-up picture. */
+export function NewsCards({days,now}:{days:readonly {day:string;stories:NewsDeskRow[]}[];now:number}){
+  return <div>{days.map(({day,stories})=><section key={day} aria-labelledby={`day-${day}`} className="pt-8 first:pt-6">
+    <div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h2 id={`day-${day}`} className="h-section">{dayHeading(day,now)}</h2><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>
+    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><StoryCard key={row.id} row={row} now={now}/>)}</ul>
+  </section>)}</div>;
 }
 
 /** The full story: picture, headline, summary, threat tags and why, and the link to the publisher. */
