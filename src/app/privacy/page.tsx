@@ -6,7 +6,7 @@ import {PageHero} from "@/components/layout/page-hero";
 
 export const metadata:Metadata={
   title:"Privacy",
-  description:"What Frontier Drift keeps about visitors: a few first-party cookies, analytics only with consent, and optional accounts with no names or plain email addresses.",
+  description:"What Frontier Drift keeps about visitors: a few first-party cookies, analytics only with consent, and optional accounts that keep no names, and email addresses and passwords only as one-way hashes.",
   alternates:{canonical:"/privacy"},
 };
 
@@ -56,11 +56,12 @@ export default function PrivacyPage(){
       <ul className="list-disc space-y-1 pl-5">
         <li>a random account id, and when it was created and last used;</li>
         <li>for each passkey: its public key, a usage counter, the kinds of connection your device reported, and when it was added and last used. Passkeys never send us your fingerprint, face or device PIN;</li>
-        <li>if you link an email address: a one-way keyed hash of it, so we can recognise it when you type it again. We can&apos;t read the address back or write to you unprompted;</li>
+        <li>your email address only as a one-way keyed hash, so we can recognise it when you type it to sign in. We can&apos;t read the address back or write to you unprompted;</li>
+        <li>if you set a password: only a salted scrypt hash of it, never the password itself. Changing your password signs out your other browsers;</li>
         <li>one-way hashes of your sign-in sessions and of any emailed link, which expire after 90 days and 15 minutes;</li>
         <li>your saved settings, each with the time it was saved.</li>
       </ul>
-      <p>To stop abuse, sign-in attempts are counted against a hash of your network address that changes every day. The address itself is never stored, and the counts are deleted after a day. Accounts that never save a setting are deleted after 30 days.</p>
+      <p>To stop abuse, sign-in attempts are counted against a hash of your network address that changes every day. The address itself is never stored, and the counts are deleted after a day. Accounts with no password that never save a setting are deleted after 30 days.</p>
     </Block>
 
     <Block title="Email links">
@@ -68,7 +69,7 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Download or delete">
-      <p>Signed in, the <Link href="/account" className="text-link text-ink">account page</Link> lets you download everything we keep as JSON, and delete the account. Deleting removes the account, its passkeys, its email hash, its sessions and its saved settings from our database at once. Copies can remain in our database provider&apos;s short-term restore history until that window passes. The settings cookies in your own browser stay until you clear them; signing out can clear them too.</p>
+      <p>Signed in, the <Link href="/account" className="text-link text-ink">account page</Link> lets you download everything we keep as JSON, and delete the account. Deleting removes the account, its password hash, its passkeys, its email hash, its sessions and its saved settings from our database at once. Copies can remain in our database provider&apos;s short-term restore history until that window passes. The settings cookies in your own browser stay until you clear them; signing out can clear them too.</p>
     </Block>
 
     <Block title="Other services">
