@@ -65,6 +65,24 @@ export const SIGNAL_MATURITY: Record<string, SignalMaturity> = {
   nistdeepfake: "research", genie: "research",
 };
 
+/** What each level of settledness means, in plain words, for the heading of its group. */
+export const MATURITY_NOTES: Record<SignalMaturity, string> = {
+  established: "Finished W3C Recommendations and NIST standards. Stable, and safe to build on.",
+  law: "Passed into law. It binds, even if the rules under it are still being written.",
+  community: "Written by a group of companies or a community. Used in practice, not yet a formal standard.",
+  proposal: "Suggested by one person or group. Some sites follow it; nothing requires it.",
+  vendor: "Made and run by one company. Real and in use, but it can change or stop.",
+  research: "Research, demos and early work. A sign of direction, not a settled fact.",
+};
+
+/** Signals grouped by how settled they are, most settled first. Groups with no signals are left out. */
+export function signalsByMaturity(): {maturity: SignalMaturity; label: string; note: string; signals: Signal[]}[] {
+  const order: SignalMaturity[] = ["established", "law", "community", "proposal", "vendor", "research"];
+  return order
+    .map((maturity) => ({maturity, label: MATURITY_LABELS[maturity], note: MATURITY_NOTES[maturity], signals: SIGNALS.filter((signal) => (SIGNAL_MATURITY[signal.key] ?? "research") === maturity)}))
+    .filter((group) => group.signals.length > 0);
+}
+
 export const FORECAST_THEMES = [
   {key: "delegation", number: "01", title: "From browsing to delegation", summary: "People stop visiting most sites themselves. Agents negotiate with services on their behalf, and pages become something you open to inspect, audit or enjoy."},
   {key: "identity", number: "02", title: "Identity, storage and canonical resolution", summary: "DNS and HTTPS keep routing traffic, but long-lived proof moves to content hashes, decentralised identifiers and credentials people hold themselves."},

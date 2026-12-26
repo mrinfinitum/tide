@@ -14,6 +14,7 @@ export const SITE_PAGES:readonly SitePage[]=[
   {path:"/gallery",title:"Scenes from 2045",about:"AI-generated concept images, each kept with its prompt and model. Illustrations, not evidence.",section:"Records and forecasts",changeFrequency:"monthly"},
   {path:"/threat",title:"AI threat index",about:"Daily index from keyword-tagged news; every category score traces to its stories. Flagged when stale.",section:"Live signals",changeFrequency:"daily"},
   {path:"/news",title:"News desk",about:"Stories behind the threat index, each with its source, publication time and tags.",section:"Live signals",changeFrequency:"daily"},
+  {path:"/columns",title:"Columns",about:"Essays and newsletters about AI from skeptics, builders, safety writers and analysts: headline, a short excerpt and a link to the writer's own site.",section:"Live signals",changeFrequency:"daily"},
   {path:"/tracker",title:"Tracker",about:"Companies, people, models, crypto and robots named in this week's headlines, with a page for each.",section:"Live signals",changeFrequency:"daily"},
   {path:"/ai",title:"AI capital",about:"Where AI money is going, from public filings and FRED.",section:"Live signals",changeFrequency:"daily"},
   {path:"/energy",title:"Energy",about:"Power demand and prices behind the AI buildout, from official public series.",section:"Live signals",changeFrequency:"weekly"},

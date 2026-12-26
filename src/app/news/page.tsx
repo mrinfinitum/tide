@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import Link from "next/link";
+import {DeskTabs} from "@/components/news/desk-tabs";
 import {NewsCards,NewsEmpty,NewsFilters,NewsLead,hasNewsImage} from "@/components/news/news-desk";
 import {byDay} from "@/lib/frontier/entity-news";
 import {arrangeStories} from "@/lib/news/arrange";
@@ -29,6 +30,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const shown=rest.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
   const pageHref=(target:number)=>{const base=deskQuery(filters,{});return target===1?`/news${base}`:`/news${base}${base?"&":"?"}page=${target}`;};
   return <AppShell active="news">
+    <DeskTabs active="news"/>
     <PageHero tone="blue" eyebrow={`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} ${filters.view==="threats"?"threat-relevant stories":"stories"} · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`} title="News desk"
       lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems.</p>}
       note={feeds.stale?<span className="!text-[#ff8a9a]">Stale: the news feeds have missed a scheduled run.</span>:undefined}/>

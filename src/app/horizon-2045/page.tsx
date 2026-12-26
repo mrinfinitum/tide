@@ -11,7 +11,7 @@ import {FeedGrid,FeedStatus} from "@/components/future/feed-grid";
 import {mixSources} from "@/lib/future-feed/format";
 import {loadFutureFeed} from "@/lib/future-feed/live";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
-import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,MATURITY_LABELS,SIGNALS,SIGNAL_MATURITY,TOPIC_LABELS,forecastsFor,type ForecastTopic} from "@/lib/frontier/forecasts";
+import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOPIC_LABELS,forecastsFor,signalsByMaturity,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
 import {currentTimeMs,decimalYearAt} from "@/lib/frontier/timeline";
 import {TREND_SERIES,timelineCrossings} from "@/lib/frontier/trend-data";
@@ -142,14 +142,19 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
 
     <section className="pt-16" aria-labelledby="signals">
       <div className="mb-6 border-t hairline pt-8"><h2 id="signals" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Signals</h2><p className="mt-3 max-w-2xl leading-7 text-muted">The present-day evidence behind the forecasts, each labelled by how settled it is. Only W3C Recommendations and NIST standards count as established.</p></div>
-      <div className="card divide-y divide-[var(--line)]">{SIGNALS.map((signal)=><div key={signal.key} id={`signal-${signal.key}`} className="grid scroll-mt-24 gap-2 p-5 md:grid-cols-[1fr_15rem] md:gap-8">
-        <div className="min-w-0"><a href={signal.uri} target="_blank" rel="noreferrer" className="leading-snug hover:underline">{signal.title} ↗</a><p className="mt-1 text-sm leading-6 text-muted">{signal.shows}</p></div>
-        <div className="mono text-[11px] leading-5 text-muted md:text-right">
-          <p className={SIGNAL_MATURITY[signal.key]==="established"||SIGNAL_MATURITY[signal.key]==="law"?"text-verified":""}>{MATURITY_LABELS[SIGNAL_MATURITY[signal.key]??"research"]}</p>
-          <p>{signal.publisher} · {signal.published}</p>
-          <p title={signal.content_hash}>retrieved {signal.retrieved_at.slice(0,10)} · sha256 {signal.content_hash.slice(0,10)}…</p>
+      <div className="space-y-10">{signalsByMaturity().map((group)=><section key={group.maturity} aria-labelledby={`signals-${group.maturity}`}>
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 id={`signals-${group.maturity}`} className={`text-lg tracking-[-.01em] ${group.maturity==="established"||group.maturity==="law"?"text-verified":""}`}>{group.label}</h3>
+          <span className="mono text-[11px] text-muted">{group.signals.length} {group.signals.length===1?"signal":"signals"}</span>
+          <p className="basis-full max-w-2xl text-sm leading-6 text-muted">{group.note}</p>
         </div>
-      </div>)}</div>
+        <ul className="grid gap-2 lg:grid-cols-2">{group.signals.map((signal)=><li key={signal.key} id={`signal-${signal.key}`} className="card flex scroll-mt-24 flex-col p-5 target:outline-2 target:outline-offset-2 target:outline-[var(--ink)]/50 md:p-6">
+          <p className="text-[13px] text-muted">{signal.publisher} · {signal.published}</p>
+          <a href={signal.uri} target="_blank" rel="noreferrer" className="mt-1 text-[17px] leading-snug tracking-[-.01em] hover:underline">{signal.title} <span aria-hidden className="text-muted">↗</span></a>
+          <p className="mt-2 max-w-prose text-[15px] leading-7 text-muted">{signal.shows}</p>
+          <p className="mono mt-auto pt-4 text-[10.5px] text-muted/70" title={`SHA-256 ${signal.content_hash}`}>Retrieved {signal.retrieved_at.slice(0,10)} · sha256 {signal.content_hash.slice(0,10)}…</p>
+        </li>)}</ul>
+      </section>)}</div>
     </section>
   </AppShell>;
 }

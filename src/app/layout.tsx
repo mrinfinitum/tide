@@ -32,7 +32,7 @@ export default async function RootLayout({children}:Readonly<{children:React.Rea
   const consent=parseConsent(jar.get(CONSENT_COOKIE)?.value);
   const theme=savedTheme==="light"||savedTheme==="dark"?savedTheme:undefined;
   return (
-    <html lang="en" data-theme={theme} className={`${display.variable} ${code.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme={theme} data-scroll-behavior="smooth" className={`${display.variable} ${code.variable}`} suppressHydrationWarning>
       <body>
         {children}
         <ConsentBanner initial={consent} analytics={ANALYTICS}/>

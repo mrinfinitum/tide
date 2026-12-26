@@ -1,0 +1,64 @@
+import type {Metadata} from "next";
+import Link from "next/link";
+import {ColumnCards} from "@/components/columns/column-cards";
+import {AppShell} from "@/components/layout/app-shell";
+import {PageHero} from "@/components/layout/page-hero";
+import {DeskTabs} from "@/components/news/desk-tabs";
+import {loadColumns} from "@/lib/columns/live";
+import {COLUMN_STANCES,COLUMN_WRITERS,EXCERPT_WORDS,STANCE_LABELS,STANCE_NOTES,columnWriter,type ColumnStance} from "@/lib/columns/writers";
+import {feedAge} from "@/lib/future-feed/format";
+
+export const metadata:Metadata={
+  title:"Columns",
+  description:"Essays and newsletters about AI from writers across the argument, from skeptics to builders, each linked to the writer's own site.",
+  alternates:{canonical:"/columns"},
+};
+
+// Page views may refresh the columns after the response is sent (see lib/columns/live.ts).
+export const maxDuration=60;
+
+const first=(value:string|string[]|undefined)=>Array.isArray(value)?value[0]:value;
+
+export default async function ColumnsPage({searchParams}:{searchParams:Promise<{stance?:string|string[];writer?:string|string[]}>}){
+  const params=await searchParams;
+  const rawStance=first(params.stance),rawWriter=first(params.writer);
+  const writer=rawWriter&&columnWriter(rawWriter)?rawWriter:undefined;
+  const stance=!writer&&COLUMN_STANCES.includes(rawStance as ColumnStance)?rawStance as ColumnStance:undefined;
+  const page=await loadColumns({limit:36,perWriter:writer?36:4,stance,writer});
+  const asOfMs=Date.parse(page.asOf);
+  const chosen=writer?columnWriter(writer):undefined;
+  const pill=(href:string,active:boolean,label:string)=><Link key={href} href={href} aria-current={active?"true":undefined} className={`pill !py-1 !text-[12px] ${active?"pill-active":"text-muted"}`}>{label}</Link>;
+
+  return <AppShell active="news">
+    <DeskTabs active="columns"/>
+    <PageHero tone="violet" eyebrow={`Columns · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Columns"
+      lede={<p>What people who write about AI for a living are arguing this week, from skeptics to builders. Each card is a short excerpt; the column itself is on the writer&apos;s own site.</p>}
+      note={<span className="meta block">{page.stale?<span className="!text-rust">Stale: </span>:null}{page.lastRun?.completedAt?`Feeds checked ${feedAge(page.lastRun.completedAt,asOfMs)}`:"Feeds not checked yet"}</span>}/>
+
+    <nav aria-label="Filter columns" className="card mt-2 flex flex-col gap-2 px-4 py-3 md:px-6">
+      <div className="flex flex-wrap gap-1.5">
+        {pill("/columns",!stance&&!writer,"Every view")}
+        {COLUMN_STANCES.map((key)=>pill(`/columns?stance=${key}`,stance===key,STANCE_LABELS[key]))}
+      </div>
+      {(stance||chosen)&&<p className="text-[13px] leading-6 text-muted">{chosen?<>Columns by {chosen.name}, from <a href={chosen.site} target="_blank" rel="noopener" className="text-link">{chosen.publication}</a>. <Link href="/columns" className="hover:text-ink">Show everyone ×</Link></>:STANCE_NOTES[stance as ColumnStance]}</p>}
+    </nav>
+
+    <section className="pt-8" aria-label="Columns">
+      {page.error?<p className="card p-6 text-muted">{page.error}</p>
+        :page.items.length===0?<p className="card p-6 text-muted">The first columns are being gathered. They appear here within a few minutes.</p>
+        :<ColumnCards items={page.items} asOfMs={asOfMs}/>}
+    </section>
+
+    <section className="pt-14" aria-labelledby="writers">
+      <h2 id="writers" className="display text-[clamp(1.5rem,2.6vw,2.2rem)]">Who we read</h2>
+      <p className="mt-2 max-w-2xl leading-7 text-muted">Chosen to cover the argument, not because Frontier Drift agrees with them.</p>
+      <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-4">{COLUMN_STANCES.map((key)=><div key={key}>
+        <h3 className="text-[15px]">{STANCE_LABELS[key]}</h3>
+        <p className="mt-1 text-[13px] leading-5 text-muted">{STANCE_NOTES[key]}</p>
+        <ul className="mt-3 space-y-1.5 text-[14px]">{COLUMN_WRITERS.filter((w)=>w.stance===key).map((w)=><li key={w.key}><Link href={`/columns?writer=${w.key}`} className="hover:underline">{w.name}</Link> <span className="text-muted">· {w.publication}</span></li>)}</ul>
+      </div>)}</div>
+    </section>
+
+    <p className="meta mt-12 max-w-3xl leading-6">How this works: columns come from each writer&apos;s public RSS feed, checked through the day. The site shows the headline, the date and at most {EXCERPT_WORDS} words of the writer&apos;s own summary, then links to the full column. It never copies the rest, and nothing from behind a paywall. Columns are opinion and are kept apart from the verified records and the news desk. Writers can ask to be removed.</p>
+  </AppShell>;
+}

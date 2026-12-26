@@ -1,0 +1,122 @@
+// Columns: essays and newsletters about technology from writers with a public feed. The site shows each
+// column's headline, a short excerpt of at most EXCERPT_WORDS words, the writer and the date, and links out to
+// the writer's own site. It never republishes full text, and nothing behind a paywall. Writers are picked by
+// hand to cover several views, not because the site agrees with them.
+import type {ParsedFeedItem} from "../news/feeds";
+
+export const COLUMN_STANCES = ["skeptic", "builder", "policy", "analysis"] as const;
+export type ColumnStance = (typeof COLUMN_STANCES)[number];
+
+export const STANCE_LABELS: Record<ColumnStance, string> = {
+  skeptic: "Skeptics",
+  builder: "Builders",
+  policy: "Safety and policy",
+  analysis: "Analysis",
+};
+
+export const STANCE_NOTES: Record<ColumnStance, string> = {
+  skeptic: "Writers who doubt the claims, the economics or the timelines.",
+  builder: "People who build with AI and write about what it can do today.",
+  policy: "Writers tracking safety research, regulation and the labs.",
+  analysis: "Analysts of the technology business and its effects on work.",
+};
+
+export interface ColumnWriter {
+  key: string;
+  /** Titles that mark a paid or duplicate edition of a free column, which are left out. */
+  skipTitle?: RegExp;
+  name: string;
+  publication: string;
+  /** The writer's own site, where every column must link. */
+  site: string;
+  feed: string;
+  stance: ColumnStance;
+}
+
+export const COLUMN_WRITERS: readonly ColumnWriter[] = [
+  {key: "marcus", name: "Gary Marcus", publication: "Marcus on AI", site: "https://garymarcus.substack.com", feed: "https://garymarcus.substack.com/feed", stance: "skeptic"},
+  {key: "zitron", name: "Ed Zitron", publication: "Where's Your Ed At", site: "https://www.wheresyoured.at", feed: "https://www.wheresyoured.at/rss/", stance: "skeptic", skipTitle: /\[ad-free\]|^premium\b/i},
+  {key: "normaltech", name: "Arvind Narayanan and Sayash Kapoor", publication: "AI as Normal Technology", site: "https://www.normaltech.ai", feed: "https://www.normaltech.ai/feed", stance: "skeptic"},
+  {key: "willison", name: "Simon Willison", publication: "Simon Willison's Weblog", site: "https://simonwillison.net", feed: "https://simonwillison.net/atom/entries/", stance: "builder"},
+  {key: "mollick", name: "Ethan Mollick", publication: "One Useful Thing", site: "https://www.oneusefulthing.org", feed: "https://www.oneusefulthing.org/feed", stance: "builder"},
+  {key: "lambert", name: "Nathan Lambert", publication: "Interconnects", site: "https://www.interconnects.ai", feed: "https://www.interconnects.ai/feed", stance: "builder"},
+  {key: "clark", name: "Jack Clark", publication: "Import AI", site: "https://importai.substack.com", feed: "https://importai.substack.com/feed", stance: "policy"},
+  {key: "zvi", name: "Zvi Mowshowitz", publication: "Don't Worry About the Vase", site: "https://thezvi.substack.com", feed: "https://thezvi.substack.com/feed", stance: "policy"},
+  {key: "evans", name: "Benedict Evans", publication: "Benedict Evans", site: "https://www.ben-evans.com", feed: "https://www.ben-evans.com/benedictevans?format=rss", stance: "analysis"},
+];
+
+export const columnWriter = (key: string) => COLUMN_WRITERS.find((writer) => writer.key === key);
+
+export const EXCERPT_WORDS = 40;
+const MAX_TITLE = 200;
+
+export interface ColumnWrite {
+  writer: string;
+  url: string;
+  title: string;
+  excerpt: string;
+  publishedAt: string;
+  retrievedAt: string;
+}
+
+const NAMED: Record<string, string> = {amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", mdash: "—", ndash: "–", rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"'};
+
+/** Decodes the HTML entities feeds leave in titles and summaries, numeric ones included. */
+export function decodeEntities(value: string): string {
+  return value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
+    if (code[0] === "#") {
+      const point = code[1] === "x" || code[1] === "X" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(point) && point > 0 && point <= 0x10ffff ? String.fromCodePoint(point) : match;
+    }
+    return NAMED[code.toLowerCase()] ?? match;
+  }).replace(/\s+/g, " ").trim();
+}
+
+/** The first `words` words of a summary, ending with an ellipsis when cut. Never more than that. */
+export function excerptOf(summary: string, words = EXCERPT_WORDS): string {
+  const all = decodeEntities(summary).split(" ").filter(Boolean);
+  if (all.length <= words) return all.join(" ");
+  return `${all.slice(0, words).join(" ").replace(/[,;:.\-–—]+$/, "")}…`;
+}
+
+function sameSite(url: string, site: string): string | null {
+  try {
+    const parsed = new URL(url), home = new URL(site);
+    if (parsed.protocol !== "https:" || parsed.hostname !== home.hostname) return null;
+    parsed.hash = "";
+    // Feed links carry tracking parameters; the column is the same page without them.
+    for (const key of [...parsed.searchParams.keys()]) if (/^utm_|^ref$|^source$/i.test(key)) parsed.searchParams.delete(key);
+    return parsed.toString();
+  } catch { return null; }
+}
+
+/** A writer's parsed feed as columns to store. Items that link off the writer's own site are dropped. */
+export function toColumns(writer: ColumnWriter, items: readonly ParsedFeedItem[], retrievedAt: string): ColumnWrite[] {
+  return items.flatMap((item) => {
+    const url = sameSite(item.url, writer.site);
+    const title = decodeEntities(item.title).slice(0, MAX_TITLE);
+    if (!url || !title || item.publishedAt > retrievedAt || writer.skipTitle?.test(title)) return [];
+    return [{writer: writer.key, url, title, excerpt: excerptOf(item.summary).slice(0, 400), publishedAt: item.publishedAt, retrievedAt}];
+  });
+}
+
+/**
+ * Deals columns out in rounds so writers alternate: each round takes every writer's next-newest column,
+ * newest first within the round, and a writer appears in at most `perWriter` rounds. A writer who posts every
+ * day therefore cannot fill the top of the page.
+ */
+export function interleaveByWriter<T extends {writer: string; publishedAt: string}>(items: readonly T[], perWriter: number, limit: number): T[] {
+  const queues = new Map<string, T[]>();
+  for (const item of [...items].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))) {
+    const queue = queues.get(item.writer) ?? [];
+    queue.push(item);
+    queues.set(item.writer, queue);
+  }
+  const out: T[] = [];
+  for (let round = 0; round < perWriter && out.length < limit; round++) {
+    const picks = [...queues.values()].map((queue) => queue[round]).filter((item): item is T => item !== undefined);
+    if (picks.length === 0) break;
+    out.push(...picks.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit - out.length));
+  }
+  return out;
+}
