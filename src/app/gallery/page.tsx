@@ -83,7 +83,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
           <Image src={scene.src} alt={`AI-generated image, not a photograph and not a real project: ${scene.caption}`} width={scene.width} height={scene.height}
             sizes="(min-width: 1536px) 20vw, (min-width: 1024px) 28vw, (min-width: 640px) 45vw, 90vw" className="aspect-[4/3] w-full object-cover"/>
           <figcaption className="p-4">
-            <p className="eyebrow">AI-generated · Not a real project</p>
+            <p className="eyebrow">AI-generated · Not a real project · Not a photograph</p>
             <p className="mt-2 leading-snug">{scene.title}</p>
             <p className="mt-1 text-sm leading-6 text-muted">{scene.caption}</p>
             <details className="mt-2">
