@@ -223,7 +223,7 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
             {offBoard.map((tracker) => <li key={tracker.id}>
               <button type="button" onClick={() => commit(addItem(items, trackerTileId(tracker.id)))} className="subcard flex h-full w-full cursor-pointer items-start gap-3 p-3 text-left hover:bg-chip">
                 <span aria-hidden className="mono mt-px text-[15px] leading-none">+</span>
-                <span><span className="block text-[13px]">{tracker.name}</span><span className="mt-0.5 block text-[12px] leading-4 text-muted">Your tracker, shown as a {tracker.view === "ring" ? "ring" : "list"}.</span></span>
+                <span><span className="block text-[13px]">{tracker.name}</span><span className="mt-0.5 block text-[12px] leading-4 text-muted">Your tracker, shown as {tracker.view === "ring" ? "an overview" : "a list"}.</span></span>
               </button>
             </li>)}
             {available.map((widget) => <li key={widget.id}>
@@ -236,7 +236,7 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
           <TrackerEditor trackers={trackers} groups={trackerSetup.groups} options={trackerSetup.options}
             onSaved={(_, id) => commit(addItem(items, trackerTileId(id)))}
             triggerClassName="pill cursor-pointer disabled:cursor-not-allowed disabled:opacity-40" triggerLabel="+ New tracker"/>
-          <p className="text-[12px] text-muted">Follow whole groups, single names or a mix, as a ring or a list. Up to {MAX_TRACKERS} trackers ({trackers.length} now).</p>
+          <p className="text-[12px] text-muted">Follow whole groups, single names or a mix, as an overview or a list. Up to {MAX_TRACKERS} trackers ({trackers.length} now).</p>
         </div>
       </div>
     </section>}
@@ -269,7 +269,7 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
               className={`grid h-7 w-7 touch-none place-items-center rounded-[9px] hover:bg-[var(--raised)] ${lifted ? "cursor-grabbing" : "cursor-grab"}`}>
               <svg aria-hidden viewBox="0 0 12 16" className="h-3.5 w-2.5 fill-current"><circle cx="3" cy="3" r="1.4"/><circle cx="9" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="9" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="9" cy="13" r="1.4"/></svg>
             </button>
-            <button type="button" data-no-drag="" data-menu-for={item.id} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Options for ${def.title}: width${isTrackerTile(item.id) ? ", ring or list," : ""} and remove`} title="Width and more"
+            <button type="button" data-no-drag="" data-menu-for={item.id} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Options for ${def.title}: width${isTrackerTile(item.id) ? ", overview or list," : ""} and remove`} title="Width and more"
               onClick={() => setMenu(menuOpen ? null : {id: item.id, x: null, y: null})}
               className={`grid h-7 w-7 cursor-pointer place-items-center rounded-[9px] hover:bg-[var(--raised)] ${menuOpen ? "bg-[var(--raised)]" : ""}`}>
               <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>
@@ -316,7 +316,7 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
                   {(["ring", "list"] as const).map((view) => <button key={view} type="button" role="menuitemradio" aria-checked={tracker.view === view}
                     onClick={() => tracker.view === view ? setMenu(null) : setTrackerView(tracker, view)}
                     className={`cursor-pointer rounded-[10px] px-2 py-1.5 text-[13px] hover:bg-[var(--chip)] hover:text-[var(--ink)] ${tracker.view === view ? "bg-[var(--chip)] text-[var(--ink)]" : "text-muted"}`}>
-                    {view === "ring" ? "Ring" : "List"}
+                    {view === "ring" ? "Overview" : "List"}
                   </button>)}
                 </div>
               </>;

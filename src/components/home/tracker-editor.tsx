@@ -34,7 +34,7 @@ type Props = {
   triggerLabel?: string;
 };
 
-/** The dialog that creates a tracker or edits one: its name, ring or list, and what it follows. */
+/** The dialog that creates a tracker or edits one: its name, overview or list, and what it follows. */
 export function TrackerEditor({trackers, editId, groups, options, onSaved, triggerClassName, triggerLabel}: Props) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -92,11 +92,11 @@ export function TrackerEditor({trackers, editId, groups, options, onSaved, trigg
             </div>
             <div role="radiogroup" aria-label="Show as" className="flex gap-1.5">
               {(["ring", "list"] as const).map((view) => <button key={view} type="button" role="radio" aria-checked={draft.view === view} onClick={() => setDraft((d) => ({...d, view}))} className={chip(draft.view === view)}>
-                {view === "ring" ? "Ring" : "List"}
+                {view === "ring" ? "Overview" : "List"}
               </button>)}
             </div>
           </div>
-          <p className="mt-2 text-[12px] text-muted">Ring shows each share of the mentions; List shows each name with its newest headline.</p>
+          <p className="mt-2 text-[12px] text-muted">Overview ranks what it follows by mentions (following everything, it shows each group&rsquo;s share as a ring); List shows each name with its newest headline.</p>
           <p className="eyebrow mt-5">Follows</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onClick={() => setPicks(() => ({groups: [], slugs: []}))} aria-pressed={count === 0} className={chip(count === 0)}>Everything</button>

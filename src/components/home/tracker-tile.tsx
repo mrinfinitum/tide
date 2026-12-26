@@ -70,6 +70,25 @@ export function TrackerTile({tracker,data,setup,starter=false}:{tracker:Tracker;
     </section>;
   }
 
+  // A tracker that follows chosen groups or names: its most-mentioned names as a ranked bar list.
+  if(!everything){
+    const ranked=topEntities(items,8);
+    return <section aria-labelledby={titleId} className={TILE}>
+      <div className="flex shrink-0 items-center gap-2.5 pr-20"><h2 id={titleId} className={TITLE}>{tracker.name}</h2>{edit}</div>
+      <p className={DESC}>{data.error?"Unavailable right now. Nothing is estimated in its place.":`Follows ${picksLabel(tracker)}. Named most, last ${data.windowDays} days. Mentions, not sentiment.`}</p>
+      {data.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
+      {data.error?null:ranked.length===0?<p className="mt-4 text-[13px] text-muted">Nothing it follows was named in the last {data.windowDays} days.</p>
+        :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:content-evenly wider:grid-cols-2 wider:gap-x-10`}>{ranked.map((item)=><li key={item.entity.slug}>
+          <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate"><Link href={`/tracker/${item.entity.slug}`} className="hover:underline">{item.entity.name}</Link> <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
+          <div aria-hidden className={`mt-1 h-1.5 rounded-full bg-[var(--line)] wide:h-2 ${groupHue(item.entity.group)}`}><div className="hue-dot h-full rounded-full" style={{width:`${Math.max(4,100*item.count/ranked[0].count)}%`}}/></div>
+        </li>)}</ol>}
+      <div className="order-last mt-3 flex shrink-0 items-center justify-between gap-3">
+        <Link href="/tracker" className="group inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">The tracker <Arrow/></Link>
+        <span className={`mono text-[11px] ${data.feeds.stale?"text-rust":"text-muted"}`}>{feedsLine(data)}</span>
+      </div>
+    </section>;
+  }
+
   const busiest=topEntities(items,3);
   const ring=focusRing(data.activity,tracker.picks);
   return <section aria-labelledby={titleId} className={`glow-panel flex h-full flex-col overflow-hidden rounded-[20px] p-6 ${WIDE}`}>
