@@ -47,7 +47,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
           {page<pages?<Link href={pageHref(page+1)} className="pill">Older →</Link>:<span/>}
         </nav>}
       </div>}
-      <p className="mt-5 text-xs leading-5 text-muted">Each story opens a page with its summary and tags, and links to the original publisher. Photos are the ones each publisher attached in its own feed, shown at a smaller size. Stories without one get an abstract cover drawn by this site, marked &ldquo;Illustration&rdquo;; it never shows anything from the story. {tagger.kind==="claude"?"Summaries come from the source or from Claude’s neutral one-line summary. Tags are machine-generated and can be wrong; open “Why” to see the reasoning.":"Summaries come from the source. Tags come from free keyword rules that match phrases in the headline and summary. They miss context and can be wrong; open “Why” to see exactly which phrases matched."}</p>
+      <p className="mt-5 text-xs leading-5 text-muted">Each story opens a page with its summary and tags, and links to the original publisher. Photos are the ones each publisher attached in its own feed, shown at a smaller size. Stories without one are listed as headlines, with no picture. {tagger.kind==="claude"?"Summaries come from the source or from Claude’s neutral one-line summary. Tags are machine-generated and can be wrong; open “Why” to see the reasoning.":"Summaries come from the source. Tags come from free keyword rules that match phrases in the headline and summary. They miss context and can be wrong; open “Why” to see exactly which phrases matched."}</p>
     </section>
   </AppShell>;
 }

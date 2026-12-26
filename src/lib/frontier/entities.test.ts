@@ -52,3 +52,17 @@ describe("topEntities", () => {
     expect(topEntities(activity, 1)).toHaveLength(1);
   });
 });
+
+describe("groupMentionTotals", () => {
+  it("sums mentions per group in the fixed group order, keeping empty groups at zero", async () => {
+    const {groupMentionTotals, ENTITIES, ENTITY_GROUPS} = await import("./entities");
+    const a = ENTITIES.find((e) => e.group === ENTITY_GROUPS[0].key)!;
+    const b = ENTITIES.filter((e) => e.group === ENTITY_GROUPS[1].key).slice(0, 2);
+    const activity = [{entity: a, count: 3, stories: []}, ...b.map((entity, i) => ({entity, count: i + 1, stories: []}))];
+    const totals = groupMentionTotals(activity);
+    expect(totals.map((t) => t.key)).toEqual(ENTITY_GROUPS.map((g) => g.key));
+    expect(totals[0].total).toBe(3);
+    expect(totals[1].total).toBe(b.length === 2 ? 3 : 1);
+    expect(totals.slice(2).every((t) => t.total === 0)).toBe(true);
+  });
+});

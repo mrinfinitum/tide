@@ -26,6 +26,21 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"npr-technology",name:"NPR Technology",kind:"press",format:"xml",url:"https://feeds.npr.org/1019/rss.xml",requiresAiMention:true,maxItems:50},
   {slug:"artnews-ai",name:"ARTnews",kind:"press",format:"xml",url:"https://www.artnews.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:50},
   {slug:"hacker-news-ai",name:"Hacker News",kind:"press",format:"xml",url:"https://hnrss.org/newest?q=AI&points=100",requiresAiMention:true,maxItems:50},
+  // Publishers whose feeds attach a photo to each story, added so the news desk can show real pictures. General
+  // feeds keep only stories that mention AI; the AI-only feeds keep everything.
+  {slug:"semafor",name:"Semafor",kind:"press",format:"xml",url:"https://www.semafor.com/rss.xml",requiresAiMention:true,maxItems:60},
+  {slug:"axios",name:"Axios",kind:"press",format:"xml",url:"https://api.axios.com/feed/",requiresAiMention:true,maxItems:60},
+  {slug:"the-register",name:"The Register",kind:"press",format:"xml",url:"https://www.theregister.com/headlines.atom",requiresAiMention:true,maxItems:50},
+  {slug:"the-decoder",name:"The Decoder",kind:"press",format:"xml",url:"https://the-decoder.com/feed/",requiresAiMention:false,maxItems:30},
+  {slug:"siliconangle-ai",name:"SiliconANGLE",kind:"press",format:"xml",url:"https://siliconangle.com/category/ai/feed/",requiresAiMention:false,maxItems:40},
+  {slug:"ieee-spectrum-ai",name:"IEEE Spectrum",kind:"press",format:"xml",url:"https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss",requiresAiMention:false,maxItems:40},
+  {slug:"zdnet-ai",name:"ZDNET",kind:"press",format:"xml",url:"https://www.zdnet.com/topic/artificial-intelligence/rss.xml",requiresAiMention:false,maxItems:40},
+  {slug:"rest-of-world",name:"Rest of World",kind:"press",format:"xml",url:"https://restofworld.org/feed/latest",requiresAiMention:true,maxItems:30},
+  {slug:"futurism",name:"Futurism",kind:"press",format:"xml",url:"https://futurism.com/feed",requiresAiMention:true,maxItems:60},
+  {slug:"fast-company-tech",name:"Fast Company",kind:"press",format:"xml",url:"https://www.fastcompany.com/technology/rss",requiresAiMention:true,maxItems:30},
+  {slug:"engadget",name:"Engadget",kind:"press",format:"xml",url:"https://www.engadget.com/rss.xml",requiresAiMention:true,maxItems:30},
+  {slug:"cnet-news",name:"CNET",kind:"press",format:"xml",url:"https://www.cnet.com/rss/news/",requiresAiMention:true,maxItems:30},
+  {slug:"new-scientist-tech",name:"New Scientist",kind:"press",format:"xml",url:"https://www.newscientist.com/subject/technology/feed/",requiresAiMention:true,maxItems:20},
   // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
   {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators

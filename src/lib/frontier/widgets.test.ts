@@ -6,7 +6,7 @@ describe("observatory board", () => {
     expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(WIDGETS.length);
     expect(defaultBoard().every((i) => i.span === 1)).toBe(true);
     expect(defaultBoard().map((i) => i.id)).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
-    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "tracker", "trend", "release", "markets"]);
+    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "trend", "release", "markets"]);
     expect(WIDGETS.filter((w) => !w.defaultOn).every((w) => !defaultBoard().some((i) => i.id === w.id))).toBe(true);
   });
 

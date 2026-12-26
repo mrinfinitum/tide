@@ -8,7 +8,8 @@ import {FittedTrendChart} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
-import {ENTITIES,ENTITY_GROUPS,groupHue,topEntities} from "@/lib/frontier/entities";
+import {ENTITIES,ENTITY_GROUPS,groupHue,groupMentionTotals,topEntities} from "@/lib/frontier/entities";
+import {MentionRing} from "@/components/frontier/mention-ring";
 import {EntityAvatar} from "@/components/frontier/entity-avatar";
 import {WatchlistEditor} from "@/components/home/watchlist-editor";
 import {WATCH_COOKIE,parseWatchlist} from "@/lib/frontier/watchlist";
@@ -389,17 +390,26 @@ export default async function Observatory(){
           </li>)}</ul>}
         <Link href="/lounge" className={`${FOOT} group hover:text-ink`}>Visit the lounge <Arrow/></Link>
       </section>:undefined,
-      tracker:tracker?<section aria-labelledby="w-tracker" className={TILE}>
-        <h2 id="w-tracker" className={TITLE}>In the news</h2>
-        <p className={DESC}>Named most in {tracker.storyCount.toLocaleString("en-GB")} headlines, last {tracker.windowDays} days. Mentions, not sentiment.</p>
-        {tracker.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
-        {tracker.error?<p className="mt-4 text-[13px] text-rust">The tracker is unavailable right now.</p>
-          :busiest.length===0?<p className="mt-4 text-[13px] text-muted">No tracked names in this week&apos;s headlines.</p>
-          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:content-evenly wider:grid-cols-2 wider:gap-x-10`}>{busiest.map((item)=><li key={item.entity.slug}>
-            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate"><Link href={`/tracker/${item.entity.slug}`} className="hover:underline">{item.entity.name}</Link> <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
-            <div aria-hidden className={`mt-1 h-1.5 rounded-full bg-[var(--line)] wide:h-2 ${groupHue(item.entity.group)}`}><div className="hue-dot h-full rounded-full" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`}}/></div>
-          </li>)}</ol>}
-        <Link href="/tracker" className={`${FOOT} group hover:text-ink`}>The tracker <Arrow/></Link>
+      tracker:tracker?<section aria-labelledby="w-tracker" className={`glow-panel flex h-full flex-col overflow-hidden rounded-[20px] p-6 ${WIDE}`}>
+        <div className={SIDE}>
+        <h2 id="w-tracker" className={TITLE}>Tracker</h2>
+        <p className="mt-1 line-clamp-2 shrink-0 text-[13px] leading-5 text-inverse-muted">{tracker.error?"Unavailable right now. Nothing is estimated in its place."
+          :busiest.length===0?`No tracked names in the last ${tracker.windowDays} days of headlines.`
+          :`Who ${tracker.storyCount.toLocaleString("en-GB")} headlines named, last ${tracker.windowDays} days. Mentions, not sentiment.`}</p>
+        {busiest.length>0&&<ul className="mt-5 hidden gap-3 wide:grid">{busiest.slice(0,3).map((item)=><li key={item.entity.slug} className={groupHue(item.entity.group)}>
+          <div className="flex items-baseline justify-between gap-3 text-[13px]"><Link href={`/tracker/${item.entity.slug}`} className="relative z-10 truncate hover:underline">{item.entity.name} <span className="text-inverse-muted">· {groupTitle(item.entity.group)}</span></Link><span className="number shrink-0">{item.count}</span></div>
+          <div aria-hidden className="mt-1 h-1.5 rounded-full bg-current/15"><div className="h-full rounded-full" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`,background:"var(--hue)"}}/></div>
+        </li>)}</ul>}
+        <div className="order-last mt-3 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 wide:order-none wide:mt-auto">
+          <Link href="/tracker" className="group inline-flex items-center gap-3 text-[13px]">The tracker <Arrow/></Link>
+          <span className={`mono text-[11px] ${tracker.feeds.stale?"text-inverse-negative":"text-inverse-muted"}`}>{tracker.feeds.stale?"Stale: feeds missed a run":tracker.feeds.minutesSinceRun!==null?`Feeds ${tracker.feeds.minutesSinceRun<90?`${tracker.feeds.minutesSinceRun} min`:`${Math.round(tracker.feeds.minutesSinceRun/60)} h`} ago`:"No feed run yet"}</span>
+        </div>
+        </div>
+        <div className={SIDE}>
+        {!tracker.error&&busiest.length>0&&<div className="my-auto min-h-0 pt-2 wide:pt-0"><div className="mx-auto w-[min(100%,52cqi)] wide:w-[min(100%,calc(100cqh-3.5rem))]">
+          <MentionRing totals={groupMentionTotals(tracker.activity)}/>
+        </div></div>}
+        </div>
       </section>:undefined,
       trend:trend?<section aria-labelledby="w-trend" className={TILE}>
         {/* The chart is the feature: a compact header on top, then the chart across the whole card at any width. */}

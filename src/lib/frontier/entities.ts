@@ -136,6 +136,11 @@ export function trackEntities(stories:readonly (TrackedStory&{summary?:string|nu
 }
 
 /** The most-mentioned entities, most stories first (ties keep definition order), leaving out any with none. */
+/** Mentions per group, in the fixed group order, for the share ring on the tracker page and home tile. */
+export function groupMentionTotals(activity:readonly EntityActivity[]):{key:EntityGroup;title:string;total:number}[]{
+  return ENTITY_GROUPS.map((group)=>({key:group.key,title:group.title,total:activity.filter((item)=>item.entity.group===group.key).reduce((sum,item)=>sum+item.count,0)}));
+}
+
 export function topEntities(activity:readonly EntityActivity[],limit=5):EntityActivity[]{
   return activity.map((item,index)=>({item,index})).filter(({item})=>item.count>0)
     .sort((a,b)=>b.item.count-a.item.count||a.index-b.index).slice(0,limit).map(({item})=>item);
