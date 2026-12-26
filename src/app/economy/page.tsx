@@ -15,6 +15,8 @@ import {loadNewsDeskData} from "@/lib/threat/live";
 import {economyHeadlines} from "@/lib/economy/headlines";
 import {MOVER_WINDOW_DAYS} from "@/lib/economy/movers";
 import {splitHeadline} from "@/lib/headline";
+import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
+import {PillarBalancePanel} from "@/components/economy/pillar-balance";
 
 export const metadata:Metadata=pageMetadata({title:"Economy",description:"Jobs, prices, rates, money and housing from official sources, and what changed this week, to see whether AI is reaching the real economy.",path:"/economy"});
 
@@ -33,6 +35,7 @@ export default async function EconomyPage() {
   const metrics=[...core.flatMap(([,list])=>list),...extra.flatMap(([,list])=>list)];
   const stale=metrics.filter((metric)=>metric.freshness==="stale").length;
   const headlines=economyHeadlines(desk.rows);
+  const pillars=pillarBalance([...core,...extra.map(([group,list])=>[group,list] as const)]);
   // The header describes the page; the current reading is the brief's, computed from the indicators below.
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy","WebPage")}/>
@@ -40,7 +43,11 @@ export default async function EconomyPage() {
     <PageHero tone="blue" eyebrow="Live signals · Macro conditions" title="Economy"
       lede={<p>Jobs, prices, rates, money and housing from official sources, to see whether AI is reaching the real economy. Rate of change matters more than any single level. Only series with a stored observation are shown.</p>}
       stats={[{value:metrics.length,label:"Indicators"},{value:core.length+extra.length,label:"Pillars"},{value:stale,label:"Stale"}]}
-      note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}/>
+      note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
+      visual={<PillarBalancePanel pillars={pillars}/>}/>
+
+    {/* The current reading first, as on the other desks; what moved this week and the evidence follow. */}
+    <BeginnerBrief brief={brief}/>
 
     <section aria-labelledby="changed" className="card px-6 py-7 md:px-10 md:py-9">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -55,15 +62,16 @@ export default async function EconomyPage() {
         :<p className="mt-5 text-sm text-muted">{hub.error?"Economic series could not be loaded, so nothing is ranked.":"No tracked series has a new reading with enough history to rank this week."}</p>}
     </section>
 
-    <BeginnerBrief brief={brief}/>
     {core.length===0&&<p id="full-dashboard" className="card p-6 text-muted">No economic series have a stored observation right now, so nothing is shown in their place.</p>}
-    {core.map(([group, list], index) => <section key={group} id={index===0?"full-dashboard":undefined} className="page-section"><SectionHeading index={`0${index + 1}`} eyebrow="Economic pillar" title={group}/><MetricGrid metrics={list}/></section>)}
-    {extra.map(([group,list,lede],index)=><section key={group} className="page-section">
+    <div id="full-dashboard" className="scroll-mt-24">
+    {core.map(([group, list], index) => <section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24"><SectionHeading index={`0${index + 1}`} eyebrow="Economic pillar" title={group}/><MetricGrid metrics={list} columns={gridColumns(list.length)}/></section>)}
+    {extra.map(([group,list,lede],index)=><section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24">
       <SectionHeading index={`0${core.length+index+1}`} eyebrow="Economic pillar" title={group}
         aside={group==="Money and liquidity"?<Link href="/economy/stablecoins" className="pill pill-sm shrink-0 text-muted hover:text-ink">Stablecoins →</Link>:undefined}/>
       {lede&&<p className="-mt-2 mb-5 max-w-2xl text-sm leading-6 text-muted">{lede}</p>}
-      <MetricGrid metrics={[...list]}/>
+      <MetricGrid metrics={[...list]} columns={gridColumns(list.length)}/>
     </section>)}
+    </div>
 
     <section aria-labelledby="economy-news" className="page-section">
       <SectionHeading eyebrow="From the news desk" title="Economy headlines" aside={<Link href="/news?view=threats" className="pill pill-sm shrink-0 text-muted hover:text-ink">News desk →</Link>}/>
