@@ -36,7 +36,7 @@ export const economyGroups: Record<string, MetricDatum[]> = {
   ],
   Growth: [
     { id:"gdp", label:"Real GDP", value:"2.1%", change:"−0.3 pp QoQ", trend:"Expanding", direction:"up", tone:"positive" },
-    { id:"ism", label:"ISM Manufacturing", value:"49.6", change:"+0.8 1M", trend:"Stabilizing", direction:"up", tone:"neutral" },
+    { id:"philly", label:"Philadelphia Fed factory activity", value:"49.6", change:"+0.8 1M", trend:"Stabilizing", direction:"up", tone:"neutral" },
     { id:"industrial", label:"Industrial Production", value:"+1.2%", change:"+0.2 pp 3M", trend:"Improving", direction:"up", tone:"positive" },
   ],
   Rates: [
