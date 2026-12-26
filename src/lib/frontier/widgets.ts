@@ -15,6 +15,7 @@ export const WIDGETS = [
   {id: "records", title: "Records", description: "Verified incidents by month and the latest three.", defaultOn: true},
   {id: "forecast", title: "Forecast to 2045", description: "The three forecast horizons on a timeline from now.", defaultOn: true},
   {id: "threat", title: "Threat index", description: "This week's AI threat score and its strongest pressures.", defaultOn: true},
+  {id: "stablecoins", title: "Stablecoins", description: "Total stablecoin supply, its 30-day change, the largest coins and the newest headline.", defaultOn: true},
   {id: "story", title: "At a glance", description: "Records, the latest frozen release and the first trend crossing.", defaultOn: true},
   {id: "road", title: "The road to 2045", description: "Now, the forecast horizons and trend crossings on one line.", defaultOn: true},
   {id: "news", title: "Latest news", description: "The newest stories, led by the publishers' own images.", defaultOn: true},

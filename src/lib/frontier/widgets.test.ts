@@ -13,6 +13,18 @@ describe("observatory board", () => {
     expect(WIDGETS.filter((w) => !w.defaultOn).every((w) => !defaultBoard().some((i) => i.id === w.id))).toBe(true);
   });
 
+  it("puts Stablecoins on the default board after the threat index and its tracker", () => {
+    const ids = defaultBoard().map((i) => i.id);
+    expect(ids.indexOf("stablecoins")).toBe(ids.indexOf("t-all") + 1);
+    expect(parseBoard("stablecoins:3,records:1")).toEqual([{id: "stablecoins", span: 3}, {id: "records", span: 1}]);
+  });
+
+  it("leaves saved boards from before the Stablecoins widget as they were", () => {
+    const saved = "records:1,forecast:1,threat:2,t-all:1,story:1,news:1,t-mine:1";
+    expect(parseBoard(saved).map((i) => i.id)).toEqual(["records", "forecast", "threat", "t-all", "story", "news", "t-mine"]);
+    expect(availableWidgets(parseBoard(saved)).map((w) => w.id)).toContain("stablecoins");
+  });
+
   it("keeps a full board within the cookie's length limit", () => {
     const everything = WIDGETS.reduce((board, w) => addItem(board, w.id), defaultBoard());
     expect(everything).toHaveLength(WIDGETS.length + 2);

@@ -37,6 +37,12 @@ import {trendFreshness} from "@/lib/frontier/trend-freshness";
 import {loadAiIndexView} from "@/lib/markets/ai-index-data";
 import {BOARD_COOKIE,isTrackerTile,parseBoard,type TileId} from "@/lib/frontier/widgets";
 import {pageMetadata} from "@/lib/frontier/seo";
+import {loadStablecoinSummary} from "@/lib/stablecoins/live";
+import {recentHistory,signedPercent,usdCompact} from "@/lib/stablecoins/view";
+import {agencyLabel,ruleStage} from "@/lib/data/providers/federal-register";
+import {STABLECOIN_COINS,STABLECOIN_SOURCE} from "@/lib/data/providers/stablecoins";
+import {Sparkline} from "@/components/indicators/sparkline";
+import {ShareBar} from "@/components/economy/stablecoin-charts";
 
 export const metadata:Metadata={
   ...pageMetadata({title:SITE_NAME,description:"Non-commercial public index of AI and technology risk, 2026 to 2045: sourced incident records, a daily threat index, versioned taxonomy and labelled forecasts.",path:"/"}),
@@ -83,13 +89,14 @@ export default async function Observatory(){
   const board=parseBoard(jar.get(BOARD_COOKIE)?.value).filter((item)=>!isTrackerTile(item.id)||trackers.some((t)=>trackerTileId(t.id)===item.id));
   const on=(id:TileId)=>board.some((item)=>item.id===id);
   const nowMs=currentTimeMs();
-  const [{index,feeds,error},headlines,lounge,tracker,markets,news]=await Promise.all([
+  const [{index,feeds,error},headlines,lounge,tracker,markets,news,stablecoins]=await Promise.all([
     loadThreatPosture(),
     on("headlines")?loadThreatHeadlines(5,new Date(nowMs)):null,
     on("lounge")?listLoungeCheckIns(2).catch(()=>null):null,
     board.some((item)=>isTrackerTile(item.id))?loadTracker(new Date(nowMs)):null,
     on("markets")?loadAiIndexView(new Date(nowMs)):null,
     on("news")?loadLatestNews(40,new Date(nowMs)):null,
+    on("stablecoins")?loadStablecoinSummary(new Date(nowMs)):null,
   ]);
   const live=index?.status==="live"&&index.score!==null?index:null;
   const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
@@ -406,6 +413,28 @@ export default async function Observatory(){
           </div>
         </>:<><h2 id="w-release" className={TITLE}>Latest release</h2><p className="mt-4 text-[13px] text-muted">No release has been frozen yet.</p></>}
       </section>:undefined,
+      stablecoins:stablecoins?(()=>{const {view,headlines:coinNews,rule}=stablecoins;const month=view.changes.find((c)=>c.days===30);const recent=recentHistory(view.history,90);const shares=view.coins.flatMap((c)=>c.share===null?[]:[{key:c.key,share:c.share}]).slice(0,3);
+        return <section aria-labelledby="w-stablecoins" className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
+          <div className="flex shrink-0 items-baseline justify-between gap-3"><h2 id="w-stablecoins" className={TITLE}>Stablecoins</h2>{view.stale&&view.total&&<span className="mono text-[11px] text-rust">Stale</span>}</div>
+          <p className={DESC}>{STABLECOIN_COINS.map((c)=>c.key).join(", ")} supply, daily from {STABLECOIN_SOURCE.name}.</p>
+          {view.total?<>
+            <p className="number mt-4 shrink-0 text-[clamp(1.8rem,11cqi,2.8rem)] leading-none wide:text-[clamp(2rem,min(6cqi,16cqh),3.6rem)]">{usdCompact(view.total.value)}</p>
+            <p className="mt-1.5 shrink-0 text-[13px]"><span className={month?.percent==null?"text-muted":month.percent>=0?"text-sea":"text-rust"}>{signedPercent(month?.percent??null)}</span> <span className="text-muted">in 30 days · {view.total.date}</span></p>
+            {view.peg.off.length>0&&<p className="mt-1 shrink-0 text-[13px] text-rust">{view.peg.off.length} {view.peg.off.length===1?"coin":"coins"} off its peg</p>}
+            {recent.length>=4&&<div className="mt-auto shrink-0 pt-3"><Sparkline spark={{points:recent,label:"Stablecoin supply, last 90 days"}}/></div>}
+          </>:<p className="mt-4 text-[13px] text-muted">{stablecoins.error?"Stablecoin data is unavailable right now.":"No stablecoin supply is stored yet."}</p>}
+          <Link href="/economy/stablecoins" className={`${FOOT} group hover:text-ink`}>Stablecoins <Arrow/></Link>
+        </div>
+        <div className="hidden wide:flex wide:min-h-0 wide:flex-col">
+          {shares.length>0&&<div className="shrink-0"><ShareBar items={shares} label="Largest coins' share of covered supply"/></div>}
+          <ul className={`${CLIP} mt-4 grid content-start gap-1.5`}>{coinNews.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
+            <a href={story.url} target="_blank" rel="noreferrer" className="line-clamp-2 text-[13px] leading-5 hover:underline">{headline}</a>
+            <span className="mono mt-0.5 block truncate text-[11px] text-muted">{publisher??story.sourceName} · {ago(story.publishedAt,nowMs)}</span>
+          </li>;})}{coinNews.length===0&&<li className="text-[13px] text-muted">No stablecoin headline in the last 90 days.</li>}</ul>
+          {rule&&<p className="mt-3 hidden shrink-0 truncate text-[12px] text-muted wider:block"><span className="text-ink">{agencyLabel(rule.agencies)}</span> · {ruleStage(rule,new Date(nowMs).toISOString().slice(0,10)).toLowerCase()} rule, {new Date(`${rule.publicationDate}T00:00:00Z`).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</p>}
+        </div>
+      </section>;})():undefined,
       markets:markets?<section aria-labelledby="w-markets" className={TILE}>
         <h2 id="w-markets" className={TITLE}>AI capital</h2>
         <p className={DESC}>AI-heavy stocks against the broad market. Daily closes from FRED.</p>

@@ -37,6 +37,10 @@ const nextConfig:NextConfig={
     minimumCacheTTL:604800,
     qualities:[75],
   },
+  // The Stablecoins page lives in the Economy hub; the short path points there.
+  async redirects(){
+    return [{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true}];
+  },
   async headers(){
     return [
       {source:"/(.*)",headers:[
