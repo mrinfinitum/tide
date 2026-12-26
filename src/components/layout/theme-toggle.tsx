@@ -1,5 +1,7 @@
 "use client";
 
+import {syncPreference} from "@/lib/account/sync-client";
+
 type Theme="light"|"dark";
 const storageKey="tide-theme";
 
@@ -18,6 +20,7 @@ export function ThemeToggle(){
     const next=appliedTheme()==="dark"?"light":"dark";
     applyTheme(next);
     document.cookie=`${storageKey}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol==="https:"?"; Secure":""}`;
+    syncPreference("theme",next);
   };
 
   return <button type="button" onClick={toggle} className="pill-group h-9 cursor-pointer text-muted hover:text-ink" aria-label="Toggle light and dark mode" title="Toggle light and dark mode">

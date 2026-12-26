@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {AccountLink} from "@/components/account/account-link";
 import {CookieSettingsButton} from "./consent";
 import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
@@ -25,6 +26,9 @@ const footerGroups = [
 
 // overlay: the navigation floats over the page's first section (the home page photograph) instead of
 // sitting above it, and is not sticky.
+// Server-rendered pages read the server flag; the client-only error page simply leaves the account link out.
+const ACCOUNTS_ON = process.env.ACCOUNTS_ENABLED === "1";
+
 export function AppShell({children, active, overlay = false}: {children: React.ReactNode; active: string; overlay?: boolean}) {
   return (
     <div className="relative mx-auto min-h-screen max-w-[2560px] px-3 pb-3 md:px-6">
@@ -66,7 +70,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
             </nav>
           ))}
         </div>
-        <p className="mt-10 flex flex-wrap items-center gap-x-4 border-t hairline pt-5 text-[12px] text-muted"><span>Analytics run only with your consent.</span><CookieSettingsButton/></p>
+        <p className="mt-10 flex flex-wrap items-center gap-x-4 border-t hairline pt-5 text-[12px] text-muted"><span>Analytics run only with your consent.</span><CookieSettingsButton/><Link href="/privacy" className="hover:text-ink">Privacy</Link>{ACCOUNTS_ON&&<AccountLink/>}</p>
       </footer>
     </div>
   );

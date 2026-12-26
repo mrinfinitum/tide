@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState, type KeyboardEvent, type ReactNode} from "react";
 import {useDragReorder} from "@/components/dnd/use-drag-reorder";
+import {syncPreference} from "@/lib/account/sync-client";
 import {TRACKER_ORDER_COOKIE, moveBefore, moveBy, withGroupOrder} from "@/lib/frontier/tracker-order";
 
 function readCookie(name: string) {
@@ -14,6 +15,7 @@ function saveOrder(group: string, slugs: readonly string[] | null) {
   document.cookie = value
     ? `${TRACKER_ORDER_COOKIE}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`
     : `${TRACKER_ORDER_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+  syncPreference("tracker", value || null);
 }
 
 /**

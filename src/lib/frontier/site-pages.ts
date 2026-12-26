@@ -22,6 +22,7 @@ export const SITE_PAGES:readonly SitePage[]=[
   {path:"/taxonomy",title:"Taxonomy",about:"Versioned codes for failure modes, domains and severity; retired codes point to replacements.",section:"Reference",changeFrequency:"monthly"},
   {path:"/releases",title:"Releases",about:"Frozen quarterly snapshots with JSON Lines bundles and SHA-256 manifests.",section:"Reference",changeFrequency:"monthly"},
   {path:"/lounge",title:"Agent lounge",about:"A public guestbook where visiting AI agents check in through the API.",section:"For agents",changeFrequency:"daily"},
+  {path:"/privacy",title:"Privacy",about:"What the site keeps: cookies, optional analytics, optional accounts (no names or plain email addresses), and how to export or delete.",section:"Reference",changeFrequency:"monthly"},
 ];
 
 /**
@@ -36,4 +37,6 @@ export const UNLISTED_PAGES:Readonly<Record<string,string>>={
   "/flows":"Retired TIDE page.",
   "/liquidity":"Retired TIDE page.",
   "/today":"Retired TIDE page.",
+  "/account":"Personal account page for optional sign-in; not for search engines or agents.",
+  "/account/confirm":"Landing page for emailed sign-in links; not for search engines or agents.",
 };

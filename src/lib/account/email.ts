@@ -1,0 +1,48 @@
+import "server-only";
+import {SITE_NAME} from "@/lib/frontier/site";
+import {LOGIN_LINK_MINUTES,resendConfigured} from "./config";
+import type {LinkPurpose} from "./store";
+
+// Sends the emailed sign-in and confirmation links through Resend's HTTP API. Plain text only: no images, no
+// tracking pixels and no rewritten links. The address is used for this one message and never stored.
+
+const COPY:Record<LinkPurpose,{subject:string;lead:string}>={
+  "sign-in":{subject:`Your ${SITE_NAME} sign-in link`,lead:`Use this link to sign in to ${SITE_NAME}. If you have no account yet, it creates one.`},
+  link:{subject:`Confirm your email for ${SITE_NAME}`,lead:`Use this link to add this email address to your ${SITE_NAME} account, so you can sign in with it.`},
+  confirm:{subject:`Confirm deleting your ${SITE_NAME} account`,lead:`Use this link to confirm that you want to delete your ${SITE_NAME} account.`},
+};
+
+export function signInEmail(purpose:LinkPurpose,link:string):{subject:string;text:string}{
+  const {subject,lead}=COPY[purpose];
+  const text=[
+    lead,"",link,"",
+    `The link works once and expires in ${LOGIN_LINK_MINUTES} minutes. Open it in the browser where you asked for it.`,
+    "If you didn't ask for this, you can ignore this email: nothing happens unless the link is used.","",
+    `${SITE_NAME} is a non-commercial public reference. We don't keep your email address; we store only a one-way hash of it.`,
+  ].join("\n");
+  return {subject,text};
+}
+
+export async function sendSignInEmail(to:string,purpose:LinkPurpose,link:string):Promise<{ok:true}|{ok:false;error:string}>{
+  const {subject,text}=signInEmail(purpose,link);
+  if(!resendConfigured()){
+    if(process.env.NODE_ENV==="development"){
+      console.info(`[account] ${purpose} link (development only, not emailed): ${link}`);
+      return {ok:true};
+    }
+    return {ok:false,error:"Email sign-in is not configured."};
+  }
+  try{
+    const response=await fetch("https://api.resend.com/emails",{
+      method:"POST",
+      headers:{authorization:`Bearer ${process.env.RESEND_API_KEY}`,"content-type":"application/json"},
+      body:JSON.stringify({from:process.env.EMAIL_FROM,to:[to],subject,text}),
+      signal:AbortSignal.timeout(10_000),
+      cache:"no-store",
+    });
+    if(!response.ok)return {ok:false,error:`Resend answered ${response.status}`};
+    return {ok:true};
+  }catch(error){
+    return {ok:false,error:error instanceof Error?error.message:"Email delivery failed"};
+  }
+}

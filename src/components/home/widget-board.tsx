@@ -3,13 +3,16 @@
 import {useRouter} from "next/navigation";
 import {useEffect, useRef, useState, useTransition, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode} from "react";
 import {useDragReorder} from "@/components/dnd/use-drag-reorder";
+import {syncPreference} from "@/lib/account/sync-client";
 import {
   BOARD_COOKIE, addItem, availableWidgets, defaultBoard, moveItem, removeItem, resizeItem, serializeBoard, widgetDef,
   type BoardItem, type WidgetId,
 } from "@/lib/frontier/widgets";
 
 function saveBoard(items: readonly BoardItem[]) {
-  document.cookie = `${BOARD_COOKIE}=${serializeBoard(items)}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+  const value = serializeBoard(items);
+  document.cookie = `${BOARD_COOKIE}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+  syncPreference("board", value);
 }
 
 const tileEl = (grid: HTMLElement | null, id: WidgetId) => grid?.querySelector<HTMLElement>(`[data-widget-id="${id}"]`) ?? null;

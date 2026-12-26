@@ -1,0 +1,203 @@
+import "server-only";
+import {databaseTimestampString,queryRows} from "@/lib/db/server";
+import {CHALLENGE_MINUTES,LOGIN_LINK_MINUTES,SESSION_DAYS,UNUSED_ACCOUNT_DAYS} from "./config";
+import {parseStoredPreferences,type StoredPreferences} from "./preferences";
+
+// Every account query lives here, so routes never write SQL and every query is scoped to one account.
+
+type Timestamp=string|Date;
+const iso=(value:Timestamp|null)=>value===null?null:databaseTimestampString(value);
+
+/* Accounts */
+
+export async function createAccount(id:string):Promise<void>{
+  await queryRows("insert into public.accounts (id) values ($1) on conflict (id) do nothing",[id]);
+}
+
+export async function touchAccount(id:string):Promise<void>{
+  await queryRows("update public.accounts set last_seen_at = now() where id = $1",[id]);
+}
+
+export async function deleteAccount(id:string):Promise<void>{
+  await queryRows("delete from public.accounts where id = $1",[id]);
+}
+
+/* Sessions */
+
+export async function insertSession(tokenHash:string,accountId:string):Promise<Date>{
+  const [row]=await queryRows<{expires_at:Timestamp}>(
+    "insert into public.account_sessions (token_hash, account_id, expires_at) values ($1, $2, now() + make_interval(days => $3)) returning expires_at",
+    [tokenHash,accountId,SESSION_DAYS],
+  );
+  return new Date(iso(row.expires_at)!);
+}
+
+export type SessionRow={accountId:string;confirmedAt:string|null};
+
+export async function findSession(tokenHash:string):Promise<SessionRow|null>{
+  const [row]=await queryRows<{account_id:string;confirmed_at:Timestamp|null}>(
+    "select account_id, confirmed_at from public.account_sessions where token_hash = $1 and expires_at > now()",
+    [tokenHash],
+  );
+  return row?{accountId:row.account_id,confirmedAt:iso(row.confirmed_at)}:null;
+}
+
+export async function deleteSession(tokenHash:string):Promise<void>{
+  await queryRows("delete from public.account_sessions where token_hash = $1",[tokenHash]);
+}
+
+export async function markSessionConfirmed(tokenHash:string):Promise<void>{
+  await queryRows("update public.account_sessions set confirmed_at = now() where token_hash = $1",[tokenHash]);
+}
+
+/* Rate limits: one statement counts recent events and records this one only if it is allowed. */
+
+export async function hitRateLimit(key:string,windowSeconds:number,max:number):Promise<boolean>{
+  const [row]=await queryRows<{allowed:boolean}>(
+    `with recent as (
+       select count(*) as n from public.account_rate_events where key = $1 and created_at > now() - make_interval(secs => $2)
+     ), recorded as (
+       insert into public.account_rate_events (key) select $1 from recent where recent.n < $3 returning 1
+     )
+     select exists (select 1 from recorded) as allowed`,
+    [key,windowSeconds,max],
+  );
+  return row?.allowed===true;
+}
+
+/* WebAuthn challenges: single use, five minutes. */
+
+export type ChallengePurpose="register"|"sign-in"|"add"|"confirm";
+
+export async function saveChallenge(id:string,challenge:string,purpose:ChallengePurpose,accountId:string|null):Promise<void>{
+  await queryRows(
+    "insert into public.account_challenges (id, challenge, purpose, account_id, expires_at) values ($1, $2, $3, $4, now() + make_interval(mins => $5))",
+    [id,challenge,purpose,accountId,CHALLENGE_MINUTES],
+  );
+}
+
+export async function takeChallenge(id:string):Promise<{challenge:string;purpose:ChallengePurpose;accountId:string|null}|null>{
+  const [row]=await queryRows<{challenge:string;purpose:ChallengePurpose;account_id:string|null;live:boolean}>(
+    "delete from public.account_challenges where id = $1 returning challenge, purpose, account_id, expires_at > now() as live",
+    [id],
+  );
+  return row?.live?{challenge:row.challenge,purpose:row.purpose,accountId:row.account_id}:null;
+}
+
+/* Passkeys */
+
+export type PasskeyRow={credentialId:string;accountId:string;publicKey:string;counter:number;transports:string[];createdAt:string;lastUsedAt:string|null};
+type PasskeyDb={credential_id:string;account_id:string;public_key:string;counter:string|number;transports:string[]|null;created_at:Timestamp;last_used_at:Timestamp|null};
+const passkey=(row:PasskeyDb):PasskeyRow=>({credentialId:row.credential_id,accountId:row.account_id,publicKey:row.public_key,counter:Number(row.counter),transports:row.transports??[],createdAt:iso(row.created_at)!,lastUsedAt:iso(row.last_used_at)});
+
+export async function listPasskeys(accountId:string):Promise<PasskeyRow[]>{
+  const rows=await queryRows<PasskeyDb>("select * from public.account_passkeys where account_id = $1 order by created_at",[accountId]);
+  return rows.map(passkey);
+}
+
+export async function findPasskey(credentialId:string):Promise<PasskeyRow|null>{
+  const [row]=await queryRows<PasskeyDb>("select * from public.account_passkeys where credential_id = $1",[credentialId]);
+  return row?passkey(row):null;
+}
+
+export async function insertPasskey(row:{credentialId:string;accountId:string;publicKey:string;counter:number;transports:string[]}):Promise<void>{
+  await queryRows(
+    "insert into public.account_passkeys (credential_id, account_id, public_key, counter, transports) values ($1, $2, $3, $4, $5)",
+    [row.credentialId,row.accountId,row.publicKey,row.counter,row.transports],
+  );
+}
+
+export async function recordPasskeyUse(credentialId:string,counter:number):Promise<void>{
+  await queryRows("update public.account_passkeys set counter = $2, last_used_at = now() where credential_id = $1",[credentialId,counter]);
+}
+
+/* Email (stored only as a keyed hash) */
+
+export async function accountForEmail(emailHash:string):Promise<string|null>{
+  const [row]=await queryRows<{account_id:string}>("select account_id from public.account_emails where email_hash = $1",[emailHash]);
+  return row?.account_id??null;
+}
+
+export async function emailHashForAccount(accountId:string):Promise<string|null>{
+  const [row]=await queryRows<{email_hash:string}>("select email_hash from public.account_emails where account_id = $1",[accountId]);
+  return row?.email_hash??null;
+}
+
+/** Creates an account for an address in one statement; returns the account that owns the address afterwards. */
+export async function createAccountWithEmail(id:string,emailHash:string):Promise<string>{
+  await queryRows(
+    `with created as (insert into public.accounts (id) values ($1) returning id)
+     insert into public.account_emails (email_hash, account_id) select $2, id from created on conflict (email_hash) do nothing`,
+    [id,emailHash],
+  );
+  return (await accountForEmail(emailHash))??id;
+}
+
+/** Links an address to an account, replacing any earlier one. False if another account already uses it. */
+export async function linkEmail(accountId:string,emailHash:string):Promise<boolean>{
+  const owner=await accountForEmail(emailHash);
+  if(owner)return owner===accountId;
+  await queryRows("delete from public.account_emails where account_id = $1",[accountId]);
+  const rows=await queryRows("insert into public.account_emails (email_hash, account_id) values ($1, $2) on conflict do nothing returning 1",[emailHash,accountId]);
+  return rows.length===1;
+}
+
+/* Emailed links: single use, fifteen minutes. */
+
+export type LinkPurpose="sign-in"|"link"|"confirm";
+
+export async function saveLoginToken(tokenHash:string,emailHash:string,purpose:LinkPurpose,accountId:string|null):Promise<void>{
+  await queryRows(
+    "insert into public.account_login_tokens (token_hash, email_hash, purpose, account_id, expires_at) values ($1, $2, $3, $4, now() + make_interval(mins => $5))",
+    [tokenHash,emailHash,purpose,accountId,LOGIN_LINK_MINUTES],
+  );
+}
+
+export async function takeLoginToken(tokenHash:string):Promise<{emailHash:string;purpose:LinkPurpose;accountId:string|null}|null>{
+  const [row]=await queryRows<{email_hash:string;purpose:LinkPurpose;account_id:string|null;live:boolean}>(
+    "delete from public.account_login_tokens where token_hash = $1 returning email_hash, purpose, account_id, expires_at > now() as live",
+    [tokenHash],
+  );
+  return row?.live?{emailHash:row.email_hash,purpose:row.purpose,accountId:row.account_id}:null;
+}
+
+/* Preferences */
+
+export async function loadPreferences(accountId:string):Promise<{preferences:StoredPreferences;updatedAt:string|null}>{
+  const [row]=await queryRows<{data:unknown;updated_at:Timestamp}>("select data, updated_at from public.account_preferences where account_id = $1",[accountId]);
+  return {preferences:parseStoredPreferences(row?.data),updatedAt:row?iso(row.updated_at):null};
+}
+
+export async function savePreferences(accountId:string,preferences:StoredPreferences):Promise<void>{
+  await queryRows(
+    `insert into public.account_preferences (account_id, data, updated_at) values ($1, $2::jsonb, now())
+     on conflict (account_id) do update set data = excluded.data, updated_at = now()`,
+    [accountId,JSON.stringify(preferences)],
+  );
+}
+
+/* Export */
+
+export async function accountSummary(accountId:string):Promise<{createdAt:string;lastSeenAt:string}|null>{
+  const [row]=await queryRows<{created_at:Timestamp;last_seen_at:Timestamp}>("select created_at, last_seen_at from public.accounts where id = $1",[accountId]);
+  return row?{createdAt:iso(row.created_at)!,lastSeenAt:iso(row.last_seen_at)!}:null;
+}
+
+/* Daily cleanup, run by the threat score job. */
+
+export async function cleanupAccounts():Promise<{sessions:number;tokens:number;challenges:number;rateEvents:number;unusedAccounts:number}>{
+  const count=async(query:string,parameters:unknown[]=[])=>(await queryRows(query,parameters)).length;
+  return {
+    sessions:await count("delete from public.account_sessions where expires_at < now() returning 1"),
+    tokens:await count("delete from public.account_login_tokens where expires_at < now() returning 1"),
+    challenges:await count("delete from public.account_challenges where expires_at < now() returning 1"),
+    rateEvents:await count("delete from public.account_rate_events where created_at < now() - interval '1 day' returning 1"),
+    unusedAccounts:await count(
+      `delete from public.accounts a where a.created_at < now() - make_interval(days => $1)
+         and a.last_seen_at < now() - make_interval(days => $1)
+         and not exists (select 1 from public.account_preferences p where p.account_id = a.id and p.data <> '{}'::jsonb)
+       returning 1`,
+      [UNUSED_ACCOUNT_DAYS],
+    ),
+  };
+}

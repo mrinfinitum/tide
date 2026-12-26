@@ -1,4 +1,6 @@
 import {NextResponse} from "next/server";
+import {accountsEnabled} from "@/lib/account/config";
+import {cleanupAccounts} from "@/lib/account/store";
 import {countUnclassifiedSince,insertThreatSnapshot,loadClassifiedStories} from "@/lib/data/repositories/news";
 import {isAuthorizedJob} from "@/lib/jobs/auth";
 import {computeThreatIndex,THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
@@ -24,7 +26,9 @@ async function score(request:Request){
   ]);
   const result=computeThreatIndex(stories,{asOf,unclassifiedInWindow:unclassified});
   const inserted=await insertThreatSnapshot(result,{computedAt:computedAt.toISOString(),promptVersion:tagger.version});
-  return NextResponse.json({asOf,inserted,tagger:tagger.kind,status:result.status,score:result.score,level:result.level,confidence:result.confidence,counts:result.counts});
+  // Daily account housekeeping rides on this job so Hobby needs no extra cron. It never affects the score.
+  const accounts=accountsEnabled()?await cleanupAccounts().catch(()=>({error:"Account cleanup failed"})):null;
+  return NextResponse.json({asOf,inserted,tagger:tagger.kind,status:result.status,score:result.score,level:result.level,confidence:result.confidence,counts:result.counts,accounts});
 }
 
 export const GET=score;export const POST=score;

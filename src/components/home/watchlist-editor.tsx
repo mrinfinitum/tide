@@ -2,13 +2,16 @@
 
 import {useRouter} from "next/navigation";
 import {useId, useMemo, useRef, useState} from "react";
+import {syncPreference} from "@/lib/account/sync-client";
 import {MAX_WATCH, WATCH_COOKIE, serializeWatchlist} from "@/lib/frontier/watchlist";
 
 export type WatchOption = {slug: string; name: string; group: string; groupTitle: string; hue: string};
 
 function saveWatchlist(slugs: readonly string[]) {
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
-  document.cookie = `${WATCH_COOKIE}=${serializeWatchlist(slugs)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  const value = serializeWatchlist(slugs);
+  document.cookie = `${WATCH_COOKIE}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  syncPreference("watch", value);
 }
 
 /** The watchlist card's "Choose names" button and dialog. Saving writes the cookie and re-renders the board. */
