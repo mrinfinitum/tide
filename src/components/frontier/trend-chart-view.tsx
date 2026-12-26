@@ -1,8 +1,8 @@
 "use client";
-import {useState,type KeyboardEvent,type PointerEvent} from "react";
-import type {TrendChart} from "@/lib/frontier/trend-chart";
+import {useEffect,useMemo,useRef,useState,type KeyboardEvent,type PointerEvent} from "react";
+import {buildTrendChart,type TrendChart,type TrendSeries} from "@/lib/frontier/trend-chart";
 
-function Plot({chart, active, setActive, className, compact = false}: {chart: TrendChart; active: number | null; setActive: (index: number | null) => void; className: string; compact?: boolean}) {
+function Plot({chart, active, setActive, className, compact = false, fill = false}: {chart: TrendChart; active: number | null; setActive: (index: number | null) => void; className: string; compact?: boolean; fill?: boolean}) {
   const {plot, width, height} = chart;
   const sample = active === null ? null : chart.samples[active];
   const observed = sample ? chart.points.filter((point) => Math.floor(point.year) === sample.year) : [];
@@ -16,7 +16,7 @@ function Plot({chart, active, setActive, className, compact = false}: {chart: Tr
   const tooltipLeft = sample ? (sample.x / width) * 100 : 0;
 
   return <div className={`relative ${className}`}>
-    <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full overflow-visible" aria-hidden>
+    <svg viewBox={`0 0 ${width} ${height}`} className={`block w-full overflow-visible ${fill ? "h-full" : "h-auto"}`} aria-hidden>
       {chart.yTicks.map((tick) => <g key={tick.label}>
         <line x1={plot.left} x2={plot.right} y1={tick.y} y2={tick.y} stroke="var(--line)" strokeWidth={1}/>
         <text x={plot.left - 8} y={tick.y + 3.5} textAnchor="end" className="mono fill-[var(--muted)] text-[10.5px]">{tick.label}</text>
@@ -82,17 +82,59 @@ const VARIANTS = [
   "hidden @min-[1460px]:block",
 ] as const;
 
-/** Trend chart with a crosshair readout. The data is also in a table beside it, so the tooltip never gates a value.
- * `charts` comes from buildTrendCharts: the same chart drawn at each width, so labels keep their size on any screen. */
-export function TrendChartView({charts, label}: {charts: TrendChart[]; label: string}) {
+function useReadout(sampleCount: number) {
   const [active, setActive] = useState<number | null>(null);
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
-    const last = charts[0].samples.length - 1;
+    const last = sampleCount - 1;
     setActive((current) => current === null ? (event.key === "ArrowRight" ? 0 : last) : Math.min(last, Math.max(0, current + (event.key === "ArrowRight" ? 1 : -1))));
   };
-  return <div role="img" aria-label={`${label} Use the left and right arrow keys to read values by year.`} tabIndex={0} onKeyDown={onKey} onBlur={() => setActive(null)} className="@container rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--ink)]">
+  return {active, setActive, onKey};
+}
+
+/** Below this height a fitted chart has too little room between its axes to read. */
+const MIN_FILL_HEIGHT = 110;
+
+const FOCUS = "rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-[var(--ink)]";
+
+/** Trend chart with a crosshair readout. The data is also in a table beside it, so the tooltip never gates a value.
+ * `charts` comes from buildTrendCharts: the same chart drawn at each width, so labels keep their size on any screen. */
+export function TrendChartView({charts, label}: {charts: TrendChart[]; label: string}) {
+  const {active, setActive, onKey} = useReadout(charts[0].samples.length);
+  return <div role="img" aria-label={`${label} Use the left and right arrow keys to read values by year.`} tabIndex={0} onKeyDown={onKey} onBlur={() => setActive(null)} className={`@container ${FOCUS}`}>
     {charts.map((chart, i) => <Plot key={chart.width} chart={chart} active={active} setActive={setActive} className={VARIANTS[i] ?? "hidden"} compact={chart.width < 500}/>)}
+  </div>;
+}
+
+/**
+ * A trend chart that fills its box, whatever its shape: once the box is measured, the chart is laid out
+ * again by buildTrendChart at exactly that width and height, so text keeps its size and nothing is
+ * stretched. Until then (and without JavaScript) the fixed-shape charts are shown.
+ */
+export function FittedTrendChart({series, now, charts, label}: {series: TrendSeries; now: number; charts: TrendChart[]; label: string}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{width: number; height: number; fill: boolean} | null>(null);
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width), height = Math.round(entry.contentRect.height);
+      // A box too short to hold a readable chart keeps the usual shape, cut off by the tile like before.
+      const fill = height >= MIN_FILL_HEIGHT;
+      setSize((current) => {
+        const next = width < 200 ? null : {width, height: fill ? height : Math.round(width / 1.867), fill};
+        return current && next && current.width === next.width && current.height === next.height && current.fill === next.fill ? current : next;
+      });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const chart = useMemo(() => size ? buildTrendChart(series, {now, width: size.width, height: size.height}) : null, [series, now, size]);
+  const {active, setActive, onKey} = useReadout((chart ?? charts[0]).samples.length);
+  return <div ref={box} role="img" aria-label={`${label} Use the left and right arrow keys to read values by year.`} tabIndex={0} onKeyDown={onKey} onBlur={() => setActive(null)} className={`@container h-full w-full ${FOCUS}`}>
+    {chart
+      ? <Plot chart={chart} active={active} setActive={setActive} className={size?.fill ? "h-full" : ""} compact={chart.width < 500} fill={size?.fill}/>
+      : charts.map((c, i) => <Plot key={c.width} chart={c} active={active} setActive={setActive} className={VARIANTS[i] ?? "hidden"} compact={c.width < 500}/>)}
   </div>;
 }

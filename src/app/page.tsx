@@ -4,7 +4,7 @@ import Link from "next/link";
 import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {WidgetBoard} from "@/components/home/widget-board";
-import {TrendChartView} from "@/components/frontier/trend-chart-view";
+import {FittedTrendChart} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
@@ -92,7 +92,7 @@ export default async function Observatory(){
   const latest=verified[0];
   const horizonSeries=on("trend")?trendSeries("agent-horizon"):undefined;
   const trend=horizonSeries?{series:horizonSeries,freshness:trendFreshness(horizonSeries,nowMs),
-    // One aspect ratio at every width, so the wide-tile height cap below (×1.867) holds whichever width is shown.
+    // The first paint, before the card is measured; FittedTrendChart then redraws at the card's exact size.
     charts:buildTrendCharts(horizonSeries,{now,height:(width)=>width/1.867})}:null;
   const busiest=tracker?topEntities(tracker.activity,5):[];
   const hasImage=(row:{imageUrl:string|null})=>displayableNewsImage(row.imageUrl)!==null;
@@ -411,7 +411,7 @@ export default async function Observatory(){
         <Link href="/horizon-2045#trends" className={`${FOOT} group hover:text-ink wide:mt-auto`}>All trends <Arrow/></Link>
         </div>
         <div className={SIDE}>
-        <div className={`${CLIP} mt-3 wide:mt-0 wide:flex wide:items-center`}><div className="w-full wide:mx-auto wide:max-w-[calc((100cqh-3.5rem)*1.867)]"><TrendChartView charts={trend.charts} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.charts[1].summary}`}/></div></div>
+        <div className={`${CLIP} mt-3 wide:mt-0`}><FittedTrendChart series={trend.series} now={now} charts={trend.charts} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.charts[1].summary}`}/></div>
         </div>
       </section>:undefined,
       release:on("release")?<section aria-labelledby="w-release" className={`${TILE} ${release?WIDE:""}`}>
