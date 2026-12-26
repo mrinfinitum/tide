@@ -4,9 +4,11 @@ import {useRouter} from "next/navigation";
 import {useEffect, useRef, useState, useTransition, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode} from "react";
 import {useDragReorder} from "@/components/dnd/use-drag-reorder";
 import {syncPreference} from "@/lib/account/sync-client";
+import {TrackerEditor, saveTrackers, type TrackerGroupOption, type TrackerOption} from "@/components/home/tracker-editor";
+import {MAX_TRACKERS, trackerTileId, type Tracker, type TrackerView} from "@/lib/frontier/trackers-cookie";
 import {
-  BOARD_COOKIE, addItem, availableWidgets, defaultBoard, moveItem, removeItem, resizeItem, serializeBoard, widgetDef,
-  type BoardItem, type WidgetId,
+  BOARD_COOKIE, addItem, availableWidgets, defaultBoard, isTrackerTile, moveItem, removeItem, resizeItem, serializeBoard, widgetDef,
+  type BoardItem, type TileId,
 } from "@/lib/frontier/widgets";
 
 function saveBoard(items: readonly BoardItem[]) {
@@ -15,7 +17,7 @@ function saveBoard(items: readonly BoardItem[]) {
   syncPreference("board", value);
 }
 
-const tileEl = (grid: HTMLElement | null, id: WidgetId) => grid?.querySelector<HTMLElement>(`[data-widget-id="${id}"]`) ?? null;
+const tileEl = (grid: HTMLElement | null, id: TileId) => grid?.querySelector<HTMLElement>(`[data-widget-id="${id}"]`) ?? null;
 const gridCols = (grid: HTMLElement | null) => (grid ? Number(getComputedStyle(grid).getPropertyValue("--cols")) || 1 : 1);
 
 // The home page's widgets, as rounded tiles one square tall and one to four squares wide. Any tile can be
@@ -24,12 +26,14 @@ const gridCols = (grid: HTMLElement | null) => (grid ? Number(getComputedStyle(g
 // did not drag still opens the tile. The corner grip widens or narrows a tile (drag it, or use the arrow keys);
 // the top grip moves it with the arrow keys. Add or remove changes which widgets are on the board. Every change
 // is saved to a first-party cookie.
-export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Partial<Record<WidgetId, ReactNode>>}) {
+export type TrackerSetup = {trackers: Tracker[]; groups: TrackerGroupOption[]; options: TrackerOption[]};
+
+export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[]; nodes: Partial<Record<string, ReactNode>>; trackerSetup: TrackerSetup}) {
   const router = useRouter();
   const [items, setItems] = useState(initial);
   const [editing, setEditing] = useState(false);
-  const [resizing, setResizing] = useState<WidgetId | null>(null);
-  const [menu, setMenu] = useState<{id: WidgetId; x: number | null; y: number | null} | null>(null);
+  const [resizing, setResizing] = useState<TileId | null>(null);
+  const [menu, setMenu] = useState<{id: TileId; x: number | null; y: number | null} | null>(null);
   const [cols, setCols] = useState(3);
   const [status, setStatus] = useState("");
   const [refreshing, startRefresh] = useTransition();
@@ -39,9 +43,11 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
   const {grid, indicator, dragging: draggingId, onPointerDown, onClickCapture, busy, touchPressing} = useDragReorder({
     attr: "data-widget-id",
     order: items.map((item) => item.id),
-    drop: (id, toIndex) => { const next = moveItem(latest.current, id as WidgetId, toIndex); setItems(next); announceMove(next, id as WidgetId); },
+    drop: (id, toIndex) => { const next = moveItem(latest.current, id as TileId, toIndex); setItems(next); announceMove(next, id as TileId); },
   });
-  const dragging = draggingId as WidgetId | null;
+  const dragging = draggingId as TileId | null;
+  const {trackers} = trackerSetup;
+  const titleOf = (id: TileId) => isTrackerTile(id) ? trackers.find((t) => trackerTileId(t.id) === id)?.name ?? "Tracker" : widgetDef(id).title;
 
   useEffect(() => {
     latest.current = items;
@@ -79,7 +85,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
   }, [menu]);
 
   // Right-click a card for its menu, opened where the pointer is.
-  const openMenuAt = (event: MouseEvent<HTMLDivElement>, id: WidgetId) => {
+  const openMenuAt = (event: MouseEvent<HTMLDivElement>, id: TileId) => {
     if (touchPressing()) { event.preventDefault(); return; }
     if ((event.target as HTMLElement).closest("input, textarea, select")) return;
     event.preventDefault();
@@ -103,14 +109,31 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
     if (next.some((item) => !nodes[item.id])) { saveBoard(next); saved.current = serializeBoard(next); startRefresh(() => router.refresh()); }
   };
 
-  const focusHandle = (id: WidgetId) => requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-handle-for="${id}"]`)?.focus());
+  const trackerFor = (id: TileId) => isTrackerTile(id) ? trackers.find((t) => trackerTileId(t.id) === id) : undefined;
+  // Tracker settings live in their own cookie; the server renders the tile again with them.
+  const setTrackerView = (tracker: Tracker, view: TrackerView) => {
+    saveTrackers(trackers.map((t) => t.id === tracker.id ? {...t, view} : t));
+    setMenu(null);
+    startRefresh(() => router.refresh());
+  };
+  const deleteTracker = (tracker: Tracker) => {
+    saveTrackers(trackers.filter((t) => t.id !== tracker.id));
+    const next = removeItem(items, trackerTileId(tracker.id));
+    setItems(next);
+    saveBoard(next);
+    saved.current = serializeBoard(next);
+    setMenu(null);
+    startRefresh(() => router.refresh());
+  };
 
-  const announceMove = (list: readonly BoardItem[], id: WidgetId) =>
-    setStatus(`${widgetDef(id).title} is at position ${list.findIndex((item) => item.id === id) + 1} of ${list.length}.`);
-  const announceWidth = (id: WidgetId, span: number) =>
-    setStatus(`${widgetDef(id).title} is ${span === 1 ? "one square" : `${span} squares`} wide.`);
+  const focusHandle = (id: TileId) => requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-handle-for="${id}"]`)?.focus());
 
-  const onHandleKey = (event: KeyboardEvent, id: WidgetId) => {
+  const announceMove = (list: readonly BoardItem[], id: TileId) =>
+    setStatus(`${titleOf(id)} is at position ${list.findIndex((item) => item.id === id) + 1} of ${list.length}.`);
+  const announceWidth = (id: TileId, span: number) =>
+    setStatus(`${titleOf(id)} is ${span === 1 ? "one square" : `${span} squares`} wide.`);
+
+  const onHandleKey = (event: KeyboardEvent, id: TileId) => {
     const step = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : 0;
     if (!step) return;
     event.preventDefault();
@@ -122,7 +145,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
 
   const shownSpan = (item: BoardItem) => Math.min(item.span, cols);
 
-  const setWidth = (id: WidgetId, span: number) => {
+  const setWidth = (id: TileId, span: number) => {
     const max = gridCols(grid.current);
     const value = Math.max(1, Math.min(max, span));
     const item = items.find((entry) => entry.id === id);
@@ -139,7 +162,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
   };
 
   // Drag the corner grip sideways: the tile snaps to however many columns the pointer covers.
-  const onResizeDown = (event: PointerEvent<HTMLButtonElement>, id: WidgetId) => {
+  const onResizeDown = (event: PointerEvent<HTMLButtonElement>, id: TileId) => {
     if (event.button !== 0 || busy()) return;
     event.preventDefault();
     event.stopPropagation();
@@ -175,6 +198,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
   };
 
   const available = availableWidgets(items);
+  const offBoard = trackers.filter((tracker) => !items.some((item) => item.id === trackerTileId(tracker.id)));
 
   return <>
     <div className="flex flex-wrap items-center justify-between gap-3 px-1 pt-1">
@@ -194,13 +218,26 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
       </div>
       <div>
         <p className="eyebrow">Add a widget</p>
-        {available.length === 0 ? <p className="mt-2 text-[13px] text-muted">Every widget is on your board.</p>
-          : <ul className="mt-2 grid gap-2 sm:grid-cols-2">{available.map((widget) => <li key={widget.id}>
+        {available.length === 0 && offBoard.length === 0 ? <p className="mt-2 text-[13px] text-muted">Every widget is on your board.</p>
+          : <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {offBoard.map((tracker) => <li key={tracker.id}>
+              <button type="button" onClick={() => commit(addItem(items, trackerTileId(tracker.id)))} className="subcard flex h-full w-full cursor-pointer items-start gap-3 p-3 text-left hover:bg-chip">
+                <span aria-hidden className="mono mt-px text-[15px] leading-none">+</span>
+                <span><span className="block text-[13px]">{tracker.name}</span><span className="mt-0.5 block text-[12px] leading-4 text-muted">Your tracker, shown as a {tracker.view === "ring" ? "ring" : "list"}.</span></span>
+              </button>
+            </li>)}
+            {available.map((widget) => <li key={widget.id}>
             <button type="button" onClick={() => commit(addItem(items, widget.id))} className="subcard flex h-full w-full cursor-pointer items-start gap-3 p-3 text-left hover:bg-chip">
               <span aria-hidden className="mono mt-px text-[15px] leading-none">+</span>
               <span><span className="block text-[13px]">{widget.title}</span><span className="mt-0.5 block text-[12px] leading-4 text-muted">{widget.description}</span></span>
             </button>
           </li>)}</ul>}
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t hairline pt-4">
+          <TrackerEditor trackers={trackers} groups={trackerSetup.groups} options={trackerSetup.options}
+            onSaved={(_, id) => commit(addItem(items, trackerTileId(id)))}
+            triggerClassName="pill cursor-pointer disabled:cursor-not-allowed disabled:opacity-40" triggerLabel="+ New tracker"/>
+          <p className="text-[12px] text-muted">Follow whole groups, single names or a mix, as a ring or a list. Up to {MAX_TRACKERS} trackers ({trackers.length} now).</p>
+        </div>
       </div>
     </section>}
 
@@ -211,7 +248,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
     <div className="board-wrap"><div ref={grid} className="board">
       <div ref={indicator} aria-hidden className="drop-glow"/>
       {items.map((item) => {
-        const def = widgetDef(item.id);
+        const def = {title: titleOf(item.id)};
         const node = nodes[item.id];
         const lifted = dragging === item.id;
         const sizing = resizing === item.id;
@@ -232,7 +269,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
               className={`grid h-7 w-7 touch-none place-items-center rounded-[9px] hover:bg-[var(--raised)] ${lifted ? "cursor-grabbing" : "cursor-grab"}`}>
               <svg aria-hidden viewBox="0 0 12 16" className="h-3.5 w-2.5 fill-current"><circle cx="3" cy="3" r="1.4"/><circle cx="9" cy="3" r="1.4"/><circle cx="3" cy="8" r="1.4"/><circle cx="9" cy="8" r="1.4"/><circle cx="3" cy="13" r="1.4"/><circle cx="9" cy="13" r="1.4"/></svg>
             </button>
-            <button type="button" data-no-drag="" data-menu-for={item.id} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Options for ${def.title}: width and remove`} title="Width and more"
+            <button type="button" data-no-drag="" data-menu-for={item.id} aria-haspopup="menu" aria-expanded={menuOpen} aria-label={`Options for ${def.title}: width${isTrackerTile(item.id) ? ", ring or list," : ""} and remove`} title="Width and more"
               onClick={() => setMenu(menuOpen ? null : {id: item.id, x: null, y: null})}
               className={`grid h-7 w-7 cursor-pointer place-items-center rounded-[9px] hover:bg-[var(--raised)] ${menuOpen ? "bg-[var(--raised)]" : ""}`}>
               <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></svg>
@@ -269,9 +306,26 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
                 </button>;
               })}
             </div>
+            {(() => {
+              const tracker = trackerFor(item.id);
+              if (!tracker) return null;
+              return <>
+                <div className="my-2 h-px bg-[var(--line)]"/>
+                <p className="px-2 pb-2 text-[12px] font-medium text-muted">Show as</p>
+                <div className="grid grid-cols-2 gap-1">
+                  {(["ring", "list"] as const).map((view) => <button key={view} type="button" role="menuitemradio" aria-checked={tracker.view === view}
+                    onClick={() => tracker.view === view ? setMenu(null) : setTrackerView(tracker, view)}
+                    className={`cursor-pointer rounded-[10px] px-2 py-1.5 text-[13px] hover:bg-[var(--chip)] hover:text-[var(--ink)] ${tracker.view === view ? "bg-[var(--chip)] text-[var(--ink)]" : "text-muted"}`}>
+                    {view === "ring" ? "Ring" : "List"}
+                  </button>)}
+                </div>
+              </>;
+            })()}
             <div className="my-2 h-px bg-[var(--line)]"/>
             <button type="button" role="menuitem" onClick={() => { setItems((prev) => removeItem(prev, item.id)); setMenu(null); }}
               className="w-full cursor-pointer rounded-[10px] px-2 py-1.5 text-left text-[13px] hover:bg-[var(--chip)]">Remove from board</button>
+            {trackerFor(item.id) && <button type="button" role="menuitem" onClick={() => deleteTracker(trackerFor(item.id)!)}
+              className="w-full cursor-pointer rounded-[10px] px-2 py-1.5 text-left text-[13px] text-rust hover:bg-[var(--chip)]">Delete tracker</button>}
           </div>}
           </div>
         </div>;

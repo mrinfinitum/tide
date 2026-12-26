@@ -40,7 +40,7 @@ export default async function AccountPage(){
   </AppShell>;
   return <AppShell active="account">
     <PageHero tone="teal" eyebrow="Account" title="Your account"
-      lede={<p>Your home board, watchlist, tracker order and theme follow you to every browser you sign in to. Download or delete everything at any time.</p>}/>
+      lede={<p>Your home board, trackers, tracker page order and theme follow you to every browser you sign in to. Download or delete everything at any time.</p>}/>
     <AccountPanel view={view} emailEnabled={emailSignInEnabled()}/>
   </AppShell>;
 }

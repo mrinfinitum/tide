@@ -1,5 +1,5 @@
 import type {Metadata} from "next";
-import {Geist_Mono,Inter_Tight} from "next/font/google";
+import localFont from "next/font/local";
 import {cookies} from "next/headers";
 import Script from "next/script";
 import {ConsentBanner} from "@/components/layout/consent";
@@ -7,9 +7,10 @@ import {CONSENT_COOKIE,GTM_INIT,GTM_SRC,parseConsent} from "@/lib/frontier/conse
 import {SITE_DESCRIPTION,SITE_NAME,SITE_URL} from "@/lib/frontier/site";
 import "./globals.css";
 
-// Self-hosted at build time by next/font: visitors' browsers never contact Google.
-const display=Inter_Tight({subsets:["latin"],weight:["300","400","500","600"],variable:"--font-display",display:"swap"});
-const code=Geist_Mono({subsets:["latin"],weight:["400","500"],variable:"--font-code",display:"swap"});
+// Fonts are files in the repository (Latin variable fonts from Fontsource, SIL Open Font License; see
+// src/app/fonts/LICENSE-*.txt), so builds never download anything and visitors' browsers never contact Google.
+const display=localFont({src:"./fonts/inter-tight-latin.woff2",weight:"100 900",style:"normal",variable:"--font-display",display:"swap"});
+const code=localFont({src:"./fonts/geist-mono-latin.woff2",weight:"100 900",style:"normal",variable:"--font-code",display:"swap"});
 
 // Google Tag Manager, loaded on production builds only so local development never sends analytics, and only
 // for visitors who accepted it in the consent banner. The security policy in next.config.ts allows exactly

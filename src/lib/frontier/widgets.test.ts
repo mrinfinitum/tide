@@ -5,14 +5,17 @@ describe("observatory board", () => {
   it("has unique widgets and a default board of the default-on ones, one square each", () => {
     expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(WIDGETS.length);
     expect(defaultBoard().every((i) => i.span === 1)).toBe(true);
-    expect(defaultBoard().map((i) => i.id)).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
+    const ids = defaultBoard().map((i) => i.id);
+    expect(ids.filter((id) => !id.startsWith("t-"))).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
+    expect(ids.indexOf("t-all")).toBe(ids.indexOf("threat") + 1);
+    expect(ids.indexOf("t-mine")).toBe(ids.indexOf("news") + 1);
     expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "trend", "release", "markets"]);
     expect(WIDGETS.filter((w) => !w.defaultOn).every((w) => !defaultBoard().some((i) => i.id === w.id))).toBe(true);
   });
 
   it("keeps a full board within the cookie's length limit", () => {
     const everything = WIDGETS.reduce((board, w) => addItem(board, w.id), defaultBoard());
-    expect(everything).toHaveLength(WIDGETS.length);
+    expect(everything).toHaveLength(WIDGETS.length + 2);
     expect(serializeBoard(everything).length).toBeLessThanOrEqual(400);
     expect(parseBoard(serializeBoard(everything))).toEqual(everything);
   });
@@ -33,6 +36,11 @@ describe("observatory board", () => {
     ]);
     // Cookies from the older size codes load as single squares, which is how the board showed them.
     expect(parseBoard("records:h,threat:f").map((i) => i.span)).toEqual([1, 1]);
+  });
+
+  it("keeps tracker tiles, maps the older tracker and watch widgets to the default trackers", () => {
+    expect(parseBoard("tracker:2,watch:1,t-ab12cd:3,t-ab12cd:1,t-BAD:1,t-toolongidxx:1").map((i) => [i.id, i.span])).toEqual([["t-all", 2], ["t-mine", 1], ["t-ab12cd", 3]]);
+    expect(parseBoard(serializeBoard(addItem(defaultBoard(), "t-x1")))).toEqual(addItem(defaultBoard(), "t-x1"));
   });
 
   it("moves, adds, removes and resizes widgets", () => {

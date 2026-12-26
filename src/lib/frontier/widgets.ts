@@ -15,11 +15,9 @@ export const WIDGETS = [
   {id: "records", title: "Records", description: "Verified incidents by month and the latest three.", defaultOn: true},
   {id: "forecast", title: "Forecast to 2045", description: "The three forecast horizons on a timeline from now.", defaultOn: true},
   {id: "threat", title: "Threat index", description: "This week's AI threat score and its strongest pressures.", defaultOn: true},
-  {id: "tracker", title: "Tracker", description: "Each group's share of this week's headline mentions, and the names mentioned most.", defaultOn: true},
   {id: "story", title: "At a glance", description: "Records, the latest frozen release and the first trend crossing.", defaultOn: true},
   {id: "road", title: "The road to 2045", description: "Now, the forecast horizons and trend crossings on one line.", defaultOn: true},
   {id: "news", title: "Latest news", description: "The newest stories, led by the publishers' own images.", defaultOn: true},
-  {id: "watch", title: "Watchlist", description: "The people, companies and models you choose, with this week's headlines.", defaultOn: true},
   {id: "scenes", title: "Scenes from 2045", description: "AI-generated concept images from the gallery; more as the card grows.", defaultOn: true},
   {id: "latest", title: "Latest verified record", description: "The newest verified incident and its provenance.", defaultOn: true},
   {id: "search", title: "Search the index", description: "Search records by agent, model or failure mode.", defaultOn: true},
@@ -33,13 +31,26 @@ export const WIDGETS = [
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];
 export type WidgetDef = (typeof WIDGETS)[number];
-export type BoardItem = {id: WidgetId; span: WidgetSpan};
+/** A tracker tile: "t-" and the tracker's id (see trackers.ts). A board may hold several. */
+export type TrackerTileId = `t-${string}`;
+export type TileId = WidgetId | TrackerTileId;
+export type BoardItem = {id: TileId; span: WidgetSpan};
+
+const TRACKER_TILE = /^t-[a-z0-9]{1,10}$/;
+export const isTrackerTile = (id: string): id is TrackerTileId => TRACKER_TILE.test(id);
+/** Older boards had one "tracker" and one "watch" widget; they are now the default trackers. */
+const LEGACY: Record<string, TrackerTileId> = {tracker: "t-all", watch: "t-mine"};
+/** Where the default trackers sit on the default board. */
+const DEFAULT_TRACKER_TILES: {after: WidgetId; id: TrackerTileId}[] = [{after: "threat", id: "t-all"}, {after: "news", id: "t-mine"}];
 
 const BY_ID = new Map<string, WidgetDef>(WIDGETS.map((widget) => [widget.id, widget]));
 export const widgetDef = (id: WidgetId): WidgetDef => BY_ID.get(id)!;
 
 export function defaultBoard(): BoardItem[] {
-  return WIDGETS.filter((widget) => widget.defaultOn).map((widget) => ({id: widget.id, span: 1 as WidgetSpan}));
+  return WIDGETS.filter((widget) => widget.defaultOn).flatMap((widget) => [
+    {id: widget.id as TileId, span: 1 as WidgetSpan},
+    ...DEFAULT_TRACKER_TILES.filter((tile) => tile.after === widget.id).map((tile) => ({id: tile.id as TileId, span: 1 as WidgetSpan})),
+  ]);
 }
 
 /**
@@ -52,11 +63,12 @@ export function parseBoard(raw: string | undefined | null): BoardItem[] {
   if (!raw || raw.length > 400) return defaultBoard();
   const items: BoardItem[] = [];
   for (const part of raw.split(",")) {
-    const [id, code] = part.split(":");
-    const def = BY_ID.get(id);
-    if (!def || items.some((item) => item.id === def.id)) continue;
+    const [raw = "", code] = part.split(":");
+    const name = LEGACY[raw] ?? raw;
+    const id: TileId | undefined = isTrackerTile(name) ? name : BY_ID.get(name)?.id;
+    if (!id || items.some((item) => item.id === id)) continue;
     const span = /^[1-4]$/.test(code ?? "") ? clampSpan(Number(code)) : 1;
-    items.push({id: def.id, span});
+    items.push({id, span});
   }
   return items.length > 0 ? items : defaultBoard();
 }
@@ -66,7 +78,7 @@ export function serializeBoard(items: readonly BoardItem[]): string {
 }
 
 /** Move a widget to a new index, clamped to the board. */
-export function moveItem(items: readonly BoardItem[], id: WidgetId, toIndex: number): BoardItem[] {
+export function moveItem(items: readonly BoardItem[], id: TileId, toIndex: number): BoardItem[] {
   const from = items.findIndex((item) => item.id === id);
   if (from < 0) return [...items];
   const next = items.filter((item) => item.id !== id);
@@ -74,16 +86,16 @@ export function moveItem(items: readonly BoardItem[], id: WidgetId, toIndex: num
   return next;
 }
 
-export function addItem(items: readonly BoardItem[], id: WidgetId): BoardItem[] {
+export function addItem(items: readonly BoardItem[], id: TileId): BoardItem[] {
   return items.some((item) => item.id === id) ? [...items] : [...items, {id, span: 1}];
 }
 
-export function removeItem(items: readonly BoardItem[], id: WidgetId): BoardItem[] {
+export function removeItem(items: readonly BoardItem[], id: TileId): BoardItem[] {
   return items.filter((item) => item.id !== id);
 }
 
 /** Set a widget's width in squares, clamped to 1-4. */
-export function resizeItem(items: readonly BoardItem[], id: WidgetId, span: number): BoardItem[] {
+export function resizeItem(items: readonly BoardItem[], id: TileId, span: number): BoardItem[] {
   return items.map((item) => (item.id === id ? {...item, span: clampSpan(span)} : item));
 }
 

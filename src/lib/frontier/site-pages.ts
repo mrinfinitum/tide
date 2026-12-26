@@ -6,7 +6,7 @@ export type PageSection="Start here"|"Records and forecasts"|"Live signals"|"Ref
 export interface SitePage{path:string;title:string;about:string;section:PageSection;changeFrequency:"hourly"|"daily"|"weekly"|"monthly"}
 
 export const SITE_PAGES:readonly SitePage[]=[
-  {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your watchlist.",section:"Start here",changeFrequency:"daily"},
+  {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your own trackers.",section:"Start here",changeFrequency:"daily"},
   {path:"/records",title:"Records",about:"Verified AI incidents with hashed sources, and clearly labelled 2045 scenarios. Filterable.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045",title:"Forecast to 2045",about:"Forecasts in four chapters, each with its present-day signals and what would prove it wrong.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045/feed",title:"The 2045 feed",about:"A live feed of concept art and renders of the future from NASA, Wikimedia Commons and Mastodon, each credited and linked.",section:"Records and forecasts",changeFrequency:"hourly"},

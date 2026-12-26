@@ -1,13 +1,14 @@
 import {z} from "zod";
 import {accountsEnabled} from "@/lib/account/config";
 import {failure,readJsonRequest,reply} from "@/lib/account/http";
+import {MAX_TRACKERS_VALUE} from "@/lib/frontier/trackers-cookie";
 import {PREFERENCE_FIELDS,applyPreference,normalizePreference} from "@/lib/account/preferences";
 import {currentSession,signedOutCookies} from "@/lib/account/session";
 import {hitRateLimit,loadPreferences,savePreferences} from "@/lib/account/store";
 
 export const runtime="nodejs";
 
-const bodySchema=z.object({field:z.enum(PREFERENCE_FIELDS),value:z.string().max(600).nullable()});
+const bodySchema=z.object({field:z.enum(PREFERENCE_FIELDS),value:z.string().max(MAX_TRACKERS_VALUE).nullable()});
 
 /**
  * PUT {field, value}: keeps one preference on the signed-in account. The browser has already written its own

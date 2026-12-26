@@ -108,7 +108,7 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
       <button type="button" role="tab" aria-selected={mode === "sign-in"} aria-current={mode === "sign-in" ? "page" : undefined} onClick={() => go("sign-in")}>Sign in</button>
     </div>}
     <h2 className="display text-[clamp(1.5rem,2.4vw,1.9rem)]">{title}</h2>
-    <p className="meta mt-2">{mode === "create" ? "Free and optional. It keeps your home board, watchlist, tracker order and theme the same in every browser."
+    <p className="meta mt-2">{mode === "create" ? "Free and optional. It keeps your home board, trackers, tracker page order and theme the same in every browser."
       : mode === "sign-in" ? "Sign in to bring your saved settings to this browser."
       : "Enter your email address. We'll send a link that signs you in, and then you can choose a new password."}</p>
 
@@ -293,7 +293,7 @@ export function AccountPanel({view, emailEnabled}: {view: AccountView | null; em
   return <>
     <Section title="What your account keeps">
       {view.kept.length ? <ul className="space-y-1">{view.kept.map((item) => <li key={item.label} className="flex justify-between gap-4"><span>{item.label}</span><span className="meta">saved {date(item.at)}</span></li>)}</ul>
-        : <p className="text-muted">Nothing yet. Change your home board, watchlist, tracker order or theme and it is saved here as well as in this browser.</p>}
+        : <p className="text-muted">Nothing yet. Change your home board, trackers, tracker page order or theme and it is saved here as well as in this browser.</p>}
       <p className="meta mt-4">Analytics consent is never saved to your account: each browser asks for itself.</p>
     </Section>
 

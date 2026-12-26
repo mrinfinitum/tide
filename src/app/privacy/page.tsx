@@ -14,8 +14,7 @@ const UPDATED="25 December 2026";
 
 const COOKIES:[name:string,purpose:string,lifetime:string][]=[
   ["fd-board","Which cards are on your home board, in what order and width.","1 year"],
-  ["fd-watch","The names on your watchlist.","1 year"],
-  ["fd-tracker-focus","The groups and names your home Tracker tile follows, if you chose any.","1 year"],
+  ["fd-trackers","Your home page trackers: their names, ring or list, and the groups and names each follows.","1 year"],
   ["fd-tracker","Your order for tracker cards.","1 year"],
   ["tide-theme","Light or dark theme.","1 year"],
   ["fd-consent","Whether you accepted or declined analytics.","6 months"],
@@ -53,7 +52,7 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Accounts (optional)">
-      <p>An account keeps your home board, watchlist, tracker order and theme the same across browsers. It holds <strong>no name and no plain email address</strong>. We keep:</p>
+      <p>An account keeps your home board, trackers, tracker page order and theme the same across browsers. It holds <strong>no name and no plain email address</strong>. We keep:</p>
       <ul className="list-disc space-y-1 pl-5">
         <li>a random account id, and when it was created and last used;</li>
         <li>for each passkey: its public key, a usage counter, the kinds of connection your device reported, and when it was added and last used. Passkeys never send us your fingerprint, face or device PIN;</li>

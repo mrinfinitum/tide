@@ -1,6 +1,7 @@
-// What the home page Tracker tile follows: everything (the default), whole groups, chosen names, or a mix. Like
-// the watchlist it lives in a small first-party cookie (group keys and entity slugs, nothing personal), so the
-// server renders the tile directly. Pure functions only, so the selection and the ring shares are unit-tested.
+// What a tracker follows: everything (the default), whole groups, chosen names, or a mix, written as "@group" and
+// entity slugs. The same format is used inside the trackers cookie (trackers.ts) and by the older single-tracker
+// cookie, which is read only to carry a visitor's choice over. Pure functions only, so the selection and the
+// ring shares are unit-tested.
 
 import {ENTITIES,ENTITY_GROUPS,groupHue,groupMentionTotals,type EntityActivity} from "./entities";
 
