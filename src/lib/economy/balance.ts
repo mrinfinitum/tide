@@ -24,3 +24,9 @@ export function gridColumns(count:number):3|4{
   if(count%3===0)return 3;
   return count%4===1?3:4;
 }
+
+/** The whole page's indicators by tone, for the Economy ring: each pillar's counts added up. */
+export function economyBalance(pillars:readonly PillarBalance[]):{improving:number;weakening:number;steady:number;stale:number;total:number}{
+  return pillars.reduce((sum,p)=>({improving:sum.improving+p.improving,weakening:sum.weakening+p.weakening,steady:sum.steady+p.steady,stale:sum.stale+p.stale,total:sum.total+p.total}),
+    {improving:0,weakening:0,steady:0,stale:0,total:0});
+}

@@ -258,6 +258,8 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .hue-wash { background-color: color-mix(in srgb, var(--hue) 10%, var(--surface)); }
 .hue-edge { box-shadow: inset 3px 0 0 var(--hue), inset 0 0 0 1px var(--hairline); }
 .hue-1, .hue-2, .hue-3, .hue-4, .hue-5 { --kicker: var(--hue); }
+/* Tone segments for rings on dark panels (the Economy ring): the same sea and rust as the indicator cards. */
+.tone-improving { --hue: var(--sea); } .tone-weakening { --hue: var(--rust); } .tone-steady { --hue: rgba(255,255,255,.3); } .tone-stale { --hue: rgba(255,255,255,.1); }
 .hue-glow { background-image: radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--hue) 14%, transparent), transparent 70%), var(--grain); }
 /* Record headers: a soft wash in the record's meaning colour, from the top-right corner. Teal for a verified
    record, amber for a 2045 scenario. Decoration of a meaning already stated in the status badge beside it. */
