@@ -6,7 +6,6 @@ export interface BeginnerBrief {
   tone:Tone;
   summary:string;
   meaning:string;
-  mayFavor:string[];
   watch:string[];
 }
 

@@ -8,6 +8,7 @@ import { absoluteChange, annualizedPercentageChange, percentageChange } from "@/
 import { interpretInflation, interpretLabor, interpretLiquidity } from "@/lib/scoring/interpretation";
 import { getFredHistories, type StoredFredObservation } from "@/lib/data/repositories/fred-observations";
 import { calculateLiveScores } from "@/lib/scoring/live-scores";
+import { sourcedGroups, sourcedOnly } from "@/lib/data/dashboard/sourced";
 import type { CalculatedScore } from "@/lib/scoring/engine";
 import {getLatestBtcSpot} from "@/lib/data/dashboard/bitcoin-live";
 import {calculateCapitalFlowDatasets} from "@/lib/flows/live";
@@ -92,7 +93,7 @@ export async function loadEconomyGroups(): Promise<Record<string, MetricDatum[]>
   const claims=latest(histories,"ICSA");const claims3m=absAt(histories,"ICSA",13);if(claims)updateMetric(groups.Labor,"claims",{value:`${Math.round(claims.value/1000)}K`,change:`${formatNumber((claims3m??0)/1000)}K 3M`,trend:(claims3m??0)>0?"Rising":"Falling",...trendFromChange(claims3m,false),...source(claims)});
   for(const [id,symbol] of [["effr","EFFR"],["dgs2","DGS2"],["dgs10","DGS10"]]){const obs=latest(histories,symbol);const change=absAt(histories,symbol,21);if(obs)updateMetric(groups.Rates,id,{value:formatLevelPercent(obs.value),change:`${formatBp(change)} 1M`,trend:(change??0)<0?"Easing":"Rising",...trendFromChange(change,false),...source(obs)});}
   const dgs10=latest(histories,"DGS10"),dgs2=latest(histories,"DGS2");if(dgs10&&dgs2){const curve=(dgs10.value-dgs2.value)*100;updateMetric(groups.Rates,"curve",{value:`${curve>=0?"+":""}${Math.round(curve)} bp`,change:"Current spread",trend:curve>=0?"Positive":"Inverted",direction:curve>=0?"up":"down",tone:curve>=0?"neutral":"negative",source:"FRED",observedAt:dgs10.observationDate});}
-  return groups;
+  return sourcedGroups(groups);
 }
 
 export async function loadHousingPageData(): Promise<{ metrics:MetricDatum[]; score:CalculatedScore|null }> {
@@ -126,5 +127,5 @@ export async function loadMarketPageData(): Promise<{metrics:MetricDatum[];riskS
   const credit=latest(histories,"BAMLH0A0HYM2");const credit3m=absAt(histories,"BAMLH0A0HYM2",66);if(credit)updateMetric(metrics,"hy",{value:`${Math.round(credit.value*100)} bp`,change:`${formatBp(credit3m)} 3M`,trend:(credit3m??0)<0?"Easing":"Widening",...trendFromChange(credit3m,false),...source(credit)});
   const oil=latest(histories,"DCOILWTICO");const oil3m=pctAt(histories,"DCOILWTICO",66);if(oil)updateMetric(metrics,"oil",{value:`$${formatNumber(oil.value,2)}`,change:`${formatPercent(oil3m)} 3M`,trend:(oil3m??0)>0?"Rising":"Falling",...trendFromChange(oil3m,true),...source(oil)});
   const copper=latest(histories,"PCOPPUSDM");const copper3m=pctAt(histories,"PCOPPUSDM",3);if(copper)updateMetric(metrics,"copper",{value:`$${Math.round(copper.value).toLocaleString("en-US")}/t`,change:`${formatPercent(copper3m)} 3M`,trend:(copper3m??0)>0?"Improving":"Weakening",...trendFromChange(copper3m,true),...source(copper)});
-  const scores=calculateLiveScores(histories);return {metrics,riskScore:scores.risk??null,financialScore:scores.financial??null};
+  const scores=calculateLiveScores(histories);return {metrics:sourcedOnly(metrics),riskScore:scores.risk??null,financialScore:scores.financial??null};
 }
