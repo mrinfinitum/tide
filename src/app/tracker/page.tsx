@@ -69,9 +69,6 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
       const groupMax=items[0]?.count??0;
       const total=items.reduce((sum,item)=>sum+item.count,0);
       return <section key={group.key} className={`pt-14 ${groupHue(group.key)}`} aria-labelledby={`g-${group.key}`}>
-        <nav aria-label={`Jump to a name in ${group.title}`} className="mb-2 flex gap-1 overflow-x-auto [scrollbar-width:none] max-md:pr-6 max-md:[mask-image:linear-gradient(90deg,#000_88%,transparent)] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
-          {items.map(({entity})=><a key={entity.slug} href={`#${entity.slug}`} className="shrink-0 whitespace-nowrap rounded-full bg-[var(--chip)] px-3 py-1 text-[12px] text-muted hover:bg-[var(--chip-active)] hover:text-ink">{entity.name}</a>)}
-        </nav>
         <div className="card hue-glow grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
           <div className="flex flex-col">
             <p className="eyebrow inline-flex items-center gap-2"><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>Group {String(index+1).padStart(2,"0")}</p>
@@ -81,6 +78,9 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
           </div>
           {groupMax>0?<MentionBars items={items} max={groupMax}/>:<p className="self-center text-sm text-muted">No mentions in the last {windowDays} days.</p>}
         </div>
+        <nav aria-label={`Jump to a name in ${group.title}`} className="mt-2 flex gap-1 overflow-x-auto [scrollbar-width:none] max-md:pr-6 max-md:[mask-image:linear-gradient(90deg,#000_88%,transparent)] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
+          {items.map(({entity})=><a key={entity.slug} href={`#${entity.slug}`} className="shrink-0 whitespace-nowrap rounded-full bg-[var(--chip)] px-3 py-1 text-[12px] text-muted hover:bg-[var(--chip-active)] hover:text-ink">{entity.name}</a>)}
+        </nav>
         <SortableCards group={group.key} title={group.title}
           defaultOrder={items.map((item)=>item.entity.slug)}
           initial={applyOrder(items,savedOrder[group.key],(item)=>item.entity.slug).map((item)=>item.entity.slug)}
