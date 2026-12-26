@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import {EconomyTabs} from "@/components/economy/economy-tabs";
 import {MilestoneProgress} from "@/components/ai/milestone-progress";
 import {EnergyImpact} from "@/components/energy/energy-impact";
 import {EnergyPipeline} from "@/components/energy/energy-pipeline";
@@ -23,8 +24,9 @@ export default async function EnergyPage(){
   const power=await loadPowerMetrics();
   const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);
   const brief=buildEnergyBrief(insight);
-  return <AppShell active="energy">
+  return <AppShell active="economy">
     <JsonLd data={sectionGraph("/energy","WebPage")}/>
+    <EconomyTabs active="energy"/>
     <PageHero tone="blue" eyebrow="Live signals · Power and infrastructure" title="Energy"
       lede={<p>Track the power generation, grid capacity, commercial agreements, and construction milestones supporting the AI buildout.</p>}
       stats={[{value:insight.trackedEnergyProjects,label:"Sourced programs"},{value:insight.energyCommitted,label:"Committed"},{value:insight.energyUnderway,label:"In construction"}]}

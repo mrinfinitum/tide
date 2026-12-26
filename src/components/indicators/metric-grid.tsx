@@ -1,4 +1,5 @@
 import type { MetricDatum } from "@/lib/types/domain";
+import { Sparkline } from "./sparkline";
 
 const arrow = { up: "↑", down: "↓", flat: "→" } as const;
 const dot = { positive: "bg-sea", negative: "bg-rust", neutral: "bg-muted" } as const;
@@ -12,6 +13,7 @@ export function MetricGrid({ metrics, columns = 4 }: { metrics: MetricDatum[]; c
           <span aria-hidden="true" className={`number -mt-1 shrink-0 leading-none ${m.direction === "flat" ? "text-xl text-muted" : `text-2xl ${m.tone}`}`}>{arrow[m.direction]}</span>
         </div>
         <p className="number mt-5 text-4xl">{m.value}</p>
+        {m.spark && <Sparkline spark={m.spark} className="mt-3"/>}
         <p className={`mt-3 text-sm font-medium ${m.tone}`}>{m.trend}</p>
         {m.change && <p className="mt-2 font-mono text-[13px] text-muted">{m.change}</p>}
         {m.context && <p className="mt-3 text-sm leading-6 text-muted">{m.context}</p>}

@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import {EconomyTabs} from "@/components/economy/economy-tabs";
 import {AiImpact} from "@/components/ai/ai-impact";
 import {AiNewsFeed} from "@/components/ai/ai-news-feed";
 import {MilestoneProgress} from "@/components/ai/milestone-progress";
@@ -29,8 +30,9 @@ export default async function AiPage(){
   const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);
   const brief=buildAiBrief(insight);
   const liveIndexes=indexData.view.indexes.filter((index)=>index.status==="live").length;
-  return <AppShell active="ai">
+  return <AppShell active="economy">
     <JsonLd data={sectionGraph("/ai","WebPage")}/>
+    <EconomyTabs active="ai"/>
     <PageHero tone="blue" eyebrow="Live signals · AI capital" title="AI capital"
       lede={<p>Follow AI capital commitments, data-center construction, spending priorities, industry news, and how AI-heavy stocks are priced against the broad market.</p>}
       stats={[{value:aiCapitalProjects.length,label:"Sourced programs"},{value:insight.underway,label:"Underway"},{value:`${liveIndexes}/${indexData.view.indexes.length}`,label:"Indexes live"}]}

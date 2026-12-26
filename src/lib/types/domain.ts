@@ -15,6 +15,8 @@ export interface MetricDatum {
   freshness?: Freshness;
   source?: string;
   observedAt?: string;
+  /** Twelve months of the quantity the card shows, oldest first (see lib/data/dashboard/sparklines.ts). */
+  spark?: {points:{date:string;value:number}[];label:string};
 }
 
 export interface ScoreContribution {

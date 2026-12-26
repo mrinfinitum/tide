@@ -51,6 +51,9 @@ export const FRED_SERIES = [
   { symbol: "CUSR0000SEHF01", name: "CPI: Electricity in U.S. City Average", category: "energy", frequency: "monthly", unit: "index" },
   { symbol: "DHHNGSP", name: "Henry Hub Natural Gas Spot Price", category: "energy", frequency: "daily", unit: "usd_per_mmbtu" },
   { symbol: "IPG2211S", name: "Industrial Production: Electric Power Generation, Transmission and Distribution", category: "energy", frequency: "monthly", unit: "index" },
+  { symbol: "PRS85006092", name: "Nonfarm Business Sector: Labor Productivity, Percent Change at Annual Rate", category: "ai-economy", frequency: "quarterly", unit: "percent" },
+  { symbol: "USINFO", name: "All Employees, Information", category: "ai-economy", frequency: "monthly", unit: "thousands" },
+  { symbol: "CES6054150001", name: "All Employees, Computer Systems Design and Related Services", category: "ai-economy", frequency: "monthly", unit: "thousands" },
 ] as const satisfies readonly FredSeriesDefinition[];
 
 export const fredSeriesSymbols = new Set<string>(FRED_SERIES.map((s) => s.symbol));

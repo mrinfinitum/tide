@@ -34,3 +34,28 @@ export const POWER_SPECS:Spec[]=[
   {symbol:"DHHNGSP",id:"natural-gas",label:"Henry Hub natural gas",source:fred("DHHNGSP"),frequency:"daily",kind:"level",format:(v)=>`$${v.toFixed(2)}`,change:{periods:21,unit:"pct",label:"1M"},upIsGood:null,words:["Rising","Falling"],context:"Spot price per million BTU. Gas plants set much of the US power price."},
   {symbol:"IPG2211S",id:"power-output",label:"Power generation and delivery",source:fred("IPG2211S"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (2022 = 100)`,upIsGood:null,words:["Growing","Shrinking"],context:"Output of US electric utilities."},
 ];
+
+/** Economy pillar 07, "Money and liquidity": the Fed's balance sheet and the money supply (formerly /liquidity). */
+export const MONEY_SPECS:Spec[]=[
+  {symbol:"M2SL",id:"m2",label:"M2 money supply",source:fred("M2SL"),frequency:"monthly",kind:"growth",levelFormat:usd,upIsGood:null,words:["Growing","Shrinking"],context:"Cash, checking and savings deposits and money-market funds held by the public."},
+  {symbol:"WALCL",id:"walcl",label:"Fed balance sheet",source:fred("WALCL"),frequency:"weekly",kind:"level",format:(v)=>usd(v/1000),change:{periods:13,unit:"pct",label:"3M"},upIsGood:null,words:["Expanding","Shrinking"],context:"Total assets of the Federal Reserve, Wednesday level."},
+  {symbol:"RRPONTSYD",id:"rrp",label:"Overnight reverse repo",source:fred("RRPONTSYD"),frequency:"daily",kind:"level",format:usd,change:{periods:21,unit:"abs",label:"1M",absFormat:usd},upIsGood:null,words:["Rising","Falling"],context:"Cash money-market funds park at the Fed overnight; a falling balance releases it into markets."},
+  {symbol:"WTREGEN",id:"tga",label:"Treasury cash account",source:fred("WTREGEN"),frequency:"weekly",kind:"level",format:(v)=>usd(v/1000),change:{periods:4,unit:"abs",label:"1M",absFormat:(v)=>usd(v/1000)},upIsGood:null,words:["Rising","Falling"],context:"The government's account at the Fed; a rising balance drains cash from banks."},
+];
+
+/** Economy pillar 08, "Housing" (formerly /housing). */
+export const HOUSING_SPECS:Spec[]=[
+  {symbol:"MORTGAGE30US",id:"mortgage30",label:"30-year mortgage rate",source:fred("MORTGAGE30US"),frequency:"weekly",kind:"level",format:percentLevel,change:{periods:13,unit:"bp",label:"3M"},upIsGood:false,words:["Rising","Falling"],context:"Freddie Mac weekly survey average for a 30-year fixed loan."},
+  {symbol:"HOUST",id:"starts",label:"Housing starts",source:fred("HOUST"),frequency:"monthly",kind:"level",format:thousandsAsMillions,change:{periods:3,unit:"pct",label:"3M"},upIsGood:true,words:["Rising","Falling"],context:"New homes begun, at an annual rate."},
+  {symbol:"PERMIT",id:"permits",label:"Building permits",source:fred("PERMIT"),frequency:"monthly",kind:"level",format:thousandsAsMillions,change:{periods:3,unit:"pct",label:"3M"},upIsGood:true,words:["Rising","Falling"],context:"Permits for new homes, at an annual rate; they lead starts by a month or two."},
+];
+
+/** Economy pillar 06, "AI in the economy". Each card says what it would show if AI were reaching the wider economy;
+ *  none of them claims that it is. Three series are shared with the AI capital and Energy pages. */
+export const AI_ECONOMY_SPECS:Spec[]=[
+  {symbol:"PRS85006092",id:"productivity",label:"Labor productivity growth",source:fred("PRS85006092"),frequency:"quarterly",kind:"level",format:(v)=>`${v>=0?"+":""}${one(v)}%`,change:{periods:1,unit:"pp",label:"vs prior quarter"},upIsGood:true,words:["Rising","Falling"],context:"Output per hour in the nonfarm business sector, at an annual rate. If AI were raising what each worker produces, this would rise and stay higher for several quarters."},
+  {symbol:"USINFO",id:"info-jobs",label:"Information-sector jobs",source:fred("USINFO"),frequency:"monthly",kind:"level",format:thousandsAsMillions,change:{periods:12,unit:"pct",label:"1Y"},upIsGood:true,words:["Hiring","Shedding jobs"],context:"Publishing, software, telecoms and data services. AI that replaced this work would show as falling jobs while output held up."},
+  {symbol:"CES6054150001",id:"design-jobs",label:"Computer systems design jobs",source:fred("CES6054150001"),frequency:"monthly",kind:"level",format:thousandsLevel,change:{periods:12,unit:"pct",label:"1Y"},upIsGood:true,words:["Hiring","Shedding jobs"],context:"IT services and custom software firms: among the first jobs AI coding tools could reach."},
+  {...AI_SPECS.find((spec)=>spec.id==="hosting-jobs")!,context:"Data-centre and hosting payrolls. An AI buildout that reached the economy would keep these rising."},
+  {...POWER_SPECS.find((spec)=>spec.id==="power-cpi")!,label:"Electricity prices for households",context:"The electricity part of the consumer price index. Data-centre power demand reaching households would show here first."},
+];

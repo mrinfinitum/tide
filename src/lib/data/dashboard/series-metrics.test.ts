@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {periodsBefore,seriesMetric,yearOverYear,type SeriesPoint} from "./series-metrics";
-import {AI_SPECS,ECONOMY_SPECS,POWER_SPECS} from "./series-catalog";
+import {AI_ECONOMY_SPECS,AI_SPECS,ECONOMY_SPECS,HOUSING_SPECS,MONEY_SPECS,POWER_SPECS} from "./series-catalog";
 import {FRED_SERIES} from "@/lib/data/providers/fred-series";
 
 /** Monthly points, newest first, ending at `end` (YYYY-MM). */
@@ -66,7 +66,7 @@ describe("seriesMetric",()=>{
   });
   it("only uses series the FRED job fetches, each once per page",()=>{
     const known=new Set<string>(FRED_SERIES.map((s)=>s.symbol));
-    for(const list of [ECONOMY_SPECS,AI_SPECS,POWER_SPECS]){
+    for(const list of [ECONOMY_SPECS,AI_SPECS,POWER_SPECS,AI_ECONOMY_SPECS,MONEY_SPECS,HOUSING_SPECS]){
       expect(list.every((s)=>known.has(s.symbol))).toBe(true);
       expect(new Set(list.map((s)=>s.id)).size).toBe(list.length);
     }

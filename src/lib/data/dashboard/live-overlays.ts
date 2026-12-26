@@ -15,7 +15,11 @@ import {calculateCapitalFlowDatasets} from "@/lib/flows/live";
 import type {CapitalFlowMeaning,FlowDatum,Timeframe} from "@/lib/types/domain";
 import {calculateInternationalLiquidityMetrics,INTERNATIONAL_LIQUIDITY_SYMBOLS} from "@/lib/liquidity/international";
 import {seriesMetric,type SeriesSpec} from "@/lib/data/dashboard/series-metrics";
-import {AI_SPECS,ECONOMY_SPECS,POWER_SPECS} from "@/lib/data/dashboard/series-catalog";
+import {AI_ECONOMY_SPECS,AI_SPECS,ECONOMY_SPECS,HOUSING_SPECS,MONEY_SPECS,POWER_SPECS} from "@/lib/data/dashboard/series-catalog";
+import {changeSpark,levelSpark,seriesSpark,spreadSpark,yoySpark} from "@/lib/data/dashboard/sparklines";
+import {weeklyMovers,yoyHistory,type Mover} from "@/lib/economy/movers";
+import {MOVER_SPECS,MOVER_YOY_SPECS} from "@/lib/economy/mover-catalog";
+import {STABLECOIN_SUPPLY_SYMBOL,stablecoinShareMetric} from "@/lib/stablecoins/m2-share";
 import {capexCompanyMetric,capexTotalMetric} from "@/lib/data/dashboard/capex-metrics";
 import {CAPEX_COMPANIES,capexSymbol} from "@/lib/data/providers/sec-capex";
 
@@ -88,18 +92,63 @@ export async function loadTodayDashboard(): Promise<{ dashboard: TodayDashboard;
   return {dashboard,rows,btcOpportunity:scores["btc-opportunity"]??null,capitalFlows,capitalFlowMeanings};
 }
 
-export async function loadEconomyGroups(): Promise<Record<string, MetricDatum[]>> {
-  const groups=cloneGroups(); const requested=["CPIAUCSL","CPILFESL","PCEPI","PCEPILFE","UNRATE","PAYEMS","ICSA","EFFR","DGS2","DGS10",...ECONOMY_SPECS.map((spec)=>spec.symbol)];
-  const {histories}=await getFredHistories(requested,"2024-01-01");
-  for(const [id,symbol] of [["cpi","CPIAUCSL"],["core-cpi","CPILFESL"],["pce","PCEPI"],["core-pce","PCEPILFE"]]){const view=inflationView(histories.get(symbol));if(view.current)updateMetric(groups.Inflation,id,{value:formatPercentValue(view.yoy),change:`${formatPercent(view.mom)} MoM`,trend:view.state,direction:view.state==="COOLING"?"down":view.state==="ACCELERATING"?"up":"flat",tone:view.state==="COOLING"?"positive":view.state==="ACCELERATING"?"negative":"neutral",context:`3M ago ${formatPercentValue(view.threeMonthsAgo)} · 6M ago ${formatPercentValue(view.sixMonthsAgo)}`,...source(view.current)});}
-  const unrate=latest(histories,"UNRATE");const unrate3m=absAt(histories,"UNRATE",3);if(unrate)updateMetric(groups.Labor,"unrate",{value:formatLevelPercent(unrate.value),change:`${formatPp(unrate3m)} 3M`,trend:interpretLabor(unrate3m),...trendFromChange(unrate3m,false),context:`${formatPp(absAt(histories,"UNRATE",1))} 1M · ${formatPp(absAt(histories,"UNRATE",12))} 12M`,...source(unrate)});
-  const payroll=latest(histories,"PAYEMS");const payrollGrowth=absAt(histories,"PAYEMS",1);if(payroll)updateMetric(groups.Labor,"payrolls",{value:`${Math.round(payrollGrowth??0)}K`,change:"Latest monthly change",trend:(payrollGrowth??0)>100?"Expanding":"Slowing",...trendFromChange(payrollGrowth,true),...source(payroll)});
-  const claims=latest(histories,"ICSA");const claims3m=absAt(histories,"ICSA",13);if(claims)updateMetric(groups.Labor,"claims",{value:`${Math.round(claims.value/1000)}K`,change:`${formatNumber((claims3m??0)/1000)}K 3M`,trend:(claims3m??0)>0?"Rising":"Falling",...trendFromChange(claims3m,false),...source(claims)});
-  for(const [id,symbol] of [["effr","EFFR"],["dgs2","DGS2"],["dgs10","DGS10"]]){const obs=latest(histories,symbol);const change=absAt(histories,symbol,21);if(obs)updateMetric(groups.Rates,id,{value:formatLevelPercent(obs.value),change:`${formatBp(change)} 1M`,trend:(change??0)<0?"Easing":"Rising",...trendFromChange(change,false),...source(obs)});}
-  const dgs10=latest(histories,"DGS10"),dgs2=latest(histories,"DGS2");if(dgs10&&dgs2){const curve=(dgs10.value-dgs2.value)*100;updateMetric(groups.Rates,"curve",{value:`${curve>=0?"+":""}${Math.round(curve)} bp`,change:"Current spread",trend:curve>=0?"Positive":"Inverted",direction:curve>=0?"up":"down",tone:curve>=0?"neutral":"negative",source:"FRED",observedAt:dgs10.observationDate});}
-  const now=new Date();
-  for(const spec of ECONOMY_SPECS){const metric=seriesMetric(spec,histories.get(spec.symbol),now);if(metric)updateMetric(groups[spec.group]??[],spec.id,metric);}
+const ECONOMY_CORE_SYMBOLS=["CPIAUCSL","CPILFESL","PCEPI","PCEPILFE","UNRATE","PAYEMS","ICSA","EFFR","DGS2","DGS10",...ECONOMY_SPECS.map((spec)=>spec.symbol)];
+
+/** The five core pillars (Inflation, Labor, Growth, Rates, Consumer) from stored histories, each card with a
+ *  twelve-month sparkline of the quantity it shows. Cards no observation updated are dropped by sourcedGroups. */
+function buildEconomyGroups(histories:Histories,now:Date):Record<string,MetricDatum[]>{
+  const groups=cloneGroups();
+  for(const [id,symbol,label] of [["cpi","CPIAUCSL","Headline CPI"],["core-cpi","CPILFESL","Core CPI"],["pce","PCEPI","Headline PCE"],["core-pce","PCEPILFE","Core PCE"]]){const history=histories.get(symbol);const view=inflationView(history);if(view.current)updateMetric(groups.Inflation,id,{value:formatPercentValue(view.yoy),change:`${formatPercent(view.mom)} MoM`,trend:view.state,direction:view.state==="COOLING"?"down":view.state==="ACCELERATING"?"up":"flat",tone:view.state==="COOLING"?"positive":view.state==="ACCELERATING"?"negative":"neutral",context:`3M ago ${formatPercentValue(view.threeMonthsAgo)} · 6M ago ${formatPercentValue(view.sixMonthsAgo)}`,...source(view.current),spark:yoySpark(history,"monthly",`${label}, year-over-year %, last 12 months`)??undefined});}
+  const unrate=latest(histories,"UNRATE");const unrate3m=absAt(histories,"UNRATE",3);if(unrate)updateMetric(groups.Labor,"unrate",{value:formatLevelPercent(unrate.value),change:`${formatPp(unrate3m)} 3M`,trend:interpretLabor(unrate3m),...trendFromChange(unrate3m,false),context:`${formatPp(absAt(histories,"UNRATE",1))} 1M · ${formatPp(absAt(histories,"UNRATE",12))} 12M`,...source(unrate),spark:levelSpark(histories.get("UNRATE"),"Unemployment rate %, last 12 months")??undefined});
+  const payroll=latest(histories,"PAYEMS");const payrollGrowth=absAt(histories,"PAYEMS",1);if(payroll)updateMetric(groups.Labor,"payrolls",{value:`${Math.round(payrollGrowth??0)}K`,change:"Latest monthly change",trend:(payrollGrowth??0)>100?"Expanding":"Slowing",...trendFromChange(payrollGrowth,true),...source(payroll),spark:changeSpark(histories.get("PAYEMS"),"monthly","Jobs added each month, thousands, last 12 months")??undefined});
+  const claims=latest(histories,"ICSA");const claims3m=absAt(histories,"ICSA",13);if(claims)updateMetric(groups.Labor,"claims",{value:`${Math.round(claims.value/1000)}K`,change:`${formatNumber((claims3m??0)/1000)}K 3M`,trend:(claims3m??0)>0?"Rising":"Falling",...trendFromChange(claims3m,false),...source(claims),spark:levelSpark(histories.get("ICSA"),"Initial claims, thousands, last 12 months",(v)=>v/1000)??undefined});
+  for(const [id,symbol,label] of [["effr","EFFR","Fed funds rate"],["dgs2","DGS2","2-year yield"],["dgs10","DGS10","10-year yield"]]){const obs=latest(histories,symbol);const change=absAt(histories,symbol,21);if(obs)updateMetric(groups.Rates,id,{value:formatLevelPercent(obs.value),change:`${formatBp(change)} 1M`,trend:(change??0)<0?"Easing":"Rising",...trendFromChange(change,false),...source(obs),spark:levelSpark(histories.get(symbol),`${label} %, last 12 months`)??undefined});}
+  const dgs10=latest(histories,"DGS10"),dgs2=latest(histories,"DGS2");if(dgs10&&dgs2){const curve=(dgs10.value-dgs2.value)*100;updateMetric(groups.Rates,"curve",{value:`${curve>=0?"+":""}${Math.round(curve)} bp`,change:"Current spread",trend:curve>=0?"Positive":"Inverted",direction:curve>=0?"up":"down",tone:curve>=0?"neutral":"negative",source:"FRED",observedAt:dgs10.observationDate,spark:spreadSpark(histories.get("DGS10"),histories.get("DGS2"),"10-year minus 2-year yield, bp, last 12 months",(v)=>v*100)??undefined});}
+  for(const spec of ECONOMY_SPECS){const history=histories.get(spec.symbol);const metric=seriesMetric(spec,history,now);if(metric)updateMetric(groups[spec.group]??[],spec.id,{...metric,spark:seriesSpark(spec,history)??undefined});}
   return sourcedGroups(groups);
+}
+
+export async function loadEconomyGroups(): Promise<Record<string, MetricDatum[]>> {
+  const {histories}=await getFredHistories(ECONOMY_CORE_SYMBOLS,"2024-01-01");
+  return buildEconomyGroups(histories,new Date());
+}
+
+/** Cards for a list of catalogue specs, with sparklines; a series with no stored observation is left off. */
+function specCards(specs:readonly (SeriesSpec&{symbol:string})[],histories:Histories,now:Date):MetricDatum[]{
+  return specs.flatMap((spec)=>{const history=histories.get(spec.symbol);const metric=seriesMetric(spec,history,now);return metric?[{...metric,spark:seriesSpark(spec,history)??undefined}]:[];});
+}
+
+export interface EconomyHub{
+  /** The five core pillars; the brief is read from these alone, as before. */
+  core:Record<string,MetricDatum[]>;
+  aiEconomy:MetricDatum[];
+  money:MetricDatum[];
+  housing:MetricDatum[];
+  /** Stablecoin supply as a share of M2, when both series have observations (see lib/stablecoins/m2-share.ts). */
+  stablecoinShare:MetricDatum|null;
+  movers:Mover[];
+  error:string|null;
+}
+
+/** Everything the Economy page shows from stored series, in one query. */
+export async function loadEconomyHub(now=new Date()):Promise<EconomyHub>{
+  const extra=[...AI_ECONOMY_SPECS,...MONEY_SPECS,...HOUSING_SPECS].map((spec)=>spec.symbol);
+  const moverSymbols=[...MOVER_SPECS,...MOVER_YOY_SPECS].map((spec)=>spec.symbol);
+  const symbols=[...new Set([...ECONOMY_CORE_SYMBOLS,...extra,...moverSymbols,STABLECOIN_SUPPLY_SYMBOL])];
+  const {histories,error}=await getFredHistories(symbols,"2024-01-01");
+  const movers=weeklyMovers([
+    ...MOVER_SPECS.map((spec)=>({spec,history:histories.get(spec.symbol)})),
+    ...MOVER_YOY_SPECS.map((spec)=>({spec,history:yoyHistory(histories.get(spec.symbol),spec.frequency)})),
+  ],now);
+  return {
+    core:buildEconomyGroups(histories,now),
+    aiEconomy:specCards(AI_ECONOMY_SPECS,histories,now),
+    money:specCards(MONEY_SPECS,histories,now),
+    housing:specCards(HOUSING_SPECS,histories,now),
+    stablecoinShare:stablecoinShareMetric(histories.get(STABLECOIN_SUPPLY_SYMBOL),histories.get("M2SL"),now),
+    movers,
+    error:histories.size?null:error,
+  };
 }
 
 /** Cards from official series only; a series with no stored observation is left off. */
