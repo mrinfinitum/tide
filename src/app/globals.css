@@ -64,6 +64,22 @@
   --hue-5: #e24d8b; --hue-5-ink: #ec6fa2;
 }
 
+/* Shape and motion: one short radius scale, nested concentrically (a child never rounder than its parent).
+   Panel 20 (cards, sections, heroes) > inner 14 (subcards, stat tiles, images in cards) > control 10 (pills,
+   inputs, code) > tag 6. Card edges brighten from --hairline to --hairline-strong on hover. Motion animates
+   colour, shadow, opacity and transform only. */
+:root {
+  --radius-panel: 20px;
+  --radius-inner: 14px;
+  --radius-control: 10px;
+  --radius-tag: 6px;
+  --hairline: color-mix(in srgb, var(--line) 55%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--muted) 45%, transparent);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-fast: 150ms;
+  --dur: 200ms;
+}
+
 :root[data-theme="light"] {
   color-scheme: light;
   --canvas: #d2d1cc;
@@ -129,26 +145,46 @@
   --color-inverse-negative: var(--inverse-negative);
   --font-sans: var(--font-display), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: var(--font-code), ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --radius-panel: var(--radius-panel);
+  --radius-inner: var(--radius-inner);
+  --radius-control: var(--radius-control);
+  --radius-tag: var(--radius-tag);
 }
 
 * { box-sizing: border-box; }
 html { background: var(--canvas) var(--grain); font-size: 17px; }
 body { margin: 0; background: var(--canvas) var(--grain); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 1, "cv11" 1; }
 ::selection { background: var(--ink); color: var(--canvas); }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* Whole-card links ring just inside their own edge, so the ring keeps the card's radius and never collides
+   with the neighbouring card 8px away. */
+a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
 
 /* Type hierarchy, largest to smallest:
    .display (page titles) > .section-title (a section or card heading) > body text >
    .eyebrow (a short kicker above a heading) > .meta (source, date and other supporting detail).
    Mono is for values that are read character by character: IDs, hashes, timestamps, code. */
+/* Labels sit in the components layer, so a Tailwind colour or size utility beside them (eyebrow text-ink,
+   meta text-rust) wins without needing "!". */
+@layer components {
 .section-title { font-size: 1.2rem; font-weight: 500; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
 .eyebrow { font-size: 11.5px; font-weight: 600; line-height: 1.45; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .meta { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* The one section heading: large, light and tight, one step under a page title. Pair it with an .eyebrow
+   or .kicker above. */
+.h-section { font-weight: 300; font-size: clamp(1.6rem, 2.6vw, 2.25rem); line-height: 1.05; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+/* Kicker: an eyebrow led by a small dot. The dot takes --kicker (defaults to the muted ink); set it to a
+   meaning or page colour, e.g. style={{"--kicker":"var(--verified)"}} or a hue-N parent with --kicker: var(--hue). */
+.kicker { display: inline-flex; align-items: center; gap: .55rem; }
+.kicker::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--kicker, var(--muted)); flex-shrink: 0; }
+/* A mono index before a kicker or eyebrow ("01"), read as a sequence number. */
+.index-num { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
 /* Section tag: a quiet outlined label. */
-.tag { display: inline-flex; align-items: center; gap: .5em; border-radius: 6px; background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); padding: 3px 8px; font-size: 11.5px; font-weight: 500; line-height: 1.2; }
+.tag { display: inline-flex; align-items: center; gap: .5em; border-radius: var(--radius-tag); background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); padding: 3px 8px; font-size: 11.5px; font-weight: 500; line-height: 1.2; }
 .tag-muted { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.display { font-weight: 300; letter-spacing: -.04em; line-height: 1.02; }
+}
+.display { font-weight: 300; letter-spacing: -.04em; line-height: 1.02; text-wrap: balance; }
 /* The faded second line of a large headline. Large text only. */
 .fade { color: var(--fade); }
 .number { font-weight: 300; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
@@ -158,28 +194,53 @@ body { margin: 0; background: var(--canvas) var(--grain); color: var(--ink); fon
 /* Dim words inside a bright sentence, as in the hero statement. 4.5:1+ on the canvas. */
 .dim { color: var(--dim); }
 
-.card { border-radius: 20px; background-color: var(--surface); background-image: var(--grain); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent); }
+.card { border-radius: var(--radius-panel); background-color: var(--surface); background-image: var(--grain); box-shadow: inset 0 0 0 1px var(--hairline); }
 /* A card nested inside a card. */
-.subcard { border-radius: 14px; background: var(--raised); }
+.subcard { border-radius: var(--radius-inner); background: var(--raised); }
 /* Whole-card links answer the pointer: the hairline brightens. */
-a.card { transition: box-shadow .2s ease, background-color .2s ease; }
-a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, transparent); }
+a.card { transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+a.card:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+/* The inset panel that holds a hero's own visual (a chart, the latest release) on a dark glow panel. */
+.hero-inset { border-radius: var(--radius-inner); background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); padding: 1.25rem; }
+a.hero-inset { transition: background-color var(--dur) var(--ease); }
+a.hero-inset:hover { background: rgba(0,0,0,.35); }
+/* A number tile on a dark glow panel (hero stats): translucent, so the page colour shows through. */
+.stat-tile { border-radius: var(--radius-inner); background: rgba(255,255,255,.055); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 1rem 1.1rem; }
 /* Coloured marker bar beside a card title: meaning, always paired with a text label. */
 .marker { display: inline-block; width: 3px; align-self: stretch; min-height: 1.6em; border-radius: 2px; background: var(--line); flex-shrink: 0; }
 .marker-verified { background: var(--verified); }
 .marker-scenario { background: var(--scenario); }
 .light-panel { --ink: #0b0b0b; --muted: #55595e; --dim: #6b7075; --line: #dcdcd8; --paper: #ffffff; --surface: #ffffff; --raised: #ffffff; --sea: #0a7a6c; --rust: #c8203f; background: #f3f3f1; color: var(--ink); }
 :root[data-theme="light"] .light-panel { background: #ffffff; }
-.pill { display: inline-flex; align-items: center; gap: .6em; border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); padding: .45em .9em; font-size: 13px; color: var(--ink); transition: background-color .15s, box-shadow .15s, color .15s; }
+@layer components {
+/* Pills are actions and filters. A filter row is pills with one .pill-active (white); the .pill-group tray
+   below is for navigation (header, desk tabs' parent nav) only. */
+.pill { display: inline-flex; align-items: center; gap: .6em; border-radius: var(--radius-control); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent); padding: .45em .9em; font-size: 13px; line-height: 1.35; color: var(--ink); transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
 .pill:hover { box-shadow: inset 0 0 0 1px var(--muted); }
-.pill-active { background: var(--ink); color: var(--canvas); box-shadow: none; }
+.pill-active, .pill-active:hover { background: var(--ink); color: var(--canvas); box-shadow: none; }
+/* The small pill: filter chips, "View ↗" links in card footers, external-link rows. */
+.pill-sm { padding: .3em .75em; font-size: 12px; border-radius: 8px; gap: .45em; }
+}
 /* Grouped pills, as in the header: a tray with one raised chip for the current item. */
 .pill-group { display: inline-flex; align-items: center; gap: 2px; border-radius: 12px; background: var(--chip); padding: 3px; }
-.pill-group > * { border-radius: 9px; padding: .4em .8em; font-size: 13px; color: var(--muted); transition: background-color .15s, color .15s; }
+.pill-group > * { border-radius: 9px; padding: .4em .8em; font-size: 13px; color: var(--muted); transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
 .pill-group > *:hover { color: var(--ink); }
 .pill-group > [aria-current] { background: var(--chip-active); color: var(--ink); }
 .text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.text-link { transition: text-decoration-color var(--dur-fast) var(--ease); }
 .text-link:hover { text-decoration-color: currentColor; }
+
+/* Chart text and gridlines. Ticks are mono, one step under the sans beside them, in a text ink (never a mark
+   colour); gridlines are hairlines drawn beneath the marks. Use on SVG <text> and <line>, or on HTML captions. */
+.chart-tick { font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: 0; fill: var(--muted); color: var(--muted); }
+.chart-grid { stroke: color-mix(in srgb, var(--muted) 26%, transparent); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.chart-baseline { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* Pages built from bare sections on the canvas (the threat index) keep the same frame as card pages: content
+   runs flush with the hero, and headings sit 4px in, like the section labels elsewhere. */
+.page-section { padding-top: 3.5rem; }
+.page-section > .section-head { padding-inline: .25rem; }
+@media (width >= 48rem) { .page-section { padding-top: 4.5rem; } }
 .accent-text { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .accent-bar { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); }
 .accent-card { color: #ffffff; background: linear-gradient(165deg, #1c1c1c 0%, #1c1c1c 25%, var(--accent-from) 78%, var(--accent-to) 110%); }
@@ -193,8 +254,14 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
 .hue-text { color: var(--hue-ink); }
 .hue-dot { background: var(--hue); }
 .hue-wash { background-color: color-mix(in srgb, var(--hue) 10%, var(--surface)); }
-.hue-edge { box-shadow: inset 3px 0 0 var(--hue), inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent); }
+.hue-edge { box-shadow: inset 3px 0 0 var(--hue), inset 0 0 0 1px var(--hairline); }
+.hue-1, .hue-2, .hue-3, .hue-4, .hue-5 { --kicker: var(--hue); }
 .hue-glow { background-image: radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--hue) 14%, transparent), transparent 70%), var(--grain); }
+/* Record headers: a soft wash in the record's meaning colour, from the top-right corner. Teal for a verified
+   record, amber for a 2045 scenario. Decoration of a meaning already stated in the status badge beside it. */
+.status-wash-verified, .status-wash-scenario { background-image: radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--wash) 13%, transparent), transparent 70%), var(--grain); }
+.status-wash-verified { --wash: var(--verified); }
+.status-wash-scenario { --wash: var(--scenario); }
 /* A soft brand wash for page headers: the accent gradient breathing in from the top corners. */
 .brand-glow { background-image:
   radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--accent-to) 16%, transparent), transparent 70%),
@@ -305,7 +372,7 @@ a.card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 45%, 
 .guide-h { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.08); pointer-events: none; }
 
 /* Page sections render as rounded panels nested in the canvas frame. */
-main > section, main > header { border-radius: 20px; }
+main > section, main > header { border-radius: var(--radius-panel); }
 
 .theme-mode-light { display: none; }
 .theme-mode-dark { display: inline-flex; }
@@ -335,8 +402,7 @@ main > section, main > header { border-radius: 20px; }
 
 @media (max-width: 640px) {
   html { font-size: 16px; }
-  main > section, main > header { border-radius: 16px; }
-  .card { border-radius: 16px; }
+  :root { --radius-panel: 16px; --radius-inner: 12px; }
 }
 
 /* Threat meter: filled segments light up in order on load */

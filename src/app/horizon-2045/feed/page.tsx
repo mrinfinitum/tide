@@ -42,12 +42,12 @@ export default async function FeedPage({searchParams}:{searchParams:Promise<{sou
 
     <nav aria-label="Filter the feed" className="card mt-2 flex flex-col gap-2 px-4 py-3 md:px-6">
       <div className="flex flex-wrap gap-1.5">
-        <Link href={href({topic})} aria-current={!source?"true":undefined} className={`pill !py-1 !text-[12px] ${!source?"pill-active":"text-muted"}`}>All sources</Link>
-        {shownSources.map((key)=><Link key={key} href={href({source:key,topic})} aria-current={source===key?"true":undefined} className={`pill !py-1 !text-[12px] ${source===key?"pill-active":"text-muted"}`}>{SOURCE_LABELS[key]} <span className="mono">{feed.counts[key]}</span></Link>)}
+        <Link href={href({topic})} aria-current={!source?"true":undefined} className={`pill pill-sm ${!source?"pill-active":"text-muted"}`}>All sources</Link>
+        {shownSources.map((key)=><Link key={key} href={href({source:key,topic})} aria-current={source===key?"true":undefined} className={`pill pill-sm ${source===key?"pill-active":"text-muted"}`}>{SOURCE_LABELS[key]} <span className="mono">{feed.counts[key]}</span></Link>)}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <Link href={href({source})} aria-current={!topic?"true":undefined} className={`pill !py-1 !text-[12px] ${!topic?"pill-active":"text-muted"}`}>Every topic</Link>
-        {FEED_TOPICS.map((key)=><Link key={key} href={href({source,topic:key})} aria-current={topic===key?"true":undefined} className={`pill !py-1 !text-[12px] ${topic===key?"pill-active":"text-muted"}`}>{key}</Link>)}
+        <Link href={href({source})} aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>Every topic</Link>
+        {FEED_TOPICS.map((key)=><Link key={key} href={href({source,topic:key})} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{key}</Link>)}
       </div>
     </nav>
 

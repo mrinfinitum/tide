@@ -9,7 +9,7 @@ import {displayableNewsImage} from "@/lib/news/image-hosts";
 import {coverKey} from "@/lib/news/cover";
 
 function Chip({href,active,children}:{href:string;active:boolean;children:React.ReactNode}){
-  return <Link href={`/news${href}`} aria-current={active?"true":undefined} className={`pill whitespace-nowrap !py-1 !text-[13px] ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
+  return <Link href={`/news${href}`} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
 }
 
 function FilterRow({label,children}:{label:string;children:React.ReactNode}){

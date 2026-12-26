@@ -5,7 +5,7 @@ import {CATEGORY_DEFINITIONS} from "@/lib/threat/taxonomy";
 
 export function CategoryGrid({components}:{components:readonly CategoryComponent[]}){
   const ordered=[...components].sort((a,b)=>b.score-a.score);
-  return <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4 md:gap-3">{ordered.map((component)=>{
+  return <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{ordered.map((component)=>{
     const definition=CATEGORY_DEFINITIONS[component.category];
     const lead=component.topStories[0];
     const hot=component.score>=60;
@@ -15,7 +15,7 @@ export function CategoryGrid({components}:{components:readonly CategoryComponent
       <p className="mt-4 text-sm leading-6 text-muted">{definition.description}</p>
       {lead?<div className="mt-4 border-t hairline pt-4"><p className="meta">Top story · {splitHeadline(lead.title,lead.sourceName).publisher}</p><a href={lead.url} target="_blank" rel="noreferrer" className="mt-1 block text-[15px] leading-6 hover:underline">{splitHeadline(lead.title,lead.sourceName).headline}</a></div>
         :<p className="mt-4 text-sm text-muted">No classified stories this week.</p>}
-      <div className="mt-auto flex items-center justify-between pt-5"><p className="eyebrow">{component.storyCount} stories · weight {Math.round(component.weight*100)}%</p><Link href={`/news?category=${component.category}`} className="pill !py-1 !text-[12px]">View ↗</Link></div>
+      <div className="mt-auto flex items-center justify-between pt-5"><p className="eyebrow">{component.storyCount} stories · weight {Math.round(component.weight*100)}%</p><Link href={`/news?category=${component.category}`} className="pill pill-sm">View ↗</Link></div>
     </article>;
   })}</div>;
 }

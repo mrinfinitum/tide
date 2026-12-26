@@ -12,11 +12,11 @@ export type HeroStat={value:ReactNode;label:string};
  */
 export function PageHero({tone,eyebrow,title,lede,stats,actions,note,visual,id}:{tone:HeroTone;eyebrow:string;title:ReactNode;lede:ReactNode;stats?:HeroStat[];actions?:ReactNode;note?:ReactNode;visual?:ReactNode;id?:string}){
   const compact=!visual;
-  return <header id={id} className={`glow-panel glow-soft ${TONE[tone]} grid items-center gap-10 rounded-[20px] px-6 md:px-10 ${compact?"py-9 md:py-11":"py-10 md:py-12 lg:grid-cols-[1.05fr_.95fr]"}`}>
+  return <header id={id} className={`glow-panel glow-soft ${TONE[tone]} grid items-center gap-10 rounded-panel px-6 md:px-10 ${compact?"py-9 md:py-11":"py-10 md:py-12 lg:grid-cols-[1.05fr_.95fr]"}`}>
     <div className="min-w-0">
-      <p className="eyebrow inline-flex items-center gap-2 !text-inverse-muted"><span aria-hidden className="size-1.5 rounded-full bg-[var(--glow-a)]"/>{eyebrow}</p>
+      <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">{eyebrow}</p>
       <h1 className="display mt-4 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1]">{title}</h1>
-      <div className="mt-4 max-w-xl text-[17px] leading-7 text-inverse-muted">{lede}</div>
+      <div className="mt-4 max-w-xl text-[17px] leading-7 text-pretty text-inverse-muted">{lede}</div>
       {stats&&stats.length>0&&<dl className="mt-7 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5">{stats.map((stat)=><div key={stat.label} className="flex flex-col-reverse">
         <dt className="eyebrow mt-1 !text-inverse-muted">{stat.label}</dt><dd className="number text-[28px] leading-none">{stat.value}</dd>
       </div>)}</dl>}

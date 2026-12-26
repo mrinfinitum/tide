@@ -219,8 +219,8 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
         return <div key={item.id} data-widget-id={item.id} data-span={item.span}
           onPointerDown={(event) => onPointerDown(event, item.id)} onClickCapture={onClickCapture} onDragStart={(event) => event.preventDefault()}
           onContextMenu={(event) => openMenuAt(event, item.id)}
-          className={`tile group/tile relative min-w-0 rounded-[20px] ${lifted ? "tile-lifted z-20" : ""} ${sizing ? "tile-sizing z-10" : ""}`}>
-          <div data-tile-body="" className="tile-body relative h-full rounded-[20px]">
+          className={`tile group/tile relative min-w-0 rounded-panel ${lifted ? "tile-lifted z-20" : ""} ${sizing ? "tile-sizing z-10" : ""}`}>
+          <div data-tile-body="" className="tile-body relative h-full rounded-panel">
           <div inert={editing} className="h-full *:h-full">
             {node ?? <div className="card grid place-items-center p-6 text-[13px] text-muted">{refreshing ? `Loading ${def.title}…` : `${def.title} is unavailable.`}</div>}
           </div>

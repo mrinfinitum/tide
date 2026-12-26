@@ -37,7 +37,7 @@ export function WatchlistEditor({initial, options, label = "Edit"}: {initial: re
   const save = () => { saveWatchlist(chosen); dialog.current?.close(); router.refresh(); };
 
   return <>
-    <button type="button" data-no-drag="" onClick={open} className="pill shrink-0 !py-1 !text-[12px] text-muted hover:text-ink">{label}</button>
+    <button type="button" data-no-drag="" onClick={open} className="pill pill-sm shrink-0 text-muted hover:text-ink">{label}</button>
     <dialog ref={dialog} data-no-drag="" aria-labelledby={titleId} className="m-auto w-[min(36rem,calc(100vw-2rem))] max-h-[min(44rem,calc(100dvh-2rem))] rounded-[20px] border hairline bg-[var(--surface)] p-0 text-ink shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm">
       <form method="dialog" onSubmit={(event) => { event.preventDefault(); save(); }} className="flex max-h-[inherit] flex-col">
         <div className="border-b hairline px-6 pt-6 pb-4">

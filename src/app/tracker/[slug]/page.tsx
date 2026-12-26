@@ -51,7 +51,7 @@ export default async function EntityPage({params}:Params){
             ?<img src={image.src} alt="" width={88} height={88} className="size-20 shrink-0 rounded-full bg-raised object-cover object-top md:size-24"/>
             :image?.kind==="logo"
               // eslint-disable-next-line @next/next/no-img-element -- pre-sized self-hosted thumbnail
-              ?<span className="flex h-20 w-28 shrink-0 items-center justify-center rounded-2xl bg-white p-3 md:h-24 md:w-32"><img src={image.src} alt="" width={image.width} height={image.height} className="max-h-full w-full object-contain"/></span>
+              ?<span className="flex h-20 w-28 shrink-0 items-center justify-center rounded-inner bg-white p-3 md:h-24 md:w-32"><img src={image.src} alt="" width={image.width} height={image.height} className="max-h-full w-full object-contain"/></span>
               :null}
           <div className="min-w-0">
             <h1 className="display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1]">{entity.name}</h1>
@@ -60,10 +60,10 @@ export default async function EntityPage({params}:Params){
         </div>
         {entity.context&&<p className="mt-6 max-w-xl leading-7 text-muted">{entity.context.text} <a href={entity.context.source} target="_blank" rel="noreferrer" className="text-link">{entity.context.publisher}, {entity.context.published}</a></p>}
         <nav aria-label="Elsewhere" className="mt-6 flex flex-wrap gap-1.5">
-          {profile?.summary&&<a href={profile.summary.url} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Wikipedia ↗</a>}
-          {profile?.website&&<a href={profile.website} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Official site ↗</a>}
-          {profile&&<a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Wikidata ↗</a>}
-          {profile?.commonsCategory&&<a href={`https://commons.wikimedia.org/wiki/Category:${encodeURIComponent(profile.commonsCategory.replace(/ /g,"_"))}`} target="_blank" rel="noreferrer" className="pill !py-1 !text-[12px]">Commons ↗</a>}
+          {profile?.summary&&<a href={profile.summary.url} target="_blank" rel="noreferrer" className="pill pill-sm">Wikipedia ↗</a>}
+          {profile?.website&&<a href={profile.website} target="_blank" rel="noreferrer" className="pill pill-sm">Official site ↗</a>}
+          {profile&&<a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="pill pill-sm">Wikidata ↗</a>}
+          {profile?.commonsCategory&&<a href={`https://commons.wikimedia.org/wiki/Category:${encodeURIComponent(profile.commonsCategory.replace(/ /g,"_"))}`} target="_blank" rel="noreferrer" className="pill pill-sm">Commons ↗</a>}
         </nav>
       </div>
       <figure className="self-end">
@@ -82,8 +82,8 @@ export default async function EntityPage({params}:Params){
 
     {profile&&(profile.summary||profile.facts.length>0)&&<section aria-labelledby="profile" className="mt-2 card grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
       <div>
-        <p className="eyebrow inline-flex items-center gap-2"><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>Public profile</p>
-        <h2 id="profile" className="display mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)]">About {entity.name}</h2>
+        <p className="eyebrow kicker">Public profile</p>
+        <h2 id="profile" className="h-section mt-3">About {entity.name}</h2>
         {profile.summary?<>
           <p className="mt-4 max-w-2xl text-[17px] leading-8">{profile.summary.text}</p>
           <p className="meta mt-4">From <a href={profile.summary.url} target="_blank" rel="noreferrer" className="text-link">Wikipedia, “{profile.summary.title}”</a>, <a href={profile.summary.licenseUrl} target="_blank" rel="noreferrer" className="text-link">{profile.summary.license}</a> · retrieved {profile.summary.retrievedAt.slice(0,10)} · <span className="mono" title={profile.summary.sha256}>sha256 {profile.summary.sha256.slice(0,10)}…</span></p>
@@ -98,10 +98,10 @@ export default async function EntityPage({params}:Params){
     </section>}
 
     <section aria-labelledby="images" className="pt-12">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="display text-[clamp(1.5rem,2.4vw,2rem)]">Images</h2>{profile?.images.length?<p className="meta">From Wikimedia Commons. Select an image for its source and licence.</p>:null}</div>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2>{profile?.images.length?<p className="meta">From Wikimedia Commons. Select an image for its source and licence.</p>:null}</div>
       {!profile?.images.length?<p className="card p-6 text-muted">{profile?"Wikimedia Commons has no freely licensed photographs matched to this name yet.":`${entity.name} is a topic rather than a single person or company, with no linked Wikidata item, so there is no gallery.`}</p>
       :<ul className="columns-2 gap-2 md:columns-3 xl:columns-4">{profile.images.map((img)=><li key={img.src} className="mb-2 break-inside-avoid">
-        <a href={img.sourcePage} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-[16px] bg-surface">
+        <a href={img.sourcePage} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-inner bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element -- self-hosted, pre-sized WebP */}
           <img src={img.src} alt={img.caption} width={img.width} height={img.height} loading="lazy" className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"/>
           <span className="block px-3.5 py-3"><span className="line-clamp-2 text-[13px] leading-5">{img.caption}</span><span className="meta mt-1 block truncate">{credit(img)}</span></span>
@@ -110,7 +110,7 @@ export default async function EntityPage({params}:Params){
     </section>
 
     <section aria-labelledby="videos" className="pt-12">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="videos" className="display text-[clamp(1.5rem,2.4vw,2rem)]">Videos</h2>{profile?.videos.length?<p className="meta">Streamed from Wikimedia Commons only when you press play.</p>:null}</div>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="videos" className="h-section">Videos</h2>{profile?.videos.length?<p className="meta">Streamed from Wikimedia Commons only when you press play.</p>:null}</div>
       {!profile?.videos.length?<p className="card p-6 text-muted">No freely licensed videos of {entity.name} are on Wikimedia Commons yet.</p>
       :<ul className="grid gap-2 md:grid-cols-2">{profile.videos.map((video)=><li key={video.url} className="card overflow-hidden">
         <video controls preload="none" poster={video.poster??undefined} className="aspect-video w-full bg-black">
@@ -122,7 +122,7 @@ export default async function EntityPage({params}:Params){
     </section>
 
     <section aria-labelledby="news" className="pt-12">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="news" className="display text-[clamp(1.5rem,2.4vw,2rem)]">In the news</h2><p className="meta">{news.error||!news.stories.length?"":`${news.stories.length} headlines naming ${entity.name}, ${since?`stored since ${since}`:`last ${news.windowDays} days`}${news.stories.length>240?" · newest 240 shown":""}${news.truncated?" · the busiest names may be cut short":""}`}</p></div>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="news" className="h-section">In the news</h2><p className="meta">{news.error||!news.stories.length?"":`${news.stories.length} headlines naming ${entity.name}, ${since?`stored since ${since}`:`last ${news.windowDays} days`}${news.stories.length>240?" · newest 240 shown":""}${news.truncated?" · the busiest names may be cut short":""}`}</p></div>
       {news.error?<p className="card p-6 text-rust">News is unavailable right now.</p>
         :days.length===0?<p className="card p-6 text-muted">No stored headlines name {entity.name} {since?`since collection began on ${since}`:`in the last ${news.windowDays} days`}.</p>
         :<div className="card divide-y divide-[var(--line)]">{days.map(({day,stories})=><div key={day} className="grid gap-2 p-5 md:grid-cols-[10rem_1fr] md:gap-8 md:p-6">
