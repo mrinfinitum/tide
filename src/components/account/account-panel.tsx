@@ -1,6 +1,7 @@
 "use client";
 
 import {useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
+import {needsSetup} from "@/lib/account/fields";
 import {callAccount, passkey, passkeysSupported, type ApiResult, type Replaced} from "./account-api";
 import {ReplacedNotice} from "./replaced-notice";
 
@@ -81,6 +82,7 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResult | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   const go = (next: typeof mode) => { setMode(next); setResult(null); };
   const run = async (key: string, action: () => Promise<ApiResult>, after?: (done: ApiResult) => void) => {
@@ -93,8 +95,11 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (mode === "forgot") void run("forgot", () => callAccount("email/start", {email, purpose: "sign-in"}));
-    else void run(mode, () => callAccount(mode === "create" ? "password/signup" : "password/signin", {email, password}), onSignedIn);
+    else if (mode === "create") void run("create", () => callAccount("signup/start", {email, password}), () => setVerifying(true));
+    else void run("sign-in", () => callAccount("password/signin", {email, password}), onSignedIn);
   };
+
+  if (verifying) return <VerifyStep email={email} password={password} onBack={() => { setVerifying(false); setResult(null); }} onSignedIn={onSignedIn}/>;
 
   const title = mode === "create" ? "Create your account" : mode === "sign-in" ? "Welcome back" : "Reset your password";
   return <section className="card mx-auto w-full max-w-[460px] px-6 py-8 md:px-9 md:py-9">
@@ -135,8 +140,78 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
   </section>;
 }
 
+/** Step two of creating an account: the six-digit code from the email, in the same card. */
+function VerifyStep({email, password, onBack, onSignedIn}: {email: string; password: string; onBack: () => void; onSignedIn: (done: ApiResult) => void}) {
+  const id = useId();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState<"verify" | "resend" | null>(null);
+  const [result, setResult] = useState<ApiResult | null>(null);
+  const verify = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy("verify"); setResult(null);
+    const done = await callAccount("signup/verify", {email, password, code});
+    setBusy(null);
+    if (done.ok) onSignedIn(done); else setResult(done);
+  };
+  const resend = async () => {
+    setBusy("resend"); setResult(null);
+    const done = await callAccount("signup/start", {email, password});
+    setBusy(null);
+    setResult(done.ok ? {ok: true, message: "We sent a new code. The newest one works, and so do earlier ones until they expire."} : done);
+  };
+  return <section className="card mx-auto w-full max-w-[460px] px-6 py-8 md:px-9 md:py-9">
+    <p className="eyebrow">Step 2 of 2</p>
+    <h2 className="display mt-2 text-[clamp(1.5rem,2.4vw,1.9rem)]">Check your email</h2>
+    <p className="meta mt-2">We sent a 6-digit code to <strong className="text-ink">{email}</strong>. Enter it to confirm the address and finish creating your account. It expires in 15 minutes.</p>
+    <form onSubmit={(event) => void verify(event)} className="mt-6 space-y-4">
+      <Field label="Code" htmlFor={id}>
+        <input id={id} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 \-]*" maxLength={7} required autoFocus value={code} onChange={(event) => setCode(event.target.value)} placeholder="123456" className={`${INPUT} text-center font-mono text-[22px] tracking-[0.4em]`}/>
+      </Field>
+      <button type="submit" disabled={busy !== null || code.replace(/\D/g, "").length !== 6} className={PRIMARY}>{busy === "verify" ? "Creating your account…" : "Confirm and create account"}</button>
+      <Message result={result}/>
+    </form>
+    <p className="meta mt-6 !text-[12px] leading-5">
+      No email? Check spam, or <button type="button" disabled={busy !== null} onClick={() => void resend()} className="text-link text-ink disabled:opacity-60">{busy === "resend" ? "sending…" : "send a new code"}</button>. Wrong address? <button type="button" onClick={onBack} className="text-link text-ink">Go back</button>.
+    </p>
+  </section>;
+}
+
+function Step({done, children}: {done: boolean; children: ReactNode}) {
+  return <li className="flex items-center gap-2.5">
+    <span aria-hidden className={`grid size-5 place-items-center rounded-full text-[11px] ${done ? "bg-verified text-[var(--canvas)]" : "text-muted shadow-[inset_0_0_0_1px_var(--line)]"}`}>{done ? "✓" : ""}</span>
+    <span className={done ? "text-muted line-through" : ""}>{children}</span><span className="sr-only">{done ? " (done)" : " (to do)"}</span>
+  </li>;
+}
+
+/**
+ * Shown instead of the profile until the account has a confirmed email address and a password, for accounts
+ * made before sign-up asked for both (by passkey or by an emailed link).
+ */
+function SetupGate({view, emailEnabled}: {view: AccountView; emailEnabled: boolean}) {
+  const [busy, setBusy] = useState(false);
+  const reload = () => window.location.reload();
+  const signOut = async () => { setBusy(true); await callAccount("signout", {clearBrowser: false}); reload(); };
+  return <section className="card mx-auto w-full max-w-[460px] px-6 py-8 md:px-9 md:py-9">
+    <h2 className="display text-[clamp(1.5rem,2.4vw,1.9rem)]">Finish setting up your account</h2>
+    <p className="meta mt-2">Every account needs a confirmed email address and a password, so you can always sign in and recover it.</p>
+    <ol className="mt-5 space-y-2 text-[14px]">
+      <Step done={view.emailLinked}>Confirm your email address</Step>
+      <Step done={view.hasPassword}>Choose a password</Step>
+    </ol>
+    <div className="mt-6 border-t hairline pt-5">
+      {!view.emailLinked ? (emailEnabled
+        ? <EmailForm purpose="link" label="Enter your email address. We'll send a link: open it in this browser, then come back here." button="Send link"/>
+        : <p className="text-muted">Email confirmation isn&apos;t available right now. Please come back later.</p>)
+        : view.confirmed ? <PasswordForm hasPassword={false} fresh onDone={reload}/>
+        : emailEnabled ? <EmailForm purpose="sign-in" label="For your security, confirm it's you first: we'll email a sign-in link. Open it in this browser, then choose your password." button="Email me a link"/>
+        : <p className="text-muted">Sign out and sign in again, then choose your password.</p>}
+    </div>
+    <p className="meta mt-6 !text-[12px]">Not now? <button type="button" disabled={busy} onClick={() => void signOut()} className="text-link text-ink">Sign out</button>. The site works the same without an account.</p>
+  </section>;
+}
+
 /** Set or change the account's password. */
-function PasswordForm({hasPassword, fresh}: {hasPassword: boolean; fresh: boolean}) {
+function PasswordForm({hasPassword, fresh, onDone}: {hasPassword: boolean; fresh: boolean; onDone?: () => void}) {
   const id = useId();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -148,6 +223,7 @@ function PasswordForm({hasPassword, fresh}: {hasPassword: boolean; fresh: boolea
     setBusy(true);
     const done = await callAccount("password/change", {current: needCurrent ? current : undefined, next});
     setBusy(false);
+    if (done.ok && onDone) { onDone(); return; }
     setResult(done);
     if (done.ok) { setCurrent(""); setNext(""); }
   };
@@ -206,6 +282,7 @@ export function AccountPanel({view, emailEnabled}: {view: AccountView | null; em
   if (replaced) return <Section title="You're signed in"><ReplacedNotice replaced={replaced} onDone={reload}/></Section>;
 
   if (!view) return <AuthCard emailEnabled={emailEnabled} onSignedIn={signedIn}/>;
+  if (needsSetup(view)) return <SetupGate view={view} emailEnabled={emailEnabled}/>;
 
   const importFile = async (file: File) => {
     let body: unknown;

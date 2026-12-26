@@ -19,3 +19,6 @@ export const PREFERENCE_COOKIES:Readonly<Record<PreferenceField,string>>={
 export const PREFERENCE_LABELS:Readonly<Record<PreferenceField,string>>={
   board:"Home board layout",watch:"Watchlist",tracker:"Tracker card order",focus:"Tracker tile focus",theme:"Light or dark theme",
 };
+
+/** True until a signed-in account has both a confirmed email address and a password (shared by page and panel). */
+export const needsSetup=(account:{emailLinked:boolean;hasPassword:boolean})=>!account.emailLinked||!account.hasPassword;

@@ -66,7 +66,7 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Email links">
-      <p>If you ask for a sign-in link, your address goes to <strong>Resend</strong>, our email provider, to deliver that one message. We don&apos;t keep the address; Resend keeps delivery records under its own privacy policy. The emails are plain text with no tracking.</p>
+      <p>If you create an account or ask for a sign-in link, your address goes to <strong>Resend</strong>, our email provider, to deliver that one message. We don&apos;t keep the address; Resend keeps delivery records under its own privacy policy. The emails are plain text with no tracking.</p>
     </Block>
 
     <Block title="Download or delete">

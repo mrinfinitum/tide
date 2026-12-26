@@ -1,6 +1,7 @@
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {AccountPanel, type AccountView} from "@/components/account/account-panel";
+import {needsSetup} from "@/lib/account/fields";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {CONFIRM_MINUTES,emailSignInEnabled,passwordSignInEnabled} from "@/lib/account/config";
@@ -33,8 +34,9 @@ export default async function AccountPage(){
   if(!passwordSignInEnabled())notFound();
   const {view,error}=await loadView();
   const unavailable=<section className="card mx-auto max-w-[460px] px-6 py-7 md:px-9"><p role="alert">Accounts are unavailable right now. The rest of the site works as usual, and your settings are still saved in this browser.</p></section>;
-  if(!view)return <AppShell active="account">
-    <div className="px-0 py-6 md:py-14">{error?unavailable:<AccountPanel view={null} emailEnabled={emailSignInEnabled()}/>}</div>
+  // Signed out, and signed in but not yet set up, the page is just one centered card.
+  if(!view||needsSetup(view))return <AppShell active="account">
+    <div className="px-0 py-6 md:py-14">{error?unavailable:<AccountPanel view={view} emailEnabled={emailSignInEnabled()}/>}</div>
   </AppShell>;
   return <AppShell active="account">
     <PageHero tone="teal" eyebrow="Account" title="Your account"
