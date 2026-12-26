@@ -27,7 +27,7 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
   const page=await loadColumns({limit:36,perWriter:writer?36:4,stance,writer});
   const asOfMs=Date.parse(page.asOf);
   const chosen=writer?columnWriter(writer):undefined;
-  const pill=(href:string,active:boolean,label:string)=><Link key={href} href={href} aria-current={active?"true":undefined} className={`pill !py-1 !text-[12px] ${active?"pill-active":"text-muted"}`}>{label}</Link>;
+  const pill=(href:string,active:boolean,label:string)=><Link key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</Link>;
 
   return <AppShell active="news">
     <DeskTabs active="columns"/>
@@ -50,15 +50,15 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
     </section>
 
     <section className="pt-14" aria-labelledby="writers">
-      <h2 id="writers" className="display text-[clamp(1.5rem,2.6vw,2.2rem)]">Who we read</h2>
-      <p className="mt-2 max-w-2xl leading-7 text-muted">Chosen to cover the argument, not because Frontier Drift agrees with them.</p>
-      <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-4">{COLUMN_STANCES.map((key)=><div key={key}>
-        <h3 className="text-[15px]">{STANCE_LABELS[key]}</h3>
+      <h2 id="writers" className="h-section px-1">Who we read</h2>
+      <p className="mt-2 max-w-2xl px-1 leading-7 text-muted">Chosen to cover the argument, not because Frontier Drift agrees with them.</p>
+      <div className="mt-6 grid gap-6 px-1 md:grid-cols-2 xl:grid-cols-4">{COLUMN_STANCES.map((key)=><div key={key}>
+        <h3 className="eyebrow text-ink">{STANCE_LABELS[key]}</h3>
         <p className="mt-1 text-[13px] leading-5 text-muted">{STANCE_NOTES[key]}</p>
         <ul className="mt-3 space-y-1.5 text-[14px]">{COLUMN_WRITERS.filter((w)=>w.stance===key).map((w)=><li key={w.key}><Link href={`/columns?writer=${w.key}`} className="hover:underline">{w.name}</Link> <span className="text-muted">· {w.publication}</span></li>)}</ul>
       </div>)}</div>
     </section>
 
-    <p className="meta mt-12 max-w-3xl leading-6">How this works: columns come from each writer&apos;s public RSS feed, checked through the day. The site shows the headline, the date and at most {EXCERPT_WORDS} words of the writer&apos;s own summary, then links to the full column. It never copies the rest, and nothing from behind a paywall. Columns are opinion and are kept apart from the verified records and the news desk. Writers can ask to be removed.</p>
+    <p className="meta mt-12 max-w-3xl px-1 leading-6">How this works: columns come from each writer&apos;s public RSS feed, checked through the day. The site shows the headline, the date and at most {EXCERPT_WORDS} words of the writer&apos;s own summary, then links to the full column. It never copies the rest, and nothing from behind a paywall. Columns are opinion and are kept apart from the verified records and the news desk. Writers can ask to be removed.</p>
   </AppShell>;
 }

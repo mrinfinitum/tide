@@ -64,7 +64,7 @@ export function SortableCards({group, title, initial, defaultOrder, names, cards
   return <>
     <div className="mt-3 flex min-h-7 items-center justify-between gap-3 px-1">
       <p className="meta max-md:hidden">Drag cards to rearrange{customized ? " · your order is saved in this browser" : ""}</p>
-      {customized && <button type="button" onClick={() => { setOrder(defaultOrder); setStatus(`${title} is back in the default order.`); }} className="pill cursor-pointer !py-1 !text-[12px] text-muted">Reset order</button>}
+      {customized && <button type="button" onClick={() => { setOrder(defaultOrder); setStatus(`${title} is back in the default order.`); }} className="pill pill-sm cursor-pointer text-muted">Reset order</button>}
     </div>
     <p aria-live="polite" className="sr-only">{status}</p>
     <div ref={grid} className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
@@ -72,8 +72,8 @@ export function SortableCards({group, title, initial, defaultOrder, names, cards
         const lifted = dragging === slug;
         return <div key={slug} data-sort-id={slug} onPointerDown={(event) => onPointerDown(event, slug)} onClickCapture={onClickCapture}
           onDragStart={(event) => event.preventDefault()}
-          className={`group/card relative min-w-0 rounded-[20px] ${lifted ? "tile-lifted z-20" : ""}`}>
-          <div data-tile-body="" className="tile-body relative h-full rounded-[20px] *:h-full">
+          className={`group/card relative min-w-0 rounded-panel ${lifted ? "tile-lifted z-20" : ""}`}>
+          <div data-tile-body="" className="tile-body relative h-full rounded-panel *:h-full">
             {cards[slug]}
             <button type="button" data-grip-for={slug} aria-label={`Move ${names[slug] ?? slug}. Use the arrow keys, or drag the card.`} title="Drag to move"
               onKeyDown={(event) => onGripKey(event, slug)}

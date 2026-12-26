@@ -22,7 +22,7 @@ export default function ReleasesPage(){
     <PageHero tone="green" eyebrow="Snapshots · frozen quarterly" title="Releases"
       lede={<p>Each quarter the index is frozen as a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>}
       stats={[{value:list.length,label:"Releases"},{value:list[0]?.record_count??0,label:"Records in latest"},{value:list[0]?.files.length??0,label:"Hashed files"}]}
-      visual={list[0]&&<Link href={`/releases/${list[0].quarter}`} className="block rounded-2xl bg-black/25 p-5 ring-1 ring-white/10 transition-colors hover:bg-black/35">
+      visual={list[0]&&<Link href={`/releases/${list[0].quarter}`} className="hero-inset block">
         <p className="eyebrow !text-inverse-muted">Latest release</p>
         <p className="number mt-2 text-5xl">{list[0].quarter}</p>
         <p className="mono mt-2 text-[11px] text-inverse-muted">frozen {list[0].frozen_at.slice(0,10)} · methodology {list[0].methodology_release}</p>

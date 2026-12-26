@@ -19,7 +19,7 @@ function change(metric:ExposureMetric){
 }
 
 export function ExposureGrid({metrics}:{metrics:readonly ExposureMetric[]}){
-  return <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4 md:gap-3">{metrics.map((metric)=><article key={metric.symbol} className="card p-5">
+  return <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((metric)=><article key={metric.symbol} className="card p-5">
     <p className="eyebrow">{metric.label} · {CATEGORY_DEFINITIONS[metric.relatedCategory].short}</p>
     {metric.status==="live"&&metric.latest?<>
       <p className="number mt-4 text-4xl">{display(metric,metric.latest.value)}</p>

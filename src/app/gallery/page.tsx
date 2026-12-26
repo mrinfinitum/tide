@@ -24,7 +24,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
       <span aria-hidden className="guide-v right-[16.66%] max-md:hidden"/>
       <span aria-hidden className="guide-h top-[3.75rem] md:top-[4.5rem]"/>
       <div className="eyebrow relative flex flex-wrap justify-between gap-x-6 gap-y-1">
-        <span className="inline-flex items-center gap-2"><span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-[#f2b33d]"/>Scenes from 2045</span>
+        <span className="kicker [--kicker:#f2b33d]">Scenes from 2045</span>
         <span>{GALLERY_SCENES.length} concept images · AI-generated</span>
       </div>
       <div className="relative mx-auto mt-16 max-w-3xl text-center md:mt-20">
@@ -37,10 +37,10 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
       </figure>
     </header>
 
-    <nav aria-label="Filter scenes by theme" className="card flex flex-wrap items-center justify-between gap-3 px-6 py-4 md:px-12">
-      <div className="pill-group flex-wrap">
-        <Link href="/gallery" aria-current={active ? undefined : "page"}>All</Link>
-        {GALLERY_THEMES.map((key) => <Link key={key} href={`/gallery?theme=${key}`} aria-current={active === key ? "page" : undefined}>{GALLERY_THEME_LABELS[key]}</Link>)}
+    <nav aria-label="Filter scenes by theme" className="card flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
+      <div className="flex flex-wrap gap-1.5">
+        <Link href="/gallery" aria-current={active ? undefined : "page"} className={`pill pill-sm ${active ? "text-muted hover:text-ink" : "pill-active"}`}>All</Link>
+        {GALLERY_THEMES.map((key) => <Link key={key} href={`/gallery?theme=${key}`} aria-current={active === key ? "page" : undefined} className={`pill pill-sm ${active === key ? "pill-active" : "text-muted hover:text-ink"}`}>{GALLERY_THEME_LABELS[key]}</Link>)}
       </div>
       <p className="eyebrow">{scenes.length} shown</p>
     </nav>
@@ -52,7 +52,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
         <figcaption className="p-5">
           <div className="eyebrow flex flex-wrap items-center justify-between gap-2">
             <span>{GALLERY_THEME_LABELS[scene.theme]}</span>
-            <span className="inline-flex items-center gap-1.5"><span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-scenario"/>Concept · AI-generated</span>
+            <span className="kicker [--kicker:var(--scenario)]">Concept · AI-generated</span>
           </div>
           <p className="mt-3 text-lg leading-snug tracking-[-.01em]">{scene.title}</p>
           <p className="mt-1.5 text-sm leading-6 text-muted">{scene.caption}</p>
@@ -65,7 +65,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
     </section>
 
     <section aria-labelledby="about-scenes" className="card grid gap-6 px-6 py-8 md:grid-cols-[1fr_2fr] md:px-12 md:py-10">
-      <h2 id="about-scenes" className="display text-[clamp(1.6rem,2.6vw,2.2rem)]">About these images</h2>
+      <h2 id="about-scenes" className="h-section">About these images</h2>
       <div className="max-w-2xl space-y-3 text-sm leading-6 text-muted">
         <p>Every scene is an AI-generated illustration, not a photograph, a forecast or evidence. They show where today&apos;s trends in compute, energy and robotics could lead if they held; the <Link href="/horizon-2045" className="text-link text-ink">forecast to 2045</Link> is where the claims and what would prove them wrong live.</p>
         <p>Made with the {GALLERY_PROVENANCE.tool} using {GALLERY_PROVENANCE.model} on {GALLERY_PROVENANCE.created}. Each card keeps its exact prompt, so anyone can make their own version.</p>

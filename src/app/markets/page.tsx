@@ -25,6 +25,6 @@ export default async function MarketsPage() {
       {riskScore?<ScoreHero label="Risk Appetite" score={riskScore.score} state={riskScore.state} tone={riskScore.tone} description={riskScore.description} confidence={riskScore.confidence} version={riskScore.version}>{riskScore.contributions.length>0&&<SignalContributionList contributions={riskScore.contributions}/>}</ScoreHero>:<ScoreUnavailable label="Risk Appetite"/>}
       {financialScore?<ScoreHero label="Financial Conditions" score={financialScore.score} state={financialScore.state} tone={financialScore.tone} description={financialScore.description} confidence={financialScore.confidence} version={financialScore.version}>{financialScore.contributions.length>0&&<SignalContributionList contributions={financialScore.contributions}/>}</ScoreHero>:<ScoreUnavailable label="Financial Conditions"/>}
     </div>
-    <section className="px-6 py-14 md:px-10 md:py-20"><SectionHeading eyebrow="Market dashboard" title="Cross-asset signals"/><MetricGrid metrics={marketMetrics}/></section>
+    <section className="page-section"><SectionHeading eyebrow="Market dashboard" title="Cross-asset signals"/><MetricGrid metrics={marketMetrics}/></section>
   </AppShell>;
 }

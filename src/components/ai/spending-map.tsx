@@ -15,7 +15,7 @@ export function SpendingMap({projects}:{projects:readonly AiCapitalProject[]}){
           <strong className="block font-medium">{project.name}</strong>
           <small className="text-muted">{project.players[0]}</small>
           <p className="eyebrow mt-4">Directed to</p>
-          <ul className="mt-2 flex flex-wrap gap-1.5">{included.map((area)=><li key={area} className="pill !py-1 !text-[12px]"><span aria-hidden className="accent-text">●</span>{area}</li>)}</ul>
+          <ul className="mt-2 flex flex-wrap gap-1.5">{included.map((area)=><li key={area} className="pill pill-sm"><span aria-hidden className="accent-text">●</span>{area}</li>)}</ul>
           {missing.length>0&&<p className="mt-3 text-xs leading-5 text-muted">Not disclosed: {missing.join(", ")}</p>}
         </li>;
       })}

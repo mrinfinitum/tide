@@ -28,22 +28,22 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
   const inReleases=releasesContaining(record.id);
   const isLatest=versions.at(-1)?.record.revisions.version===record.revisions.version;
   const tax=record.taxonomy.version;
-  const term=(slug:string)=><Link key={slug} href={`/taxonomy/${tax}/${slug}`} className="pill !py-1 !text-[13px]">{taxonomyLabel(tax,slug)}</Link>;
+  const term=(slug:string)=><Link key={slug} href={`/taxonomy/${tax}/${slug}`} className="pill pill-sm">{taxonomyLabel(tax,slug)}</Link>;
   const assessed=HARM_AXES.filter(([key])=>record.harms[key]!=="unknown");
   const unassessed=HARM_AXES.filter(([key])=>record.harms[key]==="unknown").map(([,label])=>label);
   const tierEntry=taxonomyEntry(tax,record.taxonomy.severity_tier);
 
   return <>
     <JsonLd data={recordJsonLd(item)}/>
-    <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-14">
+    <header className={`card px-6 pt-10 pb-10 md:px-12 md:pt-14 ${record.status==="verified"?"status-wash-verified":scenario?"status-wash-scenario":""}`}>
       <nav aria-label="Breadcrumb" className="meta"><Link href="/records" className="hover:text-ink">Records</Link> <span aria-hidden>/</span> <span className="mono text-[12px]">{record.id}</span>{pinned&&<> <span aria-hidden>/</span> version {record.revisions.version}</>}</nav>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <StatusBadge status={record.status}/>
         <span className="meta">Version {record.revisions.version}{isLatest?" · latest":" · superseded"}</span>
       </div>
       <h1 className="display mt-5 max-w-4xl text-[clamp(2rem,4.2vw,3.4rem)]">{record.title}</h1>
-      <p className="mt-6 max-w-3xl text-lg leading-8 text-muted">{record.summary}</p>
-      {scenario&&<p className="mt-6 max-w-3xl rounded-lg px-4 py-3 text-sm leading-6 shadow-[inset_0_0_0_1px_var(--scenario)]"><span className="font-medium text-scenario">Scenario modelling.</span> <span className="text-muted">Nothing in this record has happened. Its sources are present-day signposts, not evidence of the event.</span></p>}
+      <p className="mt-6 max-w-3xl text-lg leading-8 text-pretty text-muted">{record.summary}</p>
+      {scenario&&<p className="mt-6 max-w-3xl rounded-control px-4 py-3 text-sm leading-6 shadow-[inset_0_0_0_1px_var(--scenario)]"><span className="font-medium text-scenario">Scenario modelling.</span> <span className="text-muted">Nothing in this record has happened. Its sources are present-day signposts, not evidence of the event.</span></p>}
       {!isLatest&&<p className="mt-4 text-sm text-muted">A newer version exists: <Link className="text-link text-ink" href={`/records/${record.id}`}>see the latest</Link>.</p>}
     </header>
 
@@ -90,7 +90,7 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
       </aside>
     </div>
 
-    <h2 className="section-title px-1 pt-6">Cite and verify</h2>
+    <h2 className="h-section px-1 pt-10 pb-2">Cite and verify</h2>
     <CitationPanel formats={citationFormats(item,accessed)}/>
     <CanonicalDrawer rows={canonicalRows(item)}/>
 

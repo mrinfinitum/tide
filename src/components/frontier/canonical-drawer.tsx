@@ -11,7 +11,7 @@ const MATURITY:Record<CanonicalRow["maturity"],string>={
 
 /** Every identifier a person, archive or agent can use to find and verify this exact record. */
 export function CanonicalDrawer({rows}:{rows:readonly CanonicalRow[]}){
-  return <details className="card group p-5 md:p-6">
+  return <details className="card group p-6 md:p-7">
     <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
       <span><span className="block text-[16px] font-medium">Permanent identifiers</span><span className="meta mt-1 block">HTTP, content hash, IPFS, DID and DOI aliases for this version</span></span>
       <span aria-hidden className="mono text-muted transition-transform group-open:rotate-45">+</span>

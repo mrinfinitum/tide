@@ -11,7 +11,7 @@ export default function TaxonomyIndex(){
     <PageHero tone="teal" eyebrow={`Definitions · ${TAXONOMY_VERSIONS.length} versions`} title="Taxonomy"
       lede={<p>Every record names the taxonomy version it was coded against. Codes are never deleted: a retired code keeps its page and points to what replaced it.</p>}/>
     <div className="grid gap-2 pt-6 md:grid-cols-2">
-      {TAXONOMY_VERSIONS.map((version)=><Link key={version.version} href={`/taxonomy/${version.version}`} className="card flex gap-4 p-6 hover:shadow-[inset_0_0_0_1px_var(--muted)]">
+      {TAXONOMY_VERSIONS.map((version)=><Link key={version.version} href={`/taxonomy/${version.version}`} className="card flex gap-4 p-6">
         <span aria-hidden className={`marker ${version.status==="current"?"marker-verified":""}`}/>
         <span><span className="mono text-[13px]">{version.version}</span> <span className="tag ml-2">{version.status}</span>
           <span className="mt-3 block text-sm leading-6 text-muted">{version.summary}</span>
