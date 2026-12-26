@@ -8,7 +8,6 @@ import {SectionHeading} from "@/components/ui/section-heading";
 import {aiCapitalProjects,energyInfrastructureProjects} from "@/lib/research/ai-capital-data";
 import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
-import {sentenceCase} from "@/lib/ui/text";
 import {buildEnergyBrief} from "@/lib/guidance/beginner";
 
 export const metadata:Metadata={title:"Energy",description:"Power demand and prices behind the AI buildout, from official public series.",alternates:{canonical:"/energy"}};
@@ -22,7 +21,6 @@ export default function EnergyPage(){
       stats={[{value:insight.trackedEnergyProjects,label:"Sourced programs"},{value:insight.energyCommitted,label:"Committed"},{value:insight.energyUnderway,label:"In construction"}]}
       visual={<div className="hero-inset">
         <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--accent-from)]">Energy tide</p>
-        <p className="display mt-3 text-[clamp(1.6rem,2.6vw,2.25rem)]">{sentenceCase(insight.energyState)}</p>
         <p className="mt-3 text-[15px] leading-7 text-inverse-muted">AI demand is pulling electricity, generation, grid connections, transformers, and long-duration power contracts into the center of the capital cycle.</p>
         <div className="mt-6"><MilestoneProgress stage="agreements" inverse/></div>
         <p className="meta mt-3 !text-inverse-muted">The stage key describes disclosed milestones, not a fabricated completion percentage.</p>

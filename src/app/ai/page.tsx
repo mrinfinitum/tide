@@ -13,7 +13,6 @@ import {loadAiIndexView} from "@/lib/markets/ai-index-data";
 import {aiCapitalProjects,energyInfrastructureProjects} from "@/lib/research/ai-capital-data";
 import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
-import {sentenceCase} from "@/lib/ui/text";
 import {buildAiBrief} from "@/lib/guidance/beginner";
 
 export const metadata:Metadata={title:"AI capital",description:"Where AI money is going: hyperscaler spending, chips and the data-centre buildout, from public filings and FRED.",alternates:{canonical:"/ai"}};
@@ -31,7 +30,6 @@ export default async function AiPage(){
       stats={[{value:aiCapitalProjects.length,label:"Sourced programs"},{value:insight.underway,label:"Underway"},{value:`${liveIndexes}/${indexData.view.indexes.length}`,label:"Indexes live"}]}
       visual={<div className="hero-inset">
         <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--accent-from)]">AI money tide</p>
-        <p className="display mt-3 text-[clamp(1.6rem,2.6vw,2.25rem)]">{sentenceCase(insight.state)}</p>
         <p className="mt-3 text-[15px] leading-7 text-inverse-muted">Capital is moving from announcements into campuses, chips, networking, cooling, and skilled construction. TIDE tracks disclosed milestones—not invented completion percentages.</p>
         <div className="mt-6"><MilestoneProgress stage="construction" inverse/></div>
         <p className="meta mt-3 !text-inverse-muted">Illustrative stage key only. Each project below shows its own verified current milestone. {insight.trackedProjects} programs tracked.</p>
