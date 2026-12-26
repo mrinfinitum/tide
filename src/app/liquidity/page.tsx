@@ -9,6 +9,11 @@ import { TimeframeTabs } from "@/components/ui/timeframe-tabs";
 import { loadInternationalLiquidityData,loadLiquidityPageData } from "@/lib/data/dashboard/live-overlays";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {buildScoreBrief} from "@/lib/guidance/beginner";
+import type {Metadata} from "next";
+import {unlistedMetadata} from "@/lib/frontier/seo";
+
+// Retired TIDE page: still routable for old links, kept out of search (see UNLISTED_PAGES).
+export const metadata:Metadata=unlistedMetadata("Liquidity");
 
 export const dynamic = "force-dynamic";
 

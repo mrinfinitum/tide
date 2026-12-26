@@ -24,6 +24,7 @@ export function GET(){
     ...SECTIONS.flatMap((section)=>[`### ${section}`,...SITE_PAGES.filter((page)=>page.section===section).map((page)=>`- [${page.title}](${absoluteUrl(page.path)}): ${page.about}`)]),
     "",
     "## Data",
+    `- [Full text](${absoluteUrl("/llms-full.txt")}): every record with its sources, every forecast and every definition, in one Markdown file`,
     `- [Latest release pointer](${absoluteUrl("/api/v1/releases/latest.json")}): JSON, cached 5 minutes`,
     `- [Record JSON](${absoluteUrl("/api/v1/records/REC-2025-0001.json")}): replace the ID; add .vN before .json for an immutable version`,
     `- [Taxonomy](${absoluteUrl("/taxonomy")}): versioned codes; retired codes point to replacements`,

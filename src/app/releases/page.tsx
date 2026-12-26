@@ -3,8 +3,11 @@ import Link from "next/link";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {releases} from "@/lib/frontier/records";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={title:"Releases",description:"Frozen quarterly snapshots of the Frontier Drift index with JSON Lines bundles and SHA-256 manifests.",alternates:{canonical:"/releases"}};
+export const metadata:Metadata=pageMetadata({title:"Releases",description:"Frozen quarterly snapshots of the Frontier Drift index with JSON Lines bundles and SHA-256 manifests.",path:"/releases"});
 
 const ENDPOINTS=[
   ["/api/v1/releases/latest.json","Pointer to the newest frozen release and its manifest digest. Cached for 5 minutes."],
@@ -19,6 +22,7 @@ const ENDPOINTS=[
 export default function ReleasesPage(){
   const list=releases();
   return <AppShell active="records">
+    <JsonLd data={sectionGraph("/releases","CollectionPage")}/>
     <PageHero tone="green" eyebrow="Snapshots · frozen quarterly" title="Releases"
       lede={<p>Each quarter the index is frozen as a JSON Lines bundle, a SHA-256 manifest and release notes. Frozen files never change; the build fails if one does.</p>}
       stats={[{value:list.length,label:"Releases"},{value:list[0]?.record_count??0,label:"Records in latest"},{value:list[0]?.files.length??0,label:"Hashed files"}]}

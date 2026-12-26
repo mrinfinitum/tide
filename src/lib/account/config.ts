@@ -11,7 +11,7 @@ export const LOGIN_LINK_MINUTES=15;
 export const CHALLENGE_MINUTES=5;
 /** A fresh passkey or email confirmation is needed this recently to delete an account. */
 export const CONFIRM_MINUTES=10;
-/** Accounts that never keep a preference are deleted after this many days. */
+/** Accounts with no password that never keep a preference are deleted after this many days. */
 export const UNUSED_ACCOUNT_DAYS=30;
 
 const isDevelopment=()=>process.env.NODE_ENV==="development";
@@ -30,6 +30,11 @@ export function rateKey():string{
 /** The key that turns an email address into the only form we store. Null switches email sign-in off. */
 export function emailKey():string|null{
   return process.env.EMAIL_HASH_KEY||null;
+}
+
+/** Email-and-password accounts need only the email hash key: no email is sent to create one or sign in. */
+export function passwordSignInEnabled():boolean{
+  return accountsEnabled()&&Boolean(emailKey());
 }
 
 export function resendConfigured():boolean{

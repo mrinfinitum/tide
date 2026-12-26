@@ -1,5 +1,5 @@
-// The home page watchlist: the tracked names a visitor chooses to follow. Like the board layout it lives in a
-// small first-party cookie (a list of entity slugs, nothing personal) so the server renders it directly.
+// The older single list of followed names (cookie fd-watch). Trackers replaced it; it is read only to carry a
+// visitor's names over into their default "My tracker" (see trackers.ts).
 
 export const WATCH_COOKIE="fd-watch";
 export const MAX_WATCH=12;

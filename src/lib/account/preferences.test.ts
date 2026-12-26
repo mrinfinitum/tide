@@ -9,10 +9,10 @@ describe("normalizePreference",()=>{
     expect(normalizePreference("board","threat:2,records:1,threat:3,bogus:2")).toBe("threat:2,records:1");
     expect(normalizePreference("board","none")).toBe("none");
   });
-  it("keeps a chosen watchlist, an empty chosen list, and refuses unknown names",()=>{
-    expect(normalizePreference("watch","nvidia.openai.nvidia")).toBe("nvidia.openai");
-    expect(normalizePreference("watch","none")).toBe("none");
-    expect(normalizePreference("watch","not-a-real-name")).toBeUndefined();
+  it("keeps trackers in canonical form, an empty chosen list, and refuses junk",()=>{
+    expect(normalizePreference("trackers","ab~list~AI%20labs~nvidia.openai.nvidia")).toBe("ab~list~AI%20labs~nvidia.openai");
+    expect(normalizePreference("trackers","none")).toBe("none");
+    expect(normalizePreference("trackers","BAD~~~")).toBeUndefined();
   });
   it("accepts only light or dark for the theme",()=>{
     expect(normalizePreference("theme","light")).toBe("light");
@@ -24,14 +24,15 @@ describe("normalizePreference",()=>{
     expect(normalizePreference("tracker","nowhere:abc")).toBeNull();
   });
   it("refuses oversized values",()=>{
-    expect(normalizePreference("board","x".repeat(601))).toBeUndefined();
+    expect(normalizePreference("board","x".repeat(3501))).toBeUndefined();
+    expect(normalizePreference("trackers","x".repeat(3501))).toBeUndefined();
   });
 });
 
 describe("browserPreferences",()=>{
   it("reads only cookies that are set and valid",()=>{
-    const jar:Record<string,string>={"fd-board":"threat:2","tide-theme":"purple","fd-watch":"openai"};
-    expect(browserPreferences((name)=>jar[name])).toEqual({board:"threat:2",watch:"openai"});
+    const jar:Record<string,string>={"fd-board":"threat:2","tide-theme":"purple","fd-trackers":"ab~ring~Mine~openai"};
+    expect(browserPreferences((name)=>jar[name])).toEqual({board:"threat:2",trackers:"ab~ring~Mine~openai"});
   });
 });
 
@@ -61,7 +62,7 @@ describe("mergePreferences",()=>{
 
 describe("stored preferences",()=>{
   it("drops entries that no longer validate",()=>{
-    expect(parseStoredPreferences({theme:{value:"light",at:AT},watch:{value:"gone-name",at:AT}})).toEqual({theme:{value:"light",at:AT}});
+    expect(parseStoredPreferences({theme:{value:"light",at:AT},trackers:{value:"BAD~~~",at:AT}})).toEqual({theme:{value:"light",at:AT}});
     expect(parseStoredPreferences("nonsense")).toEqual({});
   });
   it("keeps the newest change to a field",()=>{

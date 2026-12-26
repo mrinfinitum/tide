@@ -1,3 +1,4 @@
+import {decodeEntities} from "@/lib/columns/writers";
 // Display helpers for feed headlines. Aggregators such as Google News append the real publisher to
 // the title ("Headline - The Guardian") and report themselves as the source. These helpers recover
 // the publisher for display; the stored title and source are never changed.
@@ -11,7 +12,9 @@ const squash=(text:string)=>text.toLowerCase().normalize("NFKD").replace(/[^a-z0
 export interface Headline{headline:string;publisher:string;viaAggregator:boolean}
 
 /** Splits "Headline - Publisher" when the suffix names the publisher, and reports the real publisher. */
-export function splitHeadline(title:string,sourceName:string):Headline{
+export function splitHeadline(rawTitle:string,sourceName:string):Headline{
+  // Some feeds leave HTML entities in titles (&#039;, &amp;); decode them for display. Stored titles stay as received.
+  const title=decodeEntities(rawTitle);
   const viaAggregator=AGGREGATOR.test(sourceName);
   const match=SUFFIX.exec(title.trim());
   if(match){

@@ -30,7 +30,9 @@ async function ingest(request: Request) {
   const provider = new FredProvider();
   const errors: { symbol:string; message:string }[] = [];
   let successful = 0; let written = 0;
-  for (const symbol of symbols) {
+  // Four series at a time keeps the whole list within the function's time limit.
+  const queue=[...symbols];
+  const work=async()=>{for(let symbol=queue.shift();symbol!==undefined;symbol=queue.shift()){
     try {
       const indicatorId=await findIndicatorId(symbol);
       if(!indicatorId)throw new Error("Indicator is not seeded in the database");
@@ -44,7 +46,8 @@ async function ingest(request: Request) {
       }
       successful += 1;
     } catch (error) { errors.push({ symbol, message:error instanceof Error ? error.message : "Unknown error" }); }
-  }
+  }};
+  await Promise.all(Array.from({length:4},work));
   const status = errors.length === 0 ? "success" : successful > 0 ? "partial" : "failed";
   await finishIngestionRun(runId,{completedAt:new Date().toISOString(),status,successfulSeries:successful,failedSeries:errors.length,observationsWritten:written,errors});
   return NextResponse.json({ runId, status, requested:symbols.length, successful, failed:errors.length, observationsWritten:written, errors }, { status: status === "failed" ? 502 : 200 });

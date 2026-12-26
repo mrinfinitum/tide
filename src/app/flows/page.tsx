@@ -5,6 +5,11 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { loadCapitalFlowDatasets } from "@/lib/data/dashboard/flow-live";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {buildFlowBrief} from "@/lib/guidance/beginner";
+import type {Metadata} from "next";
+import {unlistedMetadata} from "@/lib/frontier/seo";
+
+// Retired TIDE page: still routable for old links, kept out of search (see UNLISTED_PAGES).
+export const metadata:Metadata=unlistedMetadata("Money flows");
 
 export const dynamic="force-dynamic";
 

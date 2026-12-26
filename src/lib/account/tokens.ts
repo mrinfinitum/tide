@@ -1,7 +1,7 @@
 // Tokens, hashes and email handling for accounts. Pure Node crypto, no I/O, so it is unit-tested.
 // Only hashes of tokens are stored; an email address is stored only as a keyed hash.
 
-import {createHash,createHmac,randomBytes,timingSafeEqual} from "node:crypto";
+import {createHash,createHmac,randomBytes,randomInt,timingSafeEqual} from "node:crypto";
 import {z} from "zod";
 
 /** A random secret for a cookie or an emailed link (256 bits, URL-safe). */
@@ -11,6 +11,27 @@ export function newToken():string{
 
 export function sha256Hex(value:string):string{
   return createHash("sha256").update(value).digest("hex");
+}
+
+/** A six-digit code for confirming an email address on sign-up. */
+export function newCode():string{
+  return String(randomInt(0,1_000_000)).padStart(6,"0");
+}
+
+/** Accepts what people type for a code ("123 456", "123-456") and returns the six digits, or null. */
+export function cleanCode(raw:unknown):string|null{
+  if(typeof raw!=="string")return null;
+  const digits=raw.replace(/[\s-]/g,"");
+  return /^\d{6}$/.test(digits)?digits:null;
+}
+
+/**
+ * How a code is stored: keyed with the server key and tied to one email hash, so a code is useless for any
+ * other address and the stored value can't be reversed by trying all million codes without the key.
+ */
+export function codeHash(emailHashValue:string,code:string,key:string):string{
+  if(!key)throw new Error("A server key is required to hash codes.");
+  return createHmac("sha256",key).update(`code|${emailHashValue}|${code}`).digest("hex");
 }
 
 const emailSchema=z.email().max(254);

@@ -9,9 +9,11 @@ import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
 import {ENTITIES,ENTITY_GROUPS,groupHue,topEntities} from "@/lib/frontier/entities";
+import {TrackerTile} from "@/components/home/tracker-tile";
+import {TRACKER_FOCUS_COOKIE} from "@/lib/frontier/tracker-focus";
+import {TRACKERS_COOKIE,isStarter,resolveTrackers,trackerTileId} from "@/lib/frontier/trackers";
 import {EntityAvatar} from "@/components/frontier/entity-avatar";
-import {WatchlistEditor} from "@/components/home/watchlist-editor";
-import {WATCH_COOKIE,parseWatchlist} from "@/lib/frontier/watchlist";
+import {WATCH_COOKIE} from "@/lib/frontier/watchlist";
 import {arrangeStories} from "@/lib/news/arrange";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 import {splitHeadline} from "@/lib/headline";
@@ -33,9 +35,19 @@ import {buildTrendCharts} from "@/lib/frontier/trend-chart";
 import {trendSeries} from "@/lib/frontier/trend-data";
 import {trendFreshness} from "@/lib/frontier/trend-freshness";
 import {loadAiIndexView} from "@/lib/markets/ai-index-data";
-import {BOARD_COOKIE,parseBoard,type WidgetId} from "@/lib/frontier/widgets";
+import {BOARD_COOKIE,isTrackerTile,parseBoard,type TileId} from "@/lib/frontier/widgets";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {loadStablecoinSummary} from "@/lib/stablecoins/live";
+import {recentHistory,signedPercent,usdCompact} from "@/lib/stablecoins/view";
+import {agencyLabel,ruleStage} from "@/lib/data/providers/federal-register";
+import {STABLECOIN_COINS,STABLECOIN_SOURCE} from "@/lib/data/providers/stablecoins";
+import {Sparkline} from "@/components/indicators/sparkline";
+import {ShareBar} from "@/components/economy/stablecoin-charts";
 
-export const metadata:Metadata={alternates:{canonical:"/"}};
+export const metadata:Metadata={
+  ...pageMetadata({title:SITE_NAME,description:"Non-commercial public index of AI and technology risk, 2026 to 2045: sourced incident records, a daily threat index, versioned taxonomy and labelled forecasts.",path:"/"}),
+  title:{absolute:`${SITE_NAME} · Technology risk index, 2026–2045`},
+};
 export const dynamic="force-dynamic";
 
 const AXIS_YEARS=[2025,2030,2035,2040,2045];
@@ -71,17 +83,20 @@ export default async function Observatory(){
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
   const jar=await cookies();
-  const board=parseBoard(jar.get(BOARD_COOKIE)?.value);
-  const watchlist=parseWatchlist(jar.get(WATCH_COOKIE)?.value,new Set(ENTITIES.map((entity)=>entity.slug)));
-  const on=(id:WidgetId)=>board.some((item)=>item.id===id);
+  const trackersRaw=jar.get(TRACKERS_COOKIE)?.value, watchRaw=jar.get(WATCH_COOKIE)?.value;
+  const trackers=resolveTrackers(trackersRaw,{watch:watchRaw,focus:jar.get(TRACKER_FOCUS_COOKIE)?.value});
+  // Tracker tiles whose tracker was deleted are dropped from the board.
+  const board=parseBoard(jar.get(BOARD_COOKIE)?.value).filter((item)=>!isTrackerTile(item.id)||trackers.some((t)=>trackerTileId(t.id)===item.id));
+  const on=(id:TileId)=>board.some((item)=>item.id===id);
   const nowMs=currentTimeMs();
-  const [{index,feeds,error},headlines,lounge,tracker,markets,news]=await Promise.all([
+  const [{index,feeds,error},headlines,lounge,tracker,markets,news,stablecoins]=await Promise.all([
     loadThreatPosture(),
     on("headlines")?loadThreatHeadlines(5,new Date(nowMs)):null,
     on("lounge")?listLoungeCheckIns(2).catch(()=>null):null,
-    on("tracker")||on("watch")?loadTracker(new Date(nowMs)):null,
+    board.some((item)=>isTrackerTile(item.id))?loadTracker(new Date(nowMs)):null,
     on("markets")?loadAiIndexView(new Date(nowMs)):null,
     on("news")?loadLatestNews(40,new Date(nowMs)):null,
+    on("stablecoins")?loadStablecoinSummary(new Date(nowMs)):null,
   ]);
   const live=index?.status==="live"&&index.score!==null?index:null;
   const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
@@ -95,16 +110,16 @@ export default async function Observatory(){
   const trend=horizonSeries?{series:horizonSeries,freshness:trendFreshness(horizonSeries,nowMs),
     // The first paint, before the card is measured; FittedTrendChart then redraws at the card's exact size.
     charts:buildTrendCharts(horizonSeries,{now,height:(width)=>width/1.867})}:null;
-  const busiest=tracker?topEntities(tracker.activity,5):[];
   const hasImage=(row:{imageUrl:string|null})=>displayableNewsImage(row.imageUrl)!==null;
   const newsLayout=news?arrangeStories(news.rows,hasImage,{featuredCount:2}):null;
   const newsPictures=(newsLayout?.featured.length??0)>=2;
-  const watched=tracker?watchlist.slugs.map((slug)=>tracker.activity.find((item)=>item.entity.slug===slug)).filter((item)=>item!==undefined):[];
-  const watchOptions=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:entity.group,groupTitle:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group,hue:groupHue(entity.group)}));
+  const trackerOptions=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:entity.group,groupTitle:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group,hue:groupHue(entity.group)}));
   const groupTitle=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key)?.title??key;
+  const trackerGroups=ENTITY_GROUPS.map((group)=>({key:group.key,title:group.title,hue:groupHue(group.key),size:ENTITIES.filter((entity)=>entity.group===group.key).length}));
   const pct=(value:number|null)=>value===null?"—":`${value>0?"+":value<0?"−":""}${Math.abs(value).toFixed(1)}%`;
   // Only the widgets on this visitor's board are sent to the browser.
-  const onBoard=(nodes:Partial<Record<WidgetId,React.ReactNode>>)=>Object.fromEntries(Object.entries(nodes).filter(([id])=>on(id as WidgetId))) as Partial<Record<WidgetId,React.ReactNode>>;
+  const onBoard=(nodes:Record<string,React.ReactNode>)=>Object.fromEntries(Object.entries(nodes).filter(([id])=>on(id as TileId)));
+  const trackerSetup={trackers,groups:trackerGroups,options:trackerOptions};
   const months=recordsByMonth(verified,2025,2026);
   const peak=Math.max(1,...months.map((m)=>m.count));
 
@@ -133,7 +148,8 @@ export default async function Observatory(){
       </div>
     </header>
 
-    <WidgetBoard initial={board} nodes={onBoard({
+    <WidgetBoard key={board.map((item)=>item.id).join(",")} initial={board} trackerSetup={trackerSetup} nodes={onBoard({
+      ...Object.fromEntries(trackers.map((t)=>[trackerTileId(t.id),<TrackerTile key={t.id} tracker={t} data={tracker} setup={trackerSetup} starter={isStarter(t,trackersRaw,watchRaw)}/>])),
       records:
       <Link href="/records" className={`${TILE} ${WIDE} group !bg-tint-cool`}>
         <div className={SIDE}>
@@ -277,27 +293,6 @@ export default async function Observatory(){
         <Link href="/news" className={`${FOOT} group hover:text-ink`}>The news desk <Arrow/></Link>
       </section>:undefined,
 
-      watch:on("watch")?<section aria-labelledby="w-watch" className={TILE}>
-        <h2 id="w-watch" className={TITLE}>Watchlist</h2>
-        <p className={DESC}>{watchlist.starter?"A starter list. Choose the names you want to follow.":`Headlines naming each, last ${tracker?.windowDays??7} days.`}</p>
-        {tracker?.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
-        {tracker?.error?<p className="mt-4 text-[13px] text-rust">The tracker is unavailable right now.</p>
-          :watched.length===0?<p className="mt-4 text-[13px] text-muted">Your watchlist is empty. Choose names to follow.</p>
-          :<ul className={`${CLIP} mt-3 grid content-start gap-2 wide:grid-cols-2 wide:gap-x-3 wider:grid-cols-3 [&>li:nth-child(n+4)]:hidden wide:[&>li:nth-child(n+4)]:block`}>{watched.map((item)=>{const story=item.stories[0];return <li key={item.entity.slug} className={`subcard ${groupHue(item.entity.group)} px-3 py-2`}>
-            <div className="flex items-center gap-3">
-              <EntityAvatar slug={item.entity.slug} name={item.entity.name}/>
-              <div className="min-w-0 flex-1"><Link href={`/tracker/${item.entity.slug}`} className="block truncate text-[14px] hover:underline">{item.entity.name}</Link><p className="mono truncate text-[11px] text-muted">{ENTITY_GROUPS.find((group)=>group.key===item.entity.group)?.title}</p></div>
-              <span className="text-right"><span className="number hue-text block text-[22px] leading-none">{item.count}</span><span className="mono text-[10px] text-muted">{item.count===1?"story":"stories"}</span></span>
-            </div>
-            {story?<a href={story.url} target="_blank" rel="noreferrer" className="mt-2 hidden text-[12.5px] leading-snug text-muted hover:text-ink hover:underline wide:line-clamp-2">{splitHeadline(story.title,story.sourceName).headline}</a>
-              :<p className="mt-2 hidden text-[12.5px] text-muted wide:block">No headlines this week.</p>}
-          </li>;})}</ul>}
-        <div className="order-last mt-3 flex shrink-0 items-center justify-between gap-3">
-          <Link href="/tracker" className="group inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">All tracked names <Arrow/></Link>
-          <WatchlistEditor initial={watchlist.starter?[]:watchlist.slugs} options={watchOptions} label={watchlist.starter?"Choose names":"Edit list"}/>
-        </div>
-      </section>:undefined,
-
       scenes:<section aria-labelledby="scenes" className={TILE}>
         <h2 id="scenes" className={TITLE}>Scenes from 2045</h2>
         <p className="mt-1 shrink-0 text-[12px] leading-5 text-muted">AI-generated concept images, not photographs.</p>
@@ -389,18 +384,6 @@ export default async function Observatory(){
           </li>)}</ul>}
         <Link href="/lounge" className={`${FOOT} group hover:text-ink`}>Visit the lounge <Arrow/></Link>
       </section>:undefined,
-      tracker:tracker?<section aria-labelledby="w-tracker" className={TILE}>
-        <h2 id="w-tracker" className={TITLE}>In the news</h2>
-        <p className={DESC}>Named most in {tracker.storyCount.toLocaleString("en-GB")} headlines, last {tracker.windowDays} days. Mentions, not sentiment.</p>
-        {tracker.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
-        {tracker.error?<p className="mt-4 text-[13px] text-rust">The tracker is unavailable right now.</p>
-          :busiest.length===0?<p className="mt-4 text-[13px] text-muted">No tracked names in this week&apos;s headlines.</p>
-          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:content-evenly wider:grid-cols-2 wider:gap-x-10`}>{busiest.map((item)=><li key={item.entity.slug}>
-            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate"><Link href={`/tracker/${item.entity.slug}`} className="hover:underline">{item.entity.name}</Link> <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
-            <div aria-hidden className={`mt-1 h-1.5 rounded-full bg-[var(--line)] wide:h-2 ${groupHue(item.entity.group)}`}><div className="hue-dot h-full rounded-full" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`}}/></div>
-          </li>)}</ol>}
-        <Link href="/tracker" className={`${FOOT} group hover:text-ink`}>The tracker <Arrow/></Link>
-      </section>:undefined,
       trend:trend?<section aria-labelledby="w-trend" className={TILE}>
         {/* The chart is the feature: a compact header on top, then the chart across the whole card at any width. */}
         <div className="flex shrink-0 flex-wrap items-baseline gap-x-4 gap-y-1 pr-20">
@@ -430,6 +413,28 @@ export default async function Observatory(){
           </div>
         </>:<><h2 id="w-release" className={TITLE}>Latest release</h2><p className="mt-4 text-[13px] text-muted">No release has been frozen yet.</p></>}
       </section>:undefined,
+      stablecoins:stablecoins?(()=>{const {view,headlines:coinNews,rule}=stablecoins;const month=view.changes.find((c)=>c.days===30);const recent=recentHistory(view.history,90);const shares=view.coins.flatMap((c)=>c.share===null?[]:[{key:c.key,share:c.share}]).slice(0,3);
+        return <section aria-labelledby="w-stablecoins" className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
+          <div className="flex shrink-0 items-baseline justify-between gap-3"><h2 id="w-stablecoins" className={TITLE}>Stablecoins</h2>{view.stale&&view.total&&<span className="mono text-[11px] text-rust">Stale</span>}</div>
+          <p className={DESC}>{STABLECOIN_COINS.map((c)=>c.key).join(", ")} supply, daily from {STABLECOIN_SOURCE.name}.</p>
+          {view.total?<>
+            <p className="number mt-4 shrink-0 text-[clamp(1.8rem,11cqi,2.8rem)] leading-none wide:text-[clamp(2rem,min(6cqi,16cqh),3.6rem)]">{usdCompact(view.total.value)}</p>
+            <p className="mt-1.5 shrink-0 text-[13px]"><span className={month?.percent==null?"text-muted":month.percent>=0?"text-sea":"text-rust"}>{signedPercent(month?.percent??null)}</span> <span className="text-muted">in 30 days · {view.total.date}</span></p>
+            {view.peg.off.length>0&&<p className="mt-1 shrink-0 text-[13px] text-rust">{view.peg.off.length} {view.peg.off.length===1?"coin":"coins"} off its peg</p>}
+            {recent.length>=4&&<div className="mt-auto shrink-0 pt-3"><Sparkline spark={{points:recent,label:"Stablecoin supply, last 90 days"}}/></div>}
+          </>:<p className="mt-4 text-[13px] text-muted">{stablecoins.error?"Stablecoin data is unavailable right now.":"No stablecoin supply is stored yet."}</p>}
+          <Link href="/economy/stablecoins" className={`${FOOT} group hover:text-ink`}>Stablecoins <Arrow/></Link>
+        </div>
+        <div className="hidden wide:flex wide:min-h-0 wide:flex-col">
+          {shares.length>0&&<div className="shrink-0"><ShareBar items={shares} label="Largest coins' share of covered supply"/></div>}
+          <ul className={`${CLIP} mt-4 grid content-start gap-1.5`}>{coinNews.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
+            <a href={story.url} target="_blank" rel="noreferrer" className="line-clamp-2 text-[13px] leading-5 hover:underline">{headline}</a>
+            <span className="mono mt-0.5 block truncate text-[11px] text-muted">{publisher??story.sourceName} · {ago(story.publishedAt,nowMs)}</span>
+          </li>;})}{coinNews.length===0&&<li className="text-[13px] text-muted">No stablecoin headline in the last 90 days.</li>}</ul>
+          {rule&&<p className="mt-3 hidden shrink-0 truncate text-[12px] text-muted wider:block"><span className="text-ink">{agencyLabel(rule.agencies)}</span> · {ruleStage(rule,new Date(nowMs).toISOString().slice(0,10)).toLowerCase()} rule, {new Date(`${rule.publicationDate}T00:00:00Z`).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</p>}
+        </div>
+      </section>;})():undefined,
       markets:markets?<section aria-labelledby="w-markets" className={TILE}>
         <h2 id="w-markets" className={TITLE}>AI capital</h2>
         <p className={DESC}>AI-heavy stocks against the broad market. Daily closes from FRED.</p>

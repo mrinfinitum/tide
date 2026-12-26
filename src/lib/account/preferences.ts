@@ -5,7 +5,7 @@
 import {z} from "zod";
 import {ENTITIES,ENTITY_GROUPS} from "@/lib/frontier/entities";
 import {parseTrackerOrder,serializeTrackerOrder} from "@/lib/frontier/tracker-order";
-import {parseWatchlist,serializeWatchlist} from "@/lib/frontier/watchlist";
+import {MAX_TRACKERS_VALUE,parseTrackers,serializeTrackers} from "@/lib/frontier/trackers";
 import {parseBoard,serializeBoard} from "@/lib/frontier/widgets";
 import {PREFERENCE_COOKIES,PREFERENCE_FIELDS,type PreferenceField} from "./fields";
 
@@ -15,11 +15,11 @@ export {PREFERENCE_COOKIES,PREFERENCE_FIELDS,PREFERENCE_LABELS,THEME_COOKIE,type
 export type StoredPreference={value:string|null;at:string};
 export type StoredPreferences=Partial<Record<PreferenceField,StoredPreference>>;
 
-const MAX_VALUE=600;
+/** The longest kept value: room for every tracker at full size. */
+const MAX_VALUE=MAX_TRACKERS_VALUE;
 const storedSchema=z.object({value:z.string().max(MAX_VALUE).nullable(),at:z.iso.datetime({offset:true})});
 const storedPreferencesSchema=z.object(Object.fromEntries(PREFERENCE_FIELDS.map((field)=>[field,storedSchema.optional()])) as Record<PreferenceField,z.ZodOptional<typeof storedSchema>>);
 
-const KNOWN_WATCH=new Set(ENTITIES.map((entity)=>entity.slug));
 const KNOWN_TRACKER=Object.fromEntries(ENTITY_GROUPS.map((group)=>[group.key,ENTITIES.filter((entity)=>entity.group===group.key).map((entity)=>entity.slug)]));
 
 /**
@@ -31,10 +31,10 @@ export function normalizePreference(field:PreferenceField,raw:string|null|undefi
   if(typeof raw!=="string"||raw.length>MAX_VALUE)return undefined;
   switch(field){
     case "board":return raw===""?null:serializeBoard(parseBoard(raw));
-    case "watch":{
+    case "trackers":{
       if(raw==="")return null;
-      const list=parseWatchlist(raw,KNOWN_WATCH);
-      return list.starter?(raw==="none"?"none":undefined):serializeWatchlist(list.slugs);
+      const list=parseTrackers(raw);
+      return list===null?undefined:serializeTrackers(list);
     }
     case "tracker":return raw===""?null:serializeTrackerOrder(parseTrackerOrder(raw,KNOWN_TRACKER))||null;
     case "theme":return raw===""?null:raw==="light"||raw==="dark"?raw:undefined;

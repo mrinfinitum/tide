@@ -5,8 +5,8 @@ import {deskQuery,maxSeverity,type DeskFilters} from "@/lib/threat/news-desk";
 import {CATEGORY_DEFINITIONS,DOMAIN_LABELS,NEWS_DOMAINS,SEVERITY_LABELS,SOURCE_KIND_LABELS,STAGE_LABELS,THREAT_CATEGORIES,isThreatCategory,type NewsDomain} from "@/lib/threat/taxonomy";
 import {relativeTime,severityClass} from "@/components/threat/format";
 import {splitHeadline,summaryEchoesHeadline} from "@/lib/headline";
+import {decodeEntities} from "@/lib/columns/writers";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
-import {coverKey} from "@/lib/news/cover";
 
 function Chip({href,active,children}:{href:string;active:boolean;children:React.ReactNode}){
   return <Link href={`/news${href}`} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
@@ -41,7 +41,7 @@ function story(row:NewsDeskRow){
   const rawSummary=row.classification?.neutralSummary??row.summary;
   return {
     headline,publisher,viaAggregator,
-    summary:summaryEchoesHeadline(rawSummary,headline)?null:rawSummary,
+    summary:rawSummary&&!summaryEchoesHeadline(rawSummary,headline)?decodeEntities(rawSummary):null,
     domains:row.classification?.domains.map((domain)=>DOMAIN_LABELS[domain as NewsDomain]??domain)??[],
     image:displayableNewsImage(row.imageUrl),
     severity:maxSeverity(row),
@@ -80,37 +80,49 @@ function Byline({publisher,row,now,domains}:{publisher:string;row:NewsDeskRow;no
   </p>;
 }
 
-const riskEdge=(severity:number)=>severity>=3?"before:absolute before:inset-y-5 before:left-0 before:z-10 before:w-[3px] before:rounded-full before:bg-rust":"";
-
-/** The story's picture: the publisher's own image when its feed had one, otherwise a drawn cover labelled as such. */
-export function storyPicture(row:NewsDeskRow):{src:string;illustration:boolean}{
-  const photo=displayableNewsImage(row.imageUrl);
-  return photo?{src:photo,illustration:false}:{src:`/news/cover/${coverKey(row.id)}.svg`,illustration:true};
-}
-
 export const storyHref=(row:NewsDeskRow)=>`/news/${row.id}`;
 
-export function StoryPicture({row,sizes,eager=false,className=""}:{row:NewsDeskRow;sizes:string;eager?:boolean;className?:string}){
-  const picture=storyPicture(row);
+/** The publisher's own photo from its feed, shown through this site's image optimizer. Stories without one get no picture. */
+export function StoryPicture({src,sizes,eager=false,className=""}:{src:string;sizes:string;eager?:boolean;className?:string}){
   return <span className={`relative block overflow-hidden bg-raised ${className}`}>
-    {picture.illustration
-      // eslint-disable-next-line @next/next/no-img-element -- drawn SVG covers are served first-party at their final size
-      ?<img src={picture.src} alt="" loading={eager?"eager":"lazy"} className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
-      :<Image src={picture.src} alt="" fill sizes={sizes} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":undefined} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>}
-    {picture.illustration&&<span className="absolute bottom-2.5 right-2.5 rounded-full bg-black/55 px-2 py-0.5 text-[10px] uppercase tracking-[.08em] text-white/80 backdrop-blur">Illustration</span>}
+    <Image src={src} alt="" fill sizes={sizes} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":undefined} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
   </span>;
 }
 
-/** The newest story, large: picture, publisher, time and headline. Everything else is on its page. */
+/** A small round mark with the publisher's first letter, beside its name. Decoration only: no logo is implied. */
+function SourceLine({publisher,row,now,className=""}:{publisher:string;row:NewsDeskRow;now:number;className?:string}){
+  return <p className={`flex min-w-0 items-center gap-2.5 text-[13px] text-muted ${className}`}>
+    <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-raised text-[11px] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--hairline)]">{publisher.trim().charAt(0).toUpperCase()}</span>
+    <span className="truncate"><span className="font-medium text-ink">{publisher}</span><span aria-hidden> · </span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time></span>
+  </p>;
+}
+
+const Arrow=()=><span aria-hidden className="mt-0.5 shrink-0 text-[18px] leading-none text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink">↗</span>;
+const HighRisk=({className=""}:{className?:string})=><p className={`text-[12px] font-medium text-rust ${className}`}>High-severity threat signal</p>;
+
+/** The newest story, large: the publisher's photo across the page with a frosted panel over its foot holding the
+ *  headline, a short summary and the source. Without a photo it is a plain text card. */
 export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
   const s=story(row);
-  return <article className={`card group relative grid overflow-hidden lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] ${riskEdge(s.severity)}`}>
-    <StoryPicture row={row} sizes="(min-width: 1024px) 58vw, 100vw" eager className="aspect-[16/10] lg:aspect-auto lg:min-h-[24rem]"/>
-    <div className="flex flex-col p-6 md:p-10 lg:justify-center">
-      <p className="tag self-start">Lead story</p>
-      <div className="mt-5"><Byline publisher={s.publisher} row={row} now={now} domains={s.domains.slice(0,1)}/></div>
-      <h2 className="display mt-3 text-[clamp(1.7rem,2.8vw,2.5rem)] leading-[1.08]"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
-      <p className="meta mt-5">Read the summary and tags →</p>
+  const photo=displayableNewsImage(row.imageUrl);
+  if(!photo)return <article className="card group relative p-6 md:p-10">
+    <p className="tag">Lead story</p>
+    <h2 className="display mt-5 max-w-4xl text-[clamp(1.7rem,2.8vw,2.5rem)] leading-[1.08]"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+    {s.summary&&<p className="mt-4 line-clamp-2 max-w-3xl text-[16px] leading-7 text-muted">{s.summary}</p>}
+    <SourceLine publisher={s.publisher} row={row} now={now} className="mt-6"/>
+    {s.severity>=3&&<HighRisk className="mt-3"/>}
+  </article>;
+  return <article className="group relative overflow-hidden rounded-panel bg-raised">
+    <StoryPicture src={photo} sizes="(min-width: 1280px) 1200px, 100vw" eager className="aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/7]"/>
+    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"/>
+    <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:inset-x-7 md:bottom-7 md:p-8">
+      <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Lead story{s.domains[0]?` · ${s.domains[0]}`:""}</p>
+      <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.9vw,2.6rem)] leading-[1.08] text-white"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+      {s.summary&&<p className="mt-3 line-clamp-2 max-w-3xl text-[14px] leading-6 text-white/80 md:text-[15px]">{s.summary}</p>}
+      <p className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-white/80">
+        <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
+        {s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-[#ff8a9a]">High-severity threat signal</span></>}
+      </p>
     </div>
   </article>;
 }
@@ -123,30 +135,59 @@ const dayHeading=(day:string,now:number)=>{
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
 };
 
-/** Every other story as a picture card, newest day first. A card shows the picture, publisher, time and headline; the rest is on the story's page. */
+const PICTURE_GRID={1:"",2:"sm:grid-cols-2",3:"sm:grid-cols-2 xl:grid-cols-3"} as const;
+/** Columns for a day's photos at the widest size: 1 shows a wide feature, and larger sets avoid a lone item on
+ *  the last row where they can (4 and 10 go two across rather than leave one alone under three). */
+export const pictureColumns=(count:number):1|2|3=>count<=1?1:count===2||count%3===1&&count%2===0?2:3;
+
+/** Every other story, newest day first, one panel a day. Stories that came with a publisher photo are open picture
+ *  items (photo, headline, summary, source); the rest follow as the same items without a picture, so no story
+ *  gets a made-up one. */
 export function NewsCards({days,now}:{days:readonly {day:string;stories:NewsDeskRow[]}[];now:number}){
-  return <div className="space-y-10">{days.map(({day,stories})=><section key={day} aria-labelledby={`day-${day}`}>
-    <div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h2 id={`day-${day}`} className="display text-[clamp(1.3rem,2vw,1.7rem)]">{dayHeading(day,now)}</h2><p className="meta">{stories.length} {stories.length===1?"story":"stories"}</p></div>
-    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=>{
-      const s=story(row);
-      return <li key={row.id} className={`card group relative flex flex-col overflow-hidden ${riskEdge(s.severity)}`}>
-        <StoryPicture row={row} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 48vw, 100vw" className="aspect-[16/9]"/>
-        <article className="flex flex-1 flex-col p-5">
-          <Byline publisher={s.publisher} row={row} now={now} domains={[]}/>
-          <h3 className="mt-2.5 line-clamp-3 text-[18px] leading-snug font-medium tracking-[-.015em]"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h3>
-          {s.severity>=3&&<p className="mt-auto pt-3 text-[12px] font-medium text-rust">High-severity threat signal</p>}
-        </article>
-      </li>;
-    })}</ul>
-  </section>)}</div>;
+  return <div className="space-y-2">{days.map(({day,stories})=>{
+    const pictured=stories.filter((row)=>displayableNewsImage(row.imageUrl));
+    const plain=stories.filter((row)=>!displayableNewsImage(row.imageUrl));
+    return <section key={day} aria-labelledby={`day-${day}`} className="card px-5 py-7 md:px-10 md:py-9">
+      <div className="flex items-center justify-between gap-4"><h2 id={`day-${day}`} className="text-[20px] font-semibold tracking-[-.015em] md:text-[22px]">{dayHeading(day,now)}</h2><span className="pill pill-sm text-muted">{stories.length} {stories.length===1?"story":"stories"}</span></div>
+      {pictured.length>0&&<ul className={`mt-7 grid gap-x-7 gap-y-10 ${PICTURE_GRID[pictureColumns(pictured.length)]}`}>{pictured.map((row)=>{
+        const s=story(row);
+        const wide=pictured.length===1;
+        return <li key={row.id} className={`group relative flex flex-col ${wide?"md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-center md:gap-x-10":""}`}>
+          <StoryPicture src={displayableNewsImage(row.imageUrl)!} sizes={wide?"(min-width: 768px) 55vw, 100vw":"(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw"} className="aspect-[16/10] rounded-[16px] shadow-[inset_0_0_0_1px_var(--hairline)]"/>
+          <div className={wide?"flex flex-col":"contents"}>
+          <div className="mt-4 flex items-start justify-between gap-3 md:mt-4">
+            <h3 className="line-clamp-3 text-[18px] leading-snug font-semibold tracking-[-.015em]"><Link href={storyHref(row)} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3><Arrow/>
+          </div>
+          {s.summary&&<p className="mt-2 line-clamp-2 text-[14px] leading-6 text-muted">{s.summary}</p>}
+          <SourceLine publisher={s.publisher} row={row} now={now} className={wide?"pt-4":"mt-auto pt-4"}/>
+          {s.severity>=3&&<HighRisk className="mt-2"/>}
+          </div>
+        </li>;
+      })}</ul>}
+      {plain.length>0&&<div className={pictured.length?"mt-10 border-t hairline pt-6":"mt-5"}>
+        {pictured.length>0&&<h3 className="eyebrow">More stories</h3>}
+        <ul className="mt-2 grid gap-x-10 lg:grid-cols-2">{plain.map((row)=>{
+          const s=story(row);
+          return <li key={row.id} className="group relative flex flex-col border-b hairline py-4">
+            <div className="flex items-start justify-between gap-3">
+              <h4 className="line-clamp-2 text-[16px] leading-snug font-semibold tracking-[-.01em]"><Link href={storyHref(row)} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h4><Arrow/>
+            </div>
+            {s.summary&&<p className="mt-1.5 line-clamp-1 text-[14px] leading-6 text-muted">{s.summary}</p>}
+            <SourceLine publisher={s.publisher} row={row} now={now} className="mt-3"/>
+            {s.severity>=3&&<HighRisk className="mt-2"/>}
+          </li>;
+        })}</ul>
+      </div>}
+    </section>;
+  })}</div>;
 }
 
 /** The full story: picture, headline, summary, threat tags and why, and the link to the publisher. */
 export function NewsStory({row,now}:{row:NewsDeskRow;now:number}){
   const s=story(row);
-  const picture=storyPicture(row);
+  const photo=displayableNewsImage(row.imageUrl);
   return <article className="card overflow-hidden">
-    <StoryPicture row={row} sizes="(min-width: 1024px) 960px, 100vw" eager className={picture.illustration?"aspect-[3/1]":"aspect-[16/8]"}/>
+    {photo&&<StoryPicture src={photo} sizes="(min-width: 1024px) 960px, 100vw" eager className="aspect-[16/8]"/>}
     <div className="mx-auto max-w-3xl px-6 py-8 md:px-10 md:py-12">
       <Byline publisher={s.publisher} row={row} now={now} domains={s.domains}/>
       <h1 className="display mt-4 text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.06]">{s.headline}</h1>
@@ -157,7 +198,7 @@ export function NewsStory({row,now}:{row:NewsDeskRow;now:number}){
         <ClassificationLine row={row} className="mt-3"/>
         <WhyTagged row={row} viaAggregator={s.viaAggregator}/>
       </div>
-      <p className="meta mt-8">{picture.illustration?"No image came with this story, so the cover is an abstract drawing made by this site from the story's id. It does not show anything from the story.":`The image is the one ${s.publisher} attached in its feed, shown at a smaller size.`} Published <time dateTime={row.publishedAt}>{row.publishedAt.replace("T"," ").slice(0,16)} UTC</time>, first seen here <time dateTime={row.availableAt}>{row.availableAt.replace("T"," ").slice(0,16)} UTC</time>.</p>
+      <p className="meta mt-8">{photo?`The image is the one ${s.publisher} attached in its feed, shown at a smaller size.`:"No image came with this story, so none is shown."} Published <time dateTime={row.publishedAt}>{row.publishedAt.replace("T"," ").slice(0,16)} UTC</time>, first seen here <time dateTime={row.availableAt}>{row.availableAt.replace("T"," ").slice(0,16)} UTC</time>.</p>
     </div>
   </article>;
 }

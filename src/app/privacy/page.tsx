@@ -3,18 +3,17 @@ import Link from "next/link";
 import type {ReactNode} from "react";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={
-  title:"Privacy",
-  description:"What Frontier Drift keeps about visitors: a few first-party cookies, analytics only with consent, and optional accounts with no names or plain email addresses.",
-  alternates:{canonical:"/privacy"},
-};
+export const metadata:Metadata=pageMetadata({title:"Privacy",description:"What Frontier Drift keeps: a few first-party cookies, analytics only with consent, and optional accounts that keep email and password only as hashes.",path:"/privacy"});
 
 const UPDATED="25 December 2026";
 
 const COOKIES:[name:string,purpose:string,lifetime:string][]=[
   ["fd-board","Which cards are on your home board, in what order and width.","1 year"],
-  ["fd-watch","The names on your watchlist.","1 year"],
+  ["fd-trackers","Your home page trackers: their names, ring or list, and the groups and names each follows.","1 year"],
   ["fd-tracker","Your order for tracker cards.","1 year"],
   ["tide-theme","Light or dark theme.","1 year"],
   ["fd-consent","Whether you accepted or declined analytics.","6 months"],
@@ -34,6 +33,7 @@ function Block({title,children}:{title:string;children:ReactNode}){
 export default function PrivacyPage(){
   const contact=process.env.PRIVACY_CONTACT_EMAIL;
   return <AppShell active="privacy">
+    <JsonLd data={sectionGraph("/privacy","WebPage")}/>
     <PageHero tone="blue" eyebrow={`Privacy · updated ${UPDATED}`} title="What we keep"
       lede={<p>Frontier Drift is a non-commercial public reference. It shows no ads, sells nothing and shares nothing with advertisers. You can use all of it without an account.</p>}/>
 
@@ -52,23 +52,24 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Accounts (optional)">
-      <p>An account keeps your home board, watchlist, tracker order and theme the same across browsers. It holds <strong>no name and no plain email address</strong>. We keep:</p>
+      <p>An account keeps your home board, trackers, tracker page order and theme the same across browsers. It holds <strong>no name and no plain email address</strong>. We keep:</p>
       <ul className="list-disc space-y-1 pl-5">
         <li>a random account id, and when it was created and last used;</li>
         <li>for each passkey: its public key, a usage counter, the kinds of connection your device reported, and when it was added and last used. Passkeys never send us your fingerprint, face or device PIN;</li>
-        <li>if you link an email address: a one-way keyed hash of it, so we can recognise it when you type it again. We can&apos;t read the address back or write to you unprompted;</li>
+        <li>your email address only as a one-way keyed hash, so we can recognise it when you type it to sign in. We can&apos;t read the address back or write to you unprompted;</li>
+        <li>if you set a password: only a salted scrypt hash of it, never the password itself. Changing your password signs out your other browsers;</li>
         <li>one-way hashes of your sign-in sessions and of any emailed link, which expire after 90 days and 15 minutes;</li>
         <li>your saved settings, each with the time it was saved.</li>
       </ul>
-      <p>To stop abuse, sign-in attempts are counted against a hash of your network address that changes every day. The address itself is never stored, and the counts are deleted after a day. Accounts that never save a setting are deleted after 30 days.</p>
+      <p>To stop abuse, sign-in attempts are counted against a hash of your network address that changes every day. The address itself is never stored, and the counts are deleted after a day. Accounts with no password that never save a setting are deleted after 30 days.</p>
     </Block>
 
     <Block title="Email links">
-      <p>If you ask for a sign-in link, your address goes to <strong>Resend</strong>, our email provider, to deliver that one message. We don&apos;t keep the address; Resend keeps delivery records under its own privacy policy. The emails are plain text with no tracking.</p>
+      <p>If you create an account or ask for a sign-in link, your address goes to <strong>Resend</strong>, our email provider, to deliver that one message. We don&apos;t keep the address; Resend keeps delivery records under its own privacy policy. The emails are plain text with no tracking.</p>
     </Block>
 
     <Block title="Download or delete">
-      <p>Signed in, the <Link href="/account" className="text-link text-ink">account page</Link> lets you download everything we keep as JSON, and delete the account. Deleting removes the account, its passkeys, its email hash, its sessions and its saved settings from our database at once. Copies can remain in our database provider&apos;s short-term restore history until that window passes. The settings cookies in your own browser stay until you clear them; signing out can clear them too.</p>
+      <p>Signed in, the <Link href="/account" className="text-link text-ink">account page</Link> lets you download everything we keep as JSON, and delete the account. Deleting removes the account, its password hash, its passkeys, its email hash, its sessions and its saved settings from our database at once. Copies can remain in our database provider&apos;s short-term restore history until that window passes. The settings cookies in your own browser stay until you clear them; signing out can clear them too.</p>
     </Block>
 
     <Block title="Other services">

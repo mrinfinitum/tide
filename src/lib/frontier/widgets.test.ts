@@ -1,18 +1,33 @@
 import {describe, expect, it} from "vitest";
-import {WIDGETS, addItem, availableWidgets, defaultBoard, moveItem, parseBoard, removeItem, resizeItem, serializeBoard} from "./widgets";
+import {WIDGETS, WIDGET_PRIORITY, addItem, availableWidgets, defaultBoard, moveItem, optimiseBoard, parseBoard, removeItem, resizeItem, serializeBoard} from "./widgets";
 
 describe("observatory board", () => {
   it("has unique widgets and a default board of the default-on ones, one square each", () => {
     expect(new Set(WIDGETS.map((w) => w.id)).size).toBe(WIDGETS.length);
     expect(defaultBoard().every((i) => i.span === 1)).toBe(true);
-    expect(defaultBoard().map((i) => i.id)).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
-    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "tracker", "trend", "release", "markets"]);
+    const ids = defaultBoard().map((i) => i.id);
+    expect(ids.filter((id) => !id.startsWith("t-"))).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
+    expect(ids.indexOf("t-all")).toBe(ids.indexOf("threat") + 1);
+    expect(ids.indexOf("t-mine")).toBe(ids.indexOf("news") + 1);
+    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "trend", "release", "markets"]);
     expect(WIDGETS.filter((w) => !w.defaultOn).every((w) => !defaultBoard().some((i) => i.id === w.id))).toBe(true);
+  });
+
+  it("puts Stablecoins on the default board after the threat index and its tracker", () => {
+    const ids = defaultBoard().map((i) => i.id);
+    expect(ids.indexOf("stablecoins")).toBe(ids.indexOf("t-all") + 1);
+    expect(parseBoard("stablecoins:3,records:1")).toEqual([{id: "stablecoins", span: 3}, {id: "records", span: 1}]);
+  });
+
+  it("leaves saved boards from before the Stablecoins widget as they were", () => {
+    const saved = "records:1,forecast:1,threat:2,t-all:1,story:1,news:1,t-mine:1";
+    expect(parseBoard(saved).map((i) => i.id)).toEqual(["records", "forecast", "threat", "t-all", "story", "news", "t-mine"]);
+    expect(availableWidgets(parseBoard(saved)).map((w) => w.id)).toContain("stablecoins");
   });
 
   it("keeps a full board within the cookie's length limit", () => {
     const everything = WIDGETS.reduce((board, w) => addItem(board, w.id), defaultBoard());
-    expect(everything).toHaveLength(WIDGETS.length);
+    expect(everything).toHaveLength(WIDGETS.length + 2);
     expect(serializeBoard(everything).length).toBeLessThanOrEqual(400);
     expect(parseBoard(serializeBoard(everything))).toEqual(everything);
   });
@@ -35,6 +50,11 @@ describe("observatory board", () => {
     expect(parseBoard("records:h,threat:f").map((i) => i.span)).toEqual([1, 1]);
   });
 
+  it("keeps tracker tiles, maps the older tracker and watch widgets to the default trackers", () => {
+    expect(parseBoard("tracker:2,watch:1,t-ab12cd:3,t-ab12cd:1,t-BAD:1,t-toolongidxx:1").map((i) => [i.id, i.span])).toEqual([["t-all", 2], ["t-mine", 1], ["t-ab12cd", 3]]);
+    expect(parseBoard(serializeBoard(addItem(defaultBoard(), "t-x1")))).toEqual(addItem(defaultBoard(), "t-x1"));
+  });
+
   it("moves, adds, removes and resizes widgets", () => {
     const board = defaultBoard();
     expect(moveItem(board, "records", 2).map((i) => i.id).slice(0, 3)).toEqual(["forecast", "threat", "records"]);
@@ -47,5 +67,20 @@ describe("observatory board", () => {
     expect(resizeItem(board, "records", 9).find((i) => i.id === "records")?.span).toBe(4);
     expect(resizeItem(board, "records", 0).find((i) => i.id === "records")?.span).toBe(1);
     expect(resizeItem(board, "records", 2).filter((i) => i.id !== "records")).toEqual(board.filter((i) => i.id !== "records"));
+  });
+});
+
+describe("optimiseBoard", () => {
+  it("puts live tiles first and reference last, keeping order within a priority and every width", () => {
+    const board = parseBoard("release:2,records:1,t-mine:3,agents:1,news:2,scenes:1,threat:1,t-all:1");
+    expect(serializeBoard(optimiseBoard(board))).toBe("t-mine:3,news:2,threat:1,t-all:1,records:1,scenes:1,release:2,agents:1");
+  });
+  it("leaves an ordered board as it is and gives every widget a priority", () => {
+    const ordered = parseBoard("threat:1,records:1,search:1,release:1");
+    expect(optimiseBoard(ordered)).toEqual(ordered);
+    expect(WIDGETS.every((widget) => widget.id in WIDGET_PRIORITY)).toBe(true);
+  });
+  it("treats the Stablecoins widget as live data", () => {
+    expect(serializeBoard(optimiseBoard(parseBoard("records:1,stablecoins:2,release:1")))).toBe("stablecoins:2,records:1,release:1");
   });
 });

@@ -4,7 +4,7 @@
 export const ENTITY_GROUPS=[
   {key:"leaders",title:"People",summary:"The founders and chief executives whose decisions move the field."},
   {key:"companies",title:"Big tech and labs",summary:"Platforms, labs and the companies building the compute underneath them."},
-  {key:"models",title:"Models",summary:"Frontier and open-weight model families, US and Chinese."},
+  {key:"models",title:"Models",summary:"Frontier and open-weight model families, US and Chinese, and the image, video and music models."},
   {key:"crypto",title:"Crypto and payments",summary:"Networks, stablecoins and exchanges where money meets software agents."},
   {key:"physical",title:"Physical AI",summary:"Companies taking AI into the physical world: robots, self-driving vehicles, factories and industry."},
 ] as const;
@@ -62,16 +62,34 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"deepseek-co",name:"DeepSeek",group:"companies",aliases:["DeepSeek"],related:["deepseek"],wikidata:["Q131577453"]},
   {slug:"alibaba",name:"Alibaba",group:"companies",aliases:["Alibaba"],related:["qwen"],wikidata:["Q1359568"]},
   {slug:"moonshot",name:"Moonshot AI",group:"companies",aliases:["Moonshot AI"],related:["kimi"],wikidata:["Q130270266"]},
+  // Added from the industry scout's first run (2026-12-26): named across many publishers on several days.
+  {slug:"bytedance",name:"ByteDance",group:"companies",aliases:["ByteDance","Bytedance","TikTok","Doubao","Seedance","Seedream"],wikidata:["Q55606242"]},
+  {slug:"tencent",name:"Tencent",group:"companies",aliases:["Tencent","WeChat","Hunyuan"],wikidata:["Q860580"]},
+  {slug:"oracle",name:"Oracle",group:"companies",aliases:["Oracle"],exclude:["Oracle of Omaha","Oracle Red Bull","Oracle Park"],wikidata:["Q19900"]},
+  {slug:"cloudflare",name:"Cloudflare",group:"companies",aliases:["Cloudflare"],wikidata:["Q4778915"]},
+  {slug:"character-ai",name:"Character.AI",group:"companies",aliases:["Character\\.AI","Character\\.ai","Character AI"],wikidata:["Q115517493"]},
   // Models
   {slug:"grok",name:"Grok",group:"models",aliases:["Grok"],related:["xai"],wikidata:["Q123361035","Q120599684"]},
   {slug:"claude",name:"Claude",group:"models",aliases:["Claude"],exclude:["Claude Monet","Claude Debussy","Van Damme"],related:["anthropic"],wikidata:["Q118876059","Q116758847"]},
-  {slug:"chatgpt",name:"ChatGPT and GPT",group:"models",aliases:["ChatGPT","GPT-\\d(?:\\.\\d)?o?","Sora","Codex"],related:["openai"],wikidata:["Q115564437"]},
-  {slug:"gemini",name:"Gemini and Project Astra",group:"models",aliases:["Gemini","Project Astra","Veo","Genie 3"],exclude:["Gemini exchange","Gemini Trust","Winklevoss"],related:["google"],wikidata:["Q116698014","Q123688361"]},
+  {slug:"chatgpt",name:"ChatGPT and GPT",group:"models",aliases:["ChatGPT","GPT-\\d(?:\\.\\d)?o?","Sora","Codex","GPT[- ]Image","DALL[-·]E"],related:["openai"],wikidata:["Q115564437"]},
+  {slug:"gemini",name:"Gemini and Project Astra",group:"models",aliases:["Gemini","Project Astra","Veo","Genie 3","Nano Banana","Imagen \\d","Lyria"],exclude:["Gemini exchange","Gemini Trust","Winklevoss"],related:["google"],wikidata:["Q116698014","Q123688361"]},
   {slug:"llama",name:"Llama",group:"models",aliases:["Llama \\d","Llama model","Llama models"],related:["meta"],wikidata:["Q116894231","Q380"]},
+  // No Wikidata item yet, so no profile or logo: a monogram and a sourced line instead of Meta's own entry.
+  {slug:"muse",name:"Muse",group:"models",aliases:["Muse","Muses"],exclude:["Muse Charm","Muse Glimmer","Muse Air"],related:["meta"],
+    context:{text:"Meta's personal AI agent. Its Muse Network lets a person's Muse coordinate with the Muses of family, friends and colleagues.",source:"https://www.theverge.com/tech/1060822/meta-muse-agent-network-shared-spaces",publisher:"The Verge",published:"2026-12-22"}},
   {slug:"deepseek",name:"DeepSeek models",group:"models",aliases:["DeepSeek-[RV]\\d","DeepSeek R\\d","DeepSeek V\\d"],related:["deepseek-co"],wikidata:["Q131914874","Q131577453"]},
   {slug:"qwen",name:"Qwen",group:"models",aliases:["Qwen"],related:["alibaba"],wikidata:["Q130234299","Q1359568"]},
   {slug:"kimi",name:"Kimi",group:"models",aliases:["Kimi"],related:["moonshot"],wikidata:["Q130270266"]},
   {slug:"mistral",name:"Mistral",group:"models",aliases:["Mistral AI","Mistral","Le Chat"],exclude:["mistral wind"],wikidata:["Q119718658"]},
+  // Image, video and music models. Spellings are kept specific where the bare word is common ("Runway", "Flux").
+  {slug:"midjourney",name:"Midjourney",group:"models",aliases:["Midjourney"],wikidata:["Q113070628","Q116956702"]},
+  {slug:"runway",name:"Runway",group:"models",aliases:["RunwayML","Runway ML","Runway AI","Runway Gen-\\d","Runway's Gen-\\d","Runway Aleph"],wikidata:["Q123367593"]},
+  {slug:"kling",name:"Kling",group:"models",aliases:["Kling"],wikidata:["Q133141218"]},
+  {slug:"stability-ai",name:"Stability AI",group:"models",aliases:["Stability AI","Stable Diffusion"],wikidata:["Q123592234"]},
+  {slug:"black-forest-labs",name:"Black Forest Labs (Flux)",group:"models",aliases:["Black Forest Labs","FLUX\\.\\d","Flux Kontext","Flux Pro"],wikidata:["Q128801641"]},
+  {slug:"suno",name:"Suno",group:"models",aliases:["Suno"],wikidata:["Q124313865"]},
+  {slug:"udio",name:"Udio",group:"models",aliases:["Udio"],wikidata:["Q125475915"]},
+  {slug:"elevenlabs",name:"ElevenLabs",group:"models",aliases:["ElevenLabs","Eleven Labs"],wikidata:["Q116798355"]},
   // Crypto
   {slug:"bitcoin",name:"Bitcoin",group:"crypto",aliases:["BTC"],caseInsensitive:["bitcoin"],wikidata:["Q131723"]},
   {slug:"ethereum",name:"Ethereum",group:"crypto",aliases:["ETH"],caseInsensitive:["ethereum","ether"],wikidata:["Q16783523"]},
@@ -136,6 +154,11 @@ export function trackEntities(stories:readonly (TrackedStory&{summary?:string|nu
 }
 
 /** The most-mentioned entities, most stories first (ties keep definition order), leaving out any with none. */
+/** Mentions per group, in the fixed group order, for the share ring on the tracker page and home tile. */
+export function groupMentionTotals(activity:readonly EntityActivity[]):{key:EntityGroup;title:string;total:number}[]{
+  return ENTITY_GROUPS.map((group)=>({key:group.key,title:group.title,total:activity.filter((item)=>item.entity.group===group.key).reduce((sum,item)=>sum+item.count,0)}));
+}
+
 export function topEntities(activity:readonly EntityActivity[],limit=5):EntityActivity[]{
   return activity.map((item,index)=>({item,index})).filter(({item})=>item.count>0)
     .sort((a,b)=>b.item.count-a.item.count||a.index-b.index).slice(0,limit).map(({item})=>item);

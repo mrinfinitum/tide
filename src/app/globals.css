@@ -3,6 +3,8 @@
    more squares across, wider three or more. */
 @custom-variant wide { @container tile (min-aspect-ratio: 3/2) { @slot; } }
 @custom-variant wider { @container tile (min-aspect-ratio: 5/2) { @slot; } }
+/* roomy: a tile tall enough for an extra line per row (phones and large screens, not a small desktop square). */
+@custom-variant roomy { @container tile (min-height: 340px) { @slot; } }
 
 /* Paper grain: a faint printed texture on the frame and on cards. */
 :root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -256,6 +258,8 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .hue-wash { background-color: color-mix(in srgb, var(--hue) 10%, var(--surface)); }
 .hue-edge { box-shadow: inset 3px 0 0 var(--hue), inset 0 0 0 1px var(--hairline); }
 .hue-1, .hue-2, .hue-3, .hue-4, .hue-5 { --kicker: var(--hue); }
+/* Tone segments for rings on dark panels (the Economy ring): the same sea and rust as the indicator cards. */
+.tone-improving { --hue: var(--sea); } .tone-weakening { --hue: var(--rust); } .tone-steady { --hue: rgba(255,255,255,.3); } .tone-stale { --hue: rgba(255,255,255,.1); }
 .hue-glow { background-image: radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--hue) 14%, transparent), transparent 70%), var(--grain); }
 /* Record headers: a soft wash in the record's meaning colour, from the top-right corner. Teal for a verified
    record, amber for a 2045 scenario. Decoration of a meaning already stated in the status badge beside it. */
@@ -341,6 +345,14 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .tile-lifted > .tile-body { pointer-events: none; box-shadow: 0 24px 48px rgba(0,0,0,.34), 0 0 0 1px var(--line); }
 .tile-sizing > .tile-body { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); }
 .board-dragging, .board-dragging * { cursor: grabbing !important; }
+/* Where a dragged tile will land: a glowing bar in the gap between tiles. Nothing else moves until release. */
+.board { position: relative; }
+.drop-glow { position: absolute; z-index: 30; pointer-events: none; border-radius: 4px; opacity: 0; background: var(--verified);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--verified) 60%, transparent), 0 0 14px 3px color-mix(in srgb, var(--verified) 55%, transparent), 0 0 32px 8px color-mix(in srgb, var(--verified) 22%, transparent);
+  transition: opacity .12s ease, left .14s cubic-bezier(.2,.7,.3,1), top .14s cubic-bezier(.2,.7,.3,1), height .14s ease, width .14s ease; }
+.drop-glow[data-on] { opacity: 1; }
+.board > .tile-lifted { position: relative; z-index: 40; }
+@media (prefers-reduced-motion: reduce) { .drop-glow { transition: opacity .12s ease; } }
 .board-resizing, .board-resizing * { cursor: ew-resize !important; user-select: none; }
 /* The flexible middle of a tile clips what does not fit and fades it out rather than cutting a line. */
 .tile-clip {

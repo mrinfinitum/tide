@@ -24,9 +24,10 @@ export async function deleteAccount(id:string):Promise<void>{
 
 /* Sessions */
 
+/** Starts a session. A sign-in has just proved who this is, so the session also counts as freshly confirmed. */
 export async function insertSession(tokenHash:string,accountId:string):Promise<Date>{
   const [row]=await queryRows<{expires_at:Timestamp}>(
-    "insert into public.account_sessions (token_hash, account_id, expires_at) values ($1, $2, now() + make_interval(days => $3)) returning expires_at",
+    "insert into public.account_sessions (token_hash, account_id, expires_at, confirmed_at) values ($1, $2, now() + make_interval(days => $3), now()) returning expires_at",
     [tokenHash,accountId,SESSION_DAYS],
   );
   return new Date(iso(row.expires_at)!);
@@ -48,6 +49,11 @@ export async function deleteSession(tokenHash:string):Promise<void>{
 
 export async function markSessionConfirmed(tokenHash:string):Promise<void>{
   await queryRows("update public.account_sessions set confirmed_at = now() where token_hash = $1",[tokenHash]);
+}
+
+/** Signs the account out everywhere except this browser (after a password change). */
+export async function deleteOtherSessions(accountId:string,keepTokenHash:string):Promise<void>{
+  await queryRows("delete from public.account_sessions where account_id = $1 and token_hash <> $2",[accountId,keepTokenHash]);
 }
 
 /* Rate limits: one statement counts recent events and records this one only if it is allowed. */
@@ -142,6 +148,38 @@ export async function linkEmail(accountId:string,emailHash:string):Promise<boole
   return rows.length===1;
 }
 
+/* Passwords (scrypt hashes only) */
+
+export async function passwordHashFor(accountId:string):Promise<string|null>{
+  const [row]=await queryRows<{password_hash:string}>("select password_hash from public.account_passwords where account_id = $1",[accountId]);
+  return row?.password_hash??null;
+}
+
+export async function setPassword(accountId:string,passwordHash:string):Promise<void>{
+  await queryRows(
+    `insert into public.account_passwords (account_id, password_hash, updated_at) values ($1, $2, now())
+     on conflict (account_id) do update set password_hash = excluded.password_hash, updated_at = now()`,
+    [accountId,passwordHash],
+  );
+}
+
+/**
+ * Creates an account with an email hash and a password hash in one statement. Returns null if the address
+ * already belongs to an account, in which case nothing is created.
+ */
+export async function createAccountWithPassword(id:string,emailHash:string,passwordHash:string):Promise<string|null>{
+  const rows=await queryRows<{account_id:string}>(
+    `with created as (
+       insert into public.accounts (id) select $1 where not exists (select 1 from public.account_emails where email_hash = $2) returning id
+     ), email as (
+       insert into public.account_emails (email_hash, account_id) select $2, id from created returning account_id
+     )
+     insert into public.account_passwords (account_id, password_hash) select account_id, $3 from email returning account_id`,
+    [id,emailHash,passwordHash],
+  );
+  return rows[0]?.account_id??null;
+}
+
 /* Emailed links: single use, fifteen minutes. */
 
 export type LinkPurpose="sign-in"|"link"|"confirm";
@@ -196,6 +234,7 @@ export async function cleanupAccounts():Promise<{sessions:number;tokens:number;c
       `delete from public.accounts a where a.created_at < now() - make_interval(days => $1)
          and a.last_seen_at < now() - make_interval(days => $1)
          and not exists (select 1 from public.account_preferences p where p.account_id = a.id and p.data <> '{}'::jsonb)
+         and not exists (select 1 from public.account_passwords w where w.account_id = a.id)
        returning 1`,
       [UNUSED_ACCOUNT_DAYS],
     ),

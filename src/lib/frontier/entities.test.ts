@@ -18,6 +18,26 @@ describe("matchEntities",()=>{
     expect(matchEntities("Amazon rainforest data centres: Amazon denies plan")).toEqual(["amazon"]);
     expect(matchEntities("Claude Monet exhibition")).toEqual([]);
   });
+  it("matches the names added from the scout, and only the companies",()=>{
+    expect(matchEntities("ByteDance, Alibaba And Tencent Turn To Intel For AI Chips")).toEqual(["alibaba","bytedance","tencent"]);
+    expect(matchEntities("TikTok slashes hundreds of jobs in AI shift")).toEqual(["bytedance"]);
+    expect(matchEntities("Attorneys general secure privacy terms in Character.AI sale")).toEqual(["character-ai"]);
+    expect(matchEntities("Cloudflare reports a 3,000% jump in incident calls")).toEqual(["cloudflare"]);
+    expect(matchEntities("Oracle weighs cutting 41,000 jobs amid its AI bet")).toEqual(["oracle"]);
+    expect(matchEntities("The Oracle of Omaha's letter","Oracle Red Bull Racing wins","a price oracle for DeFi")).toEqual([]);
+    expect(matchEntities("Meta Muses can now talk to each other")).toEqual(["meta","muse"]);
+    expect(matchEntities("Have your Muse talk to my Muse")).toEqual(["muse"]);
+    expect(matchEntities("Muse Charm Review: this AI gadget","Musk says","a muse for engineers")).toEqual(["elon-musk"]);
+  });
+  it("matches image, video and music models, under their own names or their labs'",()=>{
+    expect(matchEntities("Google announces Lyria 4 music AI","Create images with Nano Banana 3")).toEqual(["google","gemini"]);
+    expect(matchEntities("OpenAI's GPT Image 2 and DALL-E retire")).toEqual(["openai","chatgpt"]);
+    expect(matchEntities("ByteDance's Seedance 3 tops video charts")).toEqual(["bytedance"]);
+    expect(matchEntities("Udio and Sony seek more time in copyright lawsuit; Suno signs label deal")).toEqual(["suno","udio"]);
+    expect(matchEntities("Runway Gen-5 and Kling 3 race Midjourney video")).toEqual(["midjourney","runway","kling"]);
+    expect(matchEntities("Black Forest Labs ships FLUX.2; Stability AI updates Stable Diffusion","ElevenLabs voices")).toEqual(["stability-ai","black-forest-labs","elevenlabs"]);
+    expect(matchEntities("Planes queue on the runway","Cash runway for startups","a flux of new users","imagen del día")).toEqual([]);
+  });
   it("matches crypto and physical AI terms",()=>{
     expect(matchEntities("Stablecoin volume rises after GENIUS Act; Bitcoin flat")).toEqual(["bitcoin","stablecoins"]);
     expect(matchEntities("Waymo and Tesla robotaxi expand; Unitree humanoid sells out")).toEqual(["tesla","tesla-fsd","waymo","unitree","humanoids"]);
@@ -50,5 +70,19 @@ describe("topEntities", () => {
     expect(topEntities(activity, 5).map((a) => a.count)).toEqual([5, 2, 2]);
     expect(topEntities(activity, 5)[1].entity.slug).toBe(ENTITIES[0].slug);
     expect(topEntities(activity, 1)).toHaveLength(1);
+  });
+});
+
+describe("groupMentionTotals", () => {
+  it("sums mentions per group in the fixed group order, keeping empty groups at zero", async () => {
+    const {groupMentionTotals, ENTITIES, ENTITY_GROUPS} = await import("./entities");
+    const a = ENTITIES.find((e) => e.group === ENTITY_GROUPS[0].key)!;
+    const b = ENTITIES.filter((e) => e.group === ENTITY_GROUPS[1].key).slice(0, 2);
+    const activity = [{entity: a, count: 3, stories: []}, ...b.map((entity, i) => ({entity, count: i + 1, stories: []}))];
+    const totals = groupMentionTotals(activity);
+    expect(totals.map((t) => t.key)).toEqual(ENTITY_GROUPS.map((g) => g.key));
+    expect(totals[0].total).toBe(3);
+    expect(totals[1].total).toBe(b.length === 2 ? 3 : 1);
+    expect(totals.slice(2).every((t) => t.total === 0)).toBe(true);
   });
 });

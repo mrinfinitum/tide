@@ -1,6 +1,8 @@
 import "server-only";
 import {databaseDateString,queryRows} from "@/lib/db/server";
 import type {Json} from "@/lib/database.types";
+import type {NormalizedObservation} from "@/lib/data/types";
+import {planObservationWrites} from "@/lib/data/observation-writes";
 
 export interface ObservationWrite {
   indicatorId:string;
@@ -88,4 +90,22 @@ export async function insertAssetPrice(input:{assetId:string;priceDate:string;av
     (asset_id,price_date,available_at,open,high,low,close,volume,source_id)
     values ($1,$2,$3,null,null,null,$4,$5,$6)
     on conflict (asset_id,price_date,source_id) do nothing`,[input.assetId,input.priceDate,input.availableAt,input.close,input.volume,input.sourceId]);
+}
+
+/** Registers an indicator for a source's series if it is not there yet (a provider file declares its own series).
+ *  Existing rows are left as they are. Returns the indicator's id, or null when the data source is not seeded. */
+export async function ensureIndicator(input:{symbol:string;name:string;category:string;subcategory:string|null;sourceSlug:string;frequency:string;unit:string;description:string;higherIsPositive:boolean|null}):Promise<string|null>{
+  await queryRows(`insert into public.indicators (symbol,name,display_name,category,subcategory,source_id,frequency,unit,description,higher_is_positive,enabled)
+    select $1,$2,$2,$3,$4,source.id,$6,$7,$8,$9,true from public.data_sources source where source.slug=$5
+    on conflict (symbol) do nothing`,[input.symbol,input.name,input.category,input.subcategory,input.sourceSlug,input.frequency,input.unit,input.description,input.higherIsPositive]);
+  return findIndicatorId(input.symbol);
+}
+
+/** Writes one series' observations, skipping values already stored and storing changes as new revisions. */
+export async function writeSeriesObservations(indicatorId:string,observations:readonly NormalizedObservation[]):Promise<number>{
+  if(!observations.length)return 0;
+  const dates=observations.map((o)=>o.observationDate).sort();
+  const existing=await getObservationVersions(indicatorId,dates[0],dates.at(-1)!);
+  const rows=planObservationWrites(observations,existing.map((row)=>({observationDate:row.observation_date,value:Number(row.value),revisionNumber:row.revision_number})));
+  return insertIndicatorObservations(rows.map((row)=>({indicatorId,...row})));
 }

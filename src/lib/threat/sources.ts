@@ -9,6 +9,9 @@ export interface NewsSourceDefinition {
   /** General-interest feeds must mention AI before a story is stored for classification. */
   requiresAiMention:boolean;
   maxItems:number;
+  /** false: stored for the tracker and news pages but never classified or counted in the Threat index (feeds added
+   *  for coverage of a field, such as image, video and music models, not for threat signals). */
+  scored?:false;
 }
 
 const googleNews=(query:string)=>`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
@@ -26,6 +29,21 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"npr-technology",name:"NPR Technology",kind:"press",format:"xml",url:"https://feeds.npr.org/1019/rss.xml",requiresAiMention:true,maxItems:50},
   {slug:"artnews-ai",name:"ARTnews",kind:"press",format:"xml",url:"https://www.artnews.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:50},
   {slug:"hacker-news-ai",name:"Hacker News",kind:"press",format:"xml",url:"https://hnrss.org/newest?q=AI&points=100",requiresAiMention:true,maxItems:50},
+  // Publishers whose feeds attach a photo to each story, added so the news desk can show real pictures. General
+  // feeds keep only stories that mention AI; the AI-only feeds keep everything.
+  {slug:"semafor",name:"Semafor",kind:"press",format:"xml",url:"https://www.semafor.com/rss.xml",requiresAiMention:true,maxItems:60},
+  {slug:"axios",name:"Axios",kind:"press",format:"xml",url:"https://api.axios.com/feed/",requiresAiMention:true,maxItems:60},
+  {slug:"the-register",name:"The Register",kind:"press",format:"xml",url:"https://www.theregister.com/headlines.atom",requiresAiMention:true,maxItems:50},
+  {slug:"the-decoder",name:"The Decoder",kind:"press",format:"xml",url:"https://the-decoder.com/feed/",requiresAiMention:false,maxItems:30},
+  {slug:"siliconangle-ai",name:"SiliconANGLE",kind:"press",format:"xml",url:"https://siliconangle.com/category/ai/feed/",requiresAiMention:false,maxItems:40},
+  {slug:"ieee-spectrum-ai",name:"IEEE Spectrum",kind:"press",format:"xml",url:"https://spectrum.ieee.org/feeds/topic/artificial-intelligence.rss",requiresAiMention:false,maxItems:40},
+  {slug:"zdnet-ai",name:"ZDNET",kind:"press",format:"xml",url:"https://www.zdnet.com/topic/artificial-intelligence/rss.xml",requiresAiMention:false,maxItems:40},
+  {slug:"rest-of-world",name:"Rest of World",kind:"press",format:"xml",url:"https://restofworld.org/feed/latest",requiresAiMention:true,maxItems:30},
+  {slug:"futurism",name:"Futurism",kind:"press",format:"xml",url:"https://futurism.com/feed",requiresAiMention:true,maxItems:60},
+  {slug:"fast-company-tech",name:"Fast Company",kind:"press",format:"xml",url:"https://www.fastcompany.com/technology/rss",requiresAiMention:true,maxItems:30},
+  {slug:"engadget",name:"Engadget",kind:"press",format:"xml",url:"https://www.engadget.com/rss.xml",requiresAiMention:true,maxItems:30},
+  {slug:"cnet-news",name:"CNET",kind:"press",format:"xml",url:"https://www.cnet.com/rss/news/",requiresAiMention:true,maxItems:30},
+  {slug:"new-scientist-tech",name:"New Scientist",kind:"press",format:"xml",url:"https://www.newscientist.com/subject/technology/feed/",requiresAiMention:true,maxItems:20},
   // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
   {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators
@@ -42,6 +60,8 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"google-news-ai-models",name:"Google News · AI models",kind:"breaking",format:"xml",url:googleNews("(Grok OR Claude OR ChatGPT OR Gemini OR \"Project Astra\" OR Llama OR DeepSeek OR Qwen OR Kimi OR Mistral) model when:1d"),requiresAiMention:false,maxItems:75},
   {slug:"google-news-chinese-ai",name:"Google News · Chinese AI",kind:"breaking",format:"xml",url:googleNews("(DeepSeek OR Qwen OR Alibaba OR \"Moonshot AI\" OR Kimi OR Baidu OR ByteDance) AI when:2d"),requiresAiMention:true,maxItems:50},
   {slug:"google-news-crypto",name:"Google News · Crypto & stablecoins",kind:"breaking",format:"xml",url:googleNews("(Bitcoin OR Ethereum OR stablecoin OR Coinbase OR \"GENIUS Act\" OR x402) when:1d"),requiresAiMention:false,maxItems:60},
+  // Stablecoin desk: rules, issuers and payments. Shown on /economy/stablecoins through the "stablecoins" tracker entity.
+  {slug:"google-news-stablecoins",name:"Google News · Stablecoins",kind:"breaking",format:"xml",url:googleNews("(stablecoin OR USDC OR USDT OR Tether OR \"GENIUS Act\" OR \"payment stablecoin\" OR MiCA OR x402) when:1d"),requiresAiMention:false,maxItems:60},
   {slug:"google-news-physical-ai",name:"Google News · Robotics & physical AI",kind:"breaking",format:"xml",url:googleNews("(humanoid OR robotaxi OR \"Tesla Optimus\" OR Waymo OR \"Figure AI\" OR \"Boston Dynamics\" OR Unitree OR \"Full Self-Driving\") when:2d"),requiresAiMention:false,maxItems:60},
   // Armageddon Clock's "Control Briefing" is a curated page with no feed. Each card links to the original publisher, which is stored as the story URL.
   {slug:"armageddon-clock",name:"Armageddon Clock",kind:"breaking",format:"armageddon-html",url:"https://armageddonclock.ai/articles",requiresAiMention:true,maxItems:30},
@@ -54,4 +74,12 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"google-ai-blog",name:"Google AI",kind:"company",format:"xml",url:"https://blog.google/innovation-and-ai/technology/ai/rss/",requiresAiMention:false,maxItems:25},
   {slug:"microsoft-ai",name:"Microsoft AI",kind:"company",format:"xml",url:"https://news.microsoft.com/source/topics/ai/feed/",requiresAiMention:false,maxItems:25},
   {slug:"nvidia-blog",name:"NVIDIA",kind:"company",format:"xml",url:"https://blogs.nvidia.com/feed/",requiresAiMention:true,maxItems:25},
+  // Image, video and music models: coverage for the tracker only (scored:false keeps them out of the Threat index).
+  {slug:"variety-ai",name:"Variety",kind:"press",format:"xml",url:"https://variety.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:30,scored:false},
+  {slug:"billboard-ai",name:"Billboard",kind:"press",format:"xml",url:"https://www.billboard.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:30,scored:false},
+  {slug:"google-news-media-models",name:"Google News · Image, video & music models",kind:"breaking",format:"xml",url:googleNews("(Midjourney OR \"Runway AI\" OR \"Runway Gen\" OR \"Kling AI\" OR Suno OR Udio OR ElevenLabs OR \"Stable Diffusion\" OR \"Black Forest Labs\" OR \"OpenAI Sora\" OR \"Google Veo\" OR \"Nano Banana\" OR Lyria OR Seedance OR \"Grok Imagine\") when:2d"),requiresAiMention:true,maxItems:60,scored:false},
 ];
+
+/** Feeds kept out of classification and the Threat index (see scored). */
+export const UNSCORED_SOURCE_SLUGS:readonly string[]=NEWS_SOURCES.filter((source)=>source.scored===false).map((source)=>source.slug);
+export const SCORED_SOURCES=NEWS_SOURCES.filter((source)=>source.scored!==false);

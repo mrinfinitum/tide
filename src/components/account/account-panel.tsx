@@ -1,19 +1,24 @@
 "use client";
 
-import {useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
+import {useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
+import {needsSetup} from "@/lib/account/fields";
 import {callAccount, passkey, passkeysSupported, type ApiResult, type Replaced} from "./account-api";
 import {ReplacedNotice} from "./replaced-notice";
 
 export type AccountView = {
   passkeys: {id: string; createdAt: string; lastUsedAt: string | null}[];
   emailLinked: boolean;
+  hasPassword: boolean;
   kept: {label: string; at: string}[];
-  /** A passkey or email confirmation in the last few minutes, so the account can be deleted now. */
+  /** Signed in or confirmed in the last few minutes, so the account can be deleted or a password set now. */
   confirmed: boolean;
 };
 
 const subscribeNever = () => () => {};
-const INPUT = "w-full rounded-full border hairline bg-[var(--raised)] px-4 py-2 text-[14px] outline-none placeholder:text-muted focus:border-[var(--ink)]";
+const INPUT = "w-full rounded-[var(--radius-control)] border hairline bg-[var(--raised)] px-3.5 py-2.5 text-[15px] outline-none placeholder:text-muted focus:border-[var(--ink)]";
+const PRIMARY = "w-full rounded-[var(--radius-control)] bg-[var(--ink)] px-4 py-2.5 text-[15px] font-medium text-[var(--canvas)] transition-opacity hover:opacity-90 disabled:opacity-60";
+const SECONDARY = "w-full rounded-[var(--radius-control)] bg-[var(--raised)] px-4 py-2.5 text-[15px] shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--muted)] disabled:opacity-60";
+const PASSWORD_MIN = 10;
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
 
 function Section({title, children}: {title: string; children: ReactNode}) {
@@ -30,7 +35,25 @@ function Message({result}: {result: ApiResult | null}) {
   </p>;
 }
 
+function Field({label, children, hint, htmlFor}: {label: string; children: ReactNode; hint?: ReactNode; htmlFor: string}) {
+  return <div className="space-y-1.5">
+    <label htmlFor={htmlFor} className="block text-[13px] font-medium">{label}</label>
+    {children}
+    {hint && <p className="meta !text-[12px]">{hint}</p>}
+  </div>;
+}
+
+/** A password box with a show/hide switch. */
+function PasswordInput({id, name, value, onChange, autoComplete, minLength}: {id: string; name: string; value: string; onChange: (value: string) => void; autoComplete: "new-password" | "current-password"; minLength?: number}) {
+  const [shown, setShown] = useState(false);
+  return <div className="relative">
+    <input id={id} name={name} type={shown ? "text" : "password"} required autoComplete={autoComplete} minLength={minLength} maxLength={128} value={value} onChange={(event) => onChange(event.target.value)} className={`${INPUT} pr-16`}/>
+    <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-label={shown ? "Hide password" : "Show password"} className="absolute inset-y-0 right-2 my-auto h-7 rounded-[var(--radius-tag)] px-2 text-[12px] text-muted hover:text-ink">{shown ? "Hide" : "Show"}</button>
+  </div>;
+}
+
 function EmailForm({purpose, label, button}: {purpose: "sign-in" | "link" | "confirm"; label: string; button: string}) {
+  const id = useId();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ApiResult | null>(null);
@@ -41,18 +64,199 @@ function EmailForm({purpose, label, button}: {purpose: "sign-in" | "link" | "con
     setBusy(false);
   };
   return <form onSubmit={(event) => void submit(event)} className="mt-3">
-    <label className="meta block" htmlFor={`email-${purpose}`}>{label}</label>
+    <label className="meta block" htmlFor={id}>{label}</label>
     <div className="mt-2 flex flex-wrap gap-2">
-      <input id={`email-${purpose}`} type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className={`${INPUT} min-w-0 flex-1`}/>
+      <input id={id} type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className={`${INPUT} min-w-0 flex-1`}/>
       <button type="submit" disabled={busy} className="pill pill-active !py-2 disabled:opacity-60">{busy ? "Sending…" : button}</button>
     </div>
     <Message result={result}/>
   </form>;
 }
 
+/** The signed-out page: a classic create-account / sign-in card. */
+function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn: (done: ApiResult) => void}) {
+  const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
+  const id = useId();
+  const [mode, setMode] = useState<"create" | "sign-in" | "forgot">("create");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+  const [result, setResult] = useState<ApiResult | null>(null);
+  const [verifying, setVerifying] = useState(false);
+
+  const go = (next: typeof mode) => { setMode(next); setResult(null); };
+  const run = async (key: string, action: () => Promise<ApiResult>, after?: (done: ApiResult) => void) => {
+    setBusy(key); setResult(null);
+    const done = await action();
+    setBusy(null);
+    if (!done.ok || !after) { setResult(done); return; }
+    after(done);
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (mode === "forgot") void run("forgot", () => callAccount("email/start", {email, purpose: "sign-in"}));
+    else if (mode === "create") void run("create", () => callAccount("signup/start", {email, password}), () => setVerifying(true));
+    else void run("sign-in", () => callAccount("password/signin", {email, password}), onSignedIn);
+  };
+
+  if (verifying) return <VerifyStep email={email} password={password} onBack={() => { setVerifying(false); setResult(null); }} onSignedIn={onSignedIn}/>;
+
+  const title = mode === "create" ? "Create your account" : mode === "sign-in" ? "Welcome back" : "Reset your password";
+  return <section className="card mx-auto w-full max-w-[460px] px-6 py-8 md:px-9 md:py-9">
+    {mode !== "forgot" && <div role="tablist" aria-label="Account" className="pill-group mb-7 !grid w-full grid-cols-2 text-center">
+      <button type="button" role="tab" aria-selected={mode === "create"} aria-current={mode === "create" ? "page" : undefined} onClick={() => go("create")}>Create account</button>
+      <button type="button" role="tab" aria-selected={mode === "sign-in"} aria-current={mode === "sign-in" ? "page" : undefined} onClick={() => go("sign-in")}>Sign in</button>
+    </div>}
+    <h2 className="display text-[clamp(1.5rem,2.4vw,1.9rem)]">{title}</h2>
+    <p className="meta mt-2">{mode === "create" ? "Free and optional. It keeps your home board, trackers, tracker page order and theme the same in every browser."
+      : mode === "sign-in" ? "Sign in to bring your saved settings to this browser."
+      : "Enter your email address. We'll send a link that signs you in, and then you can choose a new password."}</p>
+
+    <form onSubmit={submit} className="mt-6 space-y-4" noValidate={false}>
+      <Field label="Email address" htmlFor={`${id}-email`}>
+        <input id={`${id}-email`} name="email" type="email" required autoComplete={mode === "create" ? "email" : "username"} maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className={INPUT}/>
+      </Field>
+      {mode !== "forgot" && <Field label="Password" htmlFor={`${id}-password`} hint={mode === "create" ? `At least ${PASSWORD_MIN} characters. A short phrase is easy to remember.` : undefined}>
+        <PasswordInput id={`${id}-password`} name="password" value={password} onChange={setPassword} autoComplete={mode === "create" ? "new-password" : "current-password"} minLength={mode === "create" ? PASSWORD_MIN : undefined}/>
+      </Field>}
+      {mode === "sign-in" && emailEnabled && <p className="-mt-1 text-right"><button type="button" onClick={() => go("forgot")} className="text-link text-[13px] text-muted hover:text-ink">Forgot password?</button></p>}
+      <button type="submit" disabled={busy !== null} className={PRIMARY}>
+        {mode === "create" ? (busy ? "Creating your account…" : "Create account") : mode === "sign-in" ? (busy ? "Signing in…" : "Sign in") : (busy ? "Sending…" : "Email me a sign-in link")}
+      </button>
+      <Message result={result}/>
+    </form>
+
+    {mode === "sign-in" && supported && <>
+      <div className="my-6 flex items-center gap-3 text-[12px] text-muted"><span className="h-px flex-1 bg-[var(--line)]"/>or<span className="h-px flex-1 bg-[var(--line)]"/></div>
+      <button type="button" disabled={busy !== null} onClick={() => void run("passkey", () => passkey("sign-in"), onSignedIn)} className={SECONDARY}>{busy === "passkey" ? "Waiting for your passkey…" : "Sign in with a passkey"}</button>
+    </>}
+
+    <p className="meta mt-7 !text-[12px] leading-5">
+      {mode === "create" ? <>Already have an account? <button type="button" onClick={() => go("sign-in")} className="text-link text-ink">Sign in</button>. </>
+        : mode === "sign-in" ? <>New here? <button type="button" onClick={() => go("create")} className="text-link text-ink">Create an account</button>. </>
+        : <><button type="button" onClick={() => go("sign-in")} className="text-link text-ink">Back to sign in</button>. </>}
+      We keep your email address only as a one-way hash and your password only as a secure hash, never in readable form. See the <a href="/privacy" className="text-link">privacy page</a>.
+    </p>
+  </section>;
+}
+
+/** Step two of creating an account: the six-digit code from the email, in the same card. */
+function VerifyStep({email, password, onBack, onSignedIn}: {email: string; password: string; onBack: () => void; onSignedIn: (done: ApiResult) => void}) {
+  const id = useId();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState<"verify" | "resend" | null>(null);
+  const [result, setResult] = useState<ApiResult | null>(null);
+  const verify = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy("verify"); setResult(null);
+    const done = await callAccount("signup/verify", {email, password, code});
+    setBusy(null);
+    if (done.ok) onSignedIn(done); else setResult(done);
+  };
+  const resend = async () => {
+    setBusy("resend"); setResult(null);
+    const done = await callAccount("signup/start", {email, password});
+    setBusy(null);
+    setResult(done.ok ? {ok: true, message: "We sent a new code. The newest one works, and so do earlier ones until they expire."} : done);
+  };
+  return <section className="card mx-auto w-full max-w-[460px] px-6 py-8 md:px-9 md:py-9">
+    <p className="eyebrow">Step 2 of 2</p>
+    <h2 className="display mt-2 text-[clamp(1.5rem,2.4vw,1.9rem)]">Check your email</h2>
+    <p className="meta mt-2">We sent a 6-digit code to <strong className="text-ink">{email}</strong>. Enter it to confirm the address and finish creating your account. It expires in 15 minutes.</p>
+    <form onSubmit={(event) => void verify(event)} className="mt-6 space-y-4">
+      <Field label="Code" htmlFor={id}>
+        <input id={id} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 \-]*" maxLength={7} required autoFocus value={code} onChange={(event) => setCode(event.target.value)} placeholder="123456" className={`${INPUT} text-center font-mono text-[22px] tracking-[0.4em]`}/>
+      </Field>
+      <button type="submit" disabled={busy !== null || code.replace(/\D/g, "").length !== 6} className={PRIMARY}>{busy === "verify" ? "Creating your account…" : "Confirm and create account"}</button>
+      <Message result={result}/>
+    </form>
+    <p className="meta mt-6 !text-[12px] leading-5">
+      No email? Check spam, or <button type="button" disabled={busy !== null} onClick={() => void resend()} className="text-link text-ink disabled:opacity-60">{busy === "resend" ? "sending…" : "send a new code"}</button>. Wrong address? <button type="button" onClick={onBack} className="text-link text-ink">Go back</button>.
+    </p>
+  </section>;
+}
+
+function Step({done, children}: {done: boolean; children: ReactNode}) {
+  return <li className="flex items-center gap-2.5">
+    <span aria-hidden className={`grid size-5 place-items-center rounded-full text-[11px] ${done ? "bg-verified text-[var(--canvas)]" : "text-muted shadow-[inset_0_0_0_1px_var(--line)]"}`}>{done ? "✓" : ""}</span>
+    <span className={done ? "text-muted line-through" : ""}>{children}</span><span className="sr-only">{done ? " (done)" : " (to do)"}</span>
+  </li>;
+}
+
+/**
+ * Shown instead of the profile until the account has a confirmed email address and a password, for accounts
+ * made before sign-up asked for both (by passkey or by an emailed link).
+ */
+function SetupGate({view, emailEnabled}: {view: AccountView; emailEnabled: boolean}) {
+  const [busy, setBusy] = useState(false);
+  const reload = () => window.location.reload();
+  const signOut = async () => { setBusy(true); await callAccount("signout", {clearBrowser: false}); reload(); };
+  return <section className="card mx-auto w-full max-w-[460px] px-6 py-8 md:px-9 md:py-9">
+    <h2 className="display text-[clamp(1.5rem,2.4vw,1.9rem)]">Finish setting up your account</h2>
+    <p className="meta mt-2">Every account needs a confirmed email address and a password, so you can always sign in and recover it.</p>
+    <ol className="mt-5 space-y-2 text-[14px]">
+      <Step done={view.emailLinked}>Confirm your email address</Step>
+      <Step done={view.hasPassword}>Choose a password</Step>
+    </ol>
+    <div className="mt-6 border-t hairline pt-5">
+      {!view.emailLinked ? (emailEnabled
+        ? <EmailForm purpose="link" label="Enter your email address. We'll send a link: open it in this browser, then come back here." button="Send link"/>
+        : <p className="text-muted">Email confirmation isn&apos;t available right now. Please come back later.</p>)
+        : view.confirmed ? <PasswordForm hasPassword={false} fresh onDone={reload}/>
+        : emailEnabled ? <EmailForm purpose="sign-in" label="For your security, confirm it's you first: we'll email a sign-in link. Open it in this browser, then choose your password." button="Email me a link"/>
+        : <p className="text-muted">Sign out and sign in again, then choose your password.</p>}
+    </div>
+    <p className="meta mt-6 !text-[12px]">Not now? <button type="button" disabled={busy} onClick={() => void signOut()} className="text-link text-ink">Sign out</button>. The site works the same without an account.</p>
+  </section>;
+}
+
+/** Set or change the account's password. */
+function PasswordForm({hasPassword, fresh, onDone}: {hasPassword: boolean; fresh: boolean; onDone?: () => void}) {
+  const id = useId();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ApiResult | null>(null);
+  const needCurrent = hasPassword && !fresh;
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    const done = await callAccount("password/change", {current: needCurrent ? current : undefined, next});
+    setBusy(false);
+    if (done.ok && onDone) { onDone(); return; }
+    setResult(done);
+    if (done.ok) { setCurrent(""); setNext(""); }
+  };
+  return <form onSubmit={(event) => void submit(event)} className="mt-3 max-w-[420px] space-y-3">
+    {needCurrent && <Field label="Current password" htmlFor={`${id}-current`}><PasswordInput id={`${id}-current`} name="current-password" value={current} onChange={setCurrent} autoComplete="current-password"/></Field>}
+    <Field label={hasPassword ? "New password" : "Password"} htmlFor={`${id}-next`} hint={`At least ${PASSWORD_MIN} characters.`}><PasswordInput id={`${id}-next`} name="new-password" value={next} onChange={setNext} autoComplete="new-password" minLength={PASSWORD_MIN}/></Field>
+    <button type="submit" disabled={busy} className="pill pill-active !py-2 disabled:opacity-60">{busy ? "Saving…" : hasPassword ? "Change password" : "Set password"}</button>
+    <Message result={result}/>
+  </form>;
+}
+
+function ConfirmPassword({busy, onConfirmed}: {busy: boolean; onConfirmed: () => void}) {
+  const id = useId();
+  const [password, setPassword] = useState("");
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState<ApiResult | null>(null);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setSending(true);
+    const done = await callAccount("password/confirm", {password});
+    setSending(false);
+    if (done.ok) onConfirmed(); else setResult(done);
+  };
+  return <form onSubmit={(event) => void submit(event)} className="mt-2 flex max-w-[460px] flex-wrap items-end gap-2">
+    <div className="min-w-0 flex-1"><Field label="Your password" htmlFor={id}><PasswordInput id={id} name="current-password" value={password} onChange={setPassword} autoComplete="current-password"/></Field></div>
+    <button type="submit" disabled={busy || sending} className="pill pill-active !py-2.5 disabled:opacity-60">{sending ? "Checking…" : "Confirm"}</button>
+    <div className="w-full"><Message result={result}/></div>
+  </form>;
+}
+
 /** The account page: sign in or create an account when signed out; manage it when signed in. */
 export function AccountPanel({view, emailEnabled}: {view: AccountView | null; emailEnabled: boolean}) {
-  const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => true);
+  const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<{key: string; value: ApiResult} | null>(null);
   const [replaced, setReplaced] = useState<Replaced | null>(null);
@@ -77,20 +281,8 @@ export function AccountPanel({view, emailEnabled}: {view: AccountView | null; em
 
   if (replaced) return <Section title="You're signed in"><ReplacedNotice replaced={replaced} onDone={reload}/></Section>;
 
-  if (!view) return <>
-    <Section title="Sign in">
-      <p className="text-muted">Signing in is optional. It keeps your home board, watchlist, tracker order and theme the same in every browser you use. Without it, the site works exactly the same and remembers your choices in this browser only.</p>
-      {supported ? <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" disabled={busy !== null} onClick={() => void run("sign-in", () => passkey("sign-in"), signedIn)} className="pill pill-active !py-2 disabled:opacity-60">{busy === "sign-in" ? "Waiting for your passkey…" : "Sign in with a passkey"}</button>
-        <button type="button" disabled={busy !== null} onClick={() => void run("register", () => passkey("register"), signedIn)} className="pill !py-2 text-muted hover:text-ink disabled:opacity-60">{busy === "register" ? "Creating…" : "Create an account with a passkey"}</button>
-      </div> : <p className="mt-4 text-muted">This browser doesn&apos;t support passkeys.{emailEnabled ? " You can sign in by email instead." : ""}</p>}
-      {message("sign-in", "register")}
-      {emailEnabled && <div className="mt-6 border-t hairline pt-5">
-        <EmailForm purpose="sign-in" label="Or get a sign-in link by email. If you have no account yet, the link creates one." button="Email me a link"/>
-      </div>}
-      <p className="meta mt-6">Already have an account from another device? Sign in first rather than creating a second one. Passkeys need no password; we never see your fingerprint or face. See the <a href="/privacy" className="text-link">privacy page</a> for what is kept.</p>
-    </Section>
-  </>;
+  if (!view) return <AuthCard emailEnabled={emailEnabled} onSignedIn={signedIn}/>;
+  if (needsSetup(view)) return <SetupGate view={view} emailEnabled={emailEnabled}/>;
 
   const importFile = async (file: File) => {
     let body: unknown;
@@ -101,21 +293,27 @@ export function AccountPanel({view, emailEnabled}: {view: AccountView | null; em
   return <>
     <Section title="What your account keeps">
       {view.kept.length ? <ul className="space-y-1">{view.kept.map((item) => <li key={item.label} className="flex justify-between gap-4"><span>{item.label}</span><span className="meta">saved {date(item.at)}</span></li>)}</ul>
-        : <p className="text-muted">Nothing yet. Change your home board, watchlist, tracker order or theme and it is saved here as well as in this browser.</p>}
+        : <p className="text-muted">Nothing yet. Change your home board, trackers, tracker page order or theme and it is saved here as well as in this browser.</p>}
       <p className="meta mt-4">Analytics consent is never saved to your account: each browser asks for itself.</p>
     </Section>
 
     <Section title="Ways to sign in">
-      <p className="eyebrow">Passkeys</p>
-      {view.passkeys.length ? <ul className="mt-2 space-y-1">{view.passkeys.map((key) => <li key={key.id} className="flex flex-wrap justify-between gap-x-4"><span className="mono text-[12px]">…{key.id}</span><span className="meta">added {date(key.createdAt)}{key.lastUsedAt ? ` · last used ${date(key.lastUsedAt)}` : ""}</span></li>)}</ul>
-        : <p className="mt-2 text-muted">No passkey yet.</p>}
-      {supported && <button type="button" disabled={busy !== null} onClick={() => void run("add", () => passkey("add"), reload)} className="pill mt-3 !py-1.5 text-muted hover:text-ink disabled:opacity-60">{busy === "add" ? "Waiting…" : "Add a passkey on this device"}</button>}
-      {message("add")}
-      {emailEnabled && <div className="mt-6 border-t hairline pt-5">
-        <p className="eyebrow">Email</p>
-        <p className="mt-2 text-muted">{view.emailLinked ? "An email address is linked. We keep only a one-way hash of it, so we can't show it or write to you unprompted." : "No email address is linked."}</p>
-        <EmailForm purpose="link" label={view.emailLinked ? "Replace it with another address" : "Add an address so you can sign in by email"} button="Send confirmation"/>
-      </div>}
+      <p className="eyebrow">Email and password</p>
+      {view.emailLinked ? <>
+        <p className="mt-2 text-muted">{view.hasPassword ? "You sign in with your email address and a password." : "Your email address is linked. Add a password to sign in with it directly."} We keep the address only as a one-way hash, so we can&apos;t show it here.</p>
+        <PasswordForm hasPassword={view.hasPassword} fresh={view.confirmed}/>
+        {!view.hasPassword && !view.confirmed && <p className="meta mt-2">To add a password, sign out and sign in again first.</p>}
+      </> : emailEnabled ? <EmailForm purpose="link" label="No email address is linked. Add one so you can sign in with it." button="Send confirmation"/>
+        : <p className="mt-2 text-muted">No email address is linked to this account.</p>}
+      {view.emailLinked && emailEnabled && <EmailForm purpose="link" label="Use a different email address" button="Send confirmation"/>}
+
+      <div className="mt-6 border-t hairline pt-5">
+        <p className="eyebrow">Passkeys</p>
+        {view.passkeys.length ? <ul className="mt-2 space-y-1">{view.passkeys.map((key) => <li key={key.id} className="flex flex-wrap justify-between gap-x-4"><span className="mono text-[12px]">…{key.id}</span><span className="meta">added {date(key.createdAt)}{key.lastUsedAt ? ` · last used ${date(key.lastUsedAt)}` : ""}</span></li>)}</ul>
+          : <p className="mt-2 text-muted">No passkey yet. A passkey lets this device sign you in with Face ID, Touch ID or its screen lock.</p>}
+        {supported && <button type="button" disabled={busy !== null} onClick={() => void run("add", () => passkey("add"), reload)} className="pill mt-3 !py-1.5 text-muted hover:text-ink disabled:opacity-60">{busy === "add" ? "Waiting…" : "Add a passkey on this device"}</button>}
+        {message("add")}
+      </div>
     </Section>
 
     <Section title="Your data">
@@ -134,11 +332,12 @@ export function AccountPanel({view, emailEnabled}: {view: AccountView | null; em
     </Section>
 
     <Section title="Delete your account">
-      <p className="text-muted">Deletes your account, its passkeys, its email hash and its saved preferences straight away. This browser keeps its own settings. You can&apos;t undo it.</p>
+      <p className="text-muted">Deletes your account, its password, passkeys, email hash and saved preferences straight away. This browser keeps its own settings. You can&apos;t undo it.</p>
       {!confirmed ? <div className="mt-4">
         <p className="meta">First, confirm it&apos;s you.</p>
-        {view.passkeys.length > 0 && supported && <button type="button" disabled={busy !== null} onClick={() => void run("confirm", () => passkey("confirm"), () => setConfirmed(true))} className="pill mt-2 !py-1.5 disabled:opacity-60">{busy === "confirm" ? "Waiting…" : "Confirm with a passkey"}</button>}
-        {emailEnabled && view.emailLinked && <EmailForm purpose="confirm" label="Or confirm by email: enter the linked address, then open the link in this browser and come back here." button="Send confirmation"/>}
+        {view.hasPassword && <ConfirmPassword busy={busy !== null} onConfirmed={() => setConfirmed(true)}/>}
+        {view.passkeys.length > 0 && supported && <button type="button" disabled={busy !== null} onClick={() => void run("confirm", () => passkey("confirm"), () => setConfirmed(true))} className="pill mt-3 !py-1.5 disabled:opacity-60">{busy === "confirm" ? "Waiting…" : "Confirm with a passkey"}</button>}
+        {emailEnabled && view.emailLinked && <EmailForm purpose="confirm" label="Or confirm by email: enter your address, then open the link in this browser and come back here." button="Send confirmation"/>}
       </div> : <button type="button" disabled={busy !== null} onClick={() => void run("delete", () => callAccount("delete"), reload)} className="pill mt-4 !py-1.5 !bg-[var(--danger,#e5484d)] !text-white disabled:opacity-60">Delete my account now</button>}
       {message("confirm", "delete")}
     </Section>

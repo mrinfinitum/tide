@@ -767,6 +767,39 @@
       ],
       "retrievedAt": "2026-12-25T18:09:40.530Z"
     },
+    "black-forest-labs": {
+      "slug": "black-forest-labs",
+      "wikidata": "Q128801641",
+      "description": "AI company",
+      "summary": null,
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2024-08",
+          "property": "P571"
+        },
+        {
+          "label": "Chief executive",
+          "value": "Robin Rombach",
+          "property": "P169"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Freiburg im Breisgau",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "Germany",
+          "property": "P17"
+        }
+      ],
+      "website": "https://bfl.ai/",
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:02.600Z"
+    },
     "blue-origin": {
       "slug": "blue-origin",
       "wikidata": "Q885836",
@@ -1007,6 +1040,133 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:10:19.891Z"
+    },
+    "bytedance": {
+      "slug": "bytedance",
+      "wikidata": "Q55606242",
+      "description": "Chinese Internet and technology company",
+      "summary": {
+        "text": "ByteDance is a Chinese internet technology company based in Haidian, Beijing. Its associated variable interest entity, ByteDance Ltd, is incorporated in the Cayman Islands.",
+        "title": "ByteDance",
+        "url": "https://en.wikipedia.org/wiki/ByteDance",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T20:39:43.819Z",
+        "sha256": "3a68519a40757ecf6aacc24a68b9644634f934d766b2d0bc0f0730d140ac64a0"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2016-05-03",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Zhang Yiming",
+          "property": "P112"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Beijing",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "People's Republic of China",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "Internet",
+          "property": "P452"
+        }
+      ],
+      "website": "https://bytedance.com/",
+      "commonsCategory": "ByteDance",
+      "images": [
+        {
+          "file": "ByteDance 1733 Commercial Space (20240731145554).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:ByteDance_1733_Commercial_Space_(20240731145554).jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "N509FZ",
+          "caption": "Converted from Zhongkun Plaza.",
+          "retrievedAt": "2026-12-26T20:39:46.838Z",
+          "src": "/entities/gallery/bytedance-1c51007536.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "It's Dark, It's Cold, It's Winter Canal Town (Seedream 4.5).webp",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:It%27s_Dark,_It%27s_Cold,_It%27s_Winter_Canal_Town_(Seedream_4.5).webp",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "© VulcanSphere / CC BY 4.0",
+          "caption": "Example of an AI-generated image by Seedream 4.5, this image was generated with two source images (image-to-image generation)",
+          "retrievedAt": "2026-12-26T20:39:47.248Z",
+          "src": "/entities/gallery/bytedance-6ff0eb802e.webp",
+          "width": 480,
+          "height": 270
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T20:39:43.819Z"
+    },
+    "character-ai": {
+      "slug": "character-ai",
+      "wikidata": "Q115517493",
+      "description": "American neural language model chatbot service",
+      "summary": {
+        "text": "Character.ai is a generative AI chatbot service where users can engage in conversations with customizable characters. It was designed by the developers of Google LaMDA, Noam Shazeer and Daniel de Freitas.",
+        "title": "Character.ai",
+        "url": "https://en.wikipedia.org/wiki/Character.ai",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T20:40:57.649Z",
+        "sha256": "98eae4144fc0059ddfed003e37c5f95532912a70565e63844c92aa1d4727f179"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2022-09-17",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Noam Shazeer",
+          "property": "P112"
+        }
+      ],
+      "website": "https://character.ai/",
+      "commonsCategory": "Character.ai",
+      "images": [
+        {
+          "file": "Wittgenstein dialogue at character.ai.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Wittgenstein_dialogue_at_character.ai.png",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Wittengenstein dialogue by character.ai, Guest dialogue uploader's own.",
+          "caption": "AI-generated responses imagining a conversation with Wittgenstein.",
+          "retrievedAt": "2026-12-26T20:41:00.229Z",
+          "src": "/entities/gallery/character-ai-d6f4ab004f.webp",
+          "width": 480,
+          "height": 598
+        },
+        {
+          "file": "Character.ai conversation with Napoleon.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Character.ai_conversation_with_Napoleon.png",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "character.ai, prompted by Belbury",
+          "caption": "A user conversing with a Character.ai simulation of Napoleon Bonaparte about the nose of the Great Sphinx (erroneously, as the nose of the Sphinx was missing for centuries prior to Napoleon's arrival)",
+          "retrievedAt": "2026-12-26T20:41:00.922Z",
+          "src": "/entities/gallery/character-ai-d71ed179e9.webp",
+          "width": 480,
+          "height": 398
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T20:40:57.649Z"
     },
     "chatgpt": {
       "slug": "chatgpt",
@@ -1253,6 +1413,111 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:05.761Z"
+    },
+    "cloudflare": {
+      "slug": "cloudflare",
+      "wikidata": "Q4778915",
+      "description": "American internet infrastructure and website security company",
+      "summary": {
+        "text": "Cloudflare, Inc., is an American technology company headquartered in San Francisco, California, that provides a range of internet services, including content delivery network (CDN) services, cloud cybersecurity, DDoS mitigation, and ICANN-accredited domain registration. The company's services act primarily as a reverse proxy between website visitors and a customer's hosting provider, improving performance and protecting against malicious traffic.",
+        "title": "Cloudflare",
+        "url": "https://en.wikipedia.org/wiki/Cloudflare",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T20:40:04.831Z",
+        "sha256": "00e85e63292f9aa6fdbf51c524d007256191f87f3874aa2dec6839c3848137d6"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2009-07-17",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Matthew Prince",
+          "property": "P112"
+        },
+        {
+          "label": "Chief executive",
+          "value": "Matthew Prince",
+          "property": "P169"
+        },
+        {
+          "label": "Headquarters",
+          "value": "San Francisco",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "information and communications technology",
+          "property": "P452"
+        },
+        {
+          "label": "Employees",
+          "value": "2,440",
+          "property": "P1128"
+        }
+      ],
+      "website": "https://www.cloudflare.com/",
+      "commonsCategory": "Cloudflare",
+      "images": [
+        {
+          "file": "Cloudflare office entrance area.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Cloudflare_office_entrance_area.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "HaeB",
+          "caption": "Entrance area of the Cloudflare offices at 101 Townsend Street in San Francisco (seen from the street through the window)",
+          "retrievedAt": "2026-12-26T20:40:07.421Z",
+          "src": "/entities/gallery/cloudflare-3e0b317587.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Lava Lamps at Cloudflare 1 2022-12-04.jpeg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Lava_Lamps_at_Cloudflare_1_2022-12-04.jpeg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "FASTILY",
+          "caption": "Lava Lamps in the Cloudflare office",
+          "retrievedAt": "2026-12-26T20:40:07.794Z",
+          "src": "/entities/gallery/cloudflare-1f6b6337a7.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Cloudflare and EY Office Complex – Modern Architecture in Alcântara, Lisbon (54708346011).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Cloudflare_and_EY_Office_Complex_%E2%80%93_Modern_Architecture_in_Alc%C3%A2ntara,_Lisbon_(54708346011).jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Dale Cruse - 10M views from San Francisco, CA, USA",
+          "caption": "In Lisbon’s Alcântara district, this sleek, contemporary office complex houses major global firms including Cloudflare and Ernst & Young (EY). Its striking curved façades of glass and white cladding r",
+          "retrievedAt": "2026-12-26T20:40:08.176Z",
+          "src": "/entities/gallery/cloudflare-d25357e78f.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Lava lamp wall at Cloudflare office -1.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Lava_lamp_wall_at_Cloudflare_office_-1.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "HaeB",
+          "caption": "A wall of lava lamps in the entrance area of the Cloudflare offices at 101 Townsend Street in San Francisco (seen from the street through the window, some window reflection visible)",
+          "retrievedAt": "2026-12-26T20:40:08.660Z",
+          "src": "/entities/gallery/cloudflare-5e7f05726e.webp",
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T20:40:04.831Z"
     },
     "coinbase": {
       "slug": "coinbase",
@@ -1565,6 +1830,65 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:08:45.940Z"
+    },
+    "elevenlabs": {
+      "slug": "elevenlabs",
+      "wikidata": "Q116798355",
+      "description": "AI voice technology company specializing in Speech to Text and Text to Speech.",
+      "summary": {
+        "text": "ElevenLabs Inc. is an AI research and product company. It develops voice and audio models, and its flagship product is ElevenLabs Agents, a platform for building conversational agents. The company has said over 55% of its revenue comes from enterprise customers. It was founded in 2022 by Polish entrepreneurs Piotr Dąbkowski and Mateusz Staniszewski. ElevenLabs is based in London, and has offices in New York City, Warsaw and San Francisco. It is legally incorporated in the US.",
+        "title": "ElevenLabs",
+        "url": "https://en.wikipedia.org/wiki/ElevenLabs",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:11.253Z",
+        "sha256": "50b5a753cc3d35d38737a1a03983e138d1aa09e6f537f25653b14498181ca049"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2022",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Mati Staniszewski",
+          "property": "P112"
+        },
+        {
+          "label": "Headquarters",
+          "value": "London",
+          "property": "P159"
+        },
+        {
+          "label": "Industry",
+          "value": "artificial intelligence",
+          "property": "P452"
+        },
+        {
+          "label": "Employees",
+          "value": "1,000",
+          "property": "P1128"
+        }
+      ],
+      "website": "https://elevenlabs.io/",
+      "commonsCategory": "ElevenLabs",
+      "images": [
+        {
+          "file": "Midtown Manhattan March 2023 014.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Midtown_Manhattan_March_2023_014.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Kidfly182",
+          "caption": "Midtown Manhattan in March 2023",
+          "retrievedAt": "2026-12-26T22:32:13.468Z",
+          "src": "/entities/gallery/elevenlabs-19d9fb11fb.webp",
+          "width": 480,
+          "height": 640
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:11.253Z"
     },
     "elon-musk": {
       "slug": "elon-musk",
@@ -2632,6 +2956,37 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:33.032Z"
     },
+    "kling": {
+      "slug": "kling",
+      "wikidata": "Q133141218",
+      "description": "generative AI tool for image and video creation offering artistic and commercial applications",
+      "summary": {
+        "text": "Kling AI is a generative artificial intelligence service created and hosted by the Beijing-based technology company Kuaishou.",
+        "title": "Kling AI",
+        "url": "https://en.wikipedia.org/wiki/Kling_AI",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:31:56.658Z",
+        "sha256": "8c3f5bba798717fbbd5b1175bbe5fd1183336e744e35356d7248a29635604559"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2024-06",
+          "property": "P571"
+        },
+        {
+          "label": "Developer",
+          "value": "MULLEOR",
+          "property": "P178"
+        }
+      ],
+      "website": "https://klingai.com/",
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:31:56.658Z"
+    },
     "llama": {
       "slug": "llama",
       "wikidata": "Q116894231",
@@ -3121,6 +3476,55 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:07:55.074Z"
+    },
+    "midjourney": {
+      "slug": "midjourney",
+      "wikidata": "Q113070628",
+      "description": "AI art generator",
+      "summary": {
+        "text": "Midjourney is a generative AI program and service created and hosted by the San Francisco–based \"independent research lab\" Midjourney, Inc. Midjourney generates images from natural language descriptions, called prompts, similar to OpenAI's DALL-E and Stability AI's Stable Diffusion. It is one of the technologies of the AI boom.",
+        "title": "Midjourney",
+        "url": "https://en.wikipedia.org/wiki/Midjourney",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:44.850Z",
+        "sha256": "a701eda157b1641798bca62719caf7fbdc54593d4ed3625f6c577b6e3c9871fe"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2022-02-01",
+          "property": "P571"
+        },
+        {
+          "label": "First released",
+          "value": "2022-07-12",
+          "property": "P577"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        }
+      ],
+      "website": "https://www.midjourney.com/",
+      "commonsCategory": "Midjourney",
+      "images": [
+        {
+          "file": "Alice-and-Sparkle-claw-hand.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Alice-and-Sparkle-claw-hand.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Midjourney AI",
+          "caption": "Image from Alice and Sparkle, a children's book illustrated by Midjourney. Time describes this image as \"showing the limits of the AI-powered technology. The illustration has several apparent flaws, i",
+          "retrievedAt": "2026-12-26T22:32:48.374Z",
+          "src": "/entities/gallery/midjourney-b601a780ea.webp",
+          "width": 480,
+          "height": 495
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:44.850Z"
     },
     "mistral": {
       "slug": "mistral",
@@ -3706,6 +4110,159 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:10:00.484Z"
     },
+    "oracle": {
+      "slug": "oracle",
+      "wikidata": "Q19900",
+      "description": "American multinational computer corporation",
+      "summary": {
+        "text": "Oracle Corporation is an American multinational technology company headquartered in Austin, Texas. Co-founded in Santa Clara, California, in 1977 by Bob Miner, Ed Oates, and current chairman of the board and chief technology officer Larry Ellison, Oracle is among the 50 largest companies in the world by market cap, and ranked 52nd on the Forbes Global 2000 as of 2026.",
+        "title": "Oracle Corporation",
+        "url": "https://en.wikipedia.org/wiki/Oracle_Corporation",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T20:39:55.801Z",
+        "sha256": "fd1e18a5e8ec1ba70c892887855388a07ab4f7d956c9033c2741c912f3a9490c"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "1977-06-16",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Larry Ellison",
+          "property": "P112"
+        },
+        {
+          "label": "Chief executive",
+          "value": "Clay Magouyrk",
+          "property": "P169"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Austin",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "information technology consulting",
+          "property": "P452"
+        },
+        {
+          "label": "Employees",
+          "value": "162,000",
+          "property": "P1128"
+        }
+      ],
+      "website": "https://www.oracle.com/",
+      "commonsCategory": "Oracle Corporation",
+      "images": [
+        {
+          "file": "Oracle-October2011.JPG",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Oracle-October2011.JPG",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Rehman Abubakr",
+          "caption": "Aerial view of Oracle Headquarters in California.",
+          "retrievedAt": "2026-12-26T20:39:58.812Z",
+          "src": "/entities/gallery/oracle-28017ddf49.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Oracle Campus in Austin 2018.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Oracle_Campus_in_Austin_2018.jpg",
+          "license": "CC0",
+          "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "artist": "DronePhotographer",
+          "caption": "Picture of the Oracle Riverside Campus in Austin, Texas in 2018.",
+          "retrievedAt": "2026-12-26T20:39:59.159Z",
+          "src": "/entities/gallery/oracle-d821dd945e.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Larry Ellison on stage.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Larry_Ellison_on_stage.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Oracle Corporate Communications",
+          "caption": "Larry Ellison, executive chairman and co-founder of Oracle",
+          "retrievedAt": "2026-12-26T20:40:01.720Z",
+          "src": "/entities/gallery/oracle-ee284f3378.webp",
+          "width": 480,
+          "height": 401
+        },
+        {
+          "file": "Oracle Headquarters Redwood Shores.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Oracle_Headquarters_Redwood_Shores.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Håkan Dahlström",
+          "caption": "Oracle Corporation's former headquarters in Redwood Shores, California",
+          "retrievedAt": "2026-12-26T20:40:02.070Z",
+          "src": "/entities/gallery/oracle-8cbe60cb17.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "OracleExadataExalogic.JPG",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:OracleExadataExalogic.JPG",
+          "license": "CC0",
+          "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "artist": "Raysonho @ Open Grid Scheduler / Grid Engine",
+          "caption": "Oracle Exadata and Exalogic",
+          "retrievedAt": "2026-12-26T20:40:02.546Z",
+          "src": "/entities/gallery/oracle-2bc900a2da.webp",
+          "width": 480,
+          "height": 725
+        },
+        {
+          "file": "Oracle Redwood City February 2013 panorama.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Oracle_Redwood_City_February_2013_panorama.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "King of Hearts",
+          "caption": "Seven-segment panorama of Oracle Corporation headquarters in Redwood Shores, Redwood City, California.",
+          "retrievedAt": "2026-12-26T20:40:02.923Z",
+          "src": "/entities/gallery/oracle-0b6497c4ec.webp",
+          "width": 480,
+          "height": 120
+        },
+        {
+          "file": "Oracle Redwood City May 2011 001.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Oracle_Redwood_City_May_2011_001.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "King of Hearts",
+          "caption": "Oracle Corporation headquarters, building 300, in Redwood Shores, Redwood City, California.",
+          "retrievedAt": "2026-12-26T20:40:03.382Z",
+          "src": "/entities/gallery/oracle-960363b395.webp",
+          "width": 480,
+          "height": 720
+        },
+        {
+          "file": "Oracle HQ3.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Oracle_HQ3.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "moppet65535",
+          "caption": "Oracle's old headquarters in Redwood Shores, Redwood City, CA.",
+          "retrievedAt": "2026-12-26T20:40:03.759Z",
+          "src": "/entities/gallery/oracle-2bafbf67bd.webp",
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T20:39:55.801Z"
+    },
     "project-prometheus": {
       "slug": "project-prometheus",
       "wikidata": "Q136910520",
@@ -3781,6 +4338,47 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:29.378Z"
+    },
+    "runway": {
+      "slug": "runway",
+      "wikidata": "Q123367593",
+      "description": "American research company",
+      "summary": {
+        "text": "Runway AI, Inc. is an American company headquartered in New York City that specializes in generative artificial intelligence research and technologies. The company is primarily focused on creating products for generating videos, images, and various multimedia content through developing commercial text-to-video and video generative AI models.",
+        "title": "Runway (company)",
+        "url": "https://en.wikipedia.org/wiki/Runway_(company)",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:31:54.128Z",
+        "sha256": "f81e5a82578ad6f90ef2d082541d4a06a54cec23346d45be70333d3d3b876138"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2018",
+          "property": "P571"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Manhattan",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "artificial intelligence",
+          "property": "P452"
+        }
+      ],
+      "website": "https://runwayml.com/",
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:31:54.128Z"
     },
     "sam-altman": {
       "slug": "sam-altman",
@@ -4216,6 +4814,65 @@
       ],
       "retrievedAt": "2026-12-25T18:07:21.473Z"
     },
+    "stability-ai": {
+      "slug": "stability-ai",
+      "wikidata": "Q123592234",
+      "description": "British multinational artificial intelligence company",
+      "summary": {
+        "text": "Stability AI Ltd is a UK-based artificial intelligence company, founded in 2019, best known for its text-to-image model Stable Diffusion and headquartered in London, England.",
+        "title": "Stability AI",
+        "url": "https://en.wikipedia.org/wiki/Stability_AI",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:50.337Z",
+        "sha256": "26795584956417925f3fc5e738a76c0e11b6e0c596923014a1f98dae887a6a88"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2019-11-04",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Emad Mostaque",
+          "property": "P112"
+        },
+        {
+          "label": "Headquarters",
+          "value": "London",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United Kingdom",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "artificial intelligence",
+          "property": "P452"
+        }
+      ],
+      "website": "https://www.stability.ai",
+      "commonsCategory": "Stability AI",
+      "images": [
+        {
+          "file": "Stability Ai — wordmark.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Stability_Ai_%E2%80%94_wordmark.png",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Unknown authorUnknown author",
+          "caption": "This is the word-mark of stability AI.",
+          "retrievedAt": "2026-12-26T22:32:52.849Z",
+          "src": "/entities/gallery/stability-ai-d42ab34d1e.webp",
+          "width": 480,
+          "height": 159
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:50.337Z"
+    },
     "stablecoins": {
       "slug": "stablecoins",
       "wikidata": "Q55582088",
@@ -4402,6 +5059,195 @@
         }
       ],
       "retrievedAt": "2026-12-25T18:06:56.704Z"
+    },
+    "suno": {
+      "slug": "suno",
+      "wikidata": "Q124313865",
+      "description": "AI music generator",
+      "summary": {
+        "text": "Suno is a generative artificial intelligence music creation platform. It is designed to generate music that can include vocals and instrumentation. The platform was initially developed by Suno, Inc., of Cambridge, Massachusetts. Suno has been widely available since December 20, 2023, after the launch of a web application and a partnership with Microsoft, which included Suno as a plugin in Microsoft Copilot.",
+        "title": "Suno",
+        "url": "https://en.wikipedia.org/wiki/Suno",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:04.017Z",
+        "sha256": "3f02fadaaac5d65f4788336d9489a736901219cca25b879c4b40c61b40210cd9"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2023",
+          "property": "P571"
+        },
+        {
+          "label": "First released",
+          "value": "2023",
+          "property": "P577"
+        },
+        {
+          "label": "Developer",
+          "value": "Suno, Inc.",
+          "property": "P178"
+        }
+      ],
+      "website": "https://suno.com",
+      "commonsCategory": "Suno (platform)",
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:04.017Z"
+    },
+    "tencent": {
+      "slug": "tencent",
+      "wikidata": "Q860580",
+      "description": "Chinese multinational investment holding conglomerate",
+      "summary": {
+        "text": "Tencent is a Chinese multinational technology conglomerate and holding company headquartered in Shenzhen. It is one of the highest grossing multimedia companies in the world based on revenue. It is also the world's largest company in the video game industry based on its equity investments. Its associated stock-market-listed variable interest entity Tencent Holdings Ltd is incorporated in the Cayman Islands.",
+        "title": "Tencent",
+        "url": "https://en.wikipedia.org/wiki/Tencent",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T20:39:48.268Z",
+        "sha256": "99a7a9679e3c0404ede6809f276f89addb28bcf7623deaf25ea57970fc44e278"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "1998-11-12",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Ma Huateng",
+          "property": "P112"
+        },
+        {
+          "label": "Chief executive",
+          "value": "Ma Huateng",
+          "property": "P169"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Maling",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "People's Republic of China",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "video game industry",
+          "property": "P452"
+        },
+        {
+          "label": "Employees",
+          "value": "62,885",
+          "property": "P1128"
+        }
+      ],
+      "website": "https://www.tencent.com/",
+      "commonsCategory": "Tencent",
+      "images": [
+        {
+          "file": "BYD Song Max facelift.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:BYD_Song_Max_facelift.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jengtingchen",
+          "caption": "BYD, one of the chief corporate sponsors for Tencent",
+          "retrievedAt": "2026-12-26T20:39:51.077Z",
+          "src": "/entities/gallery/tencent-c5a16598dd.webp",
+          "width": 480,
+          "height": 640
+        },
+        {
+          "file": "Tencent Beijing Office (20220503093228).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Tencent_Beijing_Office_(20220503093228).jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "N509FZ",
+          "caption": "Tencent Beijing office, completed in the late 2010s",
+          "retrievedAt": "2026-12-26T20:39:51.449Z",
+          "src": "/entities/gallery/tencent-3b58f79417.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Riot Games Headquarters.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Riot_Games_Headquarters.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Chris Yunker",
+          "caption": "Riot Games is one of Tencent's notable subsidiaries, known for creating the multiplayer online battle arena game League of Legends. It is one of the first game developers to receive investment from Te",
+          "retrievedAt": "2026-12-26T20:39:51.855Z",
+          "src": "/entities/gallery/tencent-4c35656b83.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "B-5119 - Shandong Airlines - Boeing 737-85N(WL) - Tencent Livery - ICN (16316197017).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:B-5119_-_Shandong_Airlines_-_Boeing_737-85N(WL)_-_Tencent_Livery_-_ICN_(16316197017).jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "byeangel from Tsingtao, China",
+          "caption": "B-5119 | Shandong Airlines | Boeing 737-85N(WL) | Tencent Livery | Seoul Incheon International Airport [ICN]",
+          "retrievedAt": "2026-12-26T20:39:52.245Z",
+          "src": "/entities/gallery/tencent-4c1ee5da85.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Mascots of Tencent 1.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Mascots_of_Tencent_1.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "そらみみ",
+          "caption": "騰訊のマスコット",
+          "retrievedAt": "2026-12-26T20:39:52.692Z",
+          "src": "/entities/gallery/tencent-b71a38689f.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Tencent Hackerspace in Tianjin.JPG",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Tencent_Hackerspace_in_Tianjin.JPG",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Amazingloong",
+          "caption": "​天津腾讯众创空间",
+          "retrievedAt": "2026-12-26T20:39:53.520Z",
+          "src": "/entities/gallery/tencent-6fb5300673.webp",
+          "width": 480,
+          "height": 321
+        },
+        {
+          "file": "Tencent QQ Active User data since 2004.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Tencent_QQ_Active_User_data_since_2004.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "Phil Wolff from Oakland, California, United States",
+          "caption": "Tencent QQ User Activity Since 2004: Dialtone Density",
+          "retrievedAt": "2026-12-26T20:39:53.892Z",
+          "src": "/entities/gallery/tencent-916e7833c9.webp",
+          "width": 480,
+          "height": 349
+        },
+        {
+          "file": "WeChat numbers.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:WeChat_numbers.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Flickr user Sinchen.Lin",
+          "caption": "WeChat stats",
+          "retrievedAt": "2026-12-26T20:39:54.660Z",
+          "src": "/entities/gallery/tencent-65a7a30b59.webp",
+          "width": 480,
+          "height": 319
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T20:39:48.268Z"
     },
     "tesla": {
       "slug": "tesla",
@@ -4654,6 +5500,45 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:10:05.869Z"
+    },
+    "udio": {
+      "slug": "udio",
+      "wikidata": "Q125475915",
+      "description": "generative text-to-music model",
+      "summary": {
+        "text": "Udio is a generative artificial intelligence model that produces music based on simple text prompts. It can generate vocals and instrumentation. Its free beta version was released publicly on April 10, 2024. Users can pay to subscribe monthly or annually to unlock more capabilities such as audio inpainting.",
+        "title": "Udio",
+        "url": "https://en.wikipedia.org/wiki/Udio",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:54.056Z",
+        "sha256": "c9f44d4f2164aa2dc15e703f0a9c77509be60bfc5286488a815697e06f086106"
+      },
+      "facts": [
+        {
+          "label": "First released",
+          "value": "2024-04-10",
+          "property": "P577"
+        }
+      ],
+      "website": "https://www.udio.com",
+      "commonsCategory": "Udio",
+      "images": [
+        {
+          "file": "Udio AI Logo.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Udio_AI_Logo.png",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Udio",
+          "caption": "Logo of Udio",
+          "retrievedAt": "2026-12-26T22:32:56.108Z",
+          "src": "/entities/gallery/udio-99befacfcf.webp",
+          "width": 480,
+          "height": 252
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:54.056Z"
     },
     "unitree": {
       "slug": "unitree",

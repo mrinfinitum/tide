@@ -5,13 +5,16 @@ import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
 import {latestRecords} from "@/lib/frontier/records";
 import {eraSlug,resolvePointer,taxonomyEntry,taxonomyVersion} from "@/lib/frontier/taxonomy";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {termGraph} from "@/lib/frontier/structured-data";
 
 type Params={params:Promise<{version:string;slug:string}>};
 
 export async function generateMetadata({params}:Params):Promise<Metadata>{
   const {version,slug}=await params;
   const entry=taxonomyEntry(version,slug);
-  return entry?{title:`${entry.label} (${version})`,description:entry.definition,alternates:{canonical:`/taxonomy/${version}/${slug}`}}:{title:"Definition not found"};
+  return entry?pageMetadata({title:`${entry.label} (${version})`,description:entry.definition.length>=70?entry.definition:`${entry.label}: ${entry.definition} A Frontier Drift taxonomy term, version ${version}.`,path:`/taxonomy/${version}/${slug}`}):{title:"Definition not found"};
 }
 
 export default async function TaxonomyEntryPage({params}:Params){
@@ -23,6 +26,7 @@ export default async function TaxonomyEntryPage({params}:Params){
   const using=latestRecords().filter(({record})=>record.taxonomy.version===versionId&&(
     record.taxonomy.modes.includes(slug)||record.taxonomy.domains.includes(slug)||record.taxonomy.severity_tier===slug||eraSlug(record.taxonomy.era_tag)===slug||record.system.class===slug));
   return <AppShell active="records">
+    <JsonLd data={termGraph(versionId,entry)}/>
     <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="mono text-[12px] text-muted"><Link href="/taxonomy" className="hover:text-ink">Taxonomy</Link> / <Link href={`/taxonomy/${versionId}`} className="hover:text-ink">{versionId}</Link> / {slug}</nav>
       <p className="eyebrow mt-6">{entry.kind}{version.status==="legacy"?" · legacy code":""}</p>

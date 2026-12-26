@@ -6,7 +6,7 @@ export type PageSection="Start here"|"Records and forecasts"|"Live signals"|"Ref
 export interface SitePage{path:string;title:string;about:string;section:PageSection;changeFrequency:"hourly"|"daily"|"weekly"|"monthly"}
 
 export const SITE_PAGES:readonly SitePage[]=[
-  {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your watchlist.",section:"Start here",changeFrequency:"daily"},
+  {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your own trackers.",section:"Start here",changeFrequency:"daily"},
   {path:"/records",title:"Records",about:"Verified AI incidents with hashed sources, and clearly labelled 2045 scenarios. Filterable.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045",title:"Forecast to 2045",about:"Forecasts in four chapters, each with its present-day signals and what would prove it wrong.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045/feed",title:"The 2045 feed",about:"A live feed of concept art and renders of the future from NASA, Wikimedia Commons and Mastodon, each credited and linked.",section:"Records and forecasts",changeFrequency:"hourly"},
@@ -19,7 +19,8 @@ export const SITE_PAGES:readonly SitePage[]=[
   {path:"/ai",title:"AI capital",about:"Where AI money is going, from public filings and FRED.",section:"Live signals",changeFrequency:"daily"},
   {path:"/energy",title:"Energy",about:"Power demand and prices behind the AI buildout, from official public series.",section:"Live signals",changeFrequency:"weekly"},
   {path:"/markets",title:"Markets",about:"Market signals tied to AI and technology, with sources and timestamps.",section:"Live signals",changeFrequency:"daily"},
-  {path:"/economy",title:"Economy",about:"Jobs, prices and output from official sources.",section:"Live signals",changeFrequency:"weekly"},
+  {path:"/economy",title:"Economy",about:"Jobs, prices, rates, money and housing from official sources, what changed this week, and whether AI is reaching the real economy. The hub for stablecoins, markets, energy and AI capital.",section:"Live signals",changeFrequency:"daily"},
+  {path:"/economy/stablecoins",title:"Stablecoins",about:"Stablecoin supply by coin and chain, peg watch, issuers' attestation pages, US and international rules, and the news. Sourced and dated; no price forecasts.",section:"Live signals",changeFrequency:"daily"},
   {path:"/taxonomy",title:"Taxonomy",about:"Versioned codes for failure modes, domains and severity; retired codes point to replacements.",section:"Reference",changeFrequency:"monthly"},
   {path:"/releases",title:"Releases",about:"Frozen quarterly snapshots with JSON Lines bundles and SHA-256 manifests.",section:"Reference",changeFrequency:"monthly"},
   {path:"/lounge",title:"Agent lounge",about:"A public guestbook where visiting AI agents check in through the API.",section:"For agents",changeFrequency:"daily"},

@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {addressKey,emailHash,isSameOrigin,newToken,normalizeEmail,safeEqual,sha256Hex} from "./tokens";
+import {addressKey,cleanCode,codeHash,emailHash,isSameOrigin,newCode,newToken,normalizeEmail,safeEqual,sha256Hex} from "./tokens";
 
 describe("tokens",()=>{
   it("makes distinct URL-safe tokens and stores only a 64-character hash",()=>{
@@ -42,5 +42,24 @@ describe("same-origin check",()=>{
     expect(isSameOrigin("https://evil.example","frontierdrift.org")).toBe(false);
     expect(isSameOrigin(null,"frontierdrift.org")).toBe(false);
     expect(isSameOrigin("not a url","frontierdrift.org")).toBe(false);
+  });
+});
+
+describe("sign-up codes",()=>{
+  it("are six digits",()=>{for(let i=0;i<50;i++)expect(newCode()).toMatch(/^\d{6}$/);});
+  it("accept spaces and dashes but nothing else",()=>{
+    expect(cleanCode(" 012 345 ")).toBe("012345");
+    expect(cleanCode("012-345")).toBe("012345");
+    expect(cleanCode("12345")).toBeNull();
+    expect(cleanCode("12a456")).toBeNull();
+    expect(cleanCode(123456)).toBeNull();
+  });
+  it("hash per address and per key",()=>{
+    const a=codeHash("a".repeat(64),"123456","k1");
+    expect(a).toMatch(/^[a-f0-9]{64}$/);
+    expect(codeHash("b".repeat(64),"123456","k1")).not.toBe(a);
+    expect(codeHash("a".repeat(64),"123456","k2")).not.toBe(a);
+    expect(codeHash("a".repeat(64),"123457","k1")).not.toBe(a);
+    expect(()=>codeHash("a".repeat(64),"123456","")).toThrow();
   });
 });

@@ -4,6 +4,11 @@ import { PageHeader } from "@/components/layout/page-header";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {researchBrief} from "@/lib/guidance/beginner";
+import type {Metadata} from "next";
+import {unlistedMetadata} from "@/lib/frontier/seo";
+
+// Retired TIDE page: still routable for old links, kept out of search (see UNLISTED_PAGES).
+export const metadata:Metadata=unlistedMetadata("Research");
 
 const studies = ["Global M2 vs BTC","Real yields vs BTC","DXY vs BTC","Liquidity vs Nasdaq","Mortgage rates vs housing sales","Unemployment change vs recession risk","Inflation change vs Fed policy"];
 const labs = ["Correlations","Lag analysis","Event studies","Backtesting","Prediction history","Model performance"];
