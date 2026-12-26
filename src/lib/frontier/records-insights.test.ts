@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {latestRecords} from "./records";
-import {countTags,evidenceTotals,harmGrid,tierBreakdown} from "./records-insights";
+import type {CompiledRecord} from "@/lib/schema";
+import {countTags,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown} from "./records-insights";
 
 const items=latestRecords();
 
@@ -25,5 +26,34 @@ describe("records insights",()=>{
     expect(grid).toHaveLength(items.length);
     const firstScenario=grid.findIndex((row)=>row.scenario);
     expect(grid.slice(firstScenario).every((row)=>row.scenario)).toBe(true);
+  });
+});
+
+describe("recordTimeline",()=>{
+  const fake=(id:string,occurred_at:string,status="verified",severity_tier="T1-incident")=>({record:{id,title:id,status,occurred_at,taxonomy:{severity_tier}}}) as unknown as CompiledRecord;
+  it("places records by date across the range and leaves scenarios and out-of-range records out",()=>{
+    const marks=recordTimeline([fake("a","2025-01-01"),fake("b","2026-12"),fake("s","2045","scenario-2045"),fake("old","2023-05")],2025,2026);
+    expect(marks.map((m)=>m.id)).toEqual(["a","b"]);
+    expect(marks[0].x).toBe(0);
+    expect(marks[1].x).toBeCloseTo((1+11.5/12)/2,3);
+  });
+  it("nudges records that fall too close together, without passing the end",()=>{
+    const marks=recordTimeline([fake("a","2026-12-30"),fake("b","2026-12-31"),fake("c","2026-12-31")],2025,2026,.05);
+    expect(marks.at(-1)!.x).toBeLessThanOrEqual(1);
+    for(let i=1;i<marks.length;i++)expect(marks[i].x-marks[i-1].x).toBeGreaterThanOrEqual(.0499);
+  });
+  it("covers every verified record in the published set",()=>{
+    const verified=items.filter((item)=>item.record.status!=="scenario-2045"&&/^202[56]/.test(item.record.occurred_at));
+    expect(recordTimeline(items,2025,2026)).toHaveLength(verified.length);
+  });
+});
+
+describe("groupByYear",()=>{
+  it("puts the newest year first and scenarios last, keeping every record",()=>{
+    const groups=groupByYear(items);
+    expect(groups.reduce((sum,group)=>sum+group.items.length,0)).toBe(items.length);
+    expect(groups.at(-1)!.scenario).toBe(true);
+    const years=groups.filter((group)=>!group.scenario).map((group)=>group.key);
+    expect(years).toEqual([...years].sort().reverse());
   });
 });

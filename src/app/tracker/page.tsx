@@ -8,6 +8,7 @@ import {loadTracker} from "@/lib/frontier/tracker-live";
 import {splitHeadline} from "@/lib/headline";
 import {EntityAvatar,EntityImageCredits} from "@/components/frontier/entity-avatar";
 import {SortableCards} from "@/components/frontier/sortable-cards";
+import {MentionRing} from "@/components/frontier/mention-ring";
 import {ENTITIES} from "@/lib/frontier/entities";
 import {TRACKER_ORDER_COOKIE,applyOrder,parseTrackerOrder} from "@/lib/frontier/tracker-order";
 
@@ -21,12 +22,13 @@ export const dynamic="force-dynamic";
 const timeAgo=(iso:string,now:number)=>{const hours=Math.max(0,Math.round((now-Date.parse(iso))/3_600_000));return hours<1?"just now":hours<48?`${hours} h ago`:`${Math.round(hours/24)} days ago`;};
 const groupOf=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key);
 
-/** Horizontal bars of headline mentions, longest first. Each bar carries its group's hue and the name beside it. */
-function MentionBars({items,max,showGroup=false,barClass}:{items:readonly EntityActivity[];max:number;showGroup?:boolean;barClass?:string}){
-  return <ol className="space-y-2.5">{items.map(({entity,count})=><li key={entity.slug} className={barClass?undefined:groupHue(entity.group)}>
-    <Link href={`/tracker/${entity.slug}`} className="group grid grid-cols-[minmax(0,9.5rem)_1fr_2.5rem] items-center gap-3 text-[13px] sm:grid-cols-[minmax(0,12rem)_1fr_3rem]">
-      <span className="truncate group-hover:underline">{entity.name}{showGroup&&<span className={`meta block truncate${barClass?" !text-inverse-muted":""}`}>{groupOf(entity.group)?.title}</span>}</span>
-      <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--line)_70%,transparent)]"><span className={`${barClass??"hue-dot"} block h-full rounded-full`} style={{width:`${max?Math.max(3,(count/max)*100):0}%`}}/></span>
+/** Horizontal bars of headline mentions, longest first. Each bar carries its group's hue and the name beside it.
+ * inverse: for the dark page header, where secondary text needs the inverse ink. */
+function MentionBars({items,max,showGroup=false,inverse=false}:{items:readonly EntityActivity[];max:number;showGroup?:boolean;inverse?:boolean}){
+  return <ol className="space-y-2.5">{items.map(({entity,count})=><li key={entity.slug} className={groupHue(entity.group)}>
+    <Link href={`/tracker/${entity.slug}`} className={`group grid items-center gap-3 text-[13px] ${inverse?"grid-cols-[minmax(0,7.5rem)_1fr_2.5rem] @md:grid-cols-[minmax(0,9rem)_1fr_3rem]":"grid-cols-[minmax(0,9.5rem)_1fr_2.5rem] sm:grid-cols-[minmax(0,12rem)_1fr_3rem]"}`}>
+      <span className="truncate group-hover:underline">{entity.name}{showGroup&&<span className={`meta block truncate${inverse?" !text-inverse-muted":""}`}>{groupOf(entity.group)?.title}</span>}</span>
+      <span aria-hidden className={`h-2.5 overflow-hidden rounded-full ${inverse?"bg-white/10":"bg-[color-mix(in_srgb,var(--line)_70%,transparent)]"}`}><span className="hue-dot block h-full rounded-full" style={{width:`${max?Math.max(3,(count/max)*100):0}%`}}/></span>
       <span className="mono text-right text-ink">{count}</span>
     </Link>
   </li>)}</ol>;
@@ -49,13 +51,20 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
       lede={<p>The labs, people, models, money and machines named in this week&apos;s headlines. A count shows how often a name appears, not whether the coverage is good or bad.</p>}
       stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
       note={<span className={feeds.stale||error?"!text-[#ff8a9a]":""}>{error?"Tracker data is unavailable right now; nothing is shown in its place.":feeds.stale?"Stale: news feeds have missed a scheduled run.":feeds.lastRun?.completedAt?`Feeds last updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:"No completed feed run yet."}</span>}
-      visual={!error&&max>0?<figure className="rounded-2xl bg-black/25 p-5 ring-1 ring-white/10">
-        <figcaption className="mb-4 flex items-baseline justify-between gap-3"><span className="eyebrow !text-inverse-muted">Most mentioned</span><span className="mono text-[11px] text-inverse-muted">headlines, last {windowDays} days</span></figcaption>
-        <MentionBars items={leaders} max={max} showGroup barClass="bg-[#a594ff]"/>
-        {allMentions>0&&<div className="mt-5 border-t border-white/10 pt-4">
-          <p className="eyebrow mb-2 !text-inverse-muted">Share of mentions by group</p>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-inverse-muted">{groupTotals.map(({group,total})=><li key={group.key}>{group.title} <span className="mono text-[#c9bfff]">{Math.round((total/allMentions)*100)}%</span></li>)}</ul>
-        </div>}
+      visual={!error&&max>0?<figure className="@container rounded-2xl bg-black/25 p-5 ring-1 ring-white/10 md:p-6">
+        {/* Narrow: the ring and its legend side by side above the names. Wide: the ring column beside the names. */}
+        <div className="grid grid-cols-1 gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @2xl:items-center">
+          <div className="flex items-center gap-4 @sm:gap-5 @2xl:block">
+            <MentionRing className="w-[7.5rem] shrink-0 @sm:w-[9.5rem] @md:w-[11rem] @2xl:mx-auto @2xl:w-full" totals={groupTotals.map(({group,total})=>({key:group.key,title:group.title,total}))}/>
+            <ul className="min-w-0 flex-1 space-y-1.5 text-[12px] text-inverse-muted @2xl:mt-5">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} flex min-w-0 items-center gap-2`}>
+              <span aria-hidden className="hue-dot h-2 w-2 shrink-0 rounded-full"/><span className="min-w-0 truncate">{group.title}</span><span className="mono ml-auto shrink-0 pl-2 text-white">{allMentions?Math.round((total/allMentions)*100):0}%</span>
+            </li>)}</ul>
+          </div>
+          <div className="min-w-0">
+            <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><span className="eyebrow !text-inverse-muted">Most mentioned</span><span className="mono text-[11px] text-inverse-muted">headlines, last {windowDays} days</span></figcaption>
+            <MentionBars items={leaders} max={max} showGroup inverse/>
+          </div>
+        </div>
       </figure>:undefined}/>
 
     <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">

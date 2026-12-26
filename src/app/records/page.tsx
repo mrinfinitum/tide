@@ -4,9 +4,11 @@ import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {taxonomyLabel} from "@/lib/frontier/presentation";
-import {HARM_DIMENSIONS,HARM_WEIGHT,countTags,evidenceTotals,harmGrid,tierBreakdown} from "@/lib/frontier/records-insights";
+import {HARM_DIMENSIONS,HARM_WEIGHT,countTags,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown} from "@/lib/frontier/records-insights";
+import {HARM_FILL,HARM_WORD} from "@/components/frontier/harm-strip";
+import {RecordTimeline} from "@/components/frontier/record-timeline";
 import {filterLabel,recordsQuery} from "@/lib/frontier/filters";
-import {FILTER_KEYS,facet,filterRecords,latestRecords,parseRecordFilters,recordsByMonth} from "@/lib/frontier/records";
+import {FILTER_KEYS,facet,filterRecords,latestRecords,parseRecordFilters} from "@/lib/frontier/records";
 
 export const metadata:Metadata={
   title:"Records",
@@ -15,10 +17,20 @@ export const metadata:Metadata={
 };
 
 const FACET_TITLES:Record<(typeof FILTER_KEYS)[number],string>={status:"Status",era:"Era",tier:"Severity tier",mode:"Failure mode",domain:"Domain",class:"System class"};
-const ORDER=["status","era","tier","domain","mode","class"] as const;
 
-const HARM_FILL=["opacity-[.12]","opacity-40","opacity-70","opacity-100"];
-const HARM_WORD:Record<string,string>={none:"None",limited:"Limited",material:"Material",severe:"Severe",unknown:"Unknown"};
+// Status, era and tier are short enough to show as pills; the longer facets sit behind "More filters".
+const PRIMARY=["status","era","tier"] as const;
+const SECONDARY=["domain","mode","class"] as const;
+
+function FacetRow({facetKey,all,filters}:{facetKey:(typeof FILTER_KEYS)[number];all:ReturnType<typeof latestRecords>;filters:ReturnType<typeof parseRecordFilters>}){
+  return <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-4">
+    <p className="eyebrow shrink-0 sm:w-28">{FACET_TITLES[facetKey]}</p>
+    <ul className="flex flex-wrap gap-1.5">{facet(all,facetKey).map(({value,count})=>{
+      const on=filters[facetKey]===value;
+      return <li key={value}><Link href={recordsQuery(filters,{[facetKey]:on?null:value})} aria-current={on?"true":undefined} className={`pill !py-1 !text-[12px] ${on?"pill-active":"text-muted hover:text-ink"}`}>{filterLabel(facetKey,value)} <span className="mono text-[11px] opacity-70">{count}</span></Link></li>;
+    })}</ul>
+  </div>;
+}
 
 export default async function RecordsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   const filters=parseRecordFilters(await searchParams);
@@ -28,13 +40,13 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
   const verified=all.filter((item)=>item.record.status!=="scenario-2045");
   const scenarios=all.length-verified.length;
   const evidence=evidenceTotals(all);
-  const months=recordsByMonth(verified,2025,2026);
-  const peak=Math.max(1,...months.map((m)=>m.count));
   const tiers=tierBreakdown(all);
   const tierPeak=Math.max(1,...tiers.map((t)=>t.verified+t.scenario));
   const domains=countTags(all,"domains").slice(0,6);
   const modes=countTags(all,"modes").slice(0,8);
   const grid=harmGrid(all);
+  // With no filter or search, the newest verified record leads the list as a large card.
+  const featured=!active.length&&!filters.q?results.find((item)=>item.record.status!=="scenario-2045"):undefined;
   const version=all[0]?.record.taxonomy.version??"v2026.1";
   return <AppShell active="records">
     <PageHero tone="teal" eyebrow={`Index · ${all.length} records`} title="Records"
@@ -46,17 +58,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <input id="q" name="q" type="search" defaultValue={filters.q??""} placeholder="Search by ID, system, mode…" className="min-w-0 flex-1 rounded-full bg-white/[.07] px-4 py-2.5 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/50 focus:ring-white/60"/>
         <button type="submit" className="pill pill-active cursor-pointer">Search</button>
       </form>}
-      visual={<figure className="rounded-2xl bg-black/25 p-5 ring-1 ring-white/10">
-        <figcaption className="flex items-baseline justify-between gap-3"><span className="eyebrow !text-inverse-muted">Verified incidents by month</span><span className="mono text-[11px] text-inverse-muted">2025 → 2026</span></figcaption>
-        <div aria-hidden className="mt-5 flex h-36 items-end gap-[3px]">{months.map((m)=><div key={m.month} title={`${m.month}: ${m.count}`} className="flex h-full flex-1 items-end"><div className="w-full rounded-t-[4px] bg-[#3ddbc4]" style={{height:m.count?`${Math.max(8,100*m.count/peak)}%`:"2px",opacity:m.count?1:.25}}/></div>)}</div>
-        <div aria-hidden className="mono mt-2 flex justify-between text-[10px] text-inverse-muted"><span>Jan 2025</span><span>Jan 2026</span><span>Dec 2026</span></div>
-        <div className="mt-5 flex items-center gap-3 border-t border-white/10 pt-4">
-          <span className="eyebrow !text-inverse-muted">Then 2045</span>
-          <span aria-hidden className="flex gap-1.5">{Array.from({length:scenarios},(_,i)=><span key={i} className="size-3 rounded-full bg-[#f2b33d]"/>)}</span>
-          <span className="text-[13px] text-inverse-muted">{scenarios} modelled scenarios</span>
-        </div>
-        <ul className="sr-only">{months.filter((m)=>m.count).map((m)=><li key={m.month}>{m.month}: {m.count} verified</li>)}</ul>
-      </figure>}/>
+      visual={<RecordTimeline marks={recordTimeline(all,2025,2026,.065)} scenarios={all.filter((item)=>item.record.status==="scenario-2045").map(({record})=>({id:record.id,title:record.title,tier:record.taxonomy.severity_tier}))} version={version} fromYear={2025} toYear={2026}/>}/>
 
     <section aria-labelledby="glance" className="pt-8">
       <h2 id="glance" className="sr-only">The records at a glance</h2>
@@ -112,32 +114,31 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
       <p className="meta mt-4">Harm levels are part of each record and explained on its page. Unknown means the sources do not establish it; nothing is guessed.</p>
     </section>
 
-    <div id="list" className="grid gap-8 px-1 pt-12 lg:grid-cols-[17rem_1fr]">
-      <aside aria-label="Filters" className="space-y-6">
-        {ORDER.map((key)=>{
-          const values=facet(all,key);
-          return <div key={key}>
-            <p className="eyebrow">{FACET_TITLES[key]}</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5 lg:flex-col lg:gap-0.5">
-              {values.map(({value,count})=>{
-                const on=filters[key]===value;
-                return <li key={value}><Link href={recordsQuery(filters,{[key]:on?null:value})} aria-current={on?"true":undefined}
-                  className={`flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-[13px] ${on?"bg-ink text-canvas":"text-muted hover:bg-raised hover:text-ink"}`}>
-                  <span>{filterLabel(key,value)}</span><span className="mono text-[11px] opacity-80">{count}</span></Link></li>;
-              })}
-            </ul>
-          </div>;
-        })}
-      </aside>
-      <section aria-labelledby="results">
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <h2 id="results" className="eyebrow">{results.length} shown</h2>
-          {active.map((key)=><Link key={key} href={recordsQuery(filters,{[key]:null})} className="pill !py-1 !text-[12px]">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
-          {filters.q&&<Link href={recordsQuery(filters,{q:null})} className="pill !py-1 !text-[12px]">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
-        </div>
-        {results.length?<div className="grid gap-2">{results.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
-          :<div className="card p-8"><p>No records match these filters.</p><p className="mt-2 text-sm text-muted">Records are only added with sources; nothing is filled in to make a list look complete.</p></div>}
-      </section>
-    </div>
+    <section id="list" aria-labelledby="results" className="pt-12">
+      <nav aria-label="Filter records" className="card space-y-3 p-5 md:p-6">
+        {PRIMARY.map((key)=><FacetRow key={key} facetKey={key} all={all} filters={filters}/>)}
+        <details open={SECONDARY.some((key)=>filters[key])} className="group border-t hairline pt-3">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm text-muted hover:text-ink [&::-webkit-details-marker]:hidden"><span aria-hidden className="inline-block transition-transform group-open:rotate-90">›</span>More filters: domain, failure mode, system class</summary>
+          <div className="mt-3 space-y-3">{SECONDARY.map((key)=><FacetRow key={key} facetKey={key} all={all} filters={filters}/>)}</div>
+        </details>
+      </nav>
+
+      <div className="mb-4 mt-8 flex flex-wrap items-center gap-2">
+        <h2 id="results" className="eyebrow">{results.length} shown</h2>
+        {active.map((key)=><Link key={key} href={recordsQuery(filters,{[key]:null})} className="pill !py-1 !text-[12px]">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
+        {filters.q&&<Link href={recordsQuery(filters,{q:null})} className="pill !py-1 !text-[12px]">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
+      </div>
+      {results.length?<>
+        {featured&&<RecordRow record={featured.record} featured/>}
+        {groupByYear(results.filter((item)=>item!==featured)).map((group)=><section key={group.key} aria-labelledby={`year-${group.key}`} className="pt-10 first:pt-6">
+          <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t hairline pt-6">
+            <h3 id={`year-${group.key}`} className={`number text-[clamp(1.8rem,3vw,2.4rem)] leading-none tracking-[-.03em] ${group.scenario?"text-scenario":""}`}>{group.label}</h3>
+            <span className="meta">{group.items.length} {group.items.length===1?"record":"records"}{group.scenario?" · modelled, nothing in them has happened":""}</span>
+          </div>
+          <div className="grid gap-2 lg:grid-cols-2">{group.items.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
+        </section>)}
+      </>
+        :<div className="card p-8"><p>No records match these filters.</p><p className="mt-2 text-sm text-muted">Records are only added with sources; nothing is filled in to make a list look complete.</p></div>}
+    </section>
   </AppShell>;
 }

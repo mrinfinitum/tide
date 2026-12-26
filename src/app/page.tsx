@@ -400,18 +400,16 @@ export default async function Observatory(){
           </li>)}</ol>}
         <Link href="/tracker" className={`${FOOT} group hover:text-ink`}>The tracker <Arrow/></Link>
       </section>:undefined,
-      trend:trend?<section aria-labelledby="w-trend" className={`${TILE} ${WIDE}`}>
-        <div className={SIDE}>
-        <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      trend:trend?<section aria-labelledby="w-trend" className={TILE}>
+        {/* The chart is the feature: a compact header on top, then the chart across the whole card at any width. */}
+        <div className="flex shrink-0 flex-wrap items-baseline gap-x-4 gap-y-1 pr-20">
           <h2 id="w-trend" className={TITLE}>{trend.series.title}</h2>
           <span className="mono text-[11px] text-scenario">{trend.charts[1].rate}</span>
         </div>
-        <p className={`mono mt-1 shrink-0 text-[11px] ${trend.freshness.status==="stale"?"text-rust":"text-muted"}`}>{trend.freshness.status==="stale"?`Stale data · ${trend.freshness.label}`:trend.freshness.label} · sourced from {trend.series.sources[0]?.publisher}</p>
-        <p className="mt-1 shrink-0 text-[11px] leading-4 text-muted">Amber is the fitted trend, a projection, not a forecast of record.</p>
-        <Link href="/horizon-2045#trends" className={`${FOOT} group hover:text-ink wide:mt-auto`}>All trends <Arrow/></Link>
-        </div>
-        <div className={SIDE}>
-        <div className={`${CLIP} mt-3 wide:mt-0`}><FittedTrendChart series={trend.series} now={now} charts={trend.charts} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.charts[1].summary}`}/></div>
+        <div className={`${CLIP} mt-3`}><FittedTrendChart series={trend.series} now={now} charts={trend.charts} label={`${trend.series.title}: ${trend.freshness.status==="stale"?"Stale data. ":""}${trend.charts[1].summary}`}/></div>
+        <div className="mt-3 flex shrink-0 flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <Link href="/horizon-2045#trends" className="group inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">All trends <Arrow/></Link>
+          <p className="text-[11px] leading-4 text-muted"><span className={`mono ${trend.freshness.status==="stale"?"text-rust":""}`}>{trend.freshness.status==="stale"?`Stale data · ${trend.freshness.label}`:trend.freshness.label} · sourced from {trend.series.sources[0]?.publisher}</span> · Amber is the fitted trend, a projection, not a forecast of record.</p>
         </div>
       </section>:undefined,
       release:on("release")?<section aria-labelledby="w-release" className={`${TILE} ${release?WIDE:""}`}>

@@ -24,6 +24,8 @@ describe("formatValue",()=>{
     expect(formatValue("percent",4.27)).toBe("4.3%");
     expect(formatTick("flop",1e26)).toBe("10²⁶");
     expect(formatTick("minutes",120)).toBe("2h");
+    expect(formatTick("minutes",60*1.7e6)).toBe("1.7Mh");
+    expect(formatTick("minutes",60*1.7e9)).toBe("1.7Bh");
   });
 });
 
@@ -46,12 +48,16 @@ describe("buildTrendChart",()=>{
     expect(workDay.crossingX).not.toBeNull();
     expect(chart.thresholds.find((t)=>t.label==="Already passed")!.crossing).toBeNull();
   });
-  it("stops the projection where it leaves the chart and says when",()=>{
-    expect(chart.exitsAt).toBeCloseTo(2020.5+Math.log2(120000),6);
-    const after=chart.samples.filter((s)=>s.year+0.5>chart.exitsAt!);
-    expect(after.length).toBeGreaterThan(0);
-    for(const s of after){expect(s.y).toBeNull();expect(s.value).toBeNull();}
+  it("stretches the axis so the projection runs all the way to 2045",()=>{
+    expect(chart.exitsAt).toBeNull();
+    expect(chart.beyondData).toBe(true);
     expect(chart.samples.at(-1)!.year).toBe(PROJECT_TO);
+    const last=chart.samples.find((s)=>s.year===PROJECT_TO-1)!;
+    expect(last.y).not.toBeNull();
+    expect(last.y!).toBeGreaterThanOrEqual(chart.plot.top);
+    expect(chart.endY).not.toBeNull();
+    // The axis now reaches past the series' own ceiling (120,000 minutes).
+    expect(Math.max(...chart.yTicks.map((t)=>t.y))).toBeLessThanOrEqual(chart.plot.bottom);
   });
   it("labels history as fitted and the future as projected, with a band",()=>{
     const past=chart.samples.find((s)=>s.year===2022)!,future=chart.samples.find((s)=>s.year===2027)!;

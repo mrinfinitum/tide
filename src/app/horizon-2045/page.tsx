@@ -1,15 +1,12 @@
 import type {Metadata} from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {ForecastCard} from "@/components/frontier/forecast-card";
+import {CONFIDENCE,ForecastCard} from "@/components/frontier/forecast-card";
 import {HorizonTimeline} from "@/components/frontier/horizon-timeline";
 import {TrendSection} from "@/components/frontier/trend-section";
 import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
-import {FeedGrid,FeedStatus} from "@/components/future/feed-grid";
-import {mixSources} from "@/lib/future-feed/format";
-import {loadFutureFeed} from "@/lib/future-feed/live";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
 import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOPIC_LABELS,forecastsFor,signalsByMaturity,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
@@ -27,10 +24,17 @@ const CHAPTER_SCENE:Record<string,string>={delegation:"robot-caretaker",identity
 const scene=(slug:string)=>GALLERY_SCENES.find((item)=>item.slug===slug);
 const HERO_SCENE=scene("ring-city");
 
+// Reading order: the answer first, then the reasoning, then the evidence, then the fiction and the sources.
+const CONTENTS=[
+  {group:"The answer",items:[{href:"#short-version",label:"The short version"}]},
+  {group:"The forecasts",items:FORECAST_THEMES.map((theme)=>({href:`#theme-${theme.key}`,label:theme.title,number:theme.number}))},
+  {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#timeline",label:"Timeline, 2025 to 2045"}]},
+  {group:"Also here",items:[{href:"#scenarios",label:"Scenario records"},{href:"#signals",label:"Sources"}]},
+] as {group:string;items:{href:string;label:string;number?:string}[]}[];
+const HORIZON_NOTES:Record<number,string>={2030:"The near term",2035:"Ten years out",2045:"The long horizon"};
+
 const isTopic=(value:string|undefined):value is ForecastTopic=>FORECAST_TOPICS.includes(value as ForecastTopic);
 
-// Page views may refresh the 2045 feed after the response is sent (see lib/future-feed/live.ts).
-export const maxDuration=60;
 
 export default async function HorizonPage({searchParams}:{searchParams:Promise<{topic?:string|string[]}>}){
   const raw=(await searchParams).topic;
@@ -42,8 +46,6 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
   const now=decimalYearAt(nowMs);
   const chapterCount=FORECAST_THEMES.filter((theme)=>all.some((forecast)=>forecast.theme===theme.key)).length;
   const themeTitle=(key:string)=>FORECAST_THEMES.find((theme)=>theme.key===key)?.title??key;
-  const feed=topic?null:await loadFutureFeed({limit:90,now:new Date(nowMs)});
-  const feedAsOf=feed?Date.parse(feed.asOf):nowMs;
 
   return <AppShell active="horizon">
     <PageHero tone="amber" eyebrow="Forecast · 2026 → 2045" title="Forecast to 2045"
@@ -71,48 +73,28 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       </a></li>)}</ol>
     </section>}
 
-    <section className="pt-10" aria-labelledby="timeline">
-      <h2 id="timeline" className="section-title mb-4">Timeline · 2025 → 2045</h2>
-      <HorizonTimeline forecasts={all} now={now} crossings={topic?[]:timelineCrossings(nowMs)}/>
-      <details className="mt-2 card p-5">
-        <summary className="cursor-pointer text-sm text-muted">Timeline as a table</summary>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <caption className="sr-only">Forecasts by horizon year, chapter and confidence</caption>
-            <thead><tr className="border-b hairline"><th scope="col" className="eyebrow py-2 pr-4 font-medium">ID</th><th scope="col" className="eyebrow py-2 pr-4 font-medium">By</th><th scope="col" className="eyebrow py-2 pr-4 font-medium">Chapter</th><th scope="col" className="eyebrow py-2 pr-4 font-medium">Forecast</th><th scope="col" className="eyebrow py-2 font-medium">Signals</th></tr></thead>
-            <tbody>{all.map((forecast)=><tr key={forecast.id} className="border-b hairline last:border-0">
-              <td className="mono py-2 pr-4 text-[12px]"><a className="text-link" href={`#${forecast.id}`}>{forecast.id}</a></td>
-              <td className="mono py-2 pr-4 text-[12px]">{forecast.horizon}</td>
-              <td className="py-2 pr-4 text-muted">{themeTitle(forecast.theme)}</td>
-              <td className="py-2 pr-4">{forecast.claim}</td>
-              <td className="py-2 text-muted">{forecast.confidence}</td>
-            </tr>)}</tbody>
-          </table>
-        </div>
-      </details>
-    </section>
+    {!topic&&<nav aria-label="On this page" className="mt-2 card grid gap-6 px-6 py-6 text-sm sm:grid-cols-2 md:px-10 lg:grid-cols-[1fr_1.6fr_1fr_1fr]">
+      {CONTENTS.map((part)=><div key={part.group}>
+        <p className="eyebrow">{part.group}</p>
+        <ul className="mt-2 space-y-1.5">{part.items.map((item)=><li key={item.href}><a href={item.href} className="group flex items-baseline gap-2.5 text-muted hover:text-ink">{item.number&&<span className="mono text-[11px] text-dim">{item.number}</span>}<span className="group-hover:underline">{item.label}</span></a></li>)}</ul>
+      </div>)}
+    </nav>}
 
-    {feed&&<section className="pt-16" aria-labelledby="live-feed">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-t hairline pt-8">
-        <div><h2 id="live-feed" className="display text-[clamp(1.7rem,3vw,2.6rem)]">The future, as people picture it now</h2><p className="mt-3 max-w-2xl leading-7 text-muted">A live feed of concept art, renders and photos of tomorrow&apos;s machines, from NASA, Wikimedia Commons and Mastodon hashtags like #solarpunk. Each picture belongs to its maker and links to where it was posted.</p><div className="mt-2"><FeedStatus lastRunAt={feed.lastRun?.completedAt??null} stale={feed.stale} asOfMs={feedAsOf}/></div></div>
-        <Link href="/horizon-2045/feed" className="pill">See the whole feed →</Link>
-      </div>
-      {feed.error?<p className="card p-6 text-muted">{feed.error}</p>:feed.items.length===0?<p className="card p-6 text-muted">The first pictures are being gathered. They appear here within a few minutes.</p>:<FeedGrid items={mixSources(feed.items,12)} asOfMs={feedAsOf}/>}
-    </section>}
-
-    {!topic&&<section className="pt-16" aria-labelledby="trends">
-      <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
-        <p className="mono text-[13px] text-muted">Trends</p>
-        <div><h2 id="trends" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Where the curves point</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Four sourced series, each fitted and extended to 2045. <span className="text-verified">Teal</span> is what was measured; <span className="text-scenario">amber</span> is where the fitted trend goes if nothing changes. Trends bend, so read the projections as a scale, not a schedule.</p></div>
-      </div>
-      <TrendSection series={TREND_SERIES} now={now} nowMs={nowMs}/>
-    </section>}
-
-    {!topic&&<section className="pt-10" aria-label="A page in 2045">
-      <Link href="/horizon-2045/pages" className="card group flex flex-wrap items-center justify-between gap-4 px-6 py-6 transition-colors hover:bg-raised md:px-12">
-        <span><span className="eyebrow block">Concept renders · fictional</span><span className="mt-1 block text-xl tracking-[-.02em] md:text-2xl">A page in 2045</span><span className="mt-1 block text-sm text-muted">What an ordinary web page might look like if the forecasts hold.</span></span>
-        <span aria-hidden className="text-2xl text-muted transition-transform group-hover:translate-x-1">→</span>
-      </Link>
+    {!topic&&<section className="pt-10" aria-labelledby="short-version">
+      <div className="mb-6"><h2 id="short-version" className="display text-[clamp(1.7rem,3vw,2.6rem)]">The short version</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{all.length} forecasts, sorted by when each should be true. Follow one to read the reasoning, the signals behind it and what would prove it wrong.</p></div>
+      <div className="grid gap-2 lg:grid-cols-3">{FORECAST_HORIZONS.map((horizon)=>{
+        const items=all.filter((forecast)=>forecast.horizon===horizon);
+        return <div key={horizon} className="card flex flex-col p-6 md:p-7">
+          <p className="number text-[2.2rem] leading-none tracking-[-.04em]">By {horizon}</p>
+          <p className="eyebrow mt-2">{HORIZON_NOTES[horizon]}</p>
+          <ol className="mt-5 space-y-4">{items.map((forecast)=><li key={forecast.id} className={chapterHue(forecast.theme)}>
+            <a href={`#${forecast.id}`} className="group flex gap-3">
+              <span aria-hidden className="hue-dot mt-[.55rem] h-2 w-2 shrink-0 rounded-full"/>
+              <span className="min-w-0"><span className="block text-[16px] leading-snug group-hover:underline">{forecast.claim}</span><span className="mono mt-1 block text-[11px] text-muted">{forecast.id} · {CONFIDENCE[forecast.confidence]}</span></span>
+            </a>
+          </li>)}</ol>
+        </div>;
+      })}</div>
     </section>}
 
     {FORECAST_THEMES.map((theme)=>{
@@ -135,13 +117,48 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       </section>;
     })}
 
+    {!topic&&<section className="pt-16" aria-labelledby="trends">
+      <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
+        <p className="mono text-[13px] text-muted">Evidence</p>
+        <div><h2 id="trends" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Where the curves point</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Four sourced series, each fitted and extended to 2045. <span className="text-verified">Teal</span> is what was measured; <span className="text-scenario">amber</span> is where the fitted trend goes if nothing changes. Trends bend, so read the projections as a scale, not a schedule.</p></div>
+      </div>
+      <TrendSection series={TREND_SERIES} now={now} nowMs={nowMs}/>
+    </section>}
+
+    <section className="pt-16" aria-labelledby="timeline">
+      <div className="mb-6 border-t hairline pt-8"><h2 id="timeline" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Timeline, 2025 to 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Every forecast on one line, with the standards and launches already behind it and the years the trends above cross notable marks.</p></div>
+      <HorizonTimeline forecasts={all} now={now} crossings={topic?[]:timelineCrossings(nowMs)}/>
+      <details className="mt-2 card p-5">
+        <summary className="cursor-pointer text-sm text-muted">Timeline as a table</summary>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <caption className="sr-only">Forecasts by horizon year, chapter and confidence</caption>
+            <thead><tr className="border-b hairline"><th scope="col" className="eyebrow py-2 pr-4 font-medium">ID</th><th scope="col" className="eyebrow py-2 pr-4 font-medium">By</th><th scope="col" className="eyebrow py-2 pr-4 font-medium">Chapter</th><th scope="col" className="eyebrow py-2 pr-4 font-medium">Forecast</th><th scope="col" className="eyebrow py-2 font-medium">Signals</th></tr></thead>
+            <tbody>{all.map((forecast)=><tr key={forecast.id} className="border-b hairline last:border-0">
+              <td className="mono py-2 pr-4 text-[12px]"><a className="text-link" href={`#${forecast.id}`}>{forecast.id}</a></td>
+              <td className="mono py-2 pr-4 text-[12px]">{forecast.horizon}</td>
+              <td className="py-2 pr-4 text-muted">{themeTitle(forecast.theme)}</td>
+              <td className="py-2 pr-4">{forecast.claim}</td>
+              <td className="py-2 text-muted">{forecast.confidence}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
     {!topic&&<section className="pt-16" aria-labelledby="scenarios">
       <div className="mb-6 border-t hairline pt-8"><h2 id="scenarios" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Scenario records</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Modelled 2045 incidents written in the same record format as real ones, so analysts can test what the taxonomy would need to capture. Nothing in them has happened.</p></div>
       <div className="grid gap-2 lg:grid-cols-2">{scenarios.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
     </section>}
+    {!topic&&<section className="pt-4" aria-label="A page in 2045">
+      <Link href="/horizon-2045/pages" className="card group flex flex-wrap items-center justify-between gap-4 px-6 py-6 transition-colors hover:bg-raised md:px-12">
+        <span><span className="eyebrow block">Concept renders · fictional</span><span className="mt-1 block text-xl tracking-[-.02em] md:text-2xl">A page in 2045</span><span className="mt-1 block text-sm text-muted">What an ordinary web page might look like if the forecasts hold.</span></span>
+        <span aria-hidden className="text-2xl text-muted transition-transform group-hover:translate-x-1">→</span>
+      </Link>
+    </section>}
 
     <section className="pt-16" aria-labelledby="signals">
-      <div className="mb-6 border-t hairline pt-8"><h2 id="signals" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Signals</h2><p className="mt-3 max-w-2xl leading-7 text-muted">The present-day evidence behind the forecasts, each labelled by how settled it is. Only W3C Recommendations and NIST standards count as established.</p></div>
+      <div className="mb-6 border-t hairline pt-8"><h2 id="signals" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Sources</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Every present-day signal the forecasts cite, grouped by how settled it is. Only W3C Recommendations and NIST standards count as established.</p></div>
       <div className="space-y-10">{signalsByMaturity().map((group)=><section key={group.maturity} aria-labelledby={`signals-${group.maturity}`}>
         <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 id={`signals-${group.maturity}`} className={`text-lg tracking-[-.01em] ${group.maturity==="established"||group.maturity==="law"?"text-verified":""}`}>{group.label}</h3>

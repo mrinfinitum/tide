@@ -45,6 +45,7 @@ function Plot({chart, active, setActive, className, compact = false, fill = fals
       {chart.points.map((point) => point.excluded
         ? <circle key={`${point.label}-${point.year}`} cx={point.x} cy={point.y} r={3.5} fill="var(--surface)" stroke="var(--chart-measured)" strokeWidth={1.5}/>
         : <circle key={`${point.label}-${point.year}`} cx={point.x} cy={point.y} r={4} fill="var(--chart-measured)" stroke="var(--surface)" strokeWidth={2}/>)}
+      {chart.endY !== null && <text x={plot.right} y={Math.max(plot.top + 11, chart.endY - 10)} textAnchor="end" className="fill-[var(--ink)] text-[11px]">{compact ? chart.at2045 : `${chart.at2045} in 2045, if it held`}</text>}
       {chart.exitsAt !== null && chart.exitX !== null && (() => {
         const x = chart.exitX;
         return <g>

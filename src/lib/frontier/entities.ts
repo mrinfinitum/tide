@@ -6,7 +6,7 @@ export const ENTITY_GROUPS=[
   {key:"companies",title:"Big tech and labs",summary:"Platforms, labs and the companies building the compute underneath them."},
   {key:"models",title:"Models",summary:"Frontier and open-weight model families, US and Chinese."},
   {key:"crypto",title:"Crypto and payments",summary:"Networks, stablecoins and exchanges where money meets software agents."},
-  {key:"physical",title:"Physical AI",summary:"Robots, robotaxis and space: AI leaving the screen."},
+  {key:"physical",title:"Physical AI",summary:"Companies taking AI into the physical world: robots, self-driving vehicles, factories and industry."},
 ] as const;
 export type EntityGroup=(typeof ENTITY_GROUPS)[number]["key"];
 /** Each group's identity hue (hue-1 … hue-5), in group order. */
@@ -53,7 +53,7 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"microsoft",name:"Microsoft",group:"companies",aliases:["Microsoft","Copilot","Azure"],related:["satya-nadella","openai"],wikidata:["Q2283"]},
   {slug:"amazon",name:"Amazon",group:"companies",aliases:["Amazon","AWS","Alexa"],exclude:["Amazon rainforest","the Amazon basin","Amazon River"],related:["jeff-bezos"],wikidata:["Q3884"]},
   {slug:"blue-origin",name:"Blue Origin",group:"companies",aliases:["Blue Origin","New Glenn"],related:["jeff-bezos"],wikidata:["Q885836"]},
-  {slug:"project-prometheus",profileWikidata:"Q136910520",name:"Project Prometheus",group:"companies",aliases:["Project Prometheus"],related:["jeff-bezos","blue-origin"],
+  {slug:"project-prometheus",profileWikidata:"Q136910520",name:"Project Prometheus",group:"physical",aliases:["Project Prometheus"],related:["jeff-bezos","blue-origin"],
     context:{text:"AI for engineering and manufacturing of computers, cars and spacecraft; Jeff Bezos is co-CEO with Vik Bajaj.",source:"https://fortune.com/2025/11/17/jeff-bezos-project-prometheus-co-ceo-ai-startup-6-2-billion",publisher:"Fortune",published:"2025-11-17"}},
   {slug:"apple",name:"Apple",group:"companies",aliases:["Apple","iPhone","Siri"],exclude:["apple orchard","Big Apple"],wikidata:["Q312"]},
   {slug:"nvidia",name:"Nvidia",group:"companies",aliases:["Nvidia","NVIDIA"],related:["jensen-huang"],wikidata:["Q182477"]},

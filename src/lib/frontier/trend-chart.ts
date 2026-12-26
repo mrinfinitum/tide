@@ -34,7 +34,7 @@ export interface TrendSeries {
   observations: readonly SourcedObservation[];
   sources: readonly TrendSource[];
   thresholds: readonly TrendThreshold[];
-  /** The top of the value axis. A projection that passes it stops there and says when. */
+  /** The top of the value axis for the data. When the projection to 2045 passes it, the axis grows to fit. */
   ceiling: number;
   /** The bottom of the value axis. */
   floor: number;
@@ -78,7 +78,10 @@ export function formatTick(unit: TrendUnit, value: number): string {
   if (value < 1) return `${sig(value * 60)}s`;
   if (value < 60) return `${sig(value)}m`;
   const hours = value / 60;
-  return hours < 1000 ? `${sig(hours)}h` : `${sig(hours / 1000)}kh`;
+  if (hours < 1000) return `${sig(hours)}h`;
+  // Large spans as compact hour counts: 1.7kh, 1.7Mh, 1.7Bh, 1.7Th.
+  const [scale, suffix] = hours < 1e6 ? [1e3, "k"] : hours < 1e9 ? [1e6, "M"] : hours < 1e12 ? [1e9, "B"] : [1e12, "T"];
+  return `${sig(hours / scale)}${suffix}h`;
 }
 
 export function fitSeries(series: TrendSeries): TrendFit {
@@ -108,6 +111,10 @@ export interface TrendChart {
   summary: string;
   /** The fitted trend's value in 2045, formatted, whether or not it is on the chart. */
   at2045: string;
+  /** Where the projection ends at 2045, for its label; null if it leaves the chart. */
+  endY: number | null;
+  /** True when the 2045 projection is far beyond anything measured, so the axis was stretched to show it. */
+  beyondData: boolean;
   /** Short growth label, e.g. "×2 every 7 months". */
   rate: string;
 }
@@ -128,17 +135,22 @@ export function buildTrendChart(series: TrendSeries, opts: {width?: number; heig
   const firstObserved = Math.min(...years), lastObserved = Math.max(...years);
   const start = Math.floor(Math.min(...series.observations.map((o) => decimalYear(o.date))));
   const log = series.unit !== "percent";
+  // The axis reaches the projection's 2045 value (rounded up to a power of ten, with headroom), so the line is
+  // drawn all the way rather than leaving the chart.
+  const projected2045 = predict(fit, PROJECT_TO + 0.5);
+  const beyondData = log && projected2045 > series.ceiling;
+  const ceiling = beyondData ? 10 ** Math.ceil(Math.log10(projected2045 * 3)) : series.ceiling;
   const toY = (value: number) => {
-    const [lo, hi] = log ? [Math.log10(series.floor), Math.log10(series.ceiling)] : [series.floor, series.ceiling];
+    const [lo, hi] = log ? [Math.log10(series.floor), Math.log10(ceiling)] : [series.floor, ceiling];
     const v = log ? Math.log10(value) : value;
     return plot.bottom - ((v - lo) / (hi - lo)) * (plot.bottom - plot.top);
   };
   const toX = (year: number) => plot.left + ((year - start) / (PROJECT_TO - start)) * (plot.right - plot.left);
-  const onChart = (value: number) => value <= series.ceiling && value >= series.floor;
-  const clampY = (value: number) => toY(Math.min(series.ceiling, Math.max(series.floor, value)));
+  const onChart = (value: number) => value <= ceiling && value >= series.floor;
+  const clampY = (value: number) => toY(Math.min(ceiling, Math.max(series.floor, value)));
   const fmt = (n: number) => n.toFixed(1);
 
-  const exitsAt = predict(fit, PROJECT_TO) > series.ceiling ? crossingYear(fit, series.ceiling) : null;
+  const exitsAt = predict(fit, PROJECT_TO) > ceiling ? crossingYear(fit, ceiling) : null;
   const projectEnd = exitsAt !== null ? Math.max(lastObserved, Math.min(PROJECT_TO, exitsAt)) : PROJECT_TO;
 
   const line = (from: number, to: number, steps = 60) => Array.from({length: steps + 1}, (_, i) => from + ((to - from) * i) / steps)
@@ -153,11 +165,11 @@ export function buildTrendChart(series: TrendSeries, opts: {width?: number; heig
     .map((year) => ({x: toX(year), label: String(year)}));
   let yTicks: {y: number; label: string}[];
   if (log) {
-    const lo = Math.ceil(Math.log10(series.floor)), hi = Math.floor(Math.log10(series.ceiling));
+    const lo = Math.ceil(Math.log10(series.floor)), hi = Math.floor(Math.log10(ceiling));
     const step = Math.max(1, Math.ceil((hi - lo) / 6));
     yTicks = Array.from({length: Math.floor((hi - lo) / step) + 1}, (_, i) => 10 ** (lo + i * step)).map((value) => ({y: toY(value), label: formatTick(series.unit, value)}));
   } else {
-    yTicks = [0, 25, 50, 75, 100].filter((v) => v >= series.floor && v <= series.ceiling).map((value) => ({y: toY(value), label: formatTick(series.unit, value)}));
+    yTicks = [0, 25, 50, 75, 100].filter((v) => v >= series.floor && v <= ceiling).map((value) => ({y: toY(value), label: formatTick(series.unit, value)}));
   }
 
   const samples: ChartSample[] = [];
@@ -189,7 +201,9 @@ export function buildTrendChart(series: TrendSeries, opts: {width?: number; heig
     nowX: toX(Math.min(PROJECT_TO, Math.max(start, opts.now))),
     thresholds, exitsAt, exitX: exitsAt === null ? null : toX(exitsAt), samples, fit,
     summary: `Fitted to ${series.observations.length > fit.n ? `${fit.n} of ${series.observations.length}` : fit.n} sourced points (${rate}, R² ${fit.r2.toFixed(2)}).`,
-    at2045: formatValue(series.unit, predict(fit, PROJECT_TO + 0.5)),
+    at2045: formatValue(series.unit, projected2045),
+    endY: exitsAt === null ? clampY(predict(fit, PROJECT_TO)) : null,
+    beyondData,
     rate: rate.replace(/^doubling every/, "×2 every"),
   };
 }

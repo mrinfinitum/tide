@@ -46,3 +46,43 @@ export function harmGrid(items:readonly CompiledRecord[]):Array<{id:string;title
     levels:Object.fromEntries(HARM_DIMENSIONS.map(({key})=>[key,record.harms[key]])) as Record<HarmDimension,HarmLevel>}))
     .sort((a,b)=>Number(a.scenario)-Number(b.scenario)||b.id.localeCompare(a.id));
 }
+
+/** Stem height for each severity tier on the header timeline, as a share of the plot height. */
+export const TIER_HEIGHT:Record<string,number>={"T0-anecdote":.3,"T1-incident":.5,"T2-cascade":.75,"T3-systemic-shock":1};
+
+export interface TimelineMark{id:string;title:string;tier:string;date:string;x:number}
+
+/** Decimal year of an ISO date that may lack a day (mid-month) or month (mid-year). */
+function decimalOf(iso:string):number{
+  const [year,month,day]=iso.split("-").map(Number);
+  if(!month)return year+.5;
+  return year+(month-1+(day?(day-1)/31:.5))/12;
+}
+
+/**
+ * Places verified records on a fromYear–toYear axis, x from 0 to 1 by occurred date. Records closer than minGap are
+ * nudged apart so every stem stays visible; records outside the range are left out.
+ */
+export function recordTimeline(items:readonly CompiledRecord[],fromYear:number,toYear:number,minGap=.03):TimelineMark[]{
+  const span=toYear+1-fromYear;
+  const marks=items.filter(({record})=>record.status!=="scenario-2045")
+    .map(({record})=>({id:record.id,title:record.title,tier:record.taxonomy.severity_tier,date:record.occurred_at,x:(decimalOf(record.occurred_at)-fromYear)/span}))
+    .filter((mark)=>mark.x>=0&&mark.x<=1)
+    .sort((a,b)=>a.x-b.x||a.id.localeCompare(b.id));
+  for(let i=1;i<marks.length;i++)if(marks[i].x-marks[i-1].x<minGap)marks[i].x=marks[i-1].x+minGap;
+  // If nudging pushed the last marks past the end, pull them back from the right.
+  if(marks.length&&marks[marks.length-1].x>1){marks[marks.length-1].x=1;for(let i=marks.length-2;i>=0;i--)if(marks[i+1].x-marks[i].x<minGap)marks[i].x=marks[i+1].x-minGap;}
+  return marks.map((mark)=>({...mark,x:Number(mark.x.toFixed(4))}));
+}
+
+/** Splits records into year groups, newest first, with 2045 scenarios last. Keeps the incoming order within a group. */
+export function groupByYear(items:readonly CompiledRecord[]):Array<{key:string;label:string;scenario:boolean;items:CompiledRecord[]}>{
+  const groups=new Map<string,{key:string;label:string;scenario:boolean;items:CompiledRecord[]}>();
+  for(const item of items){
+    const scenario=item.record.status==="scenario-2045";
+    const key=scenario?"scenarios":item.record.occurred_at.slice(0,4);
+    if(!groups.has(key))groups.set(key,{key,label:scenario?"2045 scenarios":key,scenario,items:[]});
+    groups.get(key)!.items.push(item);
+  }
+  return [...groups.values()].sort((a,b)=>Number(a.scenario)-Number(b.scenario)||b.key.localeCompare(a.key));
+}

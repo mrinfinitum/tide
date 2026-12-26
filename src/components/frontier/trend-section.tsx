@@ -15,8 +15,8 @@ function FreshnessLine({freshness}: {freshness: TrendFreshness}) {
 
 function TrendCard({series, now, nowMs}: {series: TrendSeries; now: number; nowMs: number}) {
   const freshness = trendFreshness(series, nowMs);
-  // Height grows gently with width (300px on a phone, 420px on a very wide screen) so wide charts don't turn into thin strips.
-  const charts = buildTrendCharts(series, {now, height: (width) => Math.min(420, Math.max(300, 240 + width * 0.13))});
+  // Height grows with width (360px on a phone, 560px on a very wide screen): the axes run to the 2045 projection, so they need room.
+  const charts = buildTrendCharts(series, {now, height: (width) => Math.min(560, Math.max(360, 280 + width * 0.2))});
   const desktop = charts[2];
   const crossings = desktop.thresholds.filter((t) => t.crossing !== null);
   return <article id={`trend-${series.key}`} className="card flex scroll-mt-24 flex-col p-5 md:p-7">
@@ -49,7 +49,7 @@ function TrendCard({series, now, nowMs}: {series: TrendSeries; now: number; nowM
         <div>
           <p className="eyebrow">By 2045</p>
           <p className="mt-2 text-[15px] leading-snug text-scenario">{desktop.at2045}</p>
-          <p className="mt-1 text-[12px] leading-5 text-muted">{desktop.exitsAt !== null ? "A number this size mostly shows that the trend must bend first." : "Where the fitted curve sits in 2045."}</p>
+          <p className="mt-1 text-[12px] leading-5 text-muted">{desktop.beyondData ? "Far beyond anything measured. A number this size mostly shows that the trend must bend first." : "Where the fitted curve sits in 2045."}</p>
         </div>
         <p className="leading-6 text-muted"><span className="eyebrow mr-2">Caveat</span>{series.caveat}</p>
       </aside>
