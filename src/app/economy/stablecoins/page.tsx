@@ -57,11 +57,11 @@ export default async function StablecoinsPage(){
       <SectionHeading index="01" eyebrow="Supply" title="Supply by coin"/>
       {view.coins.some((coin)=>coin.supply!==null)?<div className="card p-6 md:p-8">
         <ShareBar items={shares} label="Share of covered supply"/>
-        <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[34rem] text-sm">
-          <thead className="border-b hairline"><tr><th className={TH}>Coin</th><th className={TH}>Issuer</th><th className={`${TH} text-right`}>Supply</th><th className={`${TH} text-right`}>Share</th><th className={`${TH} text-right`}>Price</th></tr></thead>
+        <div className="mt-6 overflow-x-auto"><table className="w-full text-sm">
+          <thead className="border-b hairline"><tr><th className={TH}>Coin</th><th className={`${TH} hidden sm:table-cell`}>Issuer</th><th className={`${TH} text-right`}>Supply</th><th className={`${TH} text-right`}>Share</th><th className={`${TH} text-right`}>Price</th></tr></thead>
           <tbody className="divide-y divide-[var(--line)]">{view.coins.map((coin)=><tr key={coin.key}>
-            <td className={TD}><span className="font-medium">{coin.key}</span> <span className="text-muted">{coin.name}</span></td>
-            <td className={`${TD} text-muted`}>{coin.issuer}</td>
+            <td className={TD}><span className="font-medium">{coin.key}</span> <span className="hidden text-muted sm:inline">{coin.name}</span></td>
+            <td className={`${TD} hidden text-muted sm:table-cell`}>{coin.issuer}</td>
             <td className={`${TD} number text-right`}>{coin.supply===null?"—":usdCompact(coin.supply)}</td>
             <td className={`${TD} number text-right`}>{coin.share===null?"—":`${coin.share.toFixed(1)}%`}</td>
             <td className={`${TD} number text-right ${coin.offPeg?"text-rust":""}`}>{coin.price?`$${coin.price.value.toFixed(4)}`:"—"}{coin.price?.stale&&<span className="eyebrow ml-2 !text-rust">stale</span>}</td>
@@ -73,7 +73,7 @@ export default async function StablecoinsPage(){
 
     <section className="page-section">
       <SectionHeading index="02" eyebrow="Where they live" title="By chain"/>
-      {view.chains.length>0?<div className="card p-6 md:p-8"><div className="overflow-x-auto"><table className="w-full min-w-[34rem] text-sm">
+      {view.chains.length>0?<div className="card p-6 md:p-8"><div className="overflow-x-auto"><table className="w-full text-sm">
         <thead className="border-b hairline"><tr><th className={TH}>Chain</th><th className={`${TH} text-right`}>Covered supply</th><th className={TH}>Coins</th></tr></thead>
         <tbody className="divide-y divide-[var(--line)]">
           {view.chains.map((chain)=><tr key={chain.key}><td className={`${TD} font-medium`}>{chain.name}</td><td className={`${TD} number text-right`}>{usdCompact(chain.total)}</td>
@@ -98,14 +98,14 @@ export default async function StablecoinsPage(){
 
     <section className="page-section">
       <SectionHeading index="04" eyebrow="Reserves" title="Reserves and attestations"/>
-      <div className="card p-6 md:p-8"><div className="overflow-x-auto"><table className="w-full min-w-[44rem] text-sm">
-        <thead className="border-b hairline"><tr><th className={TH}>Coin</th><th className={TH}>Issuer, as the page names it</th><th className={TH}>What it publishes</th><th className={TH}>Newest shown</th><th className={TH}>Checked</th></tr></thead>
+      <div className="card p-6 md:p-8"><div className="overflow-x-auto"><table className="w-full text-sm">
+        <thead className="border-b hairline"><tr><th className={TH}>Coin</th><th className={TH}>Issuer, as the page names it</th><th className={`${TH} hidden md:table-cell`}>What it publishes</th><th className={TH}>Newest shown</th><th className={`${TH} hidden md:table-cell`}>Checked</th></tr></thead>
         <tbody className="divide-y divide-[var(--line)]">{ATTESTATIONS.map((row)=><tr key={row.coin}>
           <td className={`${TD} font-medium`}><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.coin} ↗</a></td>
-          <td className={`${TD} text-muted`}>{row.issuer}</td>
-          <td className={`${TD} text-muted`}>{row.reports} · {row.frequency}</td>
-          <td className={TD}>{row.latest??<span className="text-muted">{row.note??"See the issuer's page"}</span>}</td>
-          <td className={`${TD} mono text-[11px] text-muted`} title={row.sha256?`SHA-256 of the page as retrieved: ${row.sha256}`:row.note}>{row.checkedOn}{row.sha256&&<> · {row.sha256.slice(0,10)}…</>}</td>
+          <td className={`${TD} text-muted`}>{row.issuer}<span className="meta mt-1 block md:hidden">{row.reports} · {row.frequency}</span></td>
+          <td className={`${TD} hidden text-muted md:table-cell`}>{row.reports} · {row.frequency}</td>
+          <td className={TD}>{row.latest??<span className="text-muted">{row.note??"See the issuer's page"}</span>}<span className="meta mt-1 block md:hidden">Checked {row.checkedOn}</span></td>
+          <td className={`${TD} hidden mono text-[11px] text-muted md:table-cell`} title={row.sha256?`SHA-256 of the page as retrieved: ${row.sha256}`:row.note}>{row.checkedOn}{row.sha256&&<> · {row.sha256.slice(0,10)}…</>}</td>
         </tr>)}</tbody>
       </table></div>
       <p className="mt-4 text-[13px] leading-5 text-muted">Links to each issuer&apos;s own page, checked by hand weekly; the hash is of the page as we retrieved it. {ATTESTATIONS_LEFT_OUT.map((row)=>`${row.coin} is left out: ${row.reason}`).join(" ")} Not a rating or ranking of issuers.</p></div>
@@ -116,22 +116,22 @@ export default async function StablecoinsPage(){
       <div className="card p-6 md:p-8">
         <h3 className="text-[15px] font-medium">United States: GENIUS Act rules in the Federal Register</h3>
         {rulesError?<p className="mt-3 text-sm text-muted">{rulesError}</p>:rules.length===0?<p className="mt-3 text-sm text-muted">No rules are stored yet.</p>
-          :<div className="mt-4 overflow-x-auto"><table className="w-full min-w-[44rem] text-sm">
-            <thead className="border-b hairline"><tr><th className={TH}>Rule</th><th className={TH}>Agency</th><th className={TH}>Stage</th><th className={TH}>Published</th></tr></thead>
+          :<div className="mt-4 overflow-x-auto"><table className="w-full text-sm">
+            <thead className="border-b hairline"><tr><th className={TH}>Rule</th><th className={`${TH} hidden md:table-cell`}>Agency</th><th className={TH}>Stage</th><th className={`${TH} hidden sm:table-cell`}>Published</th></tr></thead>
             <tbody className="divide-y divide-[var(--line)]">{rules.slice(0,12).map((rule)=>{const stage=ruleStage(rule,today);return <tr key={rule.documentNumber}>
-              <td className={TD}><a href={rule.htmlUrl} target="_blank" rel="noreferrer" className="hover:underline">{rule.title}</a></td>
-              <td className={`${TD} text-muted`}>{agencyLabel(rule.agencies)}</td>
-              <td className={TD}><span className={`tag ${stage==="In force"?"!text-ink":""}`}>{stage}</span>{stage==="Final"&&rule.effectiveOn&&<span className="meta mt-1 block">Effective {dayLabel(rule.effectiveOn)}</span>}</td>
-              <td className={`${TD} whitespace-nowrap text-muted`}>{dayLabel(rule.publicationDate)}</td>
+              <td className={TD}><a href={rule.htmlUrl} target="_blank" rel="noreferrer" className="hover:underline">{rule.title}</a><span className="meta mt-1 block md:hidden">{agencyLabel(rule.agencies)}</span></td>
+              <td className={`${TD} hidden text-muted md:table-cell`}>{agencyLabel(rule.agencies)}</td>
+              <td className={TD}><span className={`tag ${stage==="In force"?"!text-ink":""}`}>{stage}</span>{stage==="Final"&&rule.effectiveOn&&<span className="meta mt-1 block">Effective {dayLabel(rule.effectiveOn)}</span>}<span className="meta mt-1 block sm:hidden">Published {dayLabel(rule.publicationDate)}</span></td>
+              <td className={`${TD} hidden whitespace-nowrap text-muted sm:table-cell`}>{dayLabel(rule.publicationDate)}</td>
             </tr>;})}</tbody>
           </table></div>}
         {rules[0]&&<p className="eyebrow mt-3">{FEDERAL_REGISTER_SOURCE.name} API · retrieved {rules[0].retrievedAt.slice(0,16).replace("T"," ")} UTC</p>}
         <h3 className="mt-10 text-[15px] font-medium">The law and other jurisdictions</h3>
-        <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[44rem] text-sm">
-          <thead className="border-b hairline"><tr><th className={TH}>Where</th><th className={TH}>Rule</th><th className={TH}>Stage</th><th className={TH}>Date</th></tr></thead>
+        <div className="mt-4 overflow-x-auto"><table className="w-full text-sm">
+          <thead className="border-b hairline"><tr><th className={`${TH} hidden md:table-cell`}>Where</th><th className={TH}>Rule</th><th className={TH}>Stage</th><th className={TH}>Date</th></tr></thead>
           <tbody className="divide-y divide-[var(--line)]">{RULES_ELSEWHERE.map((row)=><tr key={row.url}>
-            <td className={`${TD} font-medium`}>{row.jurisdiction}</td>
-            <td className={TD}><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.rule} ↗</a><span className="meta mt-1 block">{row.agency}</span></td>
+            <td className={`${TD} hidden font-medium md:table-cell`}>{row.jurisdiction}</td>
+            <td className={TD}><span className="eyebrow mb-1 block md:hidden">{row.jurisdiction}</span><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.rule} ↗</a><span className="meta mt-1 block">{row.agency}</span></td>
             <td className={TD}><span className="tag">{row.stage}</span></td>
             <td className={`${TD} text-muted`}>{row.date}<span className="meta mt-1 block" title={row.sha256?`SHA-256 of the page as retrieved: ${row.sha256}`:row.note}>Checked {row.checkedOn}{row.sha256?` · ${row.sha256.slice(0,10)}…`:""}</span></td>
           </tr>)}</tbody>
