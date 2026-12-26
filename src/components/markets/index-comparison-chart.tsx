@@ -26,24 +26,25 @@ export function IndexComparisonChart({nasdaq100,sp500,baseDate}:{nasdaq100:reado
   return <figure>
     <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
       {SERIES.map((series)=><span key={series.key} className="flex items-center gap-2"><svg width="22" height="6" aria-hidden><line x1="1" x2="21" y1="3" y2="3" stroke={series.color} strokeWidth="2" strokeDasharray={series.dash} strokeLinecap="round"/></svg>{series.label}</span>)}
-      <span className="text-muted">Rebased to 100 on {formatDate(baseDate)}</span>
+      <span className="meta">Rebased to 100 on {formatDate(baseDate)}</span>
     </div>
     <div className="relative">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="h-64 w-full touch-none" role="img" aria-label={`Nasdaq-100 ${lastN?.value} versus S&P 500 ${lastS?.value}, both rebased to 100 on ${formatDate(baseDate)}`}
         onPointerMove={(event)=>{const rect=event.currentTarget.getBoundingClientRect();const ratio=(event.clientX-rect.left)/rect.width;setHover(Math.max(0,Math.min(geometry.dates.length-1,Math.round(ratio*(geometry.dates.length-1)))));}}
         onPointerLeave={()=>setHover(null)}>
-        <line x1={0} x2={WIDTH} y1={geometry.y(100)} y2={geometry.y(100)} stroke="var(--line)" strokeDasharray="2 6"/>
+        <line x1={0} x2={WIDTH} y1={geometry.y(100)} y2={geometry.y(100)} className="chart-grid"/>
+        <text x={WIDTH-4} y={geometry.y(100)-6} textAnchor="end" className="chart-tick">100</text>
         {SERIES.map((series)=><path key={series.key} d={geometry.paths[series.key]} fill="none" stroke={series.color} strokeWidth={2} strokeDasharray={series.dash} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}
         {hover!==null&&<g><line x1={geometry.x(hover)} x2={geometry.x(hover)} y1={PAD_TOP} y2={HEIGHT-PAD_BOTTOM} stroke="var(--muted)" strokeWidth={1} vectorEffect="non-scaling-stroke"/>
           {active?.n!==undefined&&<circle cx={geometry.x(hover)} cy={geometry.y(active.n)} r={4.5} fill="var(--series-a)" stroke="var(--raised)" strokeWidth={2}/>}
           {active?.s!==undefined&&<circle cx={geometry.x(hover)} cy={geometry.y(active.s)} r={4.5} fill="var(--series-b)" stroke="var(--raised)" strokeWidth={2}/>}</g>}
       </svg>
-      {active&&hover!==null&&<div className="pointer-events-none absolute top-0 rounded-xl bg-surface px-3 py-2 text-xs shadow-lg ring-1 ring-[var(--line)]" style={{left:`${Math.min(78,Math.max(0,hover/Math.max(1,geometry.dates.length-1)*100-8))}%`}}>
+      {active&&hover!==null&&<div className="pointer-events-none absolute top-0 rounded-control bg-surface px-3 py-2 text-xs shadow-lg ring-1 ring-[var(--line)]" style={{left:`${Math.min(78,Math.max(0,hover/Math.max(1,geometry.dates.length-1)*100-8))}%`}}>
         <p className="text-muted">{formatDate(active.date)}</p>
         {active.n!==undefined&&<p className="mt-1">Nasdaq-100 <span className="number">{active.n.toFixed(1)}</span></p>}
         {active.s!==undefined&&<p>S&amp;P 500 <span className="number">{active.s.toFixed(1)}</span></p>}
       </div>}
     </div>
-    <figcaption className="eyebrow mt-2 flex justify-between"><span>{formatDate(baseDate)}</span><span>{lastN?formatDate(lastN.date):""}</span></figcaption>
+    <figcaption className="chart-tick mt-2 flex justify-between"><span>{formatDate(baseDate)}</span><span>{lastN?formatDate(lastN.date):""}</span></figcaption>
   </figure>;
 }
