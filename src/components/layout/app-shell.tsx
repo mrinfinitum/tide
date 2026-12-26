@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {AccountLink} from "@/components/account/account-link";
+import {AccountButton} from "@/components/account/account-button";
 import {CookieSettingsButton} from "./consent";
 import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
@@ -52,6 +53,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
               <Link href="/releases#machine-readable">API</Link>
               <Link href="/releases">Latest release</Link>
             </div>
+            {ACCOUNTS_ON&&<AccountButton/>}
             <ThemeToggle/>
           </div>
         </div>

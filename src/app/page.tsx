@@ -21,6 +21,7 @@ import {LOUNGE_NOTICE,formatLoungeTime} from "@/lib/frontier/lounge";
 import {listLoungeCheckIns} from "@/lib/frontier/lounge-store";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
 import {filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
+import {evidenceTotals} from "@/lib/frontier/records-insights";
 import {SITE_DESCRIPTION,SITE_NAME,absoluteUrl} from "@/lib/frontier/site";
 import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
 import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} from "@/lib/frontier/timeline";
@@ -347,7 +348,7 @@ export default async function Observatory(){
         <div className={SIDE}>
         <div className="mt-auto grid shrink-0 grid-cols-2 gap-3 pt-4 wide:my-auto wide:pt-0">
           <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2.2rem,min(7cqi,22cqh),4.5rem)]">{verified.length}</span><span className="mt-1.5 block text-[11px] text-muted">Verified records</span></p>
-          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2.2rem,min(7cqi,22cqh),4.5rem)]">{scenarios.length}</span><span className="mt-1.5 block text-[11px] text-muted">2045 scenarios</span></p>
+          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2.2rem,min(7cqi,22cqh),4.5rem)]">{evidenceTotals(verified).sources}</span><span className="mt-1.5 block text-[11px] text-muted">Sources cited</span></p>
         </div>
         </div>
       </div>,

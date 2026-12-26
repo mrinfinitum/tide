@@ -12,15 +12,16 @@ import {FILTER_KEYS,facet,filterRecords,latestRecords,parseRecordFilters} from "
 
 export const metadata:Metadata={
   title:"Records",
-  description:"Filterable index of sourced technology-risk incidents and clearly labelled 2045 scenarios, by class, failure mode, domain, severity tier and era.",
+  description:"Filterable index of verified AI incidents, each citing its sources with retrieval times and hashes, by severity tier, domain, failure mode and system class.",
   alternates:{canonical:"/records"},
 };
 
 const FACET_TITLES:Record<(typeof FILTER_KEYS)[number],string>={status:"Status",era:"Era",tier:"Severity tier",mode:"Failure mode",domain:"Domain",class:"System class"};
 
-// Status, era and tier are short enough to show as pills; the longer facets sit behind "More filters".
-const PRIMARY=["status","era","tier"] as const;
-const SECONDARY=["domain","mode","class"] as const;
+// Only verified incidents are listed here (2045 scenarios live on the forecast page), so status and era have one
+// value each and are not offered. Tier and domain show as pills; the longer facets sit behind "More filters".
+const PRIMARY=["tier","domain"] as const;
+const SECONDARY=["mode","class"] as const;
 
 function FacetRow({facetKey,all,filters}:{facetKey:(typeof FILTER_KEYS)[number];all:ReturnType<typeof latestRecords>;filters:ReturnType<typeof parseRecordFilters>}){
   return <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:gap-4">
@@ -34,31 +35,30 @@ function FacetRow({facetKey,all,filters}:{facetKey:(typeof FILTER_KEYS)[number];
 
 export default async function RecordsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   const filters=parseRecordFilters(await searchParams);
-  const all=latestRecords();
+  // Records lists real incidents only. Modelled 2045 scenarios are fiction and appear on the forecast page instead.
+  const all=latestRecords().filter((item)=>item.record.status!=="scenario-2045");
   const results=filterRecords(all,filters);
   const active=FILTER_KEYS.filter((key)=>filters[key]);
-  const verified=all.filter((item)=>item.record.status!=="scenario-2045");
-  const scenarios=all.length-verified.length;
   const evidence=evidenceTotals(all);
-  const tiers=tierBreakdown(all);
-  const tierPeak=Math.max(1,...tiers.map((t)=>t.verified+t.scenario));
+  const tiers=tierBreakdown(all).filter((t)=>t.verified>0);
+  const tierPeak=Math.max(1,...tiers.map((t)=>t.verified));
   const domains=countTags(all,"domains").slice(0,6);
   const modes=countTags(all,"modes").slice(0,8);
   const grid=harmGrid(all);
   // With no filter or search, the newest verified record leads the list as a large card.
-  const featured=!active.length&&!filters.q?results.find((item)=>item.record.status!=="scenario-2045"):undefined;
+  const featured=!active.length&&!filters.q?results[0]:undefined;
   const version=all[0]?.record.taxonomy.version??"v2026.1";
   return <AppShell active="records">
-    <PageHero tone="teal" eyebrow={`Index · ${all.length} records`} title="Records"
-      lede={<p>Verified AI incidents, each citing its sources with retrieval times and hashes, alongside modelled 2045 scenarios that are labelled and filtered separately.</p>}
-      stats={[{value:verified.length,label:"Verified"},{value:scenarios,label:"2045 scenarios"},{value:`${evidence.hashed}/${evidence.sources}`,label:"Sources hashed"}]}
+    <PageHero tone="teal" eyebrow={`Index · ${all.length} verified incidents`} title="Records"
+      lede={<p>AI incidents that actually happened, each one verified and citing its sources with the time they were retrieved and a hash of what was retrieved. Nothing here is modelled or imagined.</p>}
+      stats={[{value:all.length,label:"Verified incidents"},{value:evidence.publishers,label:"Publishers cited"},{value:`${evidence.hashed}/${evidence.sources}`,label:"Sources hashed"}]}
       actions={<form action="/records" method="get" role="search" className="flex w-full max-w-xl gap-2">
         {FILTER_KEYS.map((key)=>filters[key]?<input key={key} type="hidden" name={key} value={filters[key]}/>:null)}
         <label htmlFor="q" className="sr-only">Search records</label>
         <input id="q" name="q" type="search" defaultValue={filters.q??""} placeholder="Search by ID, system, mode…" className="min-w-0 flex-1 rounded-full bg-white/[.07] px-4 py-2.5 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/50 focus:ring-white/60"/>
         <button type="submit" className="pill pill-active cursor-pointer">Search</button>
       </form>}
-      visual={<RecordTimeline marks={recordTimeline(all,2025,2026,.065)} scenarios={all.filter((item)=>item.record.status==="scenario-2045").map(({record})=>({id:record.id,title:record.title,tier:record.taxonomy.severity_tier}))} version={version} fromYear={2025} toYear={2026}/>}/>
+      visual={<RecordTimeline marks={recordTimeline(all,2025,2026,.04)} version={version} fromYear={2025} toYear={2026}/>}/>
 
     <section aria-labelledby="glance" className="pt-8">
       <h2 id="glance" className="sr-only">The records at a glance</h2>
@@ -66,14 +66,12 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <div className="card p-6">
           <p className="eyebrow">Severity tier</p>
           <ul className="mt-5 space-y-4">{tiers.map((t)=><li key={t.tier}>
-            <div className="flex items-baseline justify-between gap-3 text-[14px]"><span>{taxonomyLabel(version,t.tier)}</span><span className="mono text-[12px] text-muted">{t.verified+t.scenario}</span></div>
-            <div aria-hidden className="mt-1.5 flex h-2 gap-[2px] rounded-full" style={{width:`${100*(t.verified+t.scenario)/tierPeak}%`}}>
-              {t.verified>0&&<span className="h-full rounded-full bg-verified" style={{flex:t.verified}}/>}
-              {t.scenario>0&&<span className="h-full rounded-full bg-scenario" style={{flex:t.scenario}}/>}
-            </div>
-            <p className="sr-only">{t.verified} verified, {t.scenario} scenarios</p>
+            <Link href={recordsQuery(filters,{tier:t.tier})} className="group block">
+              <div className="flex items-baseline justify-between gap-3 text-[14px] group-hover:underline"><span>{taxonomyLabel(version,t.tier)}</span><span className="mono text-[12px] text-muted">{t.verified}</span></div>
+              <div aria-hidden className="mt-1.5 h-2 rounded-full bg-[var(--line)]"><div className="h-full rounded-full bg-verified" style={{width:`${100*t.verified/tierPeak}%`}}/></div>
+            </Link>
           </li>)}</ul>
-          <p className="meta mt-5 flex gap-4"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-verified"/>Verified</span><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-scenario"/>2045 scenario</span></p>
+          <p className="meta mt-5">How far each incident spread, from a single incident to a cascade across systems. Select one to filter the list.</p>
         </div>
         <div className="card p-6">
           <p className="eyebrow">Domains most affected</p>
@@ -132,8 +130,8 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         {featured&&<RecordRow record={featured.record} featured/>}
         {groupByYear(results.filter((item)=>item!==featured)).map((group)=><section key={group.key} aria-labelledby={`year-${group.key}`} className="pt-10 first:pt-6">
           <div className="mb-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t hairline pt-6">
-            <h3 id={`year-${group.key}`} className={`number text-[clamp(1.8rem,3vw,2.4rem)] leading-none tracking-[-.03em] ${group.scenario?"text-scenario":""}`}>{group.label}</h3>
-            <span className="meta">{group.items.length} {group.items.length===1?"record":"records"}{group.scenario?" · modelled, nothing in them has happened":""}</span>
+            <h3 id={`year-${group.key}`} className="number text-[clamp(1.8rem,3vw,2.4rem)] leading-none tracking-[-.03em]">{group.label}</h3>
+            <span className="meta">{group.items.length} {group.items.length===1?"incident":"incidents"}</span>
           </div>
           <div className="grid gap-2 lg:grid-cols-2">{group.items.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
         </section>)}
