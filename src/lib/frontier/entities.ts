@@ -62,6 +62,12 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"deepseek-co",name:"DeepSeek",group:"companies",aliases:["DeepSeek"],related:["deepseek"],wikidata:["Q131577453"]},
   {slug:"alibaba",name:"Alibaba",group:"companies",aliases:["Alibaba"],related:["qwen"],wikidata:["Q1359568"]},
   {slug:"moonshot",name:"Moonshot AI",group:"companies",aliases:["Moonshot AI"],related:["kimi"],wikidata:["Q130270266"]},
+  // Added from the industry scout's first run (2026-12-26): named across many publishers on several days.
+  {slug:"bytedance",name:"ByteDance",group:"companies",aliases:["ByteDance","Bytedance","TikTok","Doubao"],wikidata:["Q55606242"]},
+  {slug:"tencent",name:"Tencent",group:"companies",aliases:["Tencent","WeChat","Hunyuan"],wikidata:["Q860580"]},
+  {slug:"oracle",name:"Oracle",group:"companies",aliases:["Oracle"],exclude:["Oracle of Omaha","Oracle Red Bull","Oracle Park"],wikidata:["Q19900"]},
+  {slug:"cloudflare",name:"Cloudflare",group:"companies",aliases:["Cloudflare"],wikidata:["Q4778915"]},
+  {slug:"character-ai",name:"Character.AI",group:"companies",aliases:["Character\\.AI","Character\\.ai","Character AI"],wikidata:["Q115517493"]},
   // Models
   {slug:"grok",name:"Grok",group:"models",aliases:["Grok"],related:["xai"],wikidata:["Q123361035","Q120599684"]},
   {slug:"claude",name:"Claude",group:"models",aliases:["Claude"],exclude:["Claude Monet","Claude Debussy","Van Damme"],related:["anthropic"],wikidata:["Q118876059","Q116758847"]},

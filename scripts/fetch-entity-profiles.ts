@@ -26,6 +26,8 @@ const MAX_VIDEOS=4;
 const MAX_BYTES=600_000; // of the fetched thumbnail, before re-encoding
 const IMAGE_TYPES:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 const VIDEO_TYPES=new Set(["video/webm","video/ogg","application/ogg"]);
+// Commons files left out of galleries on purpose: real and sourced, but distressing without the article's context.
+const LEFT_OUT=new Set(["Character.AI lawsuit screenshot.png"]);
 
 interface Media{
   file:string; sourcePage:string; license:string; licenseUrl:string|null; artist:string; caption:string; retrievedAt:string;
@@ -187,6 +189,7 @@ async function profile(slug:string,qid:string,aliases:readonly string[]):Promise
     // screenshots); nothing tiny; no near-duplicates (same caption).
     if(!ext||images.length>=MAX_IMAGES||!ii.thumburl||ii.width<400||ii.height<300)continue;
     if(!isCurated&&ii.mime!=="image/jpeg")continue;
+    if(LEFT_OUT.has(String(page.title).replace(/^File:/,"")))continue;
     const caption=(curated.get(page.title)||mediaFields(page).caption).toLowerCase().slice(0,60);
     if(seenCaptions.has(caption))continue;
     seenCaptions.add(caption);

@@ -26,12 +26,12 @@ describe("guessGroup",()=>{
 describe("scoutNames",()=>{
   it("proposes an untracked name only when enough publishers named it on enough days, with its stories",()=>{
     const stories=[
-      story("Tencent releases a model - Reuters",20),story("Tencent model rivals rivals - CNBC",21),story("Tencent cuts prices - Bloomberg",22),
+      story("Xiaomi releases a model - Reuters",20),story("Xiaomi model rivals rivals - CNBC",21),story("Xiaomi cuts prices - Bloomberg",22),
       story("Rarename appears - Reuters",20),story("Rarename again - Reuters",21),story("Rarename third - Reuters",22),
       story("OpenAI ships a thing - Reuters",20),story("OpenAI ships more - CNBC",21),story("OpenAI ships again - Bloomberg",22),
     ];
     const out=scoutNames(stories);
-    expect(out.map((c)=>c.name)).toEqual(["Tencent"]);
+    expect(out.map((c)=>c.name)).toEqual(["Xiaomi"]);
     expect(out[0]).toMatchObject({stories:3,publishers:3,days:3});
     expect(out[0].evidence.map((e)=>e.publisher).sort()).toEqual(["Bloomberg","CNBC","Reuters"]);
   });
@@ -54,8 +54,8 @@ describe("scoutFeeds",()=>{
     expect(out[0]).toMatchObject({stories:6,days:3,trackedShare:1});
   });
   it("leaves dismissed names and feeds out",()=>{
-    const names=["Reuters","CNBC","Bloomberg"].map((p,i)=>story(`Tencent ships - ${p}`,20+i));
-    expect(scoutNames(names,undefined,new Set(["tencent"]))).toEqual([]);
+    const names=["Reuters","CNBC","Bloomberg"].map((p,i)=>story(`Xiaomi ships - ${p}`,20+i));
+    expect(scoutNames(names,undefined,new Set(["xiaomi"]))).toEqual([]);
     const feeds=Array.from({length:6},(_,i)=>story(`Story ${i} - Rest of Tech`,20+(i%3)));
     expect(scoutFeeds(feeds,[],undefined,new Set(["restoftech"]))).toEqual([]);
   });

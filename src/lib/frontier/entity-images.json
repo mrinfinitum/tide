@@ -92,6 +92,32 @@
       "artist": "IAEA Imagebank",
       "retrievedAt": "2026-12-25T13:52:16.066Z"
     },
+    "bytedance": {
+      "src": "/entities/bytedance.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 28,
+      "wikidata": "Q55606242",
+      "file": "ByteDance logo English.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:ByteDance_logo_English.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "ByteDance",
+      "retrievedAt": "2026-12-26T20:39:39.369Z"
+    },
+    "character-ai": {
+      "src": "/entities/character-ai.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 22,
+      "wikidata": "Q115517493",
+      "file": "Character.ai 2023 vector logo.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Character.ai_2023_vector_logo.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Character.ai",
+      "retrievedAt": "2026-12-26T20:39:42.279Z"
+    },
     "chatgpt": {
       "src": "/entities/chatgpt.png",
       "kind": "logo",
@@ -117,6 +143,19 @@
       "licenseUrl": null,
       "artist": "Anthropic",
       "retrievedAt": "2026-12-25T13:51:41.252Z"
+    },
+    "cloudflare": {
+      "src": "/entities/cloudflare.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 53,
+      "wikidata": "Q4778915",
+      "file": "Cloudflare Logo.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Cloudflare_Logo.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Cloudflare",
+      "retrievedAt": "2026-12-26T20:39:41.534Z"
     },
     "coinbase": {
       "src": "/entities/coinbase.png",
@@ -378,6 +417,19 @@
       "artist": "Steve Jurvetson",
       "retrievedAt": "2026-12-25T13:51:51.767Z"
     },
+    "oracle": {
+      "src": "/entities/oracle.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 21,
+      "wikidata": "Q19900",
+      "file": "Oracle logo.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Oracle_logo.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Oracle Corporation",
+      "retrievedAt": "2026-12-26T20:39:40.785Z"
+    },
     "qwen": {
       "src": "/entities/qwen.png",
       "kind": "logo",
@@ -442,6 +494,19 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
       "artist": "Photographer: Lukasz Kobus (European Commission)",
       "retrievedAt": "2026-12-25T13:51:26.751Z"
+    },
+    "tencent": {
+      "src": "/entities/tencent.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 21,
+      "wikidata": "Q860580",
+      "file": "Tencent logo 2017.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Tencent_logo_2017.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Tencent.",
+      "retrievedAt": "2026-12-26T20:39:40.096Z"
     },
     "tesla": {
       "src": "/entities/tesla.png",

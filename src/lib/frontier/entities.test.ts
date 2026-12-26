@@ -18,6 +18,14 @@ describe("matchEntities",()=>{
     expect(matchEntities("Amazon rainforest data centres: Amazon denies plan")).toEqual(["amazon"]);
     expect(matchEntities("Claude Monet exhibition")).toEqual([]);
   });
+  it("matches the names added from the scout, and only the companies",()=>{
+    expect(matchEntities("ByteDance, Alibaba And Tencent Turn To Intel For AI Chips")).toEqual(["alibaba","bytedance","tencent"]);
+    expect(matchEntities("TikTok slashes hundreds of jobs in AI shift")).toEqual(["bytedance"]);
+    expect(matchEntities("Attorneys general secure privacy terms in Character.AI sale")).toEqual(["character-ai"]);
+    expect(matchEntities("Cloudflare reports a 3,000% jump in incident calls")).toEqual(["cloudflare"]);
+    expect(matchEntities("Oracle weighs cutting 41,000 jobs amid its AI bet")).toEqual(["oracle"]);
+    expect(matchEntities("The Oracle of Omaha's letter","Oracle Red Bull Racing wins","a price oracle for DeFi")).toEqual([]);
+  });
   it("matches crypto and physical AI terms",()=>{
     expect(matchEntities("Stablecoin volume rises after GENIUS Act; Bitcoin flat")).toEqual(["bitcoin","stablecoins"]);
     expect(matchEntities("Waymo and Tesla robotaxi expand; Unitree humanoid sells out")).toEqual(["tesla","tesla-fsd","waymo","unitree","humanoids"]);
