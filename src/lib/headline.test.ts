@@ -2,6 +2,9 @@ import {describe,expect,it} from "vitest";
 import {splitHeadline,summaryEchoesHeadline} from "./headline";
 
 describe("splitHeadline", () => {
+  it("decodes HTML entities a feed left in the title", () => {
+    expect(splitHeadline("Alibaba&#039;s model copies a singer&#039;s voice &amp; accent","The Decoder").headline).toBe("Alibaba's model copies a singer's voice & accent");
+  });
   it("recovers the publisher from an aggregator title", () => {
     expect(splitHeadline("'AI can't pray for me': Faith leaders take up AI safety effort - USA Today","Google News")).toEqual({headline:"'AI can't pray for me': Faith leaders take up AI safety effort",publisher:"USA Today",viaAggregator:true});
   });

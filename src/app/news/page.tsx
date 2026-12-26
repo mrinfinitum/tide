@@ -27,7 +27,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const {rows,feeds,tagger,error}=await loadNewsDeskData(now,{relevantOnly:filters.view==="threats"});
   const visible=filterDeskRows(rows,filters);
   const classified=rows.filter((row)=>row.classification?.status==="classified").length;
-  const {lead,rest}=arrangeStories(visible,hasNewsImage,{featuredCount:0,leadWindow:40});
+  const {lead,rest}=arrangeStories(visible,hasNewsImage,{featuredCount:0,leadWindow:150});
   const pages=Math.max(1,Math.ceil(rest.length/PAGE_SIZE));
   const page=Number.isInteger(requestedPage)&&requestedPage>=1&&requestedPage<=pages?requestedPage:1;
   const shown=rest.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
@@ -42,10 +42,10 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
       <NewsFilters filters={filters}/>
       <p className="meta mt-6 mb-3 px-1">{visible.length} {visible.length===1?"story":"stories"} shown{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>
-      {!lead?<NewsEmpty/>:<div className="space-y-10">
+      {!lead?<NewsEmpty/>:<div className="space-y-2">
         {page===1&&<NewsLead row={lead} now={now.getTime()}/>}
         <NewsCards days={byDay(shown)} now={now.getTime()}/>
-        {pages>1&&<nav aria-label="Pages" className="flex items-center justify-between gap-4 border-t hairline pt-6">
+        {pages>1&&<nav aria-label="Pages" className="flex items-center justify-between gap-4 px-1 pt-6">
           {page>1?<Link href={pageHref(page-1)} className="pill">← Newer</Link>:<span/>}
           <p className="meta">Page {page} of {pages}</p>
           {page<pages?<Link href={pageHref(page+1)} className="pill">Older →</Link>:<span/>}
