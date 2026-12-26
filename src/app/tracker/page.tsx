@@ -46,18 +46,28 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const max=leaders[0]?.count??0;
   const groupTotals=ENTITY_GROUPS.map((group)=>({group,total:activity.filter((item)=>item.entity.group===group.key).reduce((sum,item)=>sum+item.count,0)}));
   const allMentions=groupTotals.reduce((sum,g)=>sum+g.total,0);
+  const share=(total:number)=>allMentions?Math.round((total/allMentions)*100):0;
+  const ringTotals=groupTotals.map(({group,total})=>({key:group.key,title:group.title,total}));
+  const showChart=!error&&max>0;
   return <AppShell active="tracker">
     <PageHero tone="violet" eyebrow={`Tracker · last ${windowDays} days`} title="Tracker"
       lede={<p>The labs, people, models, money and machines named in this week&apos;s headlines. A count shows how often a name appears, not whether the coverage is good or bad.</p>}
       stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
       note={<span className={feeds.stale||error?"!text-[#ff8a9a]":""}>{error?"Tracker data is unavailable right now; nothing is shown in its place.":feeds.stale?"Stale: news feeds have missed a scheduled run.":feeds.lastRun?.completedAt?`Feeds last updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:"No completed feed run yet."}</span>}
-      visual={!error&&max>0?<figure className="@container hero-inset md:p-6">
-        {/* Narrow: the ring and its legend side by side above the names. Wide: the ring column beside the names. */}
+      leadVisual={showChart?<div className="mx-auto w-full max-w-[21rem]">
+        <MentionRing large className="w-full" totals={ringTotals}/>
+        <ul aria-hidden className="mt-6 flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-[11px] text-inverse-muted">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} flex items-center gap-1.5`}>
+          <span className="hue-dot h-2 w-2 rounded-full"/>{group.title}<span className="mono text-white">{share(total)}%</span>
+        </li>)}</ul>
+      </div>:undefined}
+      visual={showChart?<figure className="@container hero-inset md:p-6">
+        {/* Below lg the big ring leads the header (leadVisual), so this panel shows only the names.
+            Narrow panel: the ring and its legend side by side above the names. Wide: the ring column beside the names. */}
         <div className="grid grid-cols-1 gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @2xl:items-center">
-          <div className="flex items-center gap-4 @sm:gap-5 @2xl:block">
-            <MentionRing className="w-[7.5rem] shrink-0 @sm:w-[9.5rem] @md:w-[11rem] @2xl:mx-auto @2xl:w-full" totals={groupTotals.map(({group,total})=>({key:group.key,title:group.title,total}))}/>
+          <div className="flex items-center gap-4 max-lg:hidden @sm:gap-5 @2xl:block">
+            <MentionRing className="w-[7.5rem] shrink-0 @sm:w-[9.5rem] @md:w-[11rem] @2xl:mx-auto @2xl:w-full" totals={ringTotals}/>
             <ul className="min-w-0 flex-1 space-y-1.5 text-[12px] text-inverse-muted @2xl:mt-5">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} flex min-w-0 items-center gap-2`}>
-              <span aria-hidden className="hue-dot h-2 w-2 shrink-0 rounded-full"/><span className="min-w-0 truncate">{group.title}</span><span className="mono ml-auto shrink-0 pl-2 text-white">{allMentions?Math.round((total/allMentions)*100):0}%</span>
+              <span aria-hidden className="hue-dot h-2 w-2 shrink-0 rounded-full"/><span className="min-w-0 truncate">{group.title}</span><span className="mono ml-auto shrink-0 pl-2 text-white">{share(total)}%</span>
             </li>)}</ul>
           </div>
           <div className="min-w-0">
