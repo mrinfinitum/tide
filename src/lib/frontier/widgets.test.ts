@@ -80,4 +80,7 @@ describe("optimiseBoard", () => {
     expect(optimiseBoard(ordered)).toEqual(ordered);
     expect(WIDGETS.every((widget) => widget.id in WIDGET_PRIORITY)).toBe(true);
   });
+  it("treats the Stablecoins widget as live data", () => {
+    expect(serializeBoard(optimiseBoard(parseBoard("records:1,stablecoins:2,release:1")))).toBe("stablecoins:2,records:1,release:1");
+  });
 });

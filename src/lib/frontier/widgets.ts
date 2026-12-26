@@ -105,7 +105,7 @@ export function resizeItem(items: readonly BoardItem[], id: TileId, span: number
  * news, markets), 1 summarises the verified record and the forecast, 2 is for exploring, 3 is reference.
  */
 export const WIDGET_PRIORITY: Record<WidgetId, 0 | 1 | 2 | 3> = {
-  threat: 0, news: 0, headlines: 0, markets: 0,
+  threat: 0, stablecoins: 0, news: 0, headlines: 0, markets: 0,
   records: 1, latest: 1, story: 1, forecast: 1, road: 1, trend: 1,
   scenes: 2, search: 2, lounge: 2,
   release: 3, agents: 3,
