@@ -27,7 +27,7 @@ function FacetRow({facetKey,all,filters}:{facetKey:(typeof FILTER_KEYS)[number];
     <p className="eyebrow shrink-0 sm:w-28">{FACET_TITLES[facetKey]}</p>
     <ul className="flex flex-wrap gap-1.5">{facet(all,facetKey).map(({value,count})=>{
       const on=filters[facetKey]===value;
-      return <li key={value}><Link href={recordsQuery(filters,{[facetKey]:on?null:value})} aria-current={on?"true":undefined} className={`pill !py-1 !text-[12px] ${on?"pill-active":"text-muted hover:text-ink"}`}>{filterLabel(facetKey,value)} <span className="mono text-[11px] opacity-70">{count}</span></Link></li>;
+      return <li key={value}><Link href={recordsQuery(filters,{[facetKey]:on?null:value})} aria-current={on?"true":undefined} className={`pill pill-sm ${on?"pill-active":"text-muted hover:text-ink"}`}>{filterLabel(facetKey,value)} <span className="mono text-[11px] opacity-70">{count}</span></Link></li>;
     })}</ul>
   </div>;
 }
@@ -125,8 +125,8 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
 
       <div className="mb-4 mt-8 flex flex-wrap items-center gap-2">
         <h2 id="results" className="eyebrow">{results.length} shown</h2>
-        {active.map((key)=><Link key={key} href={recordsQuery(filters,{[key]:null})} className="pill !py-1 !text-[12px]">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
-        {filters.q&&<Link href={recordsQuery(filters,{q:null})} className="pill !py-1 !text-[12px]">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
+        {active.map((key)=><Link key={key} href={recordsQuery(filters,{[key]:null})} className="pill pill-sm">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
+        {filters.q&&<Link href={recordsQuery(filters,{q:null})} className="pill pill-sm">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
       </div>
       {results.length?<>
         {featured&&<RecordRow record={featured.record} featured/>}

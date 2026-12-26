@@ -16,7 +16,7 @@ export function RecordTimeline({marks,scenarios,version,fromYear,toYear}:{marks:
     <span className={`size-2.5 shrink-0 rounded-full ring-2 ring-black/40 sm:size-3.5 sm:ring-4 transition-transform group-hover:scale-125 group-focus-visible:scale-125 group-focus-visible:outline-2 group-focus-visible:outline-white ${scenario?"bg-scenario":"bg-verified"}`}/>
     <span aria-hidden className={`w-[2px] flex-1 ${scenario?"bg-scenario/45":"bg-verified/45"}`}/>
   </Link>;
-  return <figure className="rounded-2xl bg-black/25 p-5 ring-1 ring-white/10 md:p-6">
+  return <figure className="hero-inset md:p-6">
     <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><span className="eyebrow !text-inverse-muted">Every record on one line</span><span className="mono text-[11px] text-inverse-muted">taller = more severe</span></figcaption>
     <div className="mt-5 flex gap-2">
       <div className="relative h-44 flex-1 border-b border-white/25">

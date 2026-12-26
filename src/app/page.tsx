@@ -253,12 +253,12 @@ export default async function Observatory(){
               return image?<a href={row.url} target="_blank" rel="noreferrer" className="group/lead relative block min-h-0 overflow-hidden rounded-[14px] bg-raised">
                 <Image src={image} alt="" fill draggable={false} sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover transition-transform duration-500 group-hover/lead:scale-[1.03]"/>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-3.5 text-white">
-                  <span className="mono block text-[10px] tracking-[.12em] uppercase opacity-80">{publisher} · {ago(row.publishedAt,nowMs)}</span>
+                  <span className="eyebrow mono block text-inherit opacity-80">{publisher} · {ago(row.publishedAt,nowMs)}</span>
                   <span className="mt-1 line-clamp-3 text-[15px] leading-snug font-medium wide:text-[clamp(15px,min(2.4cqi,6cqh),22px)]">{headline}</span>
                 </span>
               </a>
               :<a href={row.url} target="_blank" rel="noreferrer" className="flex min-h-0 flex-col justify-end overflow-hidden rounded-[14px] bg-[var(--raised)] p-4 hover:bg-[var(--chip-active)]">
-                <span className="mono text-[10px] tracking-[.12em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
+                <span className="eyebrow mono">{publisher} · {ago(row.publishedAt,nowMs)}</span>
                 <span className="display mt-1.5 line-clamp-3 text-[clamp(1rem,min(5cqi,4.8cqh),1.6rem)] leading-[1.15] wide:line-clamp-5 wide:text-[clamp(1.2rem,min(3.4cqi,7cqh),2.2rem)]">{headline}</span>
               </a>;})()}
             {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-3 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <a key={row.id} href={row.url} target="_blank" rel="noreferrer" className="group/pic flex min-h-0 flex-col overflow-hidden">

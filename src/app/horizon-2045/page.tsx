@@ -52,8 +52,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       lede={<p>How the web changes as agents start negotiating for people and proof outlives the servers it came from. Each forecast names its signals and what would prove it wrong. Predictions, not observations.</p>}
       stats={[{value:all.length,label:topic?`${TOPIC_LABELS[topic]} forecasts`:"Forecasts"},{value:chapterCount,label:"Chapters"},{value:SIGNALS.length,label:"Sourced signals"}]}
       actions={<nav aria-label="Filter forecasts by topic" className="flex flex-wrap gap-1.5">
-        <Link href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill !py-1 !text-[12px] ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
-        {FORECAST_TOPICS.map((key)=><Link key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill !py-1 !text-[12px] ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
+        <Link href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
+        {FORECAST_TOPICS.map((key)=><Link key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
       </nav>}
       visual={HERO_SCENE&&<figure>
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10">
@@ -66,7 +66,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     {topic&&<section aria-labelledby="filtered" className="glow-panel glow-amber mt-2 rounded-[20px] px-6 py-6 md:px-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="filtered" className="text-xl tracking-[-.02em]">{TOPIC_LABELS[topic]}: {all.length} {all.length===1?"forecast":"forecasts"} in {chapterCount} {chapterCount===1?"chapter":"chapters"}</h2>
-        <Link href="/horizon-2045" className="pill !py-1 !text-[12px]">Show all topics <span aria-hidden>×</span></Link>
+        <Link href="/horizon-2045" className="pill pill-sm">Show all topics <span aria-hidden>×</span></Link>
       </div>
       <ol className="mt-4 grid gap-2 md:grid-cols-2">{all.map((forecast)=><li key={forecast.id}><a href={`#${forecast.id}`} className="flex gap-3 rounded-xl bg-white/[.06] p-3 ring-1 ring-white/10 hover:bg-white/[.1]">
         <span className="mono shrink-0 text-[12px] text-[#f2b33d]">{forecast.id}</span><span className="text-[14px] leading-snug">{forecast.claim}</span>
@@ -81,7 +81,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </nav>}
 
     {!topic&&<section className="pt-10" aria-labelledby="short-version">
-      <div className="mb-6"><h2 id="short-version" className="display text-[clamp(1.7rem,3vw,2.6rem)]">The short version</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{all.length} forecasts, sorted by when each should be true. Follow one to read the reasoning, the signals behind it and what would prove it wrong.</p></div>
+      <div className="mb-6"><h2 id="short-version" className="h-section">The short version</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{all.length} forecasts, sorted by when each should be true. Follow one to read the reasoning, the signals behind it and what would prove it wrong.</p></div>
       <div className="grid gap-2 lg:grid-cols-3">{FORECAST_HORIZONS.map((horizon)=>{
         const items=all.filter((forecast)=>forecast.horizon===horizon);
         return <div key={horizon} className="card flex flex-col p-6 md:p-7">
@@ -106,7 +106,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
             <div className="flex items-end gap-5"><p aria-hidden className="number hue-text text-[clamp(3.2rem,6vw,5.5rem)] leading-[.8] tracking-[-.05em]">{theme.number}</p><p className="eyebrow inline-flex items-center gap-2 pb-1"><span className="hue-dot h-2 w-2 rounded-full"/>Chapter {theme.number} · {items.length} {items.length===1?"forecast":"forecasts"}</p></div>
             <h2 id={`theme-${theme.key}`} className="display mt-5 text-[clamp(1.7rem,3vw,2.6rem)]">{theme.title}</h2>
             <p className="mt-3 max-w-2xl leading-7 text-muted">{theme.summary}</p>
-            <ul className="mt-5 flex flex-wrap gap-1.5">{items.map((forecast)=><li key={forecast.id}><a href={`#${forecast.id}`} className="pill !py-1 !text-[12px] text-muted hover:text-ink"><span className="mono hue-text">{forecast.id}</span> by {forecast.horizon}</a></li>)}</ul>
+            <ul className="mt-5 flex flex-wrap gap-1.5">{items.map((forecast)=><li key={forecast.id}><a href={`#${forecast.id}`} className="pill pill-sm text-muted hover:text-ink"><span className="mono hue-text">{forecast.id}</span> by {forecast.horizon}</a></li>)}</ul>
           </div>
           {image&&<figure className="min-w-0">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] bg-raised"><Image src={image.src} alt={`AI-generated concept image: ${image.caption}`} fill sizes="(min-width: 1024px) 40vw, 92vw" className="object-cover"/></div>
@@ -120,13 +120,13 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     {!topic&&<section className="pt-16" aria-labelledby="trends">
       <div className="mb-6 grid gap-3 border-t hairline pt-8 md:grid-cols-[6rem_1fr]">
         <p className="mono text-[13px] text-muted">Evidence</p>
-        <div><h2 id="trends" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Where the curves point</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Four sourced series, each fitted and extended to 2045. <span className="text-verified">Teal</span> is what was measured; <span className="text-scenario">amber</span> is where the fitted trend goes if nothing changes. Trends bend, so read the projections as a scale, not a schedule.</p></div>
+        <div><h2 id="trends" className="h-section">Where the curves point</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Four sourced series, each fitted and extended to 2045. <span className="text-verified">Teal</span> is what was measured; <span className="text-scenario">amber</span> is where the fitted trend goes if nothing changes. Trends bend, so read the projections as a scale, not a schedule.</p></div>
       </div>
       <TrendSection series={TREND_SERIES} now={now} nowMs={nowMs}/>
     </section>}
 
     <section className="pt-16" aria-labelledby="timeline">
-      <div className="mb-6 border-t hairline pt-8"><h2 id="timeline" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Timeline, 2025 to 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Every forecast on one line, with the standards and launches already behind it and the years the trends above cross notable marks.</p></div>
+      <div className="mb-6 border-t hairline pt-8"><h2 id="timeline" className="h-section">Timeline, 2025 to 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Every forecast on one line, with the standards and launches already behind it and the years the trends above cross notable marks.</p></div>
       <HorizonTimeline forecasts={all} now={now} crossings={topic?[]:timelineCrossings(nowMs)}/>
       <details className="mt-2 card p-5">
         <summary className="cursor-pointer text-sm text-muted">Timeline as a table</summary>
@@ -147,7 +147,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </section>
 
     {!topic&&<section className="pt-16" aria-labelledby="scenarios">
-      <div className="mb-6 border-t hairline pt-8"><h2 id="scenarios" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Scenario records</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Modelled 2045 incidents written in the same record format as real ones, so analysts can test what the taxonomy would need to capture. Nothing in them has happened.</p></div>
+      <div className="mb-6 border-t hairline pt-8"><h2 id="scenarios" className="h-section">Scenario records</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Modelled 2045 incidents written in the same record format as real ones, so analysts can test what the taxonomy would need to capture. Nothing in them has happened.</p></div>
       <div className="grid gap-2 lg:grid-cols-2">{scenarios.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
     </section>}
     {!topic&&<section className="pt-4" aria-label="A page in 2045">
@@ -158,7 +158,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </section>}
 
     <section className="pt-16" aria-labelledby="signals">
-      <div className="mb-6 border-t hairline pt-8"><h2 id="signals" className="display text-[clamp(1.7rem,3vw,2.6rem)]">Sources</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Every present-day signal the forecasts cite, grouped by how settled it is. Only W3C Recommendations and NIST standards count as established.</p></div>
+      <div className="mb-6 border-t hairline pt-8"><h2 id="signals" className="h-section">Sources</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Every present-day signal the forecasts cite, grouped by how settled it is. Only W3C Recommendations and NIST standards count as established.</p></div>
       <div className="space-y-10">{signalsByMaturity().map((group)=><section key={group.maturity} aria-labelledby={`signals-${group.maturity}`}>
         <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 id={`signals-${group.maturity}`} className={`text-lg tracking-[-.01em] ${group.maturity==="established"||group.maturity==="law"?"text-verified":""}`}>{group.label}</h3>

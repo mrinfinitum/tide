@@ -18,14 +18,14 @@ function Plot({chart, active, setActive, className, compact = false, fill = fals
   return <div className={`relative ${className}`}>
     <svg viewBox={`0 0 ${width} ${height}`} className={`block w-full overflow-visible ${fill ? "h-full" : "h-auto"}`} aria-hidden>
       {chart.yTicks.map((tick) => <g key={tick.label}>
-        <line x1={plot.left} x2={plot.right} y1={tick.y} y2={tick.y} stroke="var(--line)" strokeWidth={1}/>
-        <text x={plot.left - 8} y={tick.y + 3.5} textAnchor="end" className="mono fill-[var(--muted)] text-[10.5px]">{tick.label}</text>
+        <line x1={plot.left} x2={plot.right} y1={tick.y} y2={tick.y} className="chart-grid"/>
+        <text x={plot.left - 8} y={tick.y + 3.5} textAnchor="end" className="chart-tick">{tick.label}</text>
       </g>)}
-      {chart.xTicks.map((tick) => <text key={tick.label} x={tick.x} y={plot.bottom + 19} textAnchor="middle" className="mono fill-[var(--muted)] text-[10.5px]">{tick.label}</text>)}
-      <line x1={plot.left} x2={plot.right} y1={plot.bottom} y2={plot.bottom} stroke="var(--line)" strokeWidth={1}/>
+      {chart.xTicks.map((tick) => <text key={tick.label} x={tick.x} y={plot.bottom + 19} textAnchor="middle" className="chart-tick">{tick.label}</text>)}
+      <line x1={plot.left} x2={plot.right} y1={plot.bottom} y2={plot.bottom} className="chart-baseline"/>
 
       <line x1={chart.nowX} x2={chart.nowX} y1={plot.top} y2={plot.bottom} stroke="var(--line)" strokeWidth={1}/>
-      <text x={chart.nowX + 4} y={plot.bottom - 6} className="mono fill-[var(--muted)] text-[10px]">now</text>
+      <text x={chart.nowX + 4} y={plot.bottom - 6} className="chart-tick">now</text>
 
       {chart.thresholds.map((threshold) => <g key={threshold.label}>
         <line x1={plot.left} x2={plot.right} y1={threshold.y} y2={threshold.y} stroke="var(--muted)" strokeOpacity={.7} strokeWidth={1.5} strokeDasharray="6 4"/>

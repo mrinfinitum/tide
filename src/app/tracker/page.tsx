@@ -51,7 +51,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
       lede={<p>The labs, people, models, money and machines named in this week&apos;s headlines. A count shows how often a name appears, not whether the coverage is good or bad.</p>}
       stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
       note={<span className={feeds.stale||error?"!text-[#ff8a9a]":""}>{error?"Tracker data is unavailable right now; nothing is shown in its place.":feeds.stale?"Stale: news feeds have missed a scheduled run.":feeds.lastRun?.completedAt?`Feeds last updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:"No completed feed run yet."}</span>}
-      visual={!error&&max>0?<figure className="@container rounded-2xl bg-black/25 p-5 ring-1 ring-white/10 md:p-6">
+      visual={!error&&max>0?<figure className="@container hero-inset md:p-6">
         {/* Narrow: the ring and its legend side by side above the names. Wide: the ring column beside the names. */}
         <div className="grid grid-cols-1 gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @2xl:items-center">
           <div className="flex items-center gap-4 @sm:gap-5 @2xl:block">
@@ -68,7 +68,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
       </figure>:undefined}/>
 
     <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">
-      <Link href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill !py-1 !text-[12px] ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
+      <Link href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
       {ENTITY_GROUPS.map((group)=><Link key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
     </nav>
 
