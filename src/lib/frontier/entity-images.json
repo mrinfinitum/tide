@@ -209,6 +209,19 @@
       "artist": "DeepSeek",
       "retrievedAt": "2026-12-25T13:51:38.143Z"
     },
+    "elevenlabs": {
+      "src": "/entities/elevenlabs.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 21,
+      "wikidata": "Q116798355",
+      "file": "ElevenLabs Logo 03.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:ElevenLabs_Logo_03.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "ElevenLabs",
+      "retrievedAt": "2026-12-26T22:31:46.732Z"
+    },
     "elon-musk": {
       "src": "/entities/elon-musk.jpg",
       "kind": "portrait",
@@ -313,6 +326,19 @@
       "artist": "Anderseidesvik",
       "retrievedAt": "2026-12-25T13:51:28.141Z"
     },
+    "kling": {
+      "src": "/entities/kling.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 160,
+      "wikidata": "Q133141218",
+      "file": "Kling-ai-logo-png.png",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kling-ai-logo-png.png",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "Kuaishou",
+      "retrievedAt": "2026-12-26T22:31:42.843Z"
+    },
     "llama": {
       "src": "/entities/llama.png",
       "kind": "logo",
@@ -364,6 +390,19 @@
       "licenseUrl": null,
       "artist": "Microsoft Corporation — Jason Wells",
       "retrievedAt": "2026-12-25T13:51:33.181Z"
+    },
+    "midjourney": {
+      "src": "/entities/midjourney.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 160,
+      "wikidata": "Q113070628",
+      "file": "Midjourney Emblem — Discord.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Midjourney_Emblem_%E2%80%94_Discord.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Original: Unknown authorUnknown author Vector: Aerra Carnicom",
+      "retrievedAt": "2026-12-26T22:31:41.306Z"
     },
     "mistral": {
       "src": "/entities/mistral.png",
@@ -443,6 +482,19 @@
       "artist": "w:Alibaba Cloud",
       "retrievedAt": "2026-12-25T13:51:46.651Z"
     },
+    "runway": {
+      "src": "/entities/runway.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 31,
+      "wikidata": "Q123367593",
+      "file": "Runway Logo.png",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Runway_Logo.png",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Runway AI, Inc.",
+      "retrievedAt": "2026-12-26T22:31:42.013Z"
+    },
     "sam-altman": {
       "src": "/entities/sam-altman.jpg",
       "kind": "portrait",
@@ -482,6 +534,19 @@
       "artist": "SpaceX",
       "retrievedAt": "2026-12-25T13:51:29.550Z"
     },
+    "stability-ai": {
+      "src": "/entities/stability-ai.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 53,
+      "wikidata": "Q123592234",
+      "file": "Stability Ai — wordmark.png",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Stability_Ai_%E2%80%94_wordmark.png",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Unknown authorUnknown author",
+      "retrievedAt": "2026-12-26T22:31:43.544Z"
+    },
     "sundar-pichai": {
       "src": "/entities/sundar-pichai.jpg",
       "kind": "portrait",
@@ -494,6 +559,19 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
       "artist": "Photographer: Lukasz Kobus (European Commission)",
       "retrievedAt": "2026-12-25T13:51:26.751Z"
+    },
+    "suno": {
+      "src": "/entities/suno.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 39,
+      "wikidata": "Q124313865",
+      "file": "Suno 2024.png",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Suno_2024.png",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "Usertoop",
+      "retrievedAt": "2026-12-26T22:31:45.247Z"
     },
     "tencent": {
       "src": "/entities/tencent.png",
@@ -533,6 +611,19 @@
       "licenseUrl": null,
       "artist": "Tesla",
       "retrievedAt": "2026-12-25T13:52:14.779Z"
+    },
+    "udio": {
+      "src": "/entities/udio.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 84,
+      "wikidata": "Q125475915",
+      "file": "Udio AI Logo.png",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Udio_AI_Logo.png",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Udio",
+      "retrievedAt": "2026-12-26T22:31:45.970Z"
     },
     "unitree": {
       "src": "/entities/unitree.png",

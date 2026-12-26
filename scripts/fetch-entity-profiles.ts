@@ -26,8 +26,15 @@ const MAX_VIDEOS=4;
 const MAX_BYTES=600_000; // of the fetched thumbnail, before re-encoding
 const IMAGE_TYPES:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
 const VIDEO_TYPES=new Set(["video/webm","video/ogg","application/ogg"]);
-// Commons files left out of galleries on purpose: real and sourced, but distressing without the article's context.
-const LEFT_OUT=new Set(["Character.AI lawsuit screenshot.png"]);
+// Commons files left out of galleries on purpose: real and sourced, but distressing or misleading without the
+// article's context (court exhibits, AI-generated fakes of real people), or promotional tutorials.
+const LEFT_OUT=new Set([
+  "Character.AI lawsuit screenshot.png",
+  "Trump’s arrest (2).jpg","Pope Francis in puffy winter jacket.jpg",
+  "Create Jaw-Dropping Fantasy Art with Midjourney V5 and ChatGPT - Step By Step Tutorial.webm",
+  "Stability AI launches AI-powered music generator – Stable Audio (Tutorial).webm",
+  "Udio Tutorial - How To Make A Full Song - Detailed Guide.webm","Udio Sound Produktion lernen – Tutorial auf Deutsch.webm",
+]);
 
 interface Media{
   file:string; sourcePage:string; license:string; licenseUrl:string|null; artist:string; caption:string; retrievedAt:string;
@@ -177,6 +184,7 @@ async function profile(slug:string,qid:string,aliases:readonly string[]):Promise
   const seenCaptions=new Set<string>();
   await mkdir(GALLERY_DIR,{recursive:true});
   for(const page of pages){
+    if(LEFT_OUT.has(String(page.title).replace(/^File:/,"")))continue;
     const ii=page.imageinfo[0];
     if(VIDEO_TYPES.has(ii.mime)&&videos.length<MAX_VIDEOS){
       const own=curated.get(page.title);
@@ -189,7 +197,6 @@ async function profile(slug:string,qid:string,aliases:readonly string[]):Promise
     // screenshots); nothing tiny; no near-duplicates (same caption).
     if(!ext||images.length>=MAX_IMAGES||!ii.thumburl||ii.width<400||ii.height<300)continue;
     if(!isCurated&&ii.mime!=="image/jpeg")continue;
-    if(LEFT_OUT.has(String(page.title).replace(/^File:/,"")))continue;
     const caption=(curated.get(page.title)||mediaFields(page).caption).toLowerCase().slice(0,60);
     if(seenCaptions.has(caption))continue;
     seenCaptions.add(caption);

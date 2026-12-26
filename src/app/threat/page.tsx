@@ -10,7 +10,7 @@ import {ThreatHero} from "@/components/threat/threat-hero";
 import {TrendLine} from "@/components/threat/trend-line";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
 import {loadThreatDashboard} from "@/lib/threat/live";
-import {NEWS_SOURCES} from "@/lib/threat/sources";
+import {SCORED_SOURCES} from "@/lib/threat/sources";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -24,7 +24,7 @@ export default async function ThreatPage(){
   const config=THREAT_INDEX_CONFIG;
   return <AppShell active="threat">
     <JsonLd data={sectionGraph("/threat","WebPage")}/>
-    <ThreatHero index={index} feeds={feeds} error={error} sourceCount={NEWS_SOURCES.length}/>
+    <ThreatHero index={index} feeds={feeds} error={error} sourceCount={SCORED_SOURCES.length}/>
     {index&&<section className="page-section"><SectionHeading index="01" eyebrow="Threat categories" title="Where the pressure is coming from"/><CategoryGrid components={index.components}/></section>}
     <section className="page-section"><SectionHeading index="02" eyebrow="Trend" title="Threat Index over 30 days"/><TrendLine points={history}/></section>
     {index&&<section className="page-section"><SectionHeading index="03" eyebrow="Evidence" title="Stories moving the index" aside={<Link href="/news" className="pill pill-sm hidden sm:inline-flex">All news ↗</Link>}/><ContributionList contributions={index.contributions}/></section>}

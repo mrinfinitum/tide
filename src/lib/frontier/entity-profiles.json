@@ -767,6 +767,39 @@
       ],
       "retrievedAt": "2026-12-25T18:09:40.530Z"
     },
+    "black-forest-labs": {
+      "slug": "black-forest-labs",
+      "wikidata": "Q128801641",
+      "description": "AI company",
+      "summary": null,
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2024-08",
+          "property": "P571"
+        },
+        {
+          "label": "Chief executive",
+          "value": "Robin Rombach",
+          "property": "P169"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Freiburg im Breisgau",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "Germany",
+          "property": "P17"
+        }
+      ],
+      "website": "https://bfl.ai/",
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:02.600Z"
+    },
     "blue-origin": {
       "slug": "blue-origin",
       "wikidata": "Q885836",
@@ -1797,6 +1830,65 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:08:45.940Z"
+    },
+    "elevenlabs": {
+      "slug": "elevenlabs",
+      "wikidata": "Q116798355",
+      "description": "AI voice technology company specializing in Speech to Text and Text to Speech.",
+      "summary": {
+        "text": "ElevenLabs Inc. is an AI research and product company. It develops voice and audio models, and its flagship product is ElevenLabs Agents, a platform for building conversational agents. The company has said over 55% of its revenue comes from enterprise customers. It was founded in 2022 by Polish entrepreneurs Piotr Dąbkowski and Mateusz Staniszewski. ElevenLabs is based in London, and has offices in New York City, Warsaw and San Francisco. It is legally incorporated in the US.",
+        "title": "ElevenLabs",
+        "url": "https://en.wikipedia.org/wiki/ElevenLabs",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:11.253Z",
+        "sha256": "50b5a753cc3d35d38737a1a03983e138d1aa09e6f537f25653b14498181ca049"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2022",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Mati Staniszewski",
+          "property": "P112"
+        },
+        {
+          "label": "Headquarters",
+          "value": "London",
+          "property": "P159"
+        },
+        {
+          "label": "Industry",
+          "value": "artificial intelligence",
+          "property": "P452"
+        },
+        {
+          "label": "Employees",
+          "value": "1,000",
+          "property": "P1128"
+        }
+      ],
+      "website": "https://elevenlabs.io/",
+      "commonsCategory": "ElevenLabs",
+      "images": [
+        {
+          "file": "Midtown Manhattan March 2023 014.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Midtown_Manhattan_March_2023_014.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Kidfly182",
+          "caption": "Midtown Manhattan in March 2023",
+          "retrievedAt": "2026-12-26T22:32:13.468Z",
+          "src": "/entities/gallery/elevenlabs-19d9fb11fb.webp",
+          "width": 480,
+          "height": 640
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:11.253Z"
     },
     "elon-musk": {
       "slug": "elon-musk",
@@ -2864,6 +2956,37 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:33.032Z"
     },
+    "kling": {
+      "slug": "kling",
+      "wikidata": "Q133141218",
+      "description": "generative AI tool for image and video creation offering artistic and commercial applications",
+      "summary": {
+        "text": "Kling AI is a generative artificial intelligence service created and hosted by the Beijing-based technology company Kuaishou.",
+        "title": "Kling AI",
+        "url": "https://en.wikipedia.org/wiki/Kling_AI",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:31:56.658Z",
+        "sha256": "8c3f5bba798717fbbd5b1175bbe5fd1183336e744e35356d7248a29635604559"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2024-06",
+          "property": "P571"
+        },
+        {
+          "label": "Developer",
+          "value": "MULLEOR",
+          "property": "P178"
+        }
+      ],
+      "website": "https://klingai.com/",
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:31:56.658Z"
+    },
     "llama": {
       "slug": "llama",
       "wikidata": "Q116894231",
@@ -3353,6 +3476,55 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:07:55.074Z"
+    },
+    "midjourney": {
+      "slug": "midjourney",
+      "wikidata": "Q113070628",
+      "description": "AI art generator",
+      "summary": {
+        "text": "Midjourney is a generative AI program and service created and hosted by the San Francisco–based \"independent research lab\" Midjourney, Inc. Midjourney generates images from natural language descriptions, called prompts, similar to OpenAI's DALL-E and Stability AI's Stable Diffusion. It is one of the technologies of the AI boom.",
+        "title": "Midjourney",
+        "url": "https://en.wikipedia.org/wiki/Midjourney",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:44.850Z",
+        "sha256": "a701eda157b1641798bca62719caf7fbdc54593d4ed3625f6c577b6e3c9871fe"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2022-02-01",
+          "property": "P571"
+        },
+        {
+          "label": "First released",
+          "value": "2022-07-12",
+          "property": "P577"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        }
+      ],
+      "website": "https://www.midjourney.com/",
+      "commonsCategory": "Midjourney",
+      "images": [
+        {
+          "file": "Alice-and-Sparkle-claw-hand.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Alice-and-Sparkle-claw-hand.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Midjourney AI",
+          "caption": "Image from Alice and Sparkle, a children's book illustrated by Midjourney. Time describes this image as \"showing the limits of the AI-powered technology. The illustration has several apparent flaws, i",
+          "retrievedAt": "2026-12-26T22:32:48.374Z",
+          "src": "/entities/gallery/midjourney-b601a780ea.webp",
+          "width": 480,
+          "height": 495
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:44.850Z"
     },
     "mistral": {
       "slug": "mistral",
@@ -4167,6 +4339,47 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:29.378Z"
     },
+    "runway": {
+      "slug": "runway",
+      "wikidata": "Q123367593",
+      "description": "American research company",
+      "summary": {
+        "text": "Runway AI, Inc. is an American company headquartered in New York City that specializes in generative artificial intelligence research and technologies. The company is primarily focused on creating products for generating videos, images, and various multimedia content through developing commercial text-to-video and video generative AI models.",
+        "title": "Runway (company)",
+        "url": "https://en.wikipedia.org/wiki/Runway_(company)",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:31:54.128Z",
+        "sha256": "f81e5a82578ad6f90ef2d082541d4a06a54cec23346d45be70333d3d3b876138"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2018",
+          "property": "P571"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Manhattan",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "artificial intelligence",
+          "property": "P452"
+        }
+      ],
+      "website": "https://runwayml.com/",
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:31:54.128Z"
+    },
     "sam-altman": {
       "slug": "sam-altman",
       "wikidata": "Q7407093",
@@ -4601,6 +4814,65 @@
       ],
       "retrievedAt": "2026-12-25T18:07:21.473Z"
     },
+    "stability-ai": {
+      "slug": "stability-ai",
+      "wikidata": "Q123592234",
+      "description": "British multinational artificial intelligence company",
+      "summary": {
+        "text": "Stability AI Ltd is a UK-based artificial intelligence company, founded in 2019, best known for its text-to-image model Stable Diffusion and headquartered in London, England.",
+        "title": "Stability AI",
+        "url": "https://en.wikipedia.org/wiki/Stability_AI",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:50.337Z",
+        "sha256": "26795584956417925f3fc5e738a76c0e11b6e0c596923014a1f98dae887a6a88"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2019-11-04",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Emad Mostaque",
+          "property": "P112"
+        },
+        {
+          "label": "Headquarters",
+          "value": "London",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United Kingdom",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "artificial intelligence",
+          "property": "P452"
+        }
+      ],
+      "website": "https://www.stability.ai",
+      "commonsCategory": "Stability AI",
+      "images": [
+        {
+          "file": "Stability Ai — wordmark.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Stability_Ai_%E2%80%94_wordmark.png",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Unknown authorUnknown author",
+          "caption": "This is the word-mark of stability AI.",
+          "retrievedAt": "2026-12-26T22:32:52.849Z",
+          "src": "/entities/gallery/stability-ai-d42ab34d1e.webp",
+          "width": 480,
+          "height": 159
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:50.337Z"
+    },
     "stablecoins": {
       "slug": "stablecoins",
       "wikidata": "Q55582088",
@@ -4787,6 +5059,42 @@
         }
       ],
       "retrievedAt": "2026-12-25T18:06:56.704Z"
+    },
+    "suno": {
+      "slug": "suno",
+      "wikidata": "Q124313865",
+      "description": "AI music generator",
+      "summary": {
+        "text": "Suno is a generative artificial intelligence music creation platform. It is designed to generate music that can include vocals and instrumentation. The platform was initially developed by Suno, Inc., of Cambridge, Massachusetts. Suno has been widely available since December 20, 2023, after the launch of a web application and a partnership with Microsoft, which included Suno as a plugin in Microsoft Copilot.",
+        "title": "Suno",
+        "url": "https://en.wikipedia.org/wiki/Suno",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:04.017Z",
+        "sha256": "3f02fadaaac5d65f4788336d9489a736901219cca25b879c4b40c61b40210cd9"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2023",
+          "property": "P571"
+        },
+        {
+          "label": "First released",
+          "value": "2023",
+          "property": "P577"
+        },
+        {
+          "label": "Developer",
+          "value": "Suno, Inc.",
+          "property": "P178"
+        }
+      ],
+      "website": "https://suno.com",
+      "commonsCategory": "Suno (platform)",
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:04.017Z"
     },
     "tencent": {
       "slug": "tencent",
@@ -5192,6 +5500,45 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:10:05.869Z"
+    },
+    "udio": {
+      "slug": "udio",
+      "wikidata": "Q125475915",
+      "description": "generative text-to-music model",
+      "summary": {
+        "text": "Udio is a generative artificial intelligence model that produces music based on simple text prompts. It can generate vocals and instrumentation. Its free beta version was released publicly on April 10, 2024. Users can pay to subscribe monthly or annually to unlock more capabilities such as audio inpainting.",
+        "title": "Udio",
+        "url": "https://en.wikipedia.org/wiki/Udio",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-26T22:32:54.056Z",
+        "sha256": "c9f44d4f2164aa2dc15e703f0a9c77509be60bfc5286488a815697e06f086106"
+      },
+      "facts": [
+        {
+          "label": "First released",
+          "value": "2024-04-10",
+          "property": "P577"
+        }
+      ],
+      "website": "https://www.udio.com",
+      "commonsCategory": "Udio",
+      "images": [
+        {
+          "file": "Udio AI Logo.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Udio_AI_Logo.png",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Udio",
+          "caption": "Logo of Udio",
+          "retrievedAt": "2026-12-26T22:32:56.108Z",
+          "src": "/entities/gallery/udio-99befacfcf.webp",
+          "width": 480,
+          "height": 252
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-26T22:32:54.056Z"
     },
     "unitree": {
       "slug": "unitree",

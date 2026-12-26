@@ -29,6 +29,15 @@ describe("matchEntities",()=>{
     expect(matchEntities("Have your Muse talk to my Muse")).toEqual(["muse"]);
     expect(matchEntities("Muse Charm Review: this AI gadget","Musk says","a muse for engineers")).toEqual(["elon-musk"]);
   });
+  it("matches image, video and music models, under their own names or their labs'",()=>{
+    expect(matchEntities("Google announces Lyria 4 music AI","Create images with Nano Banana 3")).toEqual(["google","gemini"]);
+    expect(matchEntities("OpenAI's GPT Image 2 and DALL-E retire")).toEqual(["openai","chatgpt"]);
+    expect(matchEntities("ByteDance's Seedance 3 tops video charts")).toEqual(["bytedance"]);
+    expect(matchEntities("Udio and Sony seek more time in copyright lawsuit; Suno signs label deal")).toEqual(["suno","udio"]);
+    expect(matchEntities("Runway Gen-5 and Kling 3 race Midjourney video")).toEqual(["midjourney","runway","kling"]);
+    expect(matchEntities("Black Forest Labs ships FLUX.2; Stability AI updates Stable Diffusion","ElevenLabs voices")).toEqual(["stability-ai","black-forest-labs","elevenlabs"]);
+    expect(matchEntities("Planes queue on the runway","Cash runway for startups","a flux of new users","imagen del día")).toEqual([]);
+  });
   it("matches crypto and physical AI terms",()=>{
     expect(matchEntities("Stablecoin volume rises after GENIUS Act; Bitcoin flat")).toEqual(["bitcoin","stablecoins"]);
     expect(matchEntities("Waymo and Tesla robotaxi expand; Unitree humanoid sells out")).toEqual(["tesla","tesla-fsd","waymo","unitree","humanoids"]);

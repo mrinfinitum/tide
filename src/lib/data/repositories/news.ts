@@ -3,6 +3,7 @@ import {databaseTimestampString,queryRows} from "@/lib/db/server";
 import {uniqueByUrl} from "@/lib/news/unique";
 import type {ClassifiedStory,ThreatIndexResult,ThreatSignal} from "@/lib/threat/engine";
 import {isThreatCategory,type SourceKind,type ThreatStage} from "@/lib/threat/taxonomy";
+import {UNSCORED_SOURCE_SLUGS} from "@/lib/threat/sources";
 
 export interface NewsItemWrite {
   url:string;
@@ -57,10 +58,10 @@ function mapItem(row:{id:string;url:string;source_name:string;source_kind:Source
 export async function listUnclassifiedItems(promptVersion:number,sinceIso:string,limit:number):Promise<StoredNewsItem[]>{
   const rows=await queryRows<Parameters<typeof mapItem>[0]>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at
     from public.news_items n
-    where n.published_at >= $2
+    where n.published_at >= $2 and not (n.source_slug = any($4::text[]))
       and not exists (select 1 from public.news_classifications c where c.news_item_id=n.id and c.prompt_version=$1)
     order by n.published_at desc
-    limit $3`,[promptVersion,sinceIso,limit]);
+    limit $3`,[promptVersion,sinceIso,limit,[...UNSCORED_SOURCE_SLUGS]]);
   return rows.map(mapItem);
 }
 
@@ -93,8 +94,8 @@ export async function loadClassifiedStories(promptVersion:number,sinceIso:string
       n.published_at,n.available_at,c.classified_at,c.model,c.prompt_version,c.relevant,c.stage,c.signals
     from public.news_items n
     join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1 and c.status='classified'
-    where n.published_at >= $2
-    order by n.published_at desc`,[promptVersion,sinceIso]);
+    where n.published_at >= $2 and not (n.source_slug = any($3::text[]))
+    order by n.published_at desc`,[promptVersion,sinceIso,[...UNSCORED_SOURCE_SLUGS]]);
   return rows.map((row)=>({
     newsItemId:row.news_item_id,classificationId:row.classification_id,title:row.title,url:row.url,sourceName:row.source_name,sourceKind:row.source_kind,
     publishedAt:databaseTimestampString(row.published_at),availableAt:databaseTimestampString(row.available_at),classifiedAt:databaseTimestampString(row.classified_at),
@@ -106,8 +107,8 @@ export async function loadClassifiedStories(promptVersion:number,sinceIso:string
 export async function countUnclassifiedSince(promptVersion:number,sinceIso:string,asOfIso:string):Promise<number>{
   const rows=await queryRows<{count:string|number}>(`select count(*) as count
     from public.news_items n
-    where n.published_at >= $2 and n.published_at <= $3 and n.available_at <= $3
-      and not exists (select 1 from public.news_classifications c where c.news_item_id=n.id and c.prompt_version=$1 and c.status='classified' and c.classified_at <= $3)`,[promptVersion,sinceIso,asOfIso]);
+    where n.published_at >= $2 and n.published_at <= $3 and n.available_at <= $3 and not (n.source_slug = any($4::text[]))
+      and not exists (select 1 from public.news_classifications c where c.news_item_id=n.id and c.prompt_version=$1 and c.status='classified' and c.classified_at <= $3)`,[promptVersion,sinceIso,asOfIso,[...UNSCORED_SOURCE_SLUGS]]);
   return Number(rows[0]?.count??0);
 }
 

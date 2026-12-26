@@ -9,6 +9,9 @@ export interface NewsSourceDefinition {
   /** General-interest feeds must mention AI before a story is stored for classification. */
   requiresAiMention:boolean;
   maxItems:number;
+  /** false: stored for the tracker and news pages but never classified or counted in the Threat index (feeds added
+   *  for coverage of a field, such as image, video and music models, not for threat signals). */
+  scored?:false;
 }
 
 const googleNews=(query:string)=>`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
@@ -71,4 +74,12 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"google-ai-blog",name:"Google AI",kind:"company",format:"xml",url:"https://blog.google/innovation-and-ai/technology/ai/rss/",requiresAiMention:false,maxItems:25},
   {slug:"microsoft-ai",name:"Microsoft AI",kind:"company",format:"xml",url:"https://news.microsoft.com/source/topics/ai/feed/",requiresAiMention:false,maxItems:25},
   {slug:"nvidia-blog",name:"NVIDIA",kind:"company",format:"xml",url:"https://blogs.nvidia.com/feed/",requiresAiMention:true,maxItems:25},
+  // Image, video and music models: coverage for the tracker only (scored:false keeps them out of the Threat index).
+  {slug:"variety-ai",name:"Variety",kind:"press",format:"xml",url:"https://variety.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:30,scored:false},
+  {slug:"billboard-ai",name:"Billboard",kind:"press",format:"xml",url:"https://www.billboard.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:30,scored:false},
+  {slug:"google-news-media-models",name:"Google News · Image, video & music models",kind:"breaking",format:"xml",url:googleNews("(Midjourney OR \"Runway AI\" OR \"Runway Gen\" OR \"Kling AI\" OR Suno OR Udio OR ElevenLabs OR \"Stable Diffusion\" OR \"Black Forest Labs\" OR \"OpenAI Sora\" OR \"Google Veo\" OR \"Nano Banana\" OR Lyria OR Seedance OR \"Grok Imagine\") when:2d"),requiresAiMention:true,maxItems:60,scored:false},
 ];
+
+/** Feeds kept out of classification and the Threat index (see scored). */
+export const UNSCORED_SOURCE_SLUGS:readonly string[]=NEWS_SOURCES.filter((source)=>source.scored===false).map((source)=>source.slug);
+export const SCORED_SOURCES=NEWS_SOURCES.filter((source)=>source.scored!==false);
