@@ -42,6 +42,9 @@ describe("2045 gallery", () => {
         if (source.published !== null) expect(source.published <= source.retrieved_at.slice(0, 10), scene.slug).toBe(true);
       }
       expect(scene.created, scene.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(scene.made.tool.length, scene.slug).toBeGreaterThan(3);
+      expect(scene.made.model.length, scene.slug).toBeGreaterThan(3);
+      expect(scene.prompt.length, scene.slug).toBeGreaterThan(80);
     }
   });
 

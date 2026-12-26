@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {AgentGreeting} from "@/components/frontier/agent-greeting";
 import {AppShell} from "@/components/layout/app-shell";
-import {GALLERY_PROVENANCE, GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryScenes} from "@/lib/frontier/gallery";
+import {GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryMakers, galleryScenes} from "@/lib/frontier/gallery";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -65,7 +65,8 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
             </li>)}</ul>
           </div>
           <details className="group mt-3">
-            <summary className="mono inline-block cursor-pointer py-1 text-[11px] text-muted hover:text-ink">Prompt · {GALLERY_PROVENANCE.model} · {formatSourceDate(scene.created)}</summary>
+            <summary className="mono inline-block cursor-pointer py-1 text-[11px] text-muted hover:text-ink">Prompt · {scene.made.model} · {formatSourceDate(scene.created)}</summary>
+            <p className="mt-2 text-xs leading-5 text-muted">Made with {scene.made.tool} using {scene.made.model}{scene.edits ? `; ${scene.edits}` : ""}.</p>
             <p className="mono mt-2 text-[11px] leading-5 text-muted">{scene.prompt}</p>
           </details>
         </figcaption>
@@ -77,7 +78,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
       <div className="max-w-2xl space-y-3 text-sm leading-6 text-muted">
         <p>Every scene is an AI-generated illustration, not a photograph, a forecast or evidence. Each one starts from a real project and imagines how it might look in 2045 if it is built and keeps growing. The real project may be smaller, look different, run late or never be finished; the source on each card says what has actually been announced.</p>
         <p>Status means what the source said when we retrieved it: <strong className="font-medium text-ink">{PROJECT_STATUS_LABELS["in-the-works"]}</strong> is under construction or operating and expanding, <strong className="font-medium text-ink">{PROJECT_STATUS_LABELS.planned}</strong> is announced or scheduled but not yet built, and <strong className="font-medium text-ink">{PROJECT_STATUS_LABELS.concept}</strong> is a published design with no construction. The <Link href="/horizon-2045" className="text-link text-ink">forecast to 2045</Link> is where the claims and what would prove them wrong live.</p>
-        <p>Made with the {GALLERY_PROVENANCE.tool} using {GALLERY_PROVENANCE.model}. Each card keeps its exact prompt and the date it was made, so anyone can make their own version. Frontier Drift has no tie to any of the projects shown.</p>
+        <p>Made with {galleryMakers().map((maker) => `${maker.tool} using ${maker.model}`).join("; ")}. Each card keeps its tool, model, exact prompt and the date it was made, so anyone can make their own version. Frontier Drift has no tie to any of the projects shown.</p>
       </div>
     </section>
   </AppShell>;
