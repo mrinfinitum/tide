@@ -16,7 +16,7 @@ import {economyHeadlines} from "@/lib/economy/headlines";
 import {MOVER_WINDOW_DAYS} from "@/lib/economy/movers";
 import {splitHeadline} from "@/lib/headline";
 import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
-import {PillarBalancePanel} from "@/components/economy/pillar-balance";
+import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
 
 export const metadata:Metadata=pageMetadata({title:"Economy",description:"Jobs, prices, rates, money and housing from official sources, and what changed this week, to see whether AI is reaching the real economy.",path:"/economy"});
 
@@ -44,7 +44,9 @@ export default async function EconomyPage() {
       lede={<p>Jobs, prices, rates, money and housing from official sources, to see whether AI is reaching the real economy. Rate of change matters more than any single level. Only series with a stored observation are shown.</p>}
       stats={[{value:metrics.length,label:"Indicators"},{value:core.length+extra.length,label:"Pillars"},{value:stale,label:"Stale"}]}
       note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
-      visual={<PillarBalancePanel pillars={pillars}/>}/>
+      visual={<EconomyRing pillars={pillars}/>}/>
+
+    <PillarBalanceCard pillars={pillars}/>
 
     {/* The current reading first, as on the other desks; what moved this week and the evidence follow. */}
     <BeginnerBrief brief={brief}/>
