@@ -9,6 +9,7 @@ import {MAX_TRACKERS, trackerTileId, type Tracker, type TrackerView} from "@/lib
 import {
   BOARD_COOKIE, addItem, availableWidgets, defaultBoard, isTrackerTile, moveItem, removeItem, resizeItem, serializeBoard, widgetDef,
   type BoardItem, type TileId,
+  optimiseBoard,
 } from "@/lib/frontier/widgets";
 
 function saveBoard(items: readonly BoardItem[]) {
@@ -36,6 +37,8 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
   const [menu, setMenu] = useState<{id: TileId; x: number | null; y: number | null} | null>(null);
   const [cols, setCols] = useState(3);
   const [status, setStatus] = useState("");
+  // Optimise keeps the board it replaced, so Undo can put it back until the board changes again.
+  const [undo, setUndo] = useState<{before: BoardItem[]; after: string} | null>(null);
   const [refreshing, startRefresh] = useTransition();
   const saved = useRef(serializeBoard(initial));
   const latest = useRef(items); // the board as of the last render, for handlers that outlive it
@@ -197,6 +200,16 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
     window.addEventListener("pointercancel", end);
   };
 
+  const optimise = () => {
+    const next = optimiseBoard(items);
+    if (serializeBoard(next) === serializeBoard(items)) { setStatus("Your board is already in order: live tiles first, reference last."); return; }
+    setUndo({before: items, after: serializeBoard(next)});
+    setItems(next);
+    setStatus("Board optimised: live tiles first, reference last. Undo puts it back.");
+  };
+  const canUndo = undo !== null && undo.after === serializeBoard(items);
+  const undoOptimise = () => { if (!undo) return; setItems(undo.before); setUndo(null); setStatus("Board put back as it was."); };
+
   const available = availableWidgets(items);
   const offBoard = trackers.filter((tracker) => !items.some((item) => item.id === trackerTileId(tracker.id)));
 
@@ -205,6 +218,11 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
       <p className="eyebrow">{editing ? "Editing your board" : <>Your board <span className="normal-case tracking-normal text-muted max-md:hidden">· drag to rearrange · ••• or right-click to resize</span></>}</p>
       <div className="flex items-center gap-2">
         {editing && <button type="button" onClick={() => commit(defaultBoard())} className="pill cursor-pointer text-muted">Reset</button>}
+        {!editing && items.length > 1 && (canUndo
+          ? <button type="button" onClick={undoOptimise} className="pill cursor-pointer">Undo</button>
+          : <button type="button" onClick={optimise} title="Live tiles (your trackers, threat, news, markets) first; reference tiles such as the latest release last. Nothing is removed or resized." className="pill cursor-pointer">
+              <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current"><path d="M2 3h12v2H2zM2 7h8v2H2zM2 11h4v2H2z"/></svg>Optimise
+            </button>)}
         <button type="button" onClick={() => setEditing((on) => !on)} aria-pressed={editing} className={`pill cursor-pointer ${editing ? "pill-active" : ""}`}>
           {editing ? "Done" : <><svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg>Add or remove</>}
         </button>

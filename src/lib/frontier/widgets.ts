@@ -99,4 +99,23 @@ export function resizeItem(items: readonly BoardItem[], id: TileId, span: number
   return items.map((item) => (item.id === id ? {...item, span: clampSpan(span)} : item));
 }
 
+/**
+ * How much a tile belongs at the front of the board, for Optimise: 0 changes through the day (trackers, threat,
+ * news, markets), 1 summarises the verified record and the forecast, 2 is for exploring, 3 is reference.
+ */
+export const WIDGET_PRIORITY: Record<WidgetId, 0 | 1 | 2 | 3> = {
+  threat: 0, news: 0, headlines: 0, markets: 0,
+  records: 1, latest: 1, story: 1, forecast: 1, road: 1, trend: 1,
+  scenes: 2, search: 2, lounge: 2,
+  release: 3, agents: 3,
+};
+export const tilePriority = (id: TileId): number => (isTrackerTile(id) ? 0 : WIDGET_PRIORITY[id]);
+
+/** Optimise: live tiles first and reference last. Tiles of equal priority keep their order; widths are unchanged. */
+export function optimiseBoard(items: readonly BoardItem[]): BoardItem[] {
+  return items.map((item, index) => ({item, index}))
+    .sort((a, b) => tilePriority(a.item.id) - tilePriority(b.item.id) || a.index - b.index)
+    .map(({item}) => item);
+}
+
 export const availableWidgets = (items: readonly BoardItem[]) => WIDGETS.filter((widget) => !items.some((item) => item.id === widget.id));

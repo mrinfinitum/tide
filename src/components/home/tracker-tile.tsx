@@ -78,10 +78,21 @@ export function TrackerTile({tracker,data,setup,starter=false}:{tracker:Tracker;
       <p className={DESC}>{data.error?"Unavailable right now. Nothing is estimated in its place.":`Follows ${picksLabel(tracker)}. Named most, last ${data.windowDays} days. Mentions, not sentiment.`}</p>
       {data.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
       {data.error?null:ranked.length===0?<p className="mt-4 text-[13px] text-muted">Nothing it follows was named in the last {data.windowDays} days.</p>
-        :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:content-evenly wider:grid-cols-2 wider:gap-x-10`}>{ranked.map((item)=><li key={item.entity.slug}>
-          <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="truncate"><Link href={`/tracker/${item.entity.slug}`} className="hover:underline">{item.entity.name}</Link> <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
-          <div aria-hidden className={`mt-1 h-1.5 rounded-full bg-[var(--line)] wide:h-2 ${groupHue(item.entity.group)}`}><div className="hue-dot h-full rounded-full" style={{width:`${Math.max(4,100*item.count/ranked[0].count)}%`}}/></div>
-        </li>)}</ol>}
+        :<ol className={`${CLIP} mt-4 grid content-start gap-3 @md/tile:mt-5 ${ranked.length>4?"@md/tile:gap-y-2 wide:grid-cols-2 wide:gap-x-10 wide:[&>li:nth-child(n+7)]:hidden":"@md/tile:gap-4"}`}>{ranked.map((item)=>{const stories=item.stories.slice(0,ranked.length<=2?2:1);return <li key={item.entity.slug} className="@container/row">
+          {/* Tiles are one square tall, so rows stay one line high: faces and logos once the tile has room, and the
+              newest headlines beside the bar wherever the row itself is wide enough (two each for one or two names). */}
+          <div className="flex items-center gap-3 @lg/row:gap-5">
+            <span className="hidden @md/tile:block"><EntityAvatar slug={item.entity.slug} name={item.entity.name}/></span>
+            <div className="min-w-0 flex-1 @lg/row:max-w-[44%]">
+              <div className="flex items-baseline justify-between gap-3 text-[13px] @md/tile:text-[14px]"><span className="truncate"><Link href={`/tracker/${item.entity.slug}`} className="hover:underline">{item.entity.name}</Link> <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
+              <div aria-hidden className={`mt-1 h-1.5 rounded-full bg-[var(--line)] @md/tile:mt-1.5 @md/tile:h-2 ${groupHue(item.entity.group)}`}><div className="hue-dot h-full rounded-full" style={{width:`${Math.max(4,100*item.count/ranked[0].count)}%`}}/></div>
+              {ranked.length<=3&&stories[0]&&<span className="hidden roomy:block"><a href={stories[0].url} target="_blank" rel="noreferrer" className="mt-1.5 block truncate text-[12.5px] leading-[18px] text-muted hover:text-ink hover:underline @lg/row:hidden">{splitHeadline(stories[0].title,stories[0].sourceName).headline}</a></span>}
+            </div>
+            {stories.length>0&&<ul className="hidden min-w-0 flex-1 gap-0.5 @lg/row:grid">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className={`text-[12.5px] leading-[18px] ${stories.length>1?"truncate":"line-clamp-2"}`}>
+              <a href={story.url} target="_blank" rel="noreferrer" className="text-muted hover:text-ink hover:underline">{headline}</a> <span className="mono text-[11px] text-muted">· {publisher}</span>
+            </li>;})}</ul>}
+          </div>
+        </li>;})}</ol>}
       <div className="order-last mt-3 flex shrink-0 items-center justify-between gap-3">
         <Link href="/tracker" className="group inline-flex items-center gap-3 text-[13px] text-muted hover:text-ink">The tracker <Arrow/></Link>
         <span className={`mono text-[11px] ${data.feeds.stale?"text-rust":"text-muted"}`}>{feedsLine(data)}</span>

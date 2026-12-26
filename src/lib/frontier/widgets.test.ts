@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {WIDGETS, addItem, availableWidgets, defaultBoard, moveItem, parseBoard, removeItem, resizeItem, serializeBoard} from "./widgets";
+import {WIDGETS, WIDGET_PRIORITY, addItem, availableWidgets, defaultBoard, moveItem, optimiseBoard, parseBoard, removeItem, resizeItem, serializeBoard} from "./widgets";
 
 describe("observatory board", () => {
   it("has unique widgets and a default board of the default-on ones, one square each", () => {
@@ -55,5 +55,17 @@ describe("observatory board", () => {
     expect(resizeItem(board, "records", 9).find((i) => i.id === "records")?.span).toBe(4);
     expect(resizeItem(board, "records", 0).find((i) => i.id === "records")?.span).toBe(1);
     expect(resizeItem(board, "records", 2).filter((i) => i.id !== "records")).toEqual(board.filter((i) => i.id !== "records"));
+  });
+});
+
+describe("optimiseBoard", () => {
+  it("puts live tiles first and reference last, keeping order within a priority and every width", () => {
+    const board = parseBoard("release:2,records:1,t-mine:3,agents:1,news:2,scenes:1,threat:1,t-all:1");
+    expect(serializeBoard(optimiseBoard(board))).toBe("t-mine:3,news:2,threat:1,t-all:1,records:1,scenes:1,release:2,agents:1");
+  });
+  it("leaves an ordered board as it is and gives every widget a priority", () => {
+    const ordered = parseBoard("threat:1,records:1,search:1,release:1");
+    expect(optimiseBoard(ordered)).toEqual(ordered);
+    expect(WIDGETS.every((widget) => widget.id in WIDGET_PRIORITY)).toBe(true);
   });
 });
