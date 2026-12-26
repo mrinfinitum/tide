@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {AgentGreeting} from "@/components/frontier/agent-greeting";
 import {AppShell} from "@/components/layout/app-shell";
-import {GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryMakers, galleryScenes} from "@/lib/frontier/gallery";
+import {GALLERY_RETIRED_ON, GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryMakers, galleryScenes, retiredScenes} from "@/lib/frontier/gallery";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -15,6 +15,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
   const theme = Array.isArray(raw) ? raw[0] : raw;
   const scenes = galleryScenes(theme);
   const active = scenes.length === GALLERY_SCENES.length ? undefined : theme;
+  const retired = retiredScenes(active);
 
   return <AppShell active="gallery">
     <JsonLd data={sectionGraph("/gallery","CollectionPage")}/>
@@ -72,6 +73,28 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
         </figcaption>
       </figure>)}
     </section>
+
+    {retired.length > 0 && <section aria-labelledby="retired-scenes" className="card px-6 py-8 md:px-12 md:py-10">
+      <p className="eyebrow">Off the wall since {formatSourceDate(GALLERY_RETIRED_ON)}</p>
+      <h2 id="retired-scenes" className="display mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)]">Retired scenes</h2>
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">The first version of this page also showed these. They show no real project, so they are no longer part of the wall, but they were published here and shared elsewhere, so each stays with its prompt. They are AI-generated, not photographs, and not based on any real project.</p>
+      <div className="mt-6 grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        {retired.map((scene) => <figure key={scene.slug} id={scene.slug} className="overflow-hidden rounded-[14px] border border-line">
+          <Image src={scene.src} alt={`AI-generated image, not a photograph and not a real project: ${scene.caption}`} width={scene.width} height={scene.height}
+            sizes="(min-width: 1536px) 20vw, (min-width: 1024px) 28vw, (min-width: 640px) 45vw, 90vw" className="aspect-[4/3] w-full object-cover"/>
+          <figcaption className="p-4">
+            <p className="eyebrow">AI-generated · Not a real project</p>
+            <p className="mt-2 leading-snug">{scene.title}</p>
+            <p className="mt-1 text-sm leading-6 text-muted">{scene.caption}</p>
+            <details className="mt-2">
+              <summary className="mono inline-block cursor-pointer py-1 text-[11px] text-muted hover:text-ink">Prompt · {scene.made.model} · {formatSourceDate(scene.created)}</summary>
+              <p className="mt-2 text-xs leading-5 text-muted">Made with {scene.made.tool} using {scene.made.model}.</p>
+              <p className="mono mt-2 text-[11px] leading-5 text-muted">{scene.prompt}</p>
+            </details>
+          </figcaption>
+        </figure>)}
+      </div>
+    </section>}
 
     <section aria-labelledby="about-scenes" className="card grid gap-6 px-6 py-8 md:grid-cols-[1fr_2fr] md:px-12 md:py-10">
       <h2 id="about-scenes" className="h-section">About these images</h2>

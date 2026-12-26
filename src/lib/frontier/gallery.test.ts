@@ -2,12 +2,14 @@ import {existsSync, readdirSync} from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import {describe, expect, it} from "vitest";
-import {GALLERY_SCENES, GALLERY_THEMES, PROJECT_STATUSES, formatSourceDate, galleryScenes} from "./gallery";
+import {GALLERY_SCENES, GALLERY_THEMES, PROJECT_STATUSES, RETIRED_SCENES, formatSourceDate, galleryScenes, retiredScenes} from "./gallery";
+
+const ALL_SCENES = [...GALLERY_SCENES, ...RETIRED_SCENES];
 
 describe("2045 gallery", () => {
-  it("has unique slugs and a prompt, title and caption for every scene", () => {
-    expect(new Set(GALLERY_SCENES.map((scene) => scene.slug)).size).toBe(GALLERY_SCENES.length);
-    for (const scene of GALLERY_SCENES) {
+  it("has unique slugs and a prompt, title and caption for every scene, retired ones included", () => {
+    expect(new Set(ALL_SCENES.map((scene) => scene.slug)).size).toBe(ALL_SCENES.length);
+    for (const scene of ALL_SCENES) {
       expect(scene.prompt.length).toBeGreaterThan(80);
       expect(scene.title).not.toBe("");
       expect(scene.caption).not.toBe("");
@@ -15,7 +17,7 @@ describe("2045 gallery", () => {
   });
 
   it("points every scene at an image file whose size matches the recorded dimensions", async () => {
-    for (const scene of GALLERY_SCENES) {
+    for (const scene of ALL_SCENES) {
       const file = path.join(process.cwd(), "public", scene.src);
       expect(existsSync(file), scene.src).toBe(true);
       const meta = await sharp(file).metadata();
@@ -49,7 +51,7 @@ describe("2045 gallery", () => {
   });
 
   it("serves no gallery image that no scene uses", () => {
-    const used = new Set(GALLERY_SCENES.map((scene) => scene.src));
+    const used = new Set(ALL_SCENES.map((scene) => scene.src));
     const files = readdirSync(path.join(process.cwd(), "public/images/2045")).map((file) => `/images/2045/${file}`);
     expect(files.filter((file) => !used.has(file))).toEqual([]);
   });
@@ -69,5 +71,7 @@ describe("2045 gallery", () => {
     }
     expect(galleryScenes("nonsense")).toHaveLength(GALLERY_SCENES.length);
     expect(galleryScenes(undefined)).toHaveLength(GALLERY_SCENES.length);
+    expect(retiredScenes("space").every((scene) => scene.theme === "space")).toBe(true);
+    expect(retiredScenes(undefined)).toHaveLength(RETIRED_SCENES.length);
   });
 });

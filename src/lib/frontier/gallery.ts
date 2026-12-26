@@ -271,6 +271,50 @@ export const GALLERY_SCENES: GalleryScene[] = [
       ]}},
 ];
 
+/** A scene taken off the wall because it shows no real project. Kept, with its prompt, because it was published. */
+export type RetiredScene = Omit<GalleryScene, "project">;
+
+/** The date the retired scenes came off the wall. */
+export const GALLERY_RETIRED_ON = "2026-12-25";
+
+// Scenes from the first batch that were pure invention. They are off the wall but stay on the page, with their
+// prompts, because they were published here and elsewhere before the gallery moved to real projects only.
+export const RETIRED_SCENES: RetiredScene[] = [
+  {slug: "vertical-farm", title: "A farm forty storeys tall", theme: "everyday", src: "/images/2045/vertical-farm.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "Crops grown floor by floor in the city, tended by small drones.",
+    prompt: `Vertical farm skyscraper in a 2045 city at night: dozens of glass floors of glowing green crops, small drones tending plants, rain-wet streets far below, faint mist. ${STYLE} with warm accents, high detail, no text, no logos.`},
+  {slug: "meadow-monolith", title: "A datacenter in the Alps", theme: "compute", src: "/images/2045/meadow-monolith.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "A white compute tower rising from an alpine meadow into the clouds; hikers and cows for scale.",
+    prompt: `A colossal smooth white monolith datacenter tower in the year 2045 rising from a green alpine meadow straight into low clouds, a few hikers tiny at its base, cows grazing. ${DAYLIGHT}, soft natural daylight, crisp detail, editorial photography, no text, no logos.`},
+  {slug: "kneeling-robot", title: "Service day", theme: "robotics", src: "/images/2045/kneeling-robot.webp", width: 1024, height: 1024, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "A giant humanoid kneels in a sunflower field, wrapped in maintenance scaffolding.",
+    prompt: `A giant humanoid robot kneeling in a sunflower field in 2045, wrapped in maintenance scaffolding, two farmers tiny at its feet, a tractor parked nearby, bright summer daylight, blue sky. ${DAYLIGHT}, crisp detail, editorial photography, no text, no logos.`},
+  {slug: "salt-flat-maglev", title: "Across the salt flat", theme: "everyday", src: "/images/2045/salt-flat-maglev.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "A white maglev mirrored in a film of water, pylons running to the horizon.",
+    prompt: `A silent white maglev train in the year 2045 gliding above a vast white salt flat at noon, perfect mirror reflection in a thin layer of water, a single line of slender track pylons running to the horizon, enormous empty sky. ${DAYLIGHT}, bright natural daylight, crisp detail, editorial photography, no text, no logos.`},
+  {slug: "headland-turbine", title: "Taller than the lighthouse", theme: "energy", src: "/images/2045/headland-turbine.webp", width: 1024, height: 1024, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "A single giant turbine on an Atlantic headland, the old lighthouse dwarfed beside it.",
+    prompt: `A single enormous white wind turbine in 2045 with blades longer than skyscrapers standing on a rocky Atlantic headland, an old lighthouse dwarfed beside it, sheep on the grass, clear bright daylight, calm sea. ${DAYLIGHT}, crisp detail, editorial photography, no text, no logos.`},
+  {slug: "space-elevator", title: "The line into the sky", theme: "space", src: "/images/2045/space-elevator.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "A space elevator tether rising from an ocean platform, a climber on its way up.",
+    prompt: `A space elevator tether rising from a vast ocean platform straight up through the clouds at dusk in 2045, a climber car ascending, ships around the base, the thin line vanishing into a darkening sky. ${STYLE} with warm accents, high detail, no text, no logos.`},
+  {slug: "field-robots", title: "Harvest without a driver", theme: "robotics", src: "/images/2045/field-robots.webp", width: 1024, height: 1024, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "Electric field robots working the rows, a drone swarm overhead.",
+    prompt: `Autonomous farming in 2045 at golden hour: slim electric field robots moving in rows through a wheat field, a swarm of small drones above, a distant agri-research station, long shadows. ${STYLE} with warm gold accents, high detail, no text, no logos.`},
+  {slug: "coastal-city", title: "A coastal city at blue hour", theme: "cities", src: "/images/2045/coastal-city.webp", width: 1376, height: 768, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "Towers with vertical gardens, a maglev viaduct, offshore wind on the horizon.",
+    prompt: "Aerial photograph of a coastal megacity in the year 2045 at blue hour: slender towers with vertical gardens, a maglev line on a curved viaduct, offshore wind turbines on the horizon, a harbor of autonomous electric ships, drone traffic as faint light trails. Realistic architectural photography, overcast, muted desaturated graphite and grey-teal palette, deep shadows, calm and serious mood, wide shot, high detail, no text, no logos, no people in close-up."},
+  {slug: "valley-dome", title: "A village under glass", theme: "cities", src: "/images/2045/valley-dome.webp", width: 1024, height: 1024, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "A greenhouse dome over a whole highland village and its fields.",
+    prompt: `An enormous glass greenhouse dome in 2045 covering an entire highland village and its fields in a green Scottish valley, morning mist, a single road winding in, sheep outside. ${DAYLIGHT}, soft natural daylight, crisp detail, editorial photography, no text, no logos.`},
+  {slug: "drone-murmuration", title: "The morning flock", theme: "everyday", src: "/images/2045/drone-murmuration.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "Delivery drones gather like starlings over an old stone square.",
+    prompt: `Hundreds of small delivery drones gathering like a murmuration of starlings above an old European stone plaza on a clear morning in 2045, people on the square looking up, a cathedral in the background. ${DAYLIGHT}, soft natural daylight, crisp detail, editorial photography, no text, no logos.`},
+  {slug: "desert-megacity", title: "A city built around its datacenter", theme: "cities", src: "/images/2045/desert-megacity.webp", width: 1376, height: 768, created: FIRST_BATCH, made: MAGNIFIC,
+    caption: "A teal-lit compute campus at the centre, towers ringed around it, a highway of light.",
+    prompt: "Night aerial photograph of a 2045 desert megacity built around an enormous AI datacenter campus: grid of glowing data halls with faint teal lights, a ring of skyscrapers with rooftop solar, vast dark solar farms reflecting moonlight, a broad highway of autonomous vehicles leaving long light trails, desert mountains in silhouette. Realistic cinematic photography, very dark night sky in the upper half, muted graphite and teal palette with warm city light accents, high detail, no text, no logos."},
+];
+
 /** "2025-03-18" → "18 Mar 2025"; "2025-03" → "Mar 2025"; null → "undated". */
 export function formatSourceDate(date: string | null): string {
   if (!date) return "undated";
@@ -280,11 +324,16 @@ export function formatSourceDate(date: string | null): string {
   return day ? `${Number(day)} ${name} ${year}` : `${name} ${year}`;
 }
 
-/** Each distinct tool and model used across the gallery, in order of first use. */
+/** Each distinct tool and model used across the gallery, retired scenes included, in order of first use. */
 export function galleryMakers(): GalleryMaker[] {
   const seen = new Map<string, GalleryMaker>();
-  for (const {made} of GALLERY_SCENES) seen.set(`${made.tool}|${made.model}`, made);
+  for (const {made} of [...GALLERY_SCENES, ...RETIRED_SCENES]) seen.set(`${made.tool}|${made.model}`, made);
   return [...seen.values()];
+}
+
+/** The retired scenes, filtered by theme the same way as the wall. */
+export function retiredScenes(theme?: string): RetiredScene[] {
+  return GALLERY_THEMES.includes(theme as GalleryTheme) ? RETIRED_SCENES.filter((scene) => scene.theme === theme) : RETIRED_SCENES;
 }
 
 export function galleryScenes(theme?: string): GalleryScene[] {
