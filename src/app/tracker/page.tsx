@@ -63,22 +63,15 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
       {ENTITY_GROUPS.map((group)=><Link key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
     </nav>
 
-    <nav aria-labelledby="name-index" className="card mt-2 px-4 py-5 md:px-6">
-      <h2 id="name-index" className="eyebrow">Jump to a name</h2>
-      <div className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">{groups.map((group)=><div key={group.key} className={groupHue(group.key)}>
-        <p className="mb-2 inline-flex items-center gap-1.5 text-[12px] font-medium"><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</p>
-        <ul className="space-y-0.5">{activity.filter((item)=>item.entity.group===group.key).sort((a,b)=>b.count-a.count||a.entity.name.localeCompare(b.entity.name)).map(({entity,count})=><li key={entity.slug}>
-          <a href={`#${entity.slug}`} className="-mx-1.5 flex items-center gap-2 rounded-lg px-1.5 py-1 text-[13px] hover:bg-[var(--raised)]"><EntityAvatar slug={entity.slug} name={entity.name} size="sm"/><span className="min-w-0 flex-1 truncate">{entity.name}</span><span className="mono text-[11px] text-muted">{count}</span></a>
-        </li>)}</ul>
-      </div>)}</div>
-    </nav>
-
     {groups.map((group)=>{
       const index=ENTITY_GROUPS.findIndex((g)=>g.key===group.key);
       const items=activity.filter((item)=>item.entity.group===group.key).sort((a,b)=>b.count-a.count);
       const groupMax=items[0]?.count??0;
       const total=items.reduce((sum,item)=>sum+item.count,0);
       return <section key={group.key} className={`pt-14 ${groupHue(group.key)}`} aria-labelledby={`g-${group.key}`}>
+        <nav aria-label={`Jump to a name in ${group.title}`} className="mb-2 flex gap-1 overflow-x-auto [scrollbar-width:none] max-md:pr-6 max-md:[mask-image:linear-gradient(90deg,#000_88%,transparent)] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
+          {items.map(({entity})=><a key={entity.slug} href={`#${entity.slug}`} className="shrink-0 whitespace-nowrap rounded-full bg-[var(--chip)] px-3 py-1 text-[12px] text-muted hover:bg-[var(--chip-active)] hover:text-ink">{entity.name}</a>)}
+        </nav>
         <div className="card hue-glow grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
           <div className="flex flex-col">
             <p className="eyebrow inline-flex items-center gap-2"><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>Group {String(index+1).padStart(2,"0")}</p>
