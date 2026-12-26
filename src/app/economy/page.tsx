@@ -17,6 +17,7 @@ import {MOVER_WINDOW_DAYS} from "@/lib/economy/movers";
 import {splitHeadline} from "@/lib/headline";
 import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
 import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
+import {ECONOMY_GUIDE} from "@/lib/economy/indicator-guide";
 
 export const metadata:Metadata=pageMetadata({title:"Economy",description:"Jobs, prices, rates, money and housing from official sources, and what changed this week, to see whether AI is reaching the real economy.",path:"/economy"});
 
@@ -66,12 +67,12 @@ export default async function EconomyPage() {
 
     {core.length===0&&<p id="full-dashboard" className="card p-6 text-muted">No economic series have a stored observation right now, so nothing is shown in their place.</p>}
     <div id="full-dashboard" className="scroll-mt-24">
-    {core.map(([group, list], index) => <section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24"><SectionHeading index={`0${index + 1}`} eyebrow="Economic pillar" title={group}/><MetricGrid metrics={list} columns={gridColumns(list.length)}/></section>)}
+    {core.map(([group, list], index) => <section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24"><SectionHeading index={`0${index + 1}`} eyebrow="Economic pillar" title={group}/><MetricGrid guides={ECONOMY_GUIDE} metrics={list} columns={gridColumns(list.length)}/></section>)}
     {extra.map(([group,list,lede],index)=><section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24">
       <SectionHeading index={`0${core.length+index+1}`} eyebrow="Economic pillar" title={group}
         aside={group==="Money and liquidity"?<Link href="/economy/stablecoins" className="pill pill-sm shrink-0 text-muted hover:text-ink">Stablecoins →</Link>:undefined}/>
       {lede&&<p className="-mt-2 mb-5 max-w-2xl text-sm leading-6 text-muted">{lede}</p>}
-      <MetricGrid metrics={[...list]} columns={gridColumns(list.length)}/>
+      <MetricGrid guides={ECONOMY_GUIDE} metrics={[...list]} columns={gridColumns(list.length)}/>
     </section>)}
     </div>
 
