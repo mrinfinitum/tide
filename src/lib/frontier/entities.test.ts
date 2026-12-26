@@ -25,6 +25,9 @@ describe("matchEntities",()=>{
     expect(matchEntities("Cloudflare reports a 3,000% jump in incident calls")).toEqual(["cloudflare"]);
     expect(matchEntities("Oracle weighs cutting 41,000 jobs amid its AI bet")).toEqual(["oracle"]);
     expect(matchEntities("The Oracle of Omaha's letter","Oracle Red Bull Racing wins","a price oracle for DeFi")).toEqual([]);
+    expect(matchEntities("Meta Muses can now talk to each other")).toEqual(["meta","muse"]);
+    expect(matchEntities("Have your Muse talk to my Muse")).toEqual(["muse"]);
+    expect(matchEntities("Muse Charm Review: this AI gadget","Musk says","a muse for engineers")).toEqual(["elon-musk"]);
   });
   it("matches crypto and physical AI terms",()=>{
     expect(matchEntities("Stablecoin volume rises after GENIUS Act; Bitcoin flat")).toEqual(["bitcoin","stablecoins"]);

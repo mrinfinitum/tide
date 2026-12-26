@@ -74,6 +74,9 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"chatgpt",name:"ChatGPT and GPT",group:"models",aliases:["ChatGPT","GPT-\\d(?:\\.\\d)?o?","Sora","Codex"],related:["openai"],wikidata:["Q115564437"]},
   {slug:"gemini",name:"Gemini and Project Astra",group:"models",aliases:["Gemini","Project Astra","Veo","Genie 3"],exclude:["Gemini exchange","Gemini Trust","Winklevoss"],related:["google"],wikidata:["Q116698014","Q123688361"]},
   {slug:"llama",name:"Llama",group:"models",aliases:["Llama \\d","Llama model","Llama models"],related:["meta"],wikidata:["Q116894231","Q380"]},
+  // No Wikidata item yet, so no profile or logo: a monogram and a sourced line instead of Meta's own entry.
+  {slug:"muse",name:"Muse",group:"models",aliases:["Muse","Muses"],exclude:["Muse Charm","Muse Glimmer","Muse Air"],related:["meta"],
+    context:{text:"Meta's personal AI agent. Its Muse Network lets a person's Muse coordinate with the Muses of family, friends and colleagues.",source:"https://www.theverge.com/tech/1060822/meta-muse-agent-network-shared-spaces",publisher:"The Verge",published:"2026-12-22"}},
   {slug:"deepseek",name:"DeepSeek models",group:"models",aliases:["DeepSeek-[RV]\\d","DeepSeek R\\d","DeepSeek V\\d"],related:["deepseek-co"],wikidata:["Q131914874","Q131577453"]},
   {slug:"qwen",name:"Qwen",group:"models",aliases:["Qwen"],related:["alibaba"],wikidata:["Q130234299","Q1359568"]},
   {slug:"kimi",name:"Kimi",group:"models",aliases:["Kimi"],related:["moonshot"],wikidata:["Q130270266"]},
