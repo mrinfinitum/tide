@@ -1,3 +1,6 @@
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {AppShell} from "@/components/layout/app-shell";
@@ -15,7 +18,7 @@ import {ATTESTATIONS,ATTESTATIONS_LEFT_OUT,RULES_ELSEWHERE} from "@/lib/stableco
 import {byDay} from "@/lib/frontier/entity-news";
 import {splitHeadline} from "@/lib/headline";
 
-export const metadata:Metadata={title:"Stablecoins",description:"Stablecoin supply by coin and chain, peg watch, issuers' attestation pages, the rules being written for them, and the news, from public sources.",alternates:{canonical:"/economy/stablecoins"}};
+export const metadata:Metadata=pageMetadata({title:"Stablecoins",description:"Stablecoin supply by coin and chain, peg watch, issuers' attestation pages, the rules being written for them, and the news, from public sources.",path:"/economy/stablecoins"});
 export const dynamic="force-dynamic";
 
 const dayLabel=(date:string)=>new Date(`${date.slice(0,10)}T00:00:00Z`).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
@@ -37,6 +40,7 @@ export default async function StablecoinsPage(){
   const fmtCoin=(key:string)=>key==="USDE"?"USDe":key;
 
   return <AppShell active="economy">
+    <JsonLd data={sectionGraph("/economy/stablecoins","WebPage")}/>
     <EconomyTabs active="stablecoins"/>
     <PageHero tone="teal" eyebrow="Live signals · Where money meets software agents" title="Stablecoins"
       lede={<p>Dollar tokens that software agents and payment networks use to move money. Their supply, whether they hold their peg, who attests to the reserves, and the rules being written for them. No prices are forecast here.</p>}
