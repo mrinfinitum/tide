@@ -30,7 +30,7 @@ export function FeedGrid({items,asOfMs,eagerCount=0}:{items:readonly StoredFeedI
             <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] text-white backdrop-blur">{item.topic}</span>
           </a>:<InstagramEmbed embedUrl={embed as string} permalink={item.url} title={item.title}/>}
           <div className="px-4 pb-4 pt-3">
-            <h3 className="line-clamp-2 text-[15px] leading-6 tracking-[-.01em]"><a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{item.title}</a></h3>
+            <h2 className="line-clamp-2 text-[15px] leading-6 tracking-[-.01em]"><a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{item.title}</a></h2>
             <Credit item={item} asOfMs={asOfMs}/>
           </div>
         </article>

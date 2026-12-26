@@ -9,12 +9,11 @@ import {HARM_FILL,HARM_WORD} from "@/components/frontier/harm-strip";
 import {RecordTimeline} from "@/components/frontier/record-timeline";
 import {filterLabel,recordsQuery} from "@/lib/frontier/filters";
 import {FILTER_KEYS,facet,filterRecords,latestRecords,parseRecordFilters} from "@/lib/frontier/records";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={
-  title:"Records",
-  description:"Filterable index of verified AI incidents, each citing its sources with retrieval times and hashes, by severity tier, domain, failure mode and system class.",
-  alternates:{canonical:"/records"},
-};
+export const metadata:Metadata=pageMetadata({title:"Records",description:"Filterable index of verified AI incidents, each citing its sources with retrieval times and hashes, by severity tier, domain, failure mode and system class.",path:"/records"});
 
 const FACET_TITLES:Record<(typeof FILTER_KEYS)[number],string>={status:"Status",era:"Era",tier:"Severity tier",mode:"Failure mode",domain:"Domain",class:"System class"};
 
@@ -49,6 +48,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
   const featured=!active.length&&!filters.q?results[0]:undefined;
   const version=all[0]?.record.taxonomy.version??"v2026.1";
   return <AppShell active="records">
+    <JsonLd data={sectionGraph("/records","CollectionPage")}/>
     <PageHero tone="teal" eyebrow={`Index · ${all.length} verified incidents`} title="Records"
       lede={<p>AI incidents that actually happened, each one verified and citing its sources with the time they were retrieved and a hash of what was retrieved. Nothing here is modelled or imagined.</p>}
       stats={[{value:all.length,label:"Verified incidents"},{value:evidence.publishers,label:"Publishers cited"},{value:`${evidence.hashed}/${evidence.sources}`,label:"Sources hashed"}]}

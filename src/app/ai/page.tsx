@@ -16,8 +16,11 @@ import {aiCapitalProjects,energyInfrastructureProjects} from "@/lib/research/ai-
 import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {buildAiBrief} from "@/lib/guidance/beginner";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={title:"AI capital",description:"Where AI money is going: hyperscaler spending, chips and the data-centre buildout, from public filings and FRED.",alternates:{canonical:"/ai"}};
+export const metadata:Metadata=pageMetadata({title:"AI capital",description:"Where AI money is going: hyperscaler spending, chips and the data-centre buildout, from public filings and FRED.",path:"/ai"});
 
 export const dynamic="force-dynamic";
 
@@ -27,6 +30,7 @@ export default async function AiPage(){
   const brief=buildAiBrief(insight);
   const liveIndexes=indexData.view.indexes.filter((index)=>index.status==="live").length;
   return <AppShell active="ai">
+    <JsonLd data={sectionGraph("/ai","WebPage")}/>
     <PageHero tone="blue" eyebrow="Live signals · AI capital" title="AI capital"
       lede={<p>Follow AI capital commitments, data-center construction, spending priorities, industry news, and how AI-heavy stocks are priced against the broad market.</p>}
       stats={[{value:aiCapitalProjects.length,label:"Sourced programs"},{value:insight.underway,label:"Underway"},{value:`${liveIndexes}/${indexData.view.indexes.length}`,label:"Indexes live"}]}

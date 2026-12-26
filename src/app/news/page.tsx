@@ -8,11 +8,14 @@ import {byDay} from "@/lib/frontier/entity-news";
 import {arrangeStories} from "@/lib/news/arrange";
 import {NEWS_DESK_LIMIT,loadNewsDeskData} from "@/lib/threat/live";
 import {deskQuery,filterDeskRows,parseDeskFilters} from "@/lib/threat/news-desk";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
 /** Story cards per page, after the lead. */
 const PAGE_SIZE=45;
 
-export const metadata:Metadata={title:"News desk",description:"Stories behind the threat index, each with its source, publication time and how it was tagged.",alternates:{canonical:"/news"}};
+export const metadata:Metadata=pageMetadata({title:"News desk",description:"Stories behind the threat index, each with its source, publication time and how it was tagged.",path:"/news"});
 
 export const dynamic="force-dynamic";
 
@@ -30,6 +33,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const shown=rest.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
   const pageHref=(target:number)=>{const base=deskQuery(filters,{});return target===1?`/news${base}`:`/news${base}${base?"&":"?"}page=${target}`;};
   return <AppShell active="news">
+    <JsonLd data={sectionGraph("/news","CollectionPage")}/>
     <DeskTabs active="news"/>
     <PageHero tone="blue" eyebrow={`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} ${filters.view==="threats"?"threat-relevant stories":"stories"} · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`} title="News desk"
       lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems.</p>}

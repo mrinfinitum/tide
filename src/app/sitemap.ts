@@ -8,7 +8,10 @@ import {SITE_PAGES} from "@/lib/frontier/site-pages";
 export default function sitemap():MetadataRoute.Sitemap{
   const pages=SITE_PAGES.map((page)=>({url:absoluteUrl(page.path),changeFrequency:page.changeFrequency}));
   const records=latestRecords().map(({record})=>({url:absoluteUrl(`/records/${record.id}`),lastModified:record.revisions.recorded_at}));
-  const versions=allVersions().map(({record})=>({url:absoluteUrl(`/records/${record.id}/v${record.revisions.version}`),lastModified:record.revisions.recorded_at}));
+  // Only older versions: the newest version's canonical is the record page itself, and a sitemap lists canonical URLs only.
+  const newest=new Map(latestRecords().map(({record})=>[record.id,record.revisions.version]));
+  const versions=allVersions().filter(({record})=>newest.get(record.id)!==record.revisions.version)
+    .map(({record})=>({url:absoluteUrl(`/records/${record.id}/v${record.revisions.version}`),lastModified:record.revisions.recorded_at}));
   const taxonomy=TAXONOMY_VERSIONS.flatMap((version)=>[{url:absoluteUrl(`/taxonomy/${version.version}`)},...version.entries.map((entry)=>({url:absoluteUrl(`/taxonomy/${version.version}/${entry.slug}`)}))]);
   const frozen=releases().map((release)=>({url:absoluteUrl(`/releases/${release.quarter}`),lastModified:release.frozen_at}));
   const tracked=ENTITIES.map((entity)=>({url:absoluteUrl(`/tracker/${entity.slug}`),changeFrequency:"daily" as const}));

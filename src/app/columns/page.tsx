@@ -7,12 +7,11 @@ import {DeskTabs} from "@/components/news/desk-tabs";
 import {loadColumns} from "@/lib/columns/live";
 import {COLUMN_STANCES,COLUMN_WRITERS,EXCERPT_WORDS,STANCE_LABELS,STANCE_NOTES,columnWriter,type ColumnStance} from "@/lib/columns/writers";
 import {feedAge} from "@/lib/future-feed/format";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={
-  title:"Columns",
-  description:"Essays and newsletters about AI from writers across the argument, from skeptics to builders, each linked to the writer's own site.",
-  alternates:{canonical:"/columns"},
-};
+export const metadata:Metadata=pageMetadata({title:"Columns",description:"Essays and newsletters about AI from writers across the argument, from skeptics to builders, each linked to the writer's own site.",path:"/columns"});
 
 // Page views may refresh the columns after the response is sent (see lib/columns/live.ts).
 export const maxDuration=60;
@@ -30,6 +29,7 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
   const pill=(href:string,active:boolean,label:string)=><Link key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</Link>;
 
   return <AppShell active="news">
+    <JsonLd data={sectionGraph("/columns","CollectionPage")}/>
     <DeskTabs active="columns"/>
     <PageHero tone="violet" eyebrow={`Columns · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Columns"
       lede={<p>What people who write about AI for a living are arguing this week, from skeptics to builders. Each card is a short excerpt; the column itself is on the writer&apos;s own site.</p>}

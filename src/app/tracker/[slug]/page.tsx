@@ -8,6 +8,9 @@ import {byDay} from "@/lib/frontier/entity-news";
 import {loadEntityNews} from "@/lib/frontier/entity-live";
 import {entityProfile} from "@/lib/frontier/entity-profiles";
 import {splitHeadline} from "@/lib/headline";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {entityGraph} from "@/lib/frontier/structured-data";
 
 type Params={params:Promise<{slug:string}>};
 export const dynamic="force-dynamic";
@@ -16,11 +19,11 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   const entity=entityBySlug((await params).slug);
   if(!entity)return {title:"Not tracked"};
   const profile=entityProfile(entity.slug);
-  return {
+  return pageMetadata({
     title:`${entity.name} · Tracker`,
-    description:`${entity.name}${profile?.description?`, ${profile.description}`:""}: public profile, photos and videos from Wikimedia Commons, and every stored headline that names them in the last 90 days.`,
-    alternates:{canonical:`/tracker/${entity.slug}`},
-  };
+    description:`${entity.name}${profile?.description?` (${profile.description})`:""}: every headline naming them in the last 90 days, with sources, plus a public profile and Commons media.`,
+    path:`/tracker/${entity.slug}`,
+  });
 }
 
 const dayLabel=(day:string)=>new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
@@ -41,6 +44,7 @@ export default async function EntityPage({params}:Params){
   const related=(entity.related??[]).map(entityBySlug).filter((e)=>e!==undefined);
 
   return <AppShell active="tracker">
+    <JsonLd data={entityGraph(entity,profile,image?.src)}/>
     <div className={groupHue(entity.group)}>
     <header className="card hue-glow grid gap-10 px-6 pt-8 pb-10 md:px-12 md:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
       <div>

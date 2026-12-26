@@ -3,13 +3,16 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {AppShell} from "@/components/layout/app-shell";
 import {taxonomyVersion,type TaxonomyKind} from "@/lib/frontier/taxonomy";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {taxonomyGraph} from "@/lib/frontier/structured-data";
 
 type Params={params:Promise<{version:string}>};
 const KIND_TITLES:Record<TaxonomyKind,string>={mode:"Failure modes",domain:"Domains",tier:"Severity tiers",era:"Eras",class:"System classes"};
 
 export async function generateMetadata({params}:Params):Promise<Metadata>{
   const version=taxonomyVersion((await params).version);
-  return version?{title:`Taxonomy ${version.version}`,description:version.summary,alternates:{canonical:`/taxonomy/${version.version}`}}:{title:"Taxonomy version not found"};
+  return version?pageMetadata({title:`Taxonomy ${version.version}`,description:version.summary,path:`/taxonomy/${version.version}`}):{title:"Taxonomy version not found"};
 }
 
 export default async function TaxonomyVersionPage({params}:Params){
@@ -17,6 +20,7 @@ export default async function TaxonomyVersionPage({params}:Params){
   if(!version)notFound();
   const kinds=(Object.keys(KIND_TITLES) as TaxonomyKind[]).filter((kind)=>version.entries.some((entry)=>entry.kind===kind));
   return <AppShell active="records">
+    <JsonLd data={taxonomyGraph(version)}/>
     <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="mono text-[12px] text-muted"><Link href="/taxonomy" className="hover:text-ink">Taxonomy</Link> / {version.version}</nav>
       <h1 className="display mt-4 text-[clamp(2.2rem,4.5vw,3.8rem)]">Taxonomy {version.version}</h1>

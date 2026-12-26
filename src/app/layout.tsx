@@ -5,6 +5,8 @@ import Script from "next/script";
 import {ConsentBanner} from "@/components/layout/consent";
 import {CONSENT_COOKIE,GTM_INIT,GTM_SRC,parseConsent} from "@/lib/frontier/consent";
 import {SITE_DESCRIPTION,SITE_NAME,SITE_URL} from "@/lib/frontier/site";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {siteGraph} from "@/lib/frontier/structured-data";
 import "./globals.css";
 
 // Fonts are files in the repository (Latin variable fonts from Fontsource, SIL Open Font License; see
@@ -24,7 +26,7 @@ export const metadata:Metadata={
   applicationName:SITE_NAME,
   openGraph:{title:SITE_NAME,description:SITE_DESCRIPTION,type:"website",siteName:SITE_NAME},
   twitter:{card:"summary_large_image",title:SITE_NAME,description:SITE_DESCRIPTION},
-  alternates:{types:{"text/plain":"/llms.txt","application/json":"/api/v1/releases/latest.json"}},
+  alternates:{types:{"text/plain":"/llms.txt","text/markdown":"/llms-full.txt","application/json":"/api/v1/releases/latest.json"}},
 };
 
 export default async function RootLayout({children}:Readonly<{children:React.ReactNode}>){
@@ -35,6 +37,7 @@ export default async function RootLayout({children}:Readonly<{children:React.Rea
   return (
     <html lang="en" data-theme={theme} data-scroll-behavior="smooth" className={`${display.variable} ${code.variable}`} suppressHydrationWarning>
       <body>
+        <JsonLd data={siteGraph()}/>
         {children}
         <ConsentBanner initial={consent} analytics={ANALYTICS}/>
         {ANALYTICS&&consent==="granted"&&<>

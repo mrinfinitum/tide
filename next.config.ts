@@ -3,6 +3,8 @@ import {FEED_IMAGE_HOSTS} from "./src/lib/future-feed/image-hosts";
 import {NEWS_IMAGE_HOSTS} from "./src/lib/news/image-hosts";
 
 const isDev=process.env.NODE_ENV==="development";
+// The one host search engines should index. Every other host (the vercel.app alias, previews) sends noindex.
+const PRODUCTION_HOST="frontierdrift.org";
 
 // Assets are first-party: fonts are self-hosted by next/font, and client code only calls this site's API.
 // Exceptions: Google Tag Manager and Google Analytics, for visitor analytics (see app/layout.tsx); and
@@ -46,6 +48,9 @@ const nextConfig:NextConfig={
         {key:"Permissions-Policy",value:"camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"},
         {key:"Cross-Origin-Opener-Policy",value:"same-origin"},
       ]},
+      // Only the production domain is indexed. The vercel.app alias and preview deployments serve the same pages,
+      // so they tell crawlers to stay out instead of competing with frontierdrift.org as duplicates.
+      {source:"/(.*)",missing:[{type:"host",value:PRODUCTION_HOST}],headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]},
       // Record files are content-addressed by their digests: they never change once published.
       {source:"/data/records/:file*",headers:[{key:"Cache-Control",value:"public, max-age=31536000, immutable"},{key:"Access-Control-Allow-Origin",value:"*"}]},
       {source:"/data/releases/:quarter(\\d{4}-Q[1-4])/:file*",headers:[{key:"Cache-Control",value:"public, max-age=31536000, immutable"},{key:"Access-Control-Allow-Origin",value:"*"}]},

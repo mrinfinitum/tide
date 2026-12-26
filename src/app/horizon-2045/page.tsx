@@ -12,12 +12,11 @@ import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOP
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
 import {currentTimeMs,decimalYearAt} from "@/lib/frontier/timeline";
 import {TREND_SERIES,timelineCrossings} from "@/lib/frontier/trend-data";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={
-  title:"Forecast to 2045",
-  description:"How the web changes from 2026 to 2045: delegation to agents, portable identity and proof, metered machine traffic, and what breaks first. Every forecast names its present-day signals and what would prove it wrong.",
-  alternates:{canonical:"/horizon-2045"},
-};
+export const metadata:Metadata=pageMetadata({title:"Forecast to 2045",description:"How the web changes from 2026 to 2045: agents, portable identity and proof, metered machine traffic. Each forecast names its signals and what would disprove it.",path:"/horizon-2045"});
 
 // One AI-generated concept image per chapter, from the Scenes from 2045 gallery. Illustrations, not evidence.
 const CHAPTER_SCENE:Record<string,string>={delegation:"robot-caretaker",identity:"photonic-chip",infrastructure:"desert-compute",breakage:"arctic-datacenter"};
@@ -48,6 +47,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
   const themeTitle=(key:string)=>FORECAST_THEMES.find((theme)=>theme.key===key)?.title??key;
 
   return <AppShell active="horizon">
+    <JsonLd data={sectionGraph("/horizon-2045","WebPage")}/>
     <PageHero tone="amber" eyebrow="Forecast · 2026 → 2045" title="Forecast to 2045"
       lede={<p>How the web changes as agents start negotiating for people and proof outlives the servers it came from. Each forecast names its signals and what would prove it wrong. Predictions, not observations.</p>}
       stats={[{value:all.length,label:topic?`${TOPIC_LABELS[topic]} forecasts`:"Forecasts"},{value:chapterCount,label:"Chapters"},{value:SIGNALS.length,label:"Sourced signals"}]}

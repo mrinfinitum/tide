@@ -3,12 +3,11 @@ import Link from "next/link";
 import type {ReactNode} from "react";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={
-  title:"Privacy",
-  description:"What Frontier Drift keeps about visitors: a few first-party cookies, analytics only with consent, and optional accounts that keep no names, and email addresses and passwords only as one-way hashes.",
-  alternates:{canonical:"/privacy"},
-};
+export const metadata:Metadata=pageMetadata({title:"Privacy",description:"What Frontier Drift keeps: a few first-party cookies, analytics only with consent, and optional accounts that keep email and password only as hashes.",path:"/privacy"});
 
 const UPDATED="25 December 2026";
 
@@ -34,6 +33,7 @@ function Block({title,children}:{title:string;children:ReactNode}){
 export default function PrivacyPage(){
   const contact=process.env.PRIVACY_CONTACT_EMAIL;
   return <AppShell active="privacy">
+    <JsonLd data={sectionGraph("/privacy","WebPage")}/>
     <PageHero tone="blue" eyebrow={`Privacy · updated ${UPDATED}`} title="What we keep"
       lede={<p>Frontier Drift is a non-commercial public reference. It shows no ads, sells nothing and shares nothing with advertisers. You can use all of it without an account.</p>}/>
 

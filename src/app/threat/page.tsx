@@ -11,20 +11,19 @@ import {TrendLine} from "@/components/threat/trend-line";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
 import {loadThreatDashboard} from "@/lib/threat/live";
 import {NEWS_SOURCES} from "@/lib/threat/sources";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
 export const dynamic="force-dynamic";
 
-// The legacy TIDE threat view stays live; the Frontier Drift observatory is its canonical home.
-export const metadata:Metadata={
-  title:"Threat index",
-  description:"Daily AI threat index from keyword-tagged news, with every category score traceable to its stories.",
-  alternates:{canonical:"/"},
-};
+export const metadata:Metadata=pageMetadata({title:"Threat index",description:"Daily AI threat index from keyword-tagged news, with every category score traceable to its stories.",path:"/threat"});
 
 export default async function ThreatPage(){
   const {index,history,feeds,exposure,tagger,error}=await loadThreatDashboard();
   const config=THREAT_INDEX_CONFIG;
   return <AppShell active="threat">
+    <JsonLd data={sectionGraph("/threat","WebPage")}/>
     <ThreatHero index={index} feeds={feeds} error={error} sourceCount={NEWS_SOURCES.length}/>
     {index&&<section className="page-section"><SectionHeading index="01" eyebrow="Threat categories" title="Where the pressure is coming from"/><CategoryGrid components={index.components}/></section>}
     <section className="page-section"><SectionHeading index="02" eyebrow="Trend" title="Threat Index over 30 days"/><TrendLine points={history}/></section>

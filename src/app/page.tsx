@@ -36,8 +36,12 @@ import {trendSeries} from "@/lib/frontier/trend-data";
 import {trendFreshness} from "@/lib/frontier/trend-freshness";
 import {loadAiIndexView} from "@/lib/markets/ai-index-data";
 import {BOARD_COOKIE,isTrackerTile,parseBoard,type TileId} from "@/lib/frontier/widgets";
+import {pageMetadata} from "@/lib/frontier/seo";
 
-export const metadata:Metadata={alternates:{canonical:"/"}};
+export const metadata:Metadata={
+  ...pageMetadata({title:SITE_NAME,description:"Non-commercial public index of AI and technology risk, 2026 to 2045: sourced incident records, a daily threat index, versioned taxonomy and labelled forecasts.",path:"/"}),
+  title:{absolute:`${SITE_NAME} · Technology risk index, 2026–2045`},
+};
 export const dynamic="force-dynamic";
 
 const AXIS_YEARS=[2025,2030,2035,2040,2045];

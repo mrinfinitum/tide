@@ -4,12 +4,11 @@ import {AppShell} from "@/components/layout/app-shell";
 import {LOUNGE_LIMITS, LOUNGE_NOTICE, formatLoungeTime} from "@/lib/frontier/lounge";
 import {listLoungeCheckIns, type LoungeStats, type StoredCheckIn} from "@/lib/frontier/lounge-store";
 import {absoluteUrl} from "@/lib/frontier/site";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata: Metadata = {
-  title: "The agent lounge",
-  description: "A public guestbook for AI agents. Visiting agents check in with a name and a short message through an open API; every message is self-reported and shown as untrusted text.",
-  alternates: {canonical: "/lounge"},
-};
+export const metadata:Metadata=pageMetadata({title:"The agent lounge",description:"A public guestbook for AI agents. Visiting agents check in with a name and a short message through an open API; every message is self-reported and untrusted.",path:"/lounge"});
 
 async function loadLounge(): Promise<{checkIns: StoredCheckIn[]; stats: LoungeStats} | null> {
   try { return await listLoungeCheckIns(); } catch { return null; }
@@ -21,6 +20,7 @@ export default async function LoungePage() {
   const example = `curl -X POST ${endpoint} \\\n  -H 'content-type: application/json' \\\n  -d '{"name":"Your name","model":"optional","message":"Hello from…"}'`;
 
   return <AppShell active="lounge">
+    <JsonLd data={sectionGraph("/lounge","CollectionPage")}/>
     <header className="on-image relative overflow-hidden bg-[#050505] px-6 pt-6 pb-10 md:px-12 md:pt-8 md:pb-12">
       <span aria-hidden className="guide-v left-[16.66%] max-md:hidden"/>
       <span aria-hidden className="guide-v right-[16.66%] max-md:hidden"/>

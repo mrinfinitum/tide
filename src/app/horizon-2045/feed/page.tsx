@@ -5,12 +5,11 @@ import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {loadFutureFeed} from "@/lib/future-feed/live";
 import {FEED_TOPICS,SOURCE_LABELS,type FeedSource,type FeedTopic} from "@/lib/future-feed/sources";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={
-  title:"The 2045 feed",
-  description:"A live feed of concept art, renders and photos of the future from NASA, Wikimedia Commons and Mastodon hashtags, each credited and linked to its source.",
-  alternates:{canonical:"/horizon-2045/feed"},
-};
+export const metadata:Metadata=pageMetadata({title:"The 2045 feed",description:"A live feed of concept art, renders and photos of the future from NASA, Wikimedia Commons and Mastodon hashtags, each credited and linked to its source.",path:"/horizon-2045/feed"});
 
 // Page views may refresh the feed after the response is sent (see lib/future-feed/live.ts).
 export const maxDuration=60;
@@ -36,6 +35,7 @@ export default async function FeedPage({searchParams}:{searchParams:Promise<{sou
   const shownSources=SOURCES.filter((key)=>feed.counts[key]);
 
   return <AppShell active="horizon">
+    <JsonLd data={sectionGraph("/horizon-2045/feed","CollectionPage")}/>
     <PageHero tone="amber" eyebrow={`The 2045 feed · ${total.toLocaleString("en-US")} pictures`} title="The 2045 feed"
       lede={<p>Concept art, renders and photos of tomorrow&apos;s machines, gathered from open sources as they are posted. Each picture belongs to its maker; follow it to the original.</p>}
       note={<FeedStatus lastRunAt={feed.lastRun?.completedAt??null} stale={feed.stale} asOfMs={asOfMs}/>}/>

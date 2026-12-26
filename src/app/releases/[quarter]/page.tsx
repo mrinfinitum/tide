@@ -4,18 +4,22 @@ import {notFound} from "next/navigation";
 import {ReleaseFiles} from "@/components/frontier/release-files";
 import {AppShell} from "@/components/layout/app-shell";
 import {getRecord,getRelease} from "@/lib/frontier/records";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {releaseGraph} from "@/lib/frontier/structured-data";
 
 type Params={params:Promise<{quarter:string}>};
 
 export async function generateMetadata({params}:Params):Promise<Metadata>{
   const release=getRelease((await params).quarter);
-  return release?{title:`Release ${release.quarter}`,description:`Frozen snapshot of ${release.record_count} Frontier Drift records.`,alternates:{canonical:`/releases/${release.quarter}`,types:{"application/json":`/api/v1/releases/${release.quarter}.json`}}}:{title:"Release not found"};
+  return release?pageMetadata({title:`Release ${release.quarter}`,description:`Frozen ${release.quarter} snapshot of ${release.record_count} Frontier Drift records, with a JSON Lines bundle and a SHA-256 manifest. ${release.notes}`,path:`/releases/${release.quarter}`,types:{"application/json":`/api/v1/releases/${release.quarter}.json`}}):{title:"Release not found"};
 }
 
 export default async function ReleasePage({params}:Params){
   const release=getRelease((await params).quarter);
   if(!release)notFound();
   return <AppShell active="records">
+    <JsonLd data={releaseGraph(release)}/>
     <header className="card px-6 md:px-12 pt-10 pb-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="mono text-[12px] text-muted"><Link href="/releases" className="hover:text-ink">Releases</Link> / {release.quarter}</nav>
       <p className="eyebrow mt-6">Frozen {release.frozen_at.replace("T"," ").replace("Z"," UTC")}</p>

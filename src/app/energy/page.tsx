@@ -11,8 +11,11 @@ import {aiCapitalProjects,energyInfrastructureProjects} from "@/lib/research/ai-
 import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {buildEnergyBrief} from "@/lib/guidance/beginner";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={title:"Energy",description:"Power demand and prices behind the AI buildout, from official public series.",alternates:{canonical:"/energy"}};
+export const metadata:Metadata=pageMetadata({title:"Energy",description:"Power demand and prices behind the AI buildout, from official public series.",path:"/energy"});
 
 export const dynamic="force-dynamic";
 
@@ -21,6 +24,7 @@ export default async function EnergyPage(){
   const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);
   const brief=buildEnergyBrief(insight);
   return <AppShell active="energy">
+    <JsonLd data={sectionGraph("/energy","WebPage")}/>
     <PageHero tone="blue" eyebrow="Live signals · Power and infrastructure" title="Energy"
       lede={<p>Track the power generation, grid capacity, commercial agreements, and construction milestones supporting the AI buildout.</p>}
       stats={[{value:insight.trackedEnergyProjects,label:"Sourced programs"},{value:insight.energyCommitted,label:"Committed"},{value:insight.energyUnderway,label:"In construction"}]}

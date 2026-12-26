@@ -9,8 +9,11 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { loadMarketPageData } from "@/lib/data/dashboard/live-overlays";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {buildScoreBrief,buildUnavailableScoreBrief} from "@/lib/guidance/beginner";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={title:"Markets",description:"Market signals tied to AI and technology, with sources and timestamps.",alternates:{canonical:"/markets"}};
+export const metadata:Metadata=pageMetadata({title:"Markets",description:"Market signals tied to AI and technology, with sources and timestamps.",path:"/markets"});
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +22,7 @@ export default async function MarketsPage() {
   const {metrics:marketMetrics,riskScore,financialScore}=await loadMarketPageData();
   const brief=riskScore?buildScoreBrief("markets",riskScore):buildUnavailableScoreBrief("markets");
   return <AppShell active="markets">
+    <JsonLd data={sectionGraph("/markets","WebPage")}/>
     <PageHero tone="blue" eyebrow="Live signals · Cross-asset conditions" title="Markets"
       lede={<p>Risk participation, credit stress, rates, the broad dollar, and volatility translated into explainable market conditions.</p>}
       stats={[{value:riskScore?.score??"—",label:"Risk appetite"},{value:financialScore?.score??"—",label:"Financial conditions"},{value:marketMetrics.length,label:"Live signals"}]}

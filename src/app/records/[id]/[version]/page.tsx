@@ -3,6 +3,7 @@ import {notFound} from "next/navigation";
 import {RecordView} from "@/components/frontier/record-view";
 import {AppShell} from "@/components/layout/app-shell";
 import {getRecord,versionsOf} from "@/lib/frontier/records";
+import {pageMetadata} from "@/lib/frontier/seo";
 
 type Params={params:Promise<{id:string;version:string}>};
 
@@ -16,12 +17,13 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   const item=resolve(id,version);
   if(!item)return {title:"Record version not found"};
   const latest=versionsOf(id).at(-1)?.record.revisions.version===item.record.revisions.version;
-  return {
-    title:`${item.record.id} v${item.record.revisions.version}: ${item.record.title}`,
-    description:item.record.summary.slice(0,300),
-    // The newest version shares the record's canonical URL; older versions are their own permanent pages.
-    alternates:{canonical:latest?`/records/${id}`:`/records/${id}/${version}`,types:{"application/json":`/api/v1/records/${id}.v${item.record.revisions.version}.json`}},
-  };
+  // The newest version shares the record's canonical URL; older versions are their own permanent pages.
+  return pageMetadata({
+    title:`v${item.record.revisions.version}: ${item.record.title}`,
+    description:item.record.summary,
+    path:latest?`/records/${id}`:`/records/${id}/${version}`,type:"article",publishedTime:item.record.revisions.recorded_at,
+    types:{"application/json":`/api/v1/records/${id}.v${item.record.revisions.version}.json`},
+  });
 }
 
 export default async function RecordVersionPage({params}:Params){

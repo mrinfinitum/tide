@@ -11,12 +11,11 @@ import {SortableCards} from "@/components/frontier/sortable-cards";
 import {MentionRing} from "@/components/frontier/mention-ring";
 import {ENTITIES} from "@/lib/frontier/entities";
 import {TRACKER_ORDER_COOKIE,applyOrder,parseTrackerOrder} from "@/lib/frontier/tracker-order";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata={
-  title:"Tracker",
-  description:"Who is in the news this week: big tech, AI labs and their leaders, frontier and Chinese models, crypto and stablecoins, and robots taking AI into the physical world. Sourced headlines only.",
-  alternates:{canonical:"/tracker"},
-};
+export const metadata:Metadata=pageMetadata({title:"Tracker",description:"Who is in the news this week: big tech, AI labs and their leaders, frontier and Chinese models, crypto and stablecoins, and robots. Sourced headlines only.",path:"/tracker"});
 export const dynamic="force-dynamic";
 
 const timeAgo=(iso:string,now:number)=>{const hours=Math.max(0,Math.round((now-Date.parse(iso))/3_600_000));return hours<1?"just now":hours<48?`${hours} h ago`:`${Math.round(hours/24)} days ago`;};
@@ -47,6 +46,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const groupTotals=ENTITY_GROUPS.map((group)=>({group,total:activity.filter((item)=>item.entity.group===group.key).reduce((sum,item)=>sum+item.count,0)}));
   const allMentions=groupTotals.reduce((sum,g)=>sum+g.total,0);
   return <AppShell active="tracker">
+    <JsonLd data={sectionGraph("/tracker","CollectionPage")}/>
     <PageHero tone="violet" eyebrow={`Tracker · last ${windowDays} days`} title="Tracker"
       lede={<p>The labs, people, models, money and machines named in this week&apos;s headlines. A count shows how often a name appears, not whether the coverage is good or bad.</p>}
       stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}

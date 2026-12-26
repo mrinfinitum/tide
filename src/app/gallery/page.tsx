@@ -4,12 +4,11 @@ import Link from "next/link";
 import {AgentGreeting} from "@/components/frontier/agent-greeting";
 import {AppShell} from "@/components/layout/app-shell";
 import {GALLERY_PROVENANCE, GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, galleryScenes} from "@/lib/frontier/gallery";
+import {pageMetadata} from "@/lib/frontier/seo";
+import {JsonLd} from "@/components/frontier/json-ld";
+import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata: Metadata = {
-  title: "Scenes from 2045",
-  description: "A collage of AI-generated concept images of 2045: compute cities, fusion, robots, orbit and everyday life. None of these places exist; every image keeps the prompt that made it.",
-  alternates: {canonical: "/gallery"},
-};
+export const metadata:Metadata=pageMetadata({title:"Scenes from 2045",description:"AI-generated concept images of 2045: compute cities, fusion, robots, orbit and everyday life. None of it exists; every image keeps the prompt that made it.",path:"/gallery"});
 
 export default async function GalleryPage({searchParams}: {searchParams: Promise<{theme?: string | string[]}>}) {
   const raw = (await searchParams).theme;
@@ -18,6 +17,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
   const active = scenes.length === GALLERY_SCENES.length ? undefined : theme;
 
   return <AppShell active="gallery">
+    <JsonLd data={sectionGraph("/gallery","CollectionPage")}/>
     {/* Black drafting-sheet header: guide lines, mono labels, and the FD mark made of text that greets agents. */}
     <header className="on-image relative overflow-hidden bg-[#050505] px-6 pt-6 pb-8 md:px-12 md:pt-8 md:pb-10">
       <span aria-hidden className="guide-v left-[16.66%] max-md:hidden"/>
