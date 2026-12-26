@@ -20,7 +20,7 @@ const gridCols = (grid: HTMLElement | null) => (grid ? Number(getComputedStyle(g
 
 // The home page's widgets, as rounded tiles one square tall and one to four squares wide. Any tile can be
 // dragged at any time: a mouse or pen drags as soon as it moves; a finger holds briefly first so a swipe still
-// scrolls the page. The tile follows the pointer and the slot it will land in shows as an outline. A click that
+// scrolls the page. The tile follows the pointer, its old slot shows as an outline and a glowing bar marks the gap it will land in; the others hold still until release. A click that
 // did not drag still opens the tile. The corner grip widens or narrows a tile (drag it, or use the arrow keys);
 // the top grip moves it with the arrow keys. Add or remove changes which widgets are on the board. Every change
 // is saved to a first-party cookie.
@@ -35,11 +35,11 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
   const [refreshing, startRefresh] = useTransition();
   const saved = useRef(serializeBoard(initial));
   const latest = useRef(items); // the board as of the last render, for handlers that outlive it
-  const {grid, dragging: draggingId, onPointerDown, onClickCapture, busy, touchPressing} = useDragReorder({
+  // Nothing moves while a tile is dragged: a glowing bar marks the gap it will land in, and the board changes on release.
+  const {grid, indicator, dragging: draggingId, onPointerDown, onClickCapture, busy, touchPressing} = useDragReorder({
     attr: "data-widget-id",
     order: items.map((item) => item.id),
-    move: (id, over) => setItems((prev) => moveItem(prev, id as WidgetId, prev.findIndex((item) => item.id === over))),
-    onDrop: (id) => announceMove(latest.current, id as WidgetId),
+    drop: (id, toIndex) => { const next = moveItem(latest.current, id as WidgetId, toIndex); setItems(next); announceMove(next, id as WidgetId); },
   });
   const dragging = draggingId as WidgetId | null;
 
@@ -209,6 +209,7 @@ export function WidgetBoard({initial, nodes}: {initial: BoardItem[]; nodes: Part
     {items.length === 0 && <p className="card p-8 text-center text-sm text-muted">Your board is empty. Choose Add or remove to add widgets, or Reset to start again.</p>}
 
     <div className="board-wrap"><div ref={grid} className="board">
+      <div ref={indicator} aria-hidden className="drop-glow"/>
       {items.map((item) => {
         const def = widgetDef(item.id);
         const node = nodes[item.id];

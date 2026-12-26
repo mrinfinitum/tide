@@ -15,6 +15,7 @@ const UPDATED="25 December 2026";
 const COOKIES:[name:string,purpose:string,lifetime:string][]=[
   ["fd-board","Which cards are on your home board, in what order and width.","1 year"],
   ["fd-watch","The names on your watchlist.","1 year"],
+  ["fd-tracker-focus","The groups and names your home Tracker tile follows, if you chose any.","1 year"],
   ["fd-tracker","Your order for tracker cards.","1 year"],
   ["tide-theme","Light or dark theme.","1 year"],
   ["fd-consent","Whether you accepted or declined analytics.","6 months"],

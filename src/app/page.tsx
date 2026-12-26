@@ -8,8 +8,10 @@ import {FittedTrendChart} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
 import {LEVEL_COLOR,ThreatMeter} from "@/components/threat/threat-meter";
-import {ENTITIES,ENTITY_GROUPS,groupHue,groupMentionTotals,topEntities} from "@/lib/frontier/entities";
+import {ENTITIES,ENTITY_GROUPS,groupHue,topEntities} from "@/lib/frontier/entities";
 import {MentionRing} from "@/components/frontier/mention-ring";
+import {TrackerFocusEditor} from "@/components/home/tracker-focus-editor";
+import {TRACKER_FOCUS_COOKIE,focusRing,focusedActivity,followsEverything,parseTrackerFocus} from "@/lib/frontier/tracker-focus";
 import {EntityAvatar} from "@/components/frontier/entity-avatar";
 import {WatchlistEditor} from "@/components/home/watchlist-editor";
 import {WATCH_COOKIE,parseWatchlist} from "@/lib/frontier/watchlist";
@@ -74,6 +76,7 @@ export default async function Observatory(){
   const jar=await cookies();
   const board=parseBoard(jar.get(BOARD_COOKIE)?.value);
   const watchlist=parseWatchlist(jar.get(WATCH_COOKIE)?.value,new Set(ENTITIES.map((entity)=>entity.slug)));
+  const focus=parseTrackerFocus(jar.get(TRACKER_FOCUS_COOKIE)?.value);
   const on=(id:WidgetId)=>board.some((item)=>item.id===id);
   const nowMs=currentTimeMs();
   const [{index,feeds,error},headlines,lounge,tracker,markets,news]=await Promise.all([
@@ -96,13 +99,18 @@ export default async function Observatory(){
   const trend=horizonSeries?{series:horizonSeries,freshness:trendFreshness(horizonSeries,nowMs),
     // The first paint, before the card is measured; FittedTrendChart then redraws at the card's exact size.
     charts:buildTrendCharts(horizonSeries,{now,height:(width)=>width/1.867})}:null;
-  const busiest=tracker?topEntities(tracker.activity,5):[];
+  const busiest=tracker?topEntities(focusedActivity(tracker.activity,focus),5):[];
+  const ring=tracker?focusRing(tracker.activity,focus):null;
+  const focusMentions=tracker?focusedActivity(tracker.activity,focus).reduce((sum,item)=>sum+item.count,0):0;
   const hasImage=(row:{imageUrl:string|null})=>displayableNewsImage(row.imageUrl)!==null;
   const newsLayout=news?arrangeStories(news.rows,hasImage,{featuredCount:2}):null;
   const newsPictures=(newsLayout?.featured.length??0)>=2;
   const watched=tracker?watchlist.slugs.map((slug)=>tracker.activity.find((item)=>item.entity.slug===slug)).filter((item)=>item!==undefined):[];
   const watchOptions=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:entity.group,groupTitle:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group,hue:groupHue(entity.group)}));
   const groupTitle=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key)?.title??key;
+  const focusGroups=ENTITY_GROUPS.map((group)=>({key:group.key,title:group.title,hue:groupHue(group.key),size:ENTITIES.filter((entity)=>entity.group===group.key).length}));
+  const focusParts=[...focus.groups.map((key)=>groupTitle(key)),...focus.slugs.map((slug)=>ENTITIES.find((entity)=>entity.slug===slug)?.name??slug)];
+  const focusLabel=focusParts.length<=2?focusParts.join(" and "):`${focusParts.slice(0,2).join(", ")} and ${focusParts.length-2} more`;
   const pct=(value:number|null)=>value===null?"—":`${value>0?"+":value<0?"−":""}${Math.abs(value).toFixed(1)}%`;
   // Only the widgets on this visitor's board are sent to the browser.
   const onBoard=(nodes:Partial<Record<WidgetId,React.ReactNode>>)=>Object.fromEntries(Object.entries(nodes).filter(([id])=>on(id as WidgetId))) as Partial<Record<WidgetId,React.ReactNode>>;
@@ -392,10 +400,10 @@ export default async function Observatory(){
       </section>:undefined,
       tracker:tracker?<section aria-labelledby="w-tracker" className={`glow-panel flex h-full flex-col overflow-hidden rounded-[20px] p-6 ${WIDE}`}>
         <div className={SIDE}>
-        <h2 id="w-tracker" className={TITLE}>Tracker</h2>
+        <div className="flex shrink-0 items-center gap-2.5 pr-20"><h2 id="w-tracker" className={TITLE}>Tracker</h2><TrackerFocusEditor initial={focus} groups={focusGroups} options={watchOptions}/></div>
         <p className="mt-1 line-clamp-2 shrink-0 text-[13px] leading-5 text-inverse-muted">{tracker.error?"Unavailable right now. Nothing is estimated in its place."
-          :busiest.length===0?`No tracked names in the last ${tracker.windowDays} days of headlines.`
-          :`Who ${tracker.storyCount.toLocaleString("en-GB")} headlines named, last ${tracker.windowDays} days. Mentions, not sentiment.`}</p>
+          :followsEverything(focus)?(busiest.length===0?`No tracked names in the last ${tracker.windowDays} days of headlines.`:`Who ${tracker.storyCount.toLocaleString("en-GB")} headlines named, last ${tracker.windowDays} days. Mentions, not sentiment.`)
+          :`Your picks: ${focusLabel}. ${focusMentions.toLocaleString("en-GB")} ${focusMentions===1?"mention":"mentions"}, last ${tracker.windowDays} days.`}</p>
         {busiest.length>0&&<ul className="mt-5 hidden gap-3 wide:grid">{busiest.slice(0,3).map((item)=><li key={item.entity.slug} className={groupHue(item.entity.group)}>
           <div className="flex items-baseline justify-between gap-3 text-[13px]"><Link href={`/tracker/${item.entity.slug}`} className="relative z-10 truncate hover:underline">{item.entity.name} <span className="text-inverse-muted">· {groupTitle(item.entity.group)}</span></Link><span className="number shrink-0">{item.count}</span></div>
           <div aria-hidden className="mt-1 h-1.5 rounded-full bg-current/15"><div className="h-full rounded-full" style={{width:`${Math.max(4,100*item.count/busiest[0].count)}%`,background:"var(--hue)"}}/></div>
@@ -406,9 +414,10 @@ export default async function Observatory(){
         </div>
         </div>
         <div className={SIDE}>
-        {!tracker.error&&busiest.length>0&&<div className="my-auto min-h-0 pt-2 wide:pt-0"><div className="mx-auto w-[min(100%,52cqi)] wide:w-[min(100%,calc(100cqh-3.5rem))]">
-          <MentionRing totals={groupMentionTotals(tracker.activity)}/>
-        </div></div>}
+        {!tracker.error&&ring&&ring.shares.length>0?<div className="my-auto min-h-0 pt-2 wide:pt-0"><div className="mx-auto w-[min(100%,52cqi)] wide:w-[min(100%,calc(100cqh-3.5rem))]">
+          <MentionRing totals={ring.shares} caption={followsEverything(focus)?"of all mentions":ring.by==="name"?"of mentions in your picks":"of your picks"}/>
+        </div></div>
+          :!tracker.error&&!followsEverything(focus)&&<p className="my-auto pt-2 text-center text-[13px] text-inverse-muted">Nothing you follow was named in the last {tracker.windowDays} days.</p>}
         </div>
       </section>:undefined,
       trend:trend?<section aria-labelledby="w-trend" className={TILE}>

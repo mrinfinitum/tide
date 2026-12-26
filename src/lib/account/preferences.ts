@@ -4,6 +4,7 @@
 
 import {z} from "zod";
 import {ENTITIES,ENTITY_GROUPS} from "@/lib/frontier/entities";
+import {parseTrackerFocus,serializeTrackerFocus} from "@/lib/frontier/tracker-focus";
 import {parseTrackerOrder,serializeTrackerOrder} from "@/lib/frontier/tracker-order";
 import {parseWatchlist,serializeWatchlist} from "@/lib/frontier/watchlist";
 import {parseBoard,serializeBoard} from "@/lib/frontier/widgets";
@@ -37,6 +38,7 @@ export function normalizePreference(field:PreferenceField,raw:string|null|undefi
       return list.starter?(raw==="none"?"none":undefined):serializeWatchlist(list.slugs);
     }
     case "tracker":return raw===""?null:serializeTrackerOrder(parseTrackerOrder(raw,KNOWN_TRACKER))||null;
+    case "focus":return raw===""?null:serializeTrackerFocus(parseTrackerFocus(raw))||null;
     case "theme":return raw===""?null:raw==="light"||raw==="dark"?raw:undefined;
   }
 }

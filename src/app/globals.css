@@ -341,6 +341,14 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .tile-lifted > .tile-body { pointer-events: none; box-shadow: 0 24px 48px rgba(0,0,0,.34), 0 0 0 1px var(--line); }
 .tile-sizing > .tile-body { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); }
 .board-dragging, .board-dragging * { cursor: grabbing !important; }
+/* Where a dragged tile will land: a glowing bar in the gap between tiles. Nothing else moves until release. */
+.board { position: relative; }
+.drop-glow { position: absolute; z-index: 30; pointer-events: none; border-radius: 4px; opacity: 0; background: var(--verified);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--verified) 60%, transparent), 0 0 14px 3px color-mix(in srgb, var(--verified) 55%, transparent), 0 0 32px 8px color-mix(in srgb, var(--verified) 22%, transparent);
+  transition: opacity .12s ease, left .14s cubic-bezier(.2,.7,.3,1), top .14s cubic-bezier(.2,.7,.3,1), height .14s ease, width .14s ease; }
+.drop-glow[data-on] { opacity: 1; }
+.board > .tile-lifted { position: relative; z-index: 40; }
+@media (prefers-reduced-motion: reduce) { .drop-glow { transition: opacity .12s ease; } }
 .board-resizing, .board-resizing * { cursor: ew-resize !important; user-select: none; }
 /* The flexible middle of a tile clips what does not fit and fades it out rather than cutting a line. */
 .tile-clip {
