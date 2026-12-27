@@ -1,4 +1,5 @@
 import type {ReactNode} from "react";
+import {statParts} from "./stat-parts";
 
 export type HeroTone="teal"|"amber"|"violet"|"blue"|"green";
 const TONE:Record<HeroTone,string>={teal:"glow-teal",amber:"glow-amber",violet:"glow-violet",blue:"glow-blue",green:"glow-green"};
@@ -20,12 +21,36 @@ export function PageHero({tone,eyebrow,title,lede,stats,actions,note,visual,lead
       <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">{eyebrow}</p>
       <h1 className="display mt-4 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1]">{title}</h1>
       <div className="mt-4 max-w-xl text-[17px] leading-7 text-pretty text-inverse-muted">{lede}</div>
-      {stats&&stats.length>0&&<dl className="mt-7 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5">{stats.map((stat)=><div key={stat.label} className="flex flex-col-reverse">
-        <dt className="eyebrow mt-1 !text-inverse-muted">{stat.label}</dt><dd className="number text-[28px] leading-none">{stat.value}</dd>
-      </div>)}</dl>}
+      {stats&&stats.length>0&&<HeroStats stats={stats}/>}
       {actions&&<div className="mt-7 flex flex-wrap items-center gap-2">{actions}</div>}
       {note&&<p className="meta mt-5 !text-inverse-muted">{note}</p>}
     </div>
     {visual&&<div className="min-w-0">{visual}</div>}
   </header>;
+}
+
+/**
+ * The hero's number row, read like an instrument: on phones a short list of label-and-value lines; from sm up,
+ * columns divided by thin rules, every figure on one shared baseline (a subgrid row) however its label wraps.
+ * Units and currency marks sit smaller than the figure, so long values such as 19.4¢/kWh stay on one line.
+ */
+function HeroStats({stats}:{stats:HeroStat[]}){
+  return <dl className="mt-8 max-w-xl border-t border-white/10 sm:grid sm:grid-cols-3 sm:grid-rows-[auto_auto] sm:gap-x-5 sm:pt-6">
+    {stats.map((stat)=><div key={stat.label} className="flex items-baseline justify-between gap-6 border-b border-white/[.07] py-3 last:border-b-0 sm:row-span-2 sm:grid sm:grid-rows-subgrid sm:gap-y-2.5 sm:border-b-0 sm:border-l sm:border-white/[.12] sm:py-0 sm:pl-4">
+      <dt className="eyebrow !text-inverse-muted text-balance sm:order-2 sm:self-start">{label(stat.label)}</dt>
+      <dd className="number whitespace-nowrap text-[24px] leading-none sm:order-1 sm:self-end sm:text-[clamp(1.6rem,2.2vw,2rem)]">{figure(stat.value)}</dd>
+    </div>)}
+  </dl>;
+}
+
+/** Hyphenated words ("low-carbon") never break at their hyphen. */
+function label(text:string):ReactNode{
+  return text.split(/(\S*-\S*)/).map((part,index)=>part.includes("-")?<span key={index} className="whitespace-nowrap">{part}</span>:part);
+}
+
+function figure(value:ReactNode):ReactNode{
+  if(typeof value!=="string") return value;
+  const parts=statParts(value);
+  if(!parts) return value;
+  return <>{parts.lead&&<span className={`mr-[.05em] text-inverse-muted ${/[~≈]/.test(parts.lead)?"text-[.75em]":"align-[.3em] text-[.58em]"}`}>{parts.lead}</span>}{parts.figure}{parts.unit&&<span className="ml-[.1em] text-[.6em] tracking-normal text-inverse-muted">{parts.unit}</span>}</>;
 }
