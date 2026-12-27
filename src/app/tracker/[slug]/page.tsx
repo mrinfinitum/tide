@@ -4,7 +4,7 @@ import {notFound} from "next/navigation";
 import {AppShell} from "@/components/layout/app-shell";
 import {entityImage} from "@/components/frontier/entity-avatar";
 import {ENTITY_GROUPS,entityBySlug,groupHue} from "@/lib/frontier/entities";
-import {byDay} from "@/lib/frontier/entity-news";
+import {newsSections,type EntityStory,type NewsDay} from "@/lib/frontier/entity-news";
 import {loadEntityNews} from "@/lib/frontier/entity-live";
 import {entityProfile} from "@/lib/frontier/entity-profiles";
 import {splitHeadline} from "@/lib/headline";
@@ -27,9 +27,33 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   });
 }
 
-const dayLabel=(day:string)=>new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+const dayLabel=(day:string)=>new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
 const timeLabel=(iso:string)=>iso.slice(11,16);
 const credit=(m:{artist:string;license:string})=>`${m.artist} · ${m.license}`;
+// Image and video galleries from Wikimedia Commons are hidden for now: matched by name, they too often show the wrong
+// thing. The code stays so they can come back once pictures are chosen by hand. The small header mark still shows.
+const SHOW_GALLERIES=false;
+
+function Headline({story}:{story:EntityStory}){
+  const {headline,publisher}=splitHeadline(story.title,story.sourceName);
+  return <li>
+    <StoryLink id={story.id} className="text-[16px] leading-6 hover:underline">{headline}</StoryLink>
+    <span className="meta mt-1 block">{publisher} · {timeLabel(story.publishedAt)} UTC</span>
+  </li>;
+}
+
+function NewsDays({days}:{days:readonly NewsDay<EntityStory>[]}){
+  return <div className="card divide-y divide-[var(--line)]">{days.map((d)=><div key={d.day} className="grid gap-3 p-5 md:grid-cols-[9rem_1fr] md:gap-8 md:p-7">
+    <h3 className="md:pt-0.5"><span className="block text-[15px]">{dayLabel(d.day)}</span><span className="meta">{d.shown.length+d.more.length} {d.shown.length+d.more.length===1?"headline":"headlines"}</span></h3>
+    <div className="max-w-3xl">
+      <ul className="space-y-5">{d.shown.map((story)=><Headline key={story.id} story={story}/>)}</ul>
+      {d.more.length>0&&<details className="group mt-5">
+        <summary className="pill pill-sm inline-flex cursor-pointer list-none text-muted hover:text-ink">{d.more.length} more from this day</summary>
+        <ul className="mt-5 space-y-5">{d.more.map((story)=><Headline key={story.id} story={story}/>)}</ul>
+      </details>}
+    </div>
+  </div>)}</div>;
+}
 
 export default async function EntityPage({params}:Params){
   const entity=entityBySlug((await params).slug);
@@ -41,7 +65,7 @@ export default async function EntityPage({params}:Params){
   const peak=Math.max(1,...news.series.map((b)=>b.count));
   const unit=news.bucketDays===1?"day":"week";
   const since=news.collectedFrom?new Date(news.collectedFrom).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):null;
-  const days=byDay(news.stories.slice(0,240));
+  const sections=newsSections(news.stories.slice(0,240));
   const related=(entity.related??[]).map(entityBySlug).filter((e)=>e!==undefined);
 
   return <AppShell active="tracker">
@@ -103,6 +127,7 @@ export default async function EntityPage({params}:Params){
       </div>}
     </section>}
 
+    {SHOW_GALLERIES&&<>
     <section aria-labelledby="images" className="pt-12">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2>{profile?.images.length?<p className="meta">From Wikimedia Commons. Select an image for its source and licence.</p>:null}</div>
       {!profile?.images.length?<p className="card p-6 text-muted">{profile?"Wikimedia Commons has no freely licensed photographs matched to this name yet.":`${entity.name} is a topic rather than a single person or company, with no linked Wikidata item, so there is no gallery.`}</p>
@@ -127,18 +152,19 @@ export default async function EntityPage({params}:Params){
         <div className="p-4"><p className="line-clamp-2 text-[14px] leading-6">{video.caption}</p><p className="meta mt-1"><a href={video.sourcePage} target="_blank" rel="noreferrer" className="text-link">{credit(video)}</a></p></div>
       </li>)}</ul>}
     </section>
+    </>}
 
     <section aria-labelledby="news" className="pt-12">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="news" className="h-section">In the news</h2><p className="meta">{news.error||!news.stories.length?"":`${news.stories.length} headlines naming ${entity.name}, ${since?`stored since ${since}`:`last ${news.windowDays} days`}${news.stories.length>240?" · newest 240 shown":""}${news.truncated?" · the busiest names may be cut short":""}`}</p></div>
       {news.error?<p className="card p-6 text-rust">News is unavailable right now.</p>
-        :days.length===0?<p className="card p-6 text-muted">No stored headlines name {entity.name} {since?`since collection began on ${since}`:`in the last ${news.windowDays} days`}.</p>
-        :<div className="card divide-y divide-[var(--line)]">{days.map(({day,stories})=><div key={day} className="grid gap-2 p-5 md:grid-cols-[10rem_1fr] md:gap-8 md:p-6">
-          <h3 className="mono text-[12px] text-muted md:pt-1">{dayLabel(day)}</h3>
-          <ul className="space-y-3">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="leading-snug">
-            <StoryLink id={story.id} className="text-[15px] hover:underline">{headline}</StoryLink>
-            <span className="meta mt-0.5 block">{publisher} · {timeLabel(story.publishedAt)} UTC</span>
-          </li>;})}</ul>
-        </div>)}</div>}
+        :sections.recent.length===0?<p className="card p-6 text-muted">No stored headlines name {entity.name} {since?`since collection began on ${since}`:`in the last ${news.windowDays} days`}.</p>
+        :<>
+          <NewsDays days={sections.recent}/>
+          {sections.olderCount>0&&<details className="group mt-3">
+            <summary className="pill inline-flex cursor-pointer list-none text-muted hover:text-ink">Older headlines ({sections.olderCount})</summary>
+            <div className="mt-3"><NewsDays days={sections.older}/></div>
+          </details>}
+        </>}
     </section>
 
     {related.length>0&&<section aria-labelledby="related" className="pt-12">
@@ -146,11 +172,11 @@ export default async function EntityPage({params}:Params){
       <ul className="flex flex-wrap gap-2">{related.map((other)=><li key={other.slug}><Link href={`/tracker/${other.slug}`} className={`pill ${groupHue(other.group)} inline-flex items-center gap-2`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{other.name}</Link></li>)}</ul>
     </section>}
 
-    {(profile?.images.length||image)&&<details className="group mt-12 card p-5 md:p-6">
-      <summary className="meta cursor-pointer list-none hover:text-ink"><span aria-hidden className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>Image and video credits</summary>
+    {((SHOW_GALLERIES&&profile?.images.length)||image)&&<details className="group mt-12 card p-5 md:p-6">
+      <summary className="meta cursor-pointer list-none hover:text-ink"><span aria-hidden className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>{SHOW_GALLERIES?"Image and video credits":"Image credit"}</summary>
       <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-[13px] text-muted sm:grid-cols-2">
         {image&&<li><a className="text-link hover:text-ink" href={image.sourcePage} target="_blank" rel="noreferrer">{image.file}</a> · {image.artist} · {image.license} · retrieved {image.retrievedAt.slice(0,10)}</li>}
-        {[...(profile?.images??[]),...(profile?.videos??[])].map((m)=><li key={m.sourcePage}><a className="text-link hover:text-ink" href={m.sourcePage} target="_blank" rel="noreferrer">{m.file}</a> · {m.artist} · {m.licenseUrl?<a className="text-link hover:text-ink" href={m.licenseUrl} target="_blank" rel="noreferrer">{m.license}</a>:m.license} · retrieved {m.retrievedAt.slice(0,10)}</li>)}
+        {(SHOW_GALLERIES?[...(profile?.images??[]),...(profile?.videos??[])]:[]).map((m)=><li key={m.sourcePage}><a className="text-link hover:text-ink" href={m.sourcePage} target="_blank" rel="noreferrer">{m.file}</a> · {m.artist} · {m.licenseUrl?<a className="text-link hover:text-ink" href={m.licenseUrl} target="_blank" rel="noreferrer">{m.license}</a>:m.license} · retrieved {m.retrievedAt.slice(0,10)}</li>)}
       </ul>
       <p className="meta mt-3">Logos are trademarks of their owners, shown only to identify them. Nothing here implies endorsement.</p>
     </details>}

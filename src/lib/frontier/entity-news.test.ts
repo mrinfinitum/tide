@@ -44,3 +44,17 @@ describe("entity news",()=>{
     expect(days.map((d)=>[d.day,d.stories.length])).toEqual([["2026-12-22",1],["2026-12-20",2]]);
   });
 });
+
+describe("newsSections",()=>{
+  it("splits the last week from older days and folds long days",async()=>{
+    const {newsSections}=await import("./entity-news");
+    const at=(day:string,n:number)=>Array.from({length:n},(_,i)=>({publishedAt:`2026-12-${day}T${String(23-i).padStart(2,"0")}:00:00Z`}));
+    const sections=newsSections([...at("27",10),...at("21",2),...at("20",3),...at("02",1)],{recentDays:7,perDay:8});
+    expect(sections.recent.map((d)=>d.day)).toEqual(["2026-12-27","2026-12-21"]);
+    expect(sections.recent[0].shown).toHaveLength(8);
+    expect(sections.recent[0].more).toHaveLength(2);
+    expect(sections.older.map((d)=>d.day)).toEqual(["2026-12-20","2026-12-02"]);
+    expect(sections.olderCount).toBe(4);
+    expect(newsSections([])).toEqual({recent:[],older:[],olderCount:0});
+  });
+});
