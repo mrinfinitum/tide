@@ -7,8 +7,8 @@ import type {NewsDeskRow} from "@/lib/data/repositories/news";
 import {DESK_SORTS,DESK_SORT_LABELS,NEWS_TOPICS,deskQuery,maxSeverity,storyTopics,type DeskFilters,type NewsTopicKey} from "@/lib/threat/news-desk";
 import {CATEGORY_DEFINITIONS,DOMAIN_LABELS,NEWS_DOMAINS,SEVERITY_LABELS,SOURCE_KIND_LABELS,STAGE_LABELS,THREAT_CATEGORIES,isThreatCategory,type NewsDomain} from "@/lib/threat/taxonomy";
 import {relativeTime,severityClass} from "@/components/threat/format";
-import {splitHeadline,summaryEchoesHeadline} from "@/lib/headline";
-import {decodeEntities} from "@/lib/columns/writers";
+import {splitHeadline} from "@/lib/headline";
+import {storySummary} from "@/lib/news/story-summary";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 
 /** The navigation type the news desk's filter and sort links carry; only it moves the cards (see CardMotion). */
@@ -55,10 +55,11 @@ const DOT=["bg-[var(--line)]","bg-muted","bg-ink","bg-rust","bg-rust"];
 /** Everything a story card shows, derived once. */
 function story(row:NewsDeskRow){
   const {headline,publisher,viaAggregator}=splitHeadline(row.title,row.sourceName);
-  const rawSummary=row.classification?.neutralSummary??row.summary;
+  const summary=storySummary({headline,neutralSummary:row.classification?.neutralSummary,feedSummary:row.summary,pageDescription:row.pageDescription});
   return {
     headline,publisher,viaAggregator,
-    summary:rawSummary&&!summaryEchoesHeadline(rawSummary,headline)?decodeEntities(rawSummary):null,
+    summary:summary?.text??null,
+    summarySource:summary,
     domains:row.classification?.domains.map((domain)=>DOMAIN_LABELS[domain as NewsDomain]??domain)??[],
     image:displayableNewsImage(row.imageUrl),
     severity:maxSeverity(row),
@@ -230,7 +231,7 @@ export function NewsStory({row,now,compact=false}:{row:NewsDeskRow;now:number;co
         <ClassificationLine row={row} className="mt-3"/>
         <WhyTagged row={row} viaAggregator={s.viaAggregator}/>
       </div>
-      <p className="meta mt-8">{photo?`The image is the one ${s.publisher} attached in its feed, shown at a smaller size.`:"No image came with this story, so none is shown."} Published <time dateTime={row.publishedAt}>{row.publishedAt.replace("T"," ").slice(0,16)} UTC</time>, first seen here <time dateTime={row.availableAt}>{row.availableAt.replace("T"," ").slice(0,16)} UTC</time>.</p>
+      <p className="meta mt-8">{s.summarySource?.source==="page"&&s.summarySource.readAt?<>The summary is the description {s.publisher} gives on its own article page, read <time dateTime={s.summarySource.readAt}>{s.summarySource.readAt.replace("T"," ").slice(0,16)} UTC</time>. </>:null}{photo?`The image is the one ${s.publisher} attached in its feed, shown at a smaller size.`:"No image came with this story, so none is shown."} Published <time dateTime={row.publishedAt}>{row.publishedAt.replace("T"," ").slice(0,16)} UTC</time>, first seen here <time dateTime={row.availableAt}>{row.availableAt.replace("T"," ").slice(0,16)} UTC</time>.</p>
     </div>
   </article>;
 }

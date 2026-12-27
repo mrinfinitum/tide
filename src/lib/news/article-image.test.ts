@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {articleImageFromHtml,readableArticleUrl,storySpecificImage} from "./article-image";
+import {articleDescriptionFromHtml,articleImageFromHtml,MAX_ARTICLE_DESCRIPTION,readableArticleUrl,storySpecificDescription,storySpecificImage} from "./article-image";
 
 const page=(head:string)=>`<!doctype html><html><head>${head}</head><body><meta property="og:image" content="https://body.example.org/not-this.jpg"></body></html>`;
 
@@ -50,5 +50,45 @@ describe("storySpecificImage",()=>{
     expect(storySpecificImage("https://cdn.example.org/story.jpg","https://cdn.example.org/banner.jpg")).toBe("https://cdn.example.org/story.jpg");
     expect(storySpecificImage("https://cdn.example.org/story.jpg",null)).toBe("https://cdn.example.org/story.jpg");
     expect(storySpecificImage(null,null)).toBeNull();
+  });
+});
+
+describe("articleDescriptionFromHtml",()=>{
+  const lede="Mistral AI suffered a security incident in November that affected some of its customers, the company said.";
+  it("takes og:description from the head, decoding entities and removing tags",()=>{
+    expect(articleDescriptionFromHtml(page(`<meta property="og:description" content="Mistral AI suffered a security incident in November that affected some of its customers, the company&#8217;s &lt;b&gt;blog&lt;/b&gt; said &amp; more.">`)))
+      .toBe("Mistral AI suffered a security incident in November that affected some of its customers, the company’s blog said & more.");
+  });
+  it("falls back to twitter:description, then the description tag",()=>{
+    expect(articleDescriptionFromHtml(page(`<meta name="twitter:description" content="${lede}"><meta name="description" content="Something else entirely, long enough to count here.">`))).toBe(lede);
+    expect(articleDescriptionFromHtml(page(`<meta name="description" content="${lede}">`))).toBe(lede);
+  });
+  it("prefers og:description over the others",()=>{
+    expect(articleDescriptionFromHtml(page(`<meta name="description" content="The site description, long enough to count as one."><meta property="og:description" content="${lede}">`))).toBe(lede);
+  });
+  it("refuses missing, empty and tagline-length descriptions",()=>{
+    expect(articleDescriptionFromHtml(page(``))).toBeNull();
+    expect(articleDescriptionFromHtml(page(`<meta property="og:description" content="  ">`))).toBeNull();
+    expect(articleDescriptionFromHtml(page(`<meta property="og:description" content="Tech news and reviews">`))).toBeNull();
+  });
+  it("cuts a long description at a word and marks the cut",()=>{
+    const long=Array.from({length:80},(_,i)=>`word${i}`).join(" ");
+    const result=articleDescriptionFromHtml(page(`<meta property="og:description" content="${long}">`))!;
+    expect(result.length).toBeLessThanOrEqual(MAX_ARTICLE_DESCRIPTION+1);
+    expect(result.endsWith("…")).toBe(true);
+    expect(long.startsWith(result.slice(0,-1))).toBe(true);
+    expect(result.slice(0,-1).endsWith(" ")).toBe(false);
+  });
+  it("ignores meta tags after the head",()=>{
+    expect(articleDescriptionFromHtml(`<html><head><title>x</title></head><body><meta property="og:description" content="${lede}"></body></html>`)).toBeNull();
+  });
+});
+
+describe("storySpecificDescription",()=>{
+  it("drops a description that is the site's own front-page tagline",()=>{
+    expect(storySpecificDescription("The latest technology news, analysis and reviews.","The latest technology news, analysis and reviews!")).toBeNull();
+    expect(storySpecificDescription("A story about chips.","The latest technology news.")).toBe("A story about chips.");
+    expect(storySpecificDescription("A story about chips.",null)).toBe("A story about chips.");
+    expect(storySpecificDescription(null,"x")).toBeNull();
   });
 });

@@ -1,7 +1,8 @@
 import "server-only";
-import {articleImageFromHtml,frontPageOf,readableArticleUrl,storySpecificImage} from "@/lib/news/article-image";
+import {articleDescriptionFromHtml,articleImageFromHtml,frontPageOf,readableArticleUrl,storySpecificDescription,storySpecificImage} from "@/lib/news/article-image";
 
-// Reads a publisher's article page to find the picture it chose for link previews (og:image). Only the start of the
+// Reads a publisher's article page to find the picture and description it chose for link previews (og:image and
+// og:description). Only the start of the
 // page is read, redirects are followed by hand so every hop is checked again, and nothing is stored here: the job
 // records the result with the time it was read.
 const USER_AGENT="FrontierDrift-build/1.0 (https://frontierdrift.org)";
@@ -41,18 +42,22 @@ async function readHead(start:URL):Promise<{html:string;finalUrl:string}|null>{
 export interface ArticleImageResult {
   /** The story-specific picture, or null when the page offered none (or only the site's default share image). */
   imageUrl:string|null;
+  /** The publisher's own description of the story, or null when the page offered none (or only the site's tagline). */
+  description:string|null;
   /** Why no picture was taken, for the run log. */
   reason:string|null;
 }
 
-/** Looks up the picture for each story URL, a few at a time. The front page of each site is read once per call to
+/** Looks up the picture and description for each story URL, a few at a time. The front page of each site is read once per call to
  *  recognise a site-wide default share image. Failures are reported per story and never stop the others. */
 export async function findArticleImages(urls:readonly string[],{concurrency=6,deadline=Date.now()+45_000}:{concurrency?:number;deadline?:number}={}):Promise<Map<string,ArticleImageResult>>{
   const results=new Map<string,ArticleImageResult>();
-  const frontPages=new Map<string,Promise<string|null>>();
-  const frontImage=(page:URL)=>{
+  const frontPages=new Map<string,Promise<{image:string|null;description:string|null}>>();
+  const frontPage=(page:URL)=>{
     const key=frontPageOf(page);
-    if(!frontPages.has(key))frontPages.set(key,readHead(new URL(key)).then((head)=>head?articleImageFromHtml(head.html,head.finalUrl):null).catch(()=>null));
+    if(!frontPages.has(key))frontPages.set(key,readHead(new URL(key))
+      .then((head)=>head?{image:articleImageFromHtml(head.html,head.finalUrl),description:articleDescriptionFromHtml(head.html)}:{image:null,description:null})
+      .catch(()=>({image:null,description:null})));
     return frontPages.get(key)!;
   };
   const queue=[...new Set(urls)];
@@ -60,15 +65,18 @@ export async function findArticleImages(urls:readonly string[],{concurrency=6,de
     for(let url=queue.shift();url!==undefined;url=queue.shift()){
       if(Date.now()>deadline)return;
       const page=readableArticleUrl(url);
-      if(!page){results.set(url,{imageUrl:null,reason:"not a readable article page"});continue;}
+      if(!page){results.set(url,{imageUrl:null,description:null,reason:"not a readable article page"});continue;}
       try{
         const head=await readHead(page);
-        if(!head){results.set(url,{imageUrl:null,reason:"page could not be read as HTML"});continue;}
+        if(!head){results.set(url,{imageUrl:null,description:null,reason:"page could not be read as HTML"});continue;}
         const found=articleImageFromHtml(head.html,head.finalUrl);
-        const imageUrl=storySpecificImage(found,found?await frontImage(page):null);
-        results.set(url,{imageUrl,reason:imageUrl?null:found?"only the site's default share image":"no preview image on the page"});
+        const foundDescription=articleDescriptionFromHtml(head.html);
+        const front=found||foundDescription?await frontPage(page):null;
+        const imageUrl=storySpecificImage(found,front?.image??null);
+        const description=storySpecificDescription(foundDescription,front?.description??null);
+        results.set(url,{imageUrl,description,reason:imageUrl?null:found?"only the site's default share image":"no preview image on the page"});
       }catch(error){
-        results.set(url,{imageUrl:null,reason:error instanceof Error?error.message:"fetch failed"});
+        results.set(url,{imageUrl:null,description:null,reason:error instanceof Error?error.message:"fetch failed"});
       }
     }
   }

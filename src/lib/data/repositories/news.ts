@@ -52,23 +52,28 @@ export async function insertNewsItems(input:readonly NewsItemWrite[]):Promise<nu
   return written;
 }
 
-/** Recent stories with no picture whose article page has not been read yet, newest first. Aggregator links are left
- *  out: their pages are not the article. */
-export async function listStoriesNeedingArticleImage(sinceIso:string,limit:number):Promise<{id:string;url:string}[]>{
+/** Shorter feed summaries are treated as missing when choosing which article pages to read. */
+const USABLE_SUMMARY_CHARS=60;
+
+/** Recent stories with no picture or no usable summary whose article page has not been read yet, newest first.
+ *  Aggregator links are left out: their pages are not the article. */
+export async function listStoriesNeedingArticlePage(sinceIso:string,limit:number):Promise<{id:string;url:string}[]>{
   return queryRows<{id:string;url:string}>(`select id,url from public.news_items
-    where published_at >= $1 and image_url is null and image_checked_at is null and url not like 'https://news.google.com/%'
-    order by published_at desc limit $2`,[sinceIso,limit]);
+    where published_at >= $1 and image_checked_at is null and url not like 'https://news.google.com/%'
+      and (image_url is null or coalesce(length(btrim(summary)),0) < $3)
+    order by published_at desc limit $2`,[sinceIso,limit,USABLE_SUMMARY_CHARS]);
 }
 
-/** Records that a story's article page was read at checkedAt, and the picture it offered, if any. A picture already
- *  stored is never replaced. */
-export async function recordArticleImage(id:string,imageUrl:string|null,checkedAt:string):Promise<boolean>{
+/** Records that a story's article page was read at checkedAt, with the picture and description it offered, if any.
+ *  A picture already stored is never replaced; the description is kept beside the feed's summary, never over it. */
+export async function recordArticlePage(id:string,imageUrl:string|null,description:string|null,checkedAt:string):Promise<boolean>{
   const rows=await queryRows<{image_origin:string|null}>(`update public.news_items
     set image_checked_at=$3,
+      page_description=$4,
       image_url=case when image_url is null then $2 else image_url end,
       image_origin=case when image_url is null and $2::text is not null then 'article' else image_origin end
     where id=$1 and image_checked_at is null
-    returning image_origin`,[id,imageUrl,checkedAt]);
+    returning image_origin`,[id,imageUrl,checkedAt,description]);
   return rows[0]?.image_origin==="article"&&imageUrl!==null;
 }
 
@@ -188,23 +193,34 @@ export interface NewsDeskRow {
   id:string;url:string;title:string;summary:string|null;sourceName:string;sourceKind:SourceKind;publishedAt:string;availableAt:string;
   /** The publisher's own feed image, or null when its feed had none. */
   imageUrl:string|null;
+  /** The publisher's own description from its article page (og:description) and when the page was read, for stories
+   *  whose feed gave no usable summary. Null when the page was not read or offered none. */
+  pageDescription:null|{text:string;readAt:string};
   classification:null|{status:"classified"|"refused";model:string;classifiedAt:string;relevant:boolean|null;stage:ThreatStage|null;domains:string[];signals:ThreatSignal[];entities:string[];neutralSummary:string|null;economicRelevance:string|null};
 }
 
-export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number,relevantOnly=false):Promise<NewsDeskRow[]>{
-  try{ return await deskRows(promptVersion,sinceIso,limit,relevantOnly,"n.image_url"); }
+// The article-page columns arrive with migration 202612270027. Until it is applied, stories are read without them
+// (Postgres 42703: undefined column), so a deploy that runs ahead of the migration still shows the news.
+const PAGE_COLUMNS="n.image_url,n.page_description,n.image_checked_at as page_read_at";
+const NO_PAGE_COLUMNS="n.image_url,null::text as page_description,null::timestamptz as page_read_at";
+type DeskColumns=typeof PAGE_COLUMNS|typeof NO_PAGE_COLUMNS;
+
+async function deskRowsOrWithoutPage(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,storyIds:readonly string[]|null=null):Promise<NewsDeskRow[]>{
+  try{ return await deskRows(promptVersion,sinceIso,limit,relevantOnly,PAGE_COLUMNS,storyIds); }
   catch(error){
-    // Until migration 202612250014 adds the image column, stories are read without images (Postgres 42703:
-    // undefined column). Any other error is real and is raised.
-    if((error as {code?:string})?.code!=="42703"&&!/image_url/.test(String((error as Error)?.message)))throw error;
-    return deskRows(promptVersion,sinceIso,limit,relevantOnly,"null::text as image_url");
+    if((error as {code?:string})?.code!=="42703"&&!/page_description/.test(String((error as Error)?.message)))throw error;
+    return deskRows(promptVersion,sinceIso,limit,relevantOnly,NO_PAGE_COLUMNS,storyIds);
   }
+}
+
+export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number,relevantOnly=false):Promise<NewsDeskRow[]>{
+  return deskRowsOrWithoutPage(promptVersion,sinceIso,limit,relevantOnly);
 }
 
 /** One stored story with its classification, or null when the id is unknown. */
 export async function loadNewsStory(promptVersion:number,id:string):Promise<NewsDeskRow|null>{
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return null;
-  const rows=await deskRows(promptVersion,"1970-01-01T00:00:00Z",1,false,"n.image_url",[id]);
+  const rows=await deskRowsOrWithoutPage(promptVersion,"1970-01-01T00:00:00Z",1,false,[id]);
   return rows[0]??null;
 }
 
@@ -212,11 +228,11 @@ export async function loadNewsStory(promptVersion:number,id:string):Promise<News
 export async function loadNewsStories(promptVersion:number,ids:readonly string[]):Promise<NewsDeskRow[]>{
   const valid=ids.filter((id)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
   if(valid.length===0)return [];
-  return deskRows(promptVersion,"1970-01-01T00:00:00Z",valid.length,false,"n.image_url",valid);
+  return deskRowsOrWithoutPage(promptVersion,"1970-01-01T00:00:00Z",valid.length,false,valid);
 }
 
-async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,imageColumn:"n.image_url"|"null::text as image_url",storyIds:readonly string[]|null=null):Promise<NewsDeskRow[]>{
-  const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,${imageColumn},
+async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,columns:DeskColumns,storyIds:readonly string[]|null=null):Promise<NewsDeskRow[]>{
+  const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null;page_description:string|null;page_read_at:Timestamp|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,${columns},
       c.status,c.model,c.classified_at,c.relevant,c.stage,c.domains,c.signals,c.entities,c.neutral_summary,c.economic_relevance
     from public.news_items n
     left join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1
@@ -225,8 +241,9 @@ async function deskRows(promptVersion:number,sinceIso:string,limit:number,releva
     limit $3`,[promptVersion,sinceIso,limit,relevantOnly,storyIds?[...storyIds]:null]);
   const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
   // Stored stories are kept, but sexualized ones are never shown: lib/content/sexual-content.ts.
-  return rows.filter((row)=>!isSexualizedContent(row.title,row.summary,row.neutral_summary)).map((row)=>({
+  return rows.filter((row)=>!isSexualizedContent(row.title,row.summary,row.neutral_summary,row.page_description)).map((row)=>({
     ...mapItem(row),
+    pageDescription:row.page_description&&row.page_read_at?{text:row.page_description,readAt:databaseTimestampString(row.page_read_at)}:null,
     classification:row.status===null?null:{status:row.status,model:row.model??"",classifiedAt:row.classified_at?databaseTimestampString(row.classified_at):"",relevant:row.relevant,stage:row.stage,domains:strings(row.domains),signals:parseSignals(row.signals),entities:strings(row.entities),neutralSummary:row.neutral_summary,economicRelevance:row.economic_relevance},
   }));
 }

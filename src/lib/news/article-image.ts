@@ -1,6 +1,7 @@
-// Pictures read from a publisher's own article page, for stories whose feed carried none. The page's Open Graph
-// image (og:image, the picture the publisher chose for link previews) is taken as the story's picture; nothing is
-// generated or substituted. Provider-neutral and pure: fetching lives in src/lib/data/providers/article-images.ts.
+// Pictures and descriptions read from a publisher's own article page, for stories whose feed carried none. The
+// page's Open Graph image (og:image, the picture the publisher chose for link previews) is taken as the story's
+// picture, and its og:description (the publisher's own short description for link previews) as its summary;
+// nothing is generated, rewritten or substituted. Provider-neutral and pure: fetching lives in src/lib/data/providers/article-images.ts.
 import {NOT_A_PICTURE} from "./feeds";
 
 /** Hosts whose links are not the article itself (aggregators and redirectors), so their pages are never read. */
@@ -52,6 +53,45 @@ export function articleImageFromHtml(html:string,pageUrl:string):string|null{
   try{url=new URL(raw,pageUrl);}catch{return null;}
   if(url.protocol!=="https:"||url.port||NOT_A_PICTURE.test(url.href)||/(^|[/_-])(logo|favicon|placeholder|default[-_]?(image|og|share)?)([./_-]|$)/i.test(url.pathname))return null;
   return url.href;
+}
+
+/** Longest description kept, in characters; a longer one is cut at a word and ends with an ellipsis. */
+export const MAX_ARTICLE_DESCRIPTION=320;
+/** Shorter descriptions are a tagline or a dateline, not a description of the story. */
+const MIN_ARTICLE_DESCRIPTION=40;
+
+const NAMED_ENTITIES:Record<string,string>={amp:"&",lt:"<",gt:">",quot:"\"",apos:"'",nbsp:" ",hellip:"…",mdash:"—",ndash:"–",rsquo:"’",lsquo:"‘",rdquo:"”",ldquo:"“"};
+const decodeAll=(value:string)=>value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(match,code:string)=>{
+  if(code[0]==="#"){
+    const point=code[1]==="x"||code[1]==="X"?parseInt(code.slice(2),16):parseInt(code.slice(1),10);
+    return Number.isFinite(point)&&point>0&&point<=0x10ffff?String.fromCodePoint(point):match;
+  }
+  return NAMED_ENTITIES[code.toLowerCase()]??match;
+});
+
+/** The publisher's own description of the page for link previews: og:description, else twitter:description, else
+ *  the description meta tag. Tags and entities are removed and white space collapsed; descriptions under 40
+ *  characters are refused, and long ones are cut at a word. The text is the publisher's, never rewritten. */
+export function articleDescriptionFromHtml(html:string):string|null{
+  const tags=metaTags(html);
+  const first=(key:string)=>tags.find((tag)=>tag.key===key)?.content.trim()||null;
+  const raw=first("og:description")??first("twitter:description")??first("description");
+  if(!raw)return null;
+  const text=decodeAll(raw).replace(/<\/?[a-z][^>]*>/gi," ").replace(/\s+/g," ").replace(/\s+([,.;:!?’”])/g,"$1").trim();
+  if(text.length<MIN_ARTICLE_DESCRIPTION)return null;
+  if(text.length<=MAX_ARTICLE_DESCRIPTION)return text;
+  const cut=text.slice(0,MAX_ARTICLE_DESCRIPTION);
+  const atWord=cut.slice(0,Math.max(cut.lastIndexOf(" "),MIN_ARTICLE_DESCRIPTION)).replace(/[\s,;:.–—-]+$/,"");
+  return `${atWord}…`;
+}
+
+/** The article's description, or null when it is the same as the site's front-page description (a site-wide
+ *  default tagline says nothing about the story). */
+export function storySpecificDescription(articleDescription:string|null,frontPageDescription:string|null):string|null{
+  if(!articleDescription)return null;
+  const squash=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"");
+  if(frontPageDescription&&squash(articleDescription)===squash(frontPageDescription))return null;
+  return articleDescription;
 }
 
 /** The site's front-page address for a story URL: used to spot a site-wide default share image. */

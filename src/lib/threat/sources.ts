@@ -58,6 +58,19 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"benzinga",name:"Benzinga",kind:"press",format:"xml",url:"https://www.benzinga.com/feed",requiresAiMention:true,maxItems:30},
   {slug:"decrypt",name:"Decrypt",kind:"press",format:"xml",url:"https://decrypt.co/feed",requiresAiMention:true,maxItems:40},
   {slug:"the-defiant",name:"The Defiant",kind:"press",format:"xml",url:"https://thedefiant.io/feed",requiresAiMention:true,maxItems:60},
+  // Newspapers and political and business desks whose feeds carry a summary with each story, added so more stories
+  // arrive with the publisher's own summary instead of only a headline (Google News links carry neither a summary nor
+  // the article address). Checked 2026-12-27: each feed was current, gave a summary with almost every story and
+  // carried AI stories that week. General feeds keep only stories that mention AI.
+  {slug:"nyt-technology",name:"The New York Times",kind:"press",format:"xml",url:"https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",requiresAiMention:true,maxItems:30},
+  {slug:"washington-post-tech",name:"The Washington Post",kind:"press",format:"xml",url:"https://feeds.washingtonpost.com/rss/business/technology",requiresAiMention:true,maxItems:20},
+  {slug:"bloomberg-technology",name:"Bloomberg",kind:"press",format:"xml",url:"https://feeds.bloomberg.com/technology/news.rss",requiresAiMention:true,maxItems:20},
+  {slug:"fortune",name:"Fortune",kind:"press",format:"xml",url:"https://fortune.com/feed/fortune-feeds/?id=3230629",requiresAiMention:true,maxItems:20},
+  {slug:"latimes-business",name:"Los Angeles Times",kind:"press",format:"xml",url:"https://www.latimes.com/business/rss2.0.xml",requiresAiMention:true,maxItems:40},
+  {slug:"politico-technology",name:"Politico",kind:"press",format:"xml",url:"https://rss.politico.com/technology.xml",requiresAiMention:true,maxItems:30},
+  {slug:"the-hill-technology",name:"The Hill",kind:"press",format:"xml",url:"https://thehill.com/policy/technology/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"atlantic-technology",name:"The Atlantic",kind:"press",format:"xml",url:"https://www.theatlantic.com/feed/channel/technology/",requiresAiMention:true,maxItems:20},
+  {slug:"globe-and-mail-tech",name:"The Globe and Mail",kind:"press",format:"xml",url:"https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/business/technology/",requiresAiMention:true,maxItems:30},
   // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
   {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators
