@@ -51,6 +51,26 @@ export async function insertNewsItems(input:readonly NewsItemWrite[]):Promise<nu
   return written;
 }
 
+/** Recent stories with no picture whose article page has not been read yet, newest first. Aggregator links are left
+ *  out: their pages are not the article. */
+export async function listStoriesNeedingArticleImage(sinceIso:string,limit:number):Promise<{id:string;url:string}[]>{
+  return queryRows<{id:string;url:string}>(`select id,url from public.news_items
+    where published_at >= $1 and image_url is null and image_checked_at is null and url not like 'https://news.google.com/%'
+    order by published_at desc limit $2`,[sinceIso,limit]);
+}
+
+/** Records that a story's article page was read at checkedAt, and the picture it offered, if any. A picture already
+ *  stored is never replaced. */
+export async function recordArticleImage(id:string,imageUrl:string|null,checkedAt:string):Promise<boolean>{
+  const rows=await queryRows<{image_origin:string|null}>(`update public.news_items
+    set image_checked_at=$3,
+      image_url=case when image_url is null then $2 else image_url end,
+      image_origin=case when image_url is null and $2::text is not null then 'article' else image_origin end
+    where id=$1 and image_checked_at is null
+    returning image_origin`,[id,imageUrl,checkedAt]);
+  return rows[0]?.image_origin==="article"&&imageUrl!==null;
+}
+
 function mapItem(row:{id:string;url:string;source_name:string;source_kind:SourceKind;title:string;summary:string|null;published_at:Timestamp;available_at:Timestamp;image_url?:string|null}):StoredNewsItem{
   return {id:row.id,url:row.url,sourceName:row.source_name,sourceKind:row.source_kind,title:row.title,summary:row.summary,publishedAt:databaseTimestampString(row.published_at),availableAt:databaseTimestampString(row.available_at),imageUrl:row.image_url??null};
 }

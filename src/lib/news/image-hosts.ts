@@ -26,6 +26,9 @@ export const NEWS_IMAGE_HOSTS:readonly {hostname:string;pathname:string;publishe
   {hostname:"www.newscientist.com",pathname:"/wp-content/**",publisher:"New Scientist"},
   {hostname:"storage.googleapis.com",pathname:"/gweb-uniblog-publish-prod/**",publisher:"Google"},
   {hostname:"blogs.nvidia.com",pathname:"/wp-content/**",publisher:"NVIDIA"},
+  // Pictures read from the article page's own og:image (src/lib/news/article-image.ts), for feeds that send none.
+  {hostname:"techcrunch.com",pathname:"/wp-content/uploads/**",publisher:"TechCrunch"},
+  {hostname:"images.ctfassets.net",pathname:"/kftzwdyauwt9/**",publisher:"OpenAI"},
 ];
 
 function matches(pattern:string,path:string){

@@ -65,7 +65,7 @@ const parser=new XMLParser({ignoreAttributes:false,attributeNamePrefix:"@_",trim
 // Feed images: media:content / media:thumbnail / an image enclosure first, then the first real <img> in
 // the story's own HTML. Tracking pixels, avatars and spacers are skipped; only https URLs are kept.
 // d41d8cd9… is the MD5 of an empty file: feeds that use it are pointing at a placeholder, not a picture.
-const NOT_A_PICTURE=/pixel|tracking|feedburner|spacer|1x1|gravatar|avatar|emoji|\/icons?\/|d41d8cd98f00b204e9800998ecf8427e|\bd_fallback\b/i;
+export const NOT_A_PICTURE=/pixel|tracking|feedburner|spacer|1x1|gravatar|avatar|emoji|\/icons?\/|d41d8cd98f00b204e9800998ecf8427e|\bd_fallback\b/i;
 const IMAGE_FILE=/\.(jpe?g|png|webp|avif|gif)(\?|$)/i;
 
 function httpsImage(value:unknown):string|null{

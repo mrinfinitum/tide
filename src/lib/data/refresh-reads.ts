@@ -7,6 +7,7 @@ import {revalidateTag} from "next/cache";
 export const READS_CHANGED_BY={
   newsIngest:["latest-run","news-desk","news-story","news-stories","tracker-activity","headlines-like","first-headline","unclassified-count","classified-stories-pack"],
   newsClassify:["news-desk","news-story","news-stories","unclassified-count","classified-stories-pack"],
+  newsImages:["news-desk","news-story","news-stories"],
   indicators:["fred-series"],
   stablecoins:["fred-series","regulatory-documents"],
   columns:["columns"],
