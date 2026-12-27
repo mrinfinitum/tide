@@ -62,6 +62,10 @@ export default function PrivacyPage(){
       <p>To keep bots from creating accounts or guessing passwords, the forms that create an account, sign in with a password or send a sign-in email run <strong>Cloudflare Turnstile</strong>. Cloudflare reads signals such as your IP address, browser user agent and connection fingerprint, solely to tell people from bots, and tells us only whether the check passed. For this check Cloudflare processes the data on our behalf; see its <a href="https://www.cloudflare.com/turnstile-privacy-policy/" className="text-link">Turnstile privacy addendum</a>. Passkey sign-in and the rest of the site don&apos;t use it.</p>
     </Block>
 
+    <Block title="Support payments">
+      <p>If you choose to make a voluntary <Link href="/support" className="text-link text-ink">support payment</Link>, you pay on <strong>Stripe</strong>&apos;s checkout page, and your card details go to Stripe, never to us. Stripe shares the amount, the date and the name and email you gave at checkout with us; we use them only to answer you, refund a payment or cancel a monthly one, and never for marketing. Stripe keeps payment records under its own <a href="https://stripe.com/privacy" className="text-link">privacy policy</a>, including records the law requires it to keep.</p>
+    </Block>
+
     <Block title="Download or delete">
       <p>Signed in, the <Link href="/account" className="text-link text-ink">account page</Link> lets you download everything we keep as JSON, and delete the account. Deleting removes the account, its password hash, its authenticator secret, its passkeys, its email hash, its sessions and its saved settings from our database at once. Copies can remain in our database provider&apos;s short-term restore history until that window passes. The settings cookies in your own browser stay until you clear them; signing out can clear them too.</p>
     </Block>
@@ -78,6 +82,7 @@ export default function PrivacyPage(){
       <ul className="list-disc space-y-1 pl-5">
         <li><strong>Analytics:</strong> your consent, which you can withdraw at any time.</li>
         <li><strong>Accounts and sign-in emails:</strong> to provide the account you asked for.</li>
+        <li><strong>Support payments:</strong> to process the payment you asked to make, and to meet record-keeping duties.</li>
         <li><strong>Security, rate limits and server logs:</strong> our legitimate interest in keeping the site working and safe.</li>
         <li><strong>Settings cookies:</strong> strictly necessary to remember the choices you make.</li>
       </ul>
@@ -88,7 +93,7 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Where data is processed">
-      <p>Vercel, Neon, Resend, Cloudflare and, if you accept analytics, Google may process data outside your country, including in the United States, under their own data processing terms. Server logs at our host are short-lived; the account data above stays until you delete the account, apart from the time limits given there.</p>
+      <p>Vercel, Neon, Resend, Cloudflare, Stripe (if you make a support payment) and, if you accept analytics, Google may process data outside your country, including in the United States, under their own data processing terms. Server logs at our host are short-lived; the account data above stays until you delete the account, apart from the time limits given there.</p>
     </Block>
 
     <Block title="Children">
