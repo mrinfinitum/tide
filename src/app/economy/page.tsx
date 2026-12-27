@@ -66,8 +66,9 @@ export default async function EconomyPage() {
       </div>
       {hub.movers.length>0
         ?<ol className="mt-6 grid gap-2 md:grid-cols-2 xl:grid-cols-3">{hub.movers.map((mover)=><li key={mover.id} className="subcard flex flex-col p-5">
-          <p className="text-[15px] leading-6">{mover.sentence}</p>
-          <p className="eyebrow mt-auto pt-3">{mover.source} · {mover.observedAt} · {mover.ratio.toFixed(1)}× its usual move</p>
+          <p className="t-status text-ink">{mover.ratio.toFixed(1)}× its usual move</p>
+          <p className="mt-2 text-[15px] leading-6">{mover.sentence}</p>
+          <p className="t-source mt-auto pt-4">{mover.source} · {mover.observedAt}</p>
         </li>)}</ol>
         :<p className="mt-5 text-sm text-muted">{hub.error?"Economic series could not be loaded, so nothing is ranked.":"No tracked series has a new reading with enough history to rank this week."}</p>}
     </section>

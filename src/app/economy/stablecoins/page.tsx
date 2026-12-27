@@ -72,7 +72,7 @@ export default async function StablecoinsPage(){
             <td className={`${TD} number text-right ${coin.offPeg?"text-rust":""}`}>{coin.price?`$${coin.price.value.toFixed(4)}`:"—"}{coin.price?.stale&&<span className="eyebrow ml-2 !text-rust">stale</span>}</td>
           </tr>)}</tbody>
         </table></div>
-        <p className="eyebrow mt-4">{STABLECOIN_SOURCE.name} · supply {view.total?.date??"—"} · prices {view.peg.priceDate??"—"}</p>
+        <p className="t-source mt-4">{STABLECOIN_SOURCE.name} · supply {view.total?.date??"—"} · prices {view.peg.priceDate??"—"}</p>
       </div>:<p className="card p-6 text-sm text-muted">{viewError?"Supply could not be loaded right now.":"No supply has been stored yet; nothing is shown in its place."}</p>}
     </section>
 
@@ -87,7 +87,7 @@ export default async function StablecoinsPage(){
         </tbody>
       </table></div>
       <p className="mt-4 text-[13px] leading-5 text-muted">* {list(chainOnly)} are counted on Ethereum only and are not part of the supply total above. DAI is not split by chain in this data.</p>
-      <p className="eyebrow mt-3">{STABLECOIN_SOURCE.name} · {view.chains[0]?.date}</p></div>
+      <p className="t-source mt-3">{STABLECOIN_SOURCE.name} · {view.chains[0]?.date}</p></div>
       :<p className="card p-6 text-sm text-muted">No chain figures are stored yet.</p>}
     </section>
 
@@ -119,7 +119,7 @@ export default async function StablecoinsPage(){
     <section className="page-section">
       <SectionHeading index="05" eyebrow="Rules and regulators" title="The rules being written"/>
       <div className="card p-6 md:p-8">
-        <h3 className="text-[15px] font-medium">United States: GENIUS Act rules in the Federal Register</h3>
+        <h3 className="t-title">United States: GENIUS Act rules in the Federal Register</h3>
         {rulesError?<p className="mt-3 text-sm text-muted">{rulesError}</p>:rules.length===0?<p className="mt-3 text-sm text-muted">No rules are stored yet.</p>
           :<div className="mt-4 overflow-x-auto"><table className="w-full text-sm">
             <thead className="border-b hairline"><tr><th className={TH}>Rule</th><th className={`${TH} hidden md:table-cell`}>Agency</th><th className={TH}>Stage</th><th className={`${TH} hidden sm:table-cell`}>Published</th></tr></thead>
@@ -130,8 +130,8 @@ export default async function StablecoinsPage(){
               <td className={`${TD} hidden whitespace-nowrap text-muted sm:table-cell`}>{dayLabel(rule.publicationDate)}</td>
             </tr>;})}</tbody>
           </table></div>}
-        {rules[0]&&<p className="eyebrow mt-3">{FEDERAL_REGISTER_SOURCE.name} API · retrieved {rules[0].retrievedAt.slice(0,16).replace("T"," ")} UTC</p>}
-        <h3 className="mt-10 text-[15px] font-medium">The law and other jurisdictions</h3>
+        {rules[0]&&<p className="t-source mt-3">{FEDERAL_REGISTER_SOURCE.name} API · retrieved {rules[0].retrievedAt.slice(0,16).replace("T"," ")} UTC</p>}
+        <h3 className="t-title mt-10">The law and other jurisdictions</h3>
         <div className="mt-4 overflow-x-auto"><table className="w-full text-sm">
           <thead className="border-b hairline"><tr><th className={`${TH} hidden md:table-cell`}>Where</th><th className={TH}>Rule</th><th className={TH}>Stage</th><th className={TH}>Date</th></tr></thead>
           <tbody className="divide-y divide-[var(--line)]">{RULES_ELSEWHERE.map((row)=><tr key={row.url}>
