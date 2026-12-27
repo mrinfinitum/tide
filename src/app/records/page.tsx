@@ -27,7 +27,7 @@ function FacetRow({facetKey,all,filters}:{facetKey:(typeof FILTER_KEYS)[number];
     <p className="eyebrow shrink-0 sm:w-28">{FACET_TITLES[facetKey]}</p>
     <ul className="flex flex-wrap gap-1.5">{facet(all,facetKey).map(({value,count})=>{
       const on=filters[facetKey]===value;
-      return <li key={value}><Link href={recordsQuery(filters,{[facetKey]:on?null:value})} aria-current={on?"true":undefined} className={`pill pill-sm ${on?"pill-active":"text-muted hover:text-ink"}`}>{filterLabel(facetKey,value)} <span className="mono text-[11px] opacity-70">{count}</span></Link></li>;
+      return <li key={value}><Link scroll={false} href={recordsQuery(filters,{[facetKey]:on?null:value})} aria-current={on?"true":undefined} className={`pill pill-sm ${on?"pill-active":"text-muted hover:text-ink"}`}>{filterLabel(facetKey,value)} <span className="mono text-[11px] opacity-70">{count}</span></Link></li>;
     })}</ul>
   </div>;
 }
@@ -66,7 +66,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <div className="card p-6">
           <p className="eyebrow">Severity tier</p>
           <ul className="mt-5 space-y-4">{tiers.map((t)=><li key={t.tier}>
-            <Link href={recordsQuery(filters,{tier:t.tier})} className="group block">
+            <Link scroll={false} href={recordsQuery(filters,{tier:t.tier})} className="group block">
               <div className="flex items-baseline justify-between gap-3 text-[14px] group-hover:underline"><span>{taxonomyLabel(version,t.tier)}</span><span className="mono text-[12px] text-muted">{t.verified}</span></div>
               <div aria-hidden className="mt-1.5 h-2 rounded-full bg-[var(--line)]"><div className="h-full rounded-full bg-verified" style={{width:`${100*t.verified/tierPeak}%`}}/></div>
             </Link>
@@ -76,7 +76,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <div className="card p-6">
           <p className="eyebrow">Domains most affected</p>
           <ul className="mt-5 space-y-3">{domains.map((d,i)=><li key={d.value}>
-            <Link href={recordsQuery(filters,{domain:d.value})} className="group block">
+            <Link scroll={false} href={recordsQuery(filters,{domain:d.value})} className="group block">
               <div className="flex items-baseline justify-between gap-3 text-[14px] group-hover:underline"><span>{filterLabel("domain",d.value)}</span><span className="mono text-[12px] text-muted">{d.count}</span></div>
               <div aria-hidden className={`hue-${(i%5)+1} mt-1.5 h-2 rounded-full bg-[var(--line)]`}><div className="hue-dot h-full rounded-full" style={{width:`${100*d.count/domains[0].count}%`}}/></div>
             </Link>
@@ -84,7 +84,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         </div>
         <div className="card p-6">
           <p className="eyebrow">Failure modes</p>
-          <ul className="mt-5 flex flex-wrap gap-1.5">{modes.map((m)=><li key={m.value}><Link href={recordsQuery(filters,{mode:m.value})} className="pill !py-1.5 !text-[13px] hover:text-ink">{filterLabel("mode",m.value)} <span className="mono text-[11px] text-muted">{m.count}</span></Link></li>)}</ul>
+          <ul className="mt-5 flex flex-wrap gap-1.5">{modes.map((m)=><li key={m.value}><Link scroll={false} href={recordsQuery(filters,{mode:m.value})} className="pill !py-1.5 !text-[13px] hover:text-ink">{filterLabel("mode",m.value)} <span className="mono text-[11px] text-muted">{m.count}</span></Link></li>)}</ul>
           <p className="meta mt-5">The most common modes across all {all.length} records. Select one to filter the list.</p>
         </div>
       </div>
@@ -123,8 +123,8 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
 
       <div className="mb-4 mt-8 flex flex-wrap items-center gap-2">
         <h2 id="results" className="eyebrow">{results.length} shown</h2>
-        {active.map((key)=><Link key={key} href={recordsQuery(filters,{[key]:null})} className="pill pill-sm">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
-        {filters.q&&<Link href={recordsQuery(filters,{q:null})} className="pill pill-sm">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
+        {active.map((key)=><Link scroll={false} key={key} href={recordsQuery(filters,{[key]:null})} className="pill pill-sm">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
+        {filters.q&&<Link scroll={false} href={recordsQuery(filters,{q:null})} className="pill pill-sm">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
       </div>
       {results.length?<>
         {featured&&<RecordRow record={featured.record} featured/>}

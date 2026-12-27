@@ -4,5 +4,5 @@ const date=(value:string)=>new Intl.DateTimeFormat("en-US",{month:"short",day:"n
 
 export function AiNewsFeed({items}:{items:readonly AiIndustryNewsItem[]}){
   if(items.length===0)return <div className="card px-6 py-10"><p className="font-medium">Official feeds are temporarily unavailable.</p><p className="mt-2 text-sm text-muted">TIDE will not replace missing headlines with invented news.</p></div>;
-  return <div className="grid gap-2 lg:grid-cols-2">{items.map((item)=><article key={item.id} className="card p-6"><p className="eyebrow">{item.source} · {date(item.publishedAt)}</p><h3 className="mt-3 text-xl leading-snug font-normal tracking-[-.025em]"><a href={item.url} target="_blank" rel="noreferrer" className="hover:underline">{item.title} ↗</a></h3>{item.summary&&<p className="mt-3 line-clamp-3 text-sm leading-6 text-muted">{item.summary}</p>}</article>)}</div>;
+  return <div className="grid gap-2 lg:grid-cols-2">{items.map((item)=><article key={item.id} className="card p-6"><p className="eyebrow">{item.source} · {date(item.publishedAt)}</p><h3 className="mt-3 text-xl leading-snug font-normal tracking-[-.025em]"><a href={item.url} target="_blank" rel="noreferrer" className="hover:underline">{item.title}</a></h3>{item.summary&&<p className="mt-3 line-clamp-3 text-sm leading-6 text-muted">{item.summary}</p>}</article>)}</div>;
 }

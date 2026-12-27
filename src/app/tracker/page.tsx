@@ -48,38 +48,34 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const share=(total:number)=>allMentions?Math.round((total/allMentions)*100):0;
   const ringTotals=groupTotals.map(({group,total})=>({key:group.key,title:group.title,total,hue:groupHue(group.key)}));
   const showChart=!error&&max>0;
+  // The ring is the header's graphic at every width, sized like the Threat Index dial, with its key beneath.
+  const ring=<div className="mx-auto w-full max-w-[25rem]">
+    <MentionRing large className="w-full" totals={ringTotals}/>
+    <ul aria-hidden className="mt-6 flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-[12px] text-inverse-muted">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} flex items-center gap-1.5`}>
+      <span className="hue-dot h-2 w-2 rounded-full"/>{group.title}<span className="mono text-white">{share(total)}%</span>
+    </li>)}</ul>
+  </div>;
   return <AppShell active="tracker">
     <JsonLd data={sectionGraph("/tracker","CollectionPage")}/>
     <PageHero tone="violet" eyebrow={`Tracker · last ${windowDays} days`} title="Tracker"
-      lede={<p>The labs, people, models, money and machines named in this week&apos;s headlines. A count shows how often a name appears, not whether the coverage is good or bad.</p>}
+      lede={<p>Who this week&apos;s AI headlines name, and how often.</p>}
       stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
-      note={<span className={feeds.stale||error?"!text-[#ff8a9a]":""}>{error?"Tracker data is unavailable right now; nothing is shown in its place.":feeds.stale?"Stale: news feeds have missed a scheduled run.":feeds.lastRun?.completedAt?`Feeds last updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:"No completed feed run yet."}</span>}
-      leadVisual={showChart?<div className="mx-auto w-full max-w-[21rem]">
-        <MentionRing large className="w-full" totals={ringTotals}/>
-        <ul aria-hidden className="mt-6 flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-[11px] text-inverse-muted">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} flex items-center gap-1.5`}>
-          <span className="hue-dot h-2 w-2 rounded-full"/>{group.title}<span className="mono text-white">{share(total)}%</span>
-        </li>)}</ul>
-      </div>:undefined}
-      visual={showChart?<figure className="@container hero-inset md:p-6">
-        {/* Below lg the big ring leads the header (leadVisual), so this panel shows only the names.
-            Narrow panel: the ring and its legend side by side above the names. Wide: the ring column beside the names. */}
-        <div className="grid grid-cols-1 gap-x-8 gap-y-6 @2xl:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @2xl:items-center">
-          <div className="flex items-center gap-4 max-lg:hidden @sm:gap-5 @2xl:block">
-            <MentionRing className="w-[7.5rem] shrink-0 @sm:w-[9.5rem] @md:w-[11rem] @2xl:mx-auto @2xl:w-full" totals={ringTotals}/>
-            <ul className="min-w-0 flex-1 space-y-1.5 text-[12px] text-inverse-muted @2xl:mt-5">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} flex min-w-0 items-center gap-2`}>
-              <span aria-hidden className="hue-dot h-2 w-2 shrink-0 rounded-full"/><span className="min-w-0 truncate">{group.title}</span><span className="mono ml-auto shrink-0 pl-2 text-white">{share(total)}%</span>
-            </li>)}</ul>
-          </div>
-          <div className="min-w-0">
-            <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><span className="eyebrow !text-inverse-muted">Most mentioned</span><span className="mono text-[11px] text-inverse-muted">headlines, last {windowDays} days</span></figcaption>
-            <MentionBars items={leaders} max={max} showGroup inverse/>
-          </div>
-        </div>
-      </figure>:undefined}/>
+      note={error||feeds.stale?<span className="!text-[#ff8a9a]">{error?"Tracker data is unavailable right now; nothing is shown in its place.":"Stale: news feeds have missed a scheduled run."}</span>:undefined}
+      leadVisual={showChart?ring:undefined}
+      visual={showChart?<div className="max-lg:hidden">{ring}</div>:undefined}/>
+
+    {/* The names behind the ring: a count shows how often a name appears, not whether the coverage is good or bad. */}
+    {showChart&&<section aria-labelledby="most-mentioned" className="card mt-2 px-5 py-6 md:px-10 md:py-8">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 id="most-mentioned" className="eyebrow kicker">Most mentioned</h2>
+        <p className="meta">Headlines, last {windowDays} days{feeds.lastRun?.completedAt?` · feeds updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:""}. Counts, not sentiment.</p>
+      </div>
+      <MentionBars items={leaders} max={max} showGroup/>
+    </section>}
 
     <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">
-      <Link href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
-      {ENTITY_GROUPS.map((group)=><Link key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
+      <Link scroll={false} href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
+      {ENTITY_GROUPS.map((group)=><Link scroll={false} key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
     </nav>
 
     {groups.map((group)=>{

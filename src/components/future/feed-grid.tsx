@@ -25,7 +25,7 @@ export function FeedGrid({items,asOfMs,eagerCount=0}:{items:readonly StoredFeedI
       const width=item.imageWidth??800,height=item.imageHeight??600;
       return <li key={item.id} data-feed-id={item.id} className="mb-4 break-inside-avoid">
         <article className="card overflow-hidden !p-0">
-          {image?<a href={item.url} target="_blank" rel="noopener noreferrer" className="group relative block overflow-hidden">
+          {image?<a href={item.url} target="_blank" rel="noopener noreferrer" className="no-ext group relative block overflow-hidden">
             <Image src={image} alt={item.imageAlt??item.title} width={width} height={height} sizes="(min-width:1280px) 22vw,(min-width:1024px) 30vw,(min-width:640px) 46vw,92vw" className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.02]" loading={index<eagerCount?"eager":"lazy"}/>
             <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] text-white backdrop-blur">{item.topic}</span>
           </a>:<InstagramEmbed embedUrl={embed as string} permalink={item.url} title={item.title}/>}

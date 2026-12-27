@@ -1610,7 +1610,7 @@
         "url": "https://en.wikipedia.org/wiki/Dario_Amodei",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:07:04.508Z",
+        "retrievedAt": "2026-12-26T23:40:08.922Z",
         "sha256": "0ea13673e9b4dfc9602aaa0c0ec795d663eca2f328806a00cb164aecec9e3ec7"
       },
       "facts": [
@@ -1635,7 +1635,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "TechCrunch",
           "caption": "Dario Amodei at TechCrunch Disrupt 2023",
-          "retrievedAt": "2026-12-25T18:07:06.750Z",
+          "retrievedAt": "2026-12-26T23:40:11.990Z",
           "src": "/entities/gallery/dario-amodei-6431caf8b8.webp",
           "width": 480,
           "height": 600
@@ -1646,8 +1646,8 @@
           "license": "CC BY 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
           "artist": "Cabinet Secretariat",
-          "caption": "令和７年１０月２９日、高市総理は、総理大臣官邸でアンソロピック社のダリオ・アモデイＣＥＯ（最高経営責任者）による表敬を受けました。",
-          "retrievedAt": "2026-12-25T18:07:07.091Z",
+          "caption": "Amodei meeting with Japanese prime minister Sanae Takaichi on October 29, 2025",
+          "retrievedAt": "2026-12-26T23:40:12.388Z",
           "src": "/entities/gallery/dario-amodei-bc7f048326.webp",
           "width": 480,
           "height": 320
@@ -1659,14 +1659,26 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "UK Prime Minister",
           "caption": "24/05/2023. London, United Kingdom. The Prime Minister Rishi Sunak meets with Demis Hassabis, CEO DeepMind, Dario Amodei, CEO Anthropic, and Sam Altman, CEO OpenAI, in 10 Downing Street. Picture by Si",
-          "retrievedAt": "2026-12-25T18:07:07.864Z",
+          "retrievedAt": "2026-12-26T23:40:13.142Z",
           "src": "/entities/gallery/dario-amodei-16226660ee.webp",
           "width": 480,
           "height": 640
+        },
+        {
+          "file": "Sanae Takaichi and Dario Amodei in 2025 (2).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Sanae_Takaichi_and_Dario_Amodei_in_2025_(2).jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Cabinet Secretariat",
+          "caption": "令和７年１０月２９日、高市総理は、総理大臣官邸でアンソロピック社のダリオ・アモデイＣＥＯ（最高経営責任者）による表敬を受けました。",
+          "retrievedAt": "2026-12-26T23:40:13.538Z",
+          "src": "/entities/gallery/dario-amodei-9d398d3ee9.webp",
+          "width": 480,
+          "height": 320
         }
       ],
       "videos": [],
-      "retrievedAt": "2026-12-25T18:07:04.508Z"
+      "retrievedAt": "2026-12-26T23:40:08.922Z"
     },
     "deepseek": {
       "slug": "deepseek",
@@ -1900,7 +1912,7 @@
         "url": "https://en.wikipedia.org/wiki/Elon_Musk",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:06:28.272Z",
+        "retrievedAt": "2026-12-26T23:39:28.300Z",
         "sha256": "c3fcf66e009671c7fbdd24e9407af6b3082c76eb70dda45d602b386f23b56b79"
       },
       "facts": [
@@ -1925,22 +1937,10 @@
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "artist": "Gage Skidmore",
           "caption": "Elon Musk at the Memorial for Charlie Kirk at State Farm Stadium in Glendale, Arizona.",
-          "retrievedAt": "2026-12-25T18:06:31.323Z",
+          "retrievedAt": "2026-12-26T23:39:32.172Z",
           "src": "/entities/gallery/elon-musk-6ba41b478f.webp",
           "width": 480,
           "height": 657
-        },
-        {
-          "file": "PBHS-facade.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:PBHS-facade.jpg",
-          "license": "CC BY-SA 3.0",
-          "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-          "artist": "Gamtoos at English Wikipedia",
-          "caption": "Musk graduated from Pretoria Boys High School in Pretoria, South Africa",
-          "retrievedAt": "2026-12-25T18:06:31.694Z",
-          "src": "/entities/gallery/elon-musk-bc6a7db0c5.webp",
-          "width": 480,
-          "height": 322
         },
         {
           "file": "SpaceX CEO Elon Musk visits N&NC and AFSPC (190416-F-ZZ999-006) (cropped).jpg",
@@ -1948,23 +1948,11 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "unknown",
-          "caption": "SpaceX CEO Elon Musk visits N&NC and AFSPC (190416-F-ZZ999-006) (cropped)",
-          "retrievedAt": "2026-12-25T18:06:32.065Z",
+          "caption": "Musk explaining Starship capabilities to leaders of North American Aerospace Defense Command, U.S. Northern Command, and Air Force Space Command in 2019",
+          "retrievedAt": "2026-12-26T23:39:32.567Z",
           "src": "/entities/gallery/elon-musk-62f86863c6.webp",
           "width": 480,
           "height": 700
-        },
-        {
-          "file": "Starlink Mission (47926144123).jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:Starlink_Mission_(47926144123).jpg",
-          "license": "CC0",
-          "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-          "artist": "Official SpaceX Photos",
-          "caption": "Starlink Mission",
-          "retrievedAt": "2026-12-25T18:06:32.739Z",
-          "src": "/entities/gallery/elon-musk-2093599a90.webp",
-          "width": 480,
-          "height": 270
         },
         {
           "file": "Elon Musk, Tesla Factory, Fremont (CA, USA) (8765031426).jpg",
@@ -1972,8 +1960,8 @@
           "license": "CC BY 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Maurizio Pesce from Milan, Italia",
-          "caption": "Elon Musk, Tesla Factory, Fremont (CA, USA) in 2011",
-          "retrievedAt": "2026-12-25T18:06:33.093Z",
+          "caption": "Musk next to a Tesla Model S, 2011",
+          "retrievedAt": "2026-12-26T23:39:32.976Z",
           "src": "/entities/gallery/elon-musk-2937cbe1fb.webp",
           "width": 480,
           "height": 399
@@ -1984,8 +1972,8 @@
           "license": "CC BY 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Steve Jurvetson",
-          "caption": "At the start of the live update event today: video It felt like a scene from a sci-fi movie when we entered.. surrounded by brain robots, and the sounds of neural-jacked pigs rustling behind the curta",
-          "retrievedAt": "2026-12-25T18:06:33.457Z",
+          "caption": "Musk discussing a Neuralink device during a live demonstration in 2020",
+          "retrievedAt": "2026-12-26T23:39:33.382Z",
           "src": "/entities/gallery/elon-musk-f8b232aa79.webp",
           "width": 480,
           "height": 313
@@ -1996,8 +1984,8 @@
           "license": "CC BY 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Steve Jurvetson from Menlo Park, USA",
-          "caption": "There were many hundreds of cameras going, with videos from all angles. Event webcast.",
-          "retrievedAt": "2026-12-25T18:06:33.824Z",
+          "caption": "Musk during the 2018 inauguration of the Boring test tunnel in Hawthorne, California",
+          "retrievedAt": "2026-12-26T23:39:33.759Z",
           "src": "/entities/gallery/elon-musk-8f198a2bcc.webp",
           "width": 480,
           "height": 326
@@ -2008,11 +1996,35 @@
           "license": "CC BY-SA 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
           "artist": "Gage Skidmore from Surprise, AZ, United States of America",
-          "caption": "Elon Musk speaking at the 2025 Conservative Political Action Conference (CPAC) at the Gaylord National Resort & Convention Center in National Harbor, Maryland. Please attribute to Gage Skidmore if use",
-          "retrievedAt": "2026-12-25T18:06:34.201Z",
+          "caption": "Musk wielding a chainsaw at the Conservative Political Action Conference (CPAC) in 2025, imitating a publicity stunt used by Javier Milei symbolic of efficiency, federal mass layoffs and tax cutting",
+          "retrievedAt": "2026-12-26T23:39:34.142Z",
           "src": "/entities/gallery/elon-musk-ef7f62b584.webp",
           "width": 480,
           "height": 720
+        },
+        {
+          "file": "Elon Musk Royal Society.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Elon_Musk_Royal_Society.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Duncan.Hull",
+          "caption": "Official Royal Society portrait, 2018",
+          "retrievedAt": "2026-12-26T23:39:34.520Z",
+          "src": "/entities/gallery/elon-musk-3ceca926b3.webp",
+          "width": 480,
+          "height": 721
+        },
+        {
+          "file": "X Æ A-Xii, Elon Musk and Donald Trump in the Oval Office - P20250207DT-0103 (54320797642).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:X_%C3%86_A-Xii,_Elon_Musk_and_Donald_Trump_in_the_Oval_Office_-_P20250207DT-0103_(54320797642).jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "The White House",
+          "caption": "Musk and his son X Æ A-Xii with President Donald Trump in the Oval Office in February 2025",
+          "retrievedAt": "2026-12-26T23:39:34.889Z",
+          "src": "/entities/gallery/elon-musk-c5dc49b087.webp",
+          "width": 480,
+          "height": 320
         }
       ],
       "videos": [
@@ -2023,7 +2035,7 @@
           "licenseUrl": null,
           "artist": "Joint Congressional Committee on Inaugural Ceremonies",
           "caption": "Elon Musk giving a speech at the second inauguration of Donald Trump.",
-          "retrievedAt": "2026-12-25T18:06:31.573Z",
+          "retrievedAt": "2026-12-26T23:39:32.423Z",
           "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Elon_Musk%27s_Speech_at_the_60th_Presidential_Inauguration_Ceremony.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
           "mime": "video/webm",
           "poster": "/entities/gallery/elon-musk-video-3f4b22f237.webp",
@@ -2035,15 +2047,15 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "Joint Congressional Committee on Inaugural Ceremonies",
-          "caption": "On January 20, 2025, while speaking at a rally celebrating U.S. president Donald Trump's second inauguration, businessman and political figure Elon Musk twice made a gesture interpreted by some as a N",
-          "retrievedAt": "2026-12-25T18:06:34.076Z",
+          "caption": "Musk giving a gesture at the second inauguration of Donald Trump before saying \"My heart goes out to you. It is thanks to you that the future of civilization is assured.\"[307][308]",
+          "retrievedAt": "2026-12-26T23:39:34.010Z",
           "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Musk_Gesture_With_Audio_%2814_seconds%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
           "mime": "video/webm",
           "poster": "/entities/gallery/elon-musk-video-47d2b1bbbd.webp",
           "durationSeconds": 14
         }
       ],
-      "retrievedAt": "2026-12-25T18:06:28.272Z"
+      "retrievedAt": "2026-12-26T23:39:28.300Z"
     },
     "ethereum": {
       "slug": "ethereum",
@@ -2647,7 +2659,7 @@
         "url": "https://en.wikipedia.org/wiki/Jeff_Bezos",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:06:36.140Z",
+        "retrievedAt": "2026-12-26T23:39:36.973Z",
         "sha256": "95c97aa45f695a014586ac6be76028ce3261b938295c48677f2bdfd0ccb54f56"
       },
       "facts": [
@@ -2672,7 +2684,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Jeff_Bezos'_iconic_laugh.jpg: Steve Jurvetson derivative work: King of Hearts",
           "caption": "Jeff Bezos at the ENCORE awards.",
-          "retrievedAt": "2026-12-25T18:06:40.018Z",
+          "retrievedAt": "2026-12-26T23:39:41.475Z",
           "src": "/entities/gallery/jeff-bezos-9a90bf8b70.webp",
           "width": 480,
           "height": 576
@@ -2684,7 +2696,7 @@
           "licenseUrl": null,
           "artist": "SECWAR",
           "caption": "Secretary of War Pete Hegseth is greeted by Blue Origin Founder Jeff Bezos and Blue Origin CEO David Limp upon his arrival at Blue Origin, as part of his Arsenal of Freedom Tour, Cape Canaveral, Fla.,",
-          "retrievedAt": "2026-12-25T18:06:40.412Z",
+          "retrievedAt": "2026-12-26T23:39:41.866Z",
           "src": "/entities/gallery/jeff-bezos-e13e496213.webp",
           "width": 480,
           "height": 640
@@ -2695,8 +2707,8 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "Princeton University",
-          "caption": "Jeffrey P. Bezos in the Princeton University yearbook",
-          "retrievedAt": "2026-12-25T18:06:40.746Z",
+          "caption": "Bezos in the Princeton University yearbook, 1986",
+          "retrievedAt": "2026-12-26T23:39:42.199Z",
           "src": "/entities/gallery/jeff-bezos-f8335c8806.webp",
           "width": 480,
           "height": 159
@@ -2707,11 +2719,23 @@
           "license": "CC BY 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Daniel Spils",
-          "caption": "Robot Co-op, makes of 43 Things with Jeff Bezos.",
-          "retrievedAt": "2026-12-25T18:06:41.097Z",
+          "caption": "Bezos (front row, center) at the Robot Co-op in 2005",
+          "retrievedAt": "2026-12-26T23:39:42.593Z",
           "src": "/entities/gallery/jeff-bezos-dbc1e0d515.webp",
           "width": 480,
           "height": 360
+        },
+        {
+          "file": "Jeff Bezos' iconic laugh.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Jeff_Bezos%27_iconic_laugh.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Steve Jurvetson",
+          "caption": "Jeff Bezos at the ENCORE awards.",
+          "retrievedAt": "2026-12-26T23:39:43.052Z",
+          "src": "/entities/gallery/jeff-bezos-573623ac67.webp",
+          "width": 480,
+          "height": 554
         },
         {
           "file": "Naturalization Ceremony (27590970472).jpg",
@@ -2719,8 +2743,8 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "U.S. Department of Homeland Security (DHS)",
-          "caption": "WASHINGTON - Deputy Secretary of Homeland Security Alejandro Mayorkas and Director of U.S. Citizenship and Immigration Services León Rodríguez naturalize 20 new U.S. Citizens in a Naturalization Cerem",
-          "retrievedAt": "2026-12-25T18:06:41.440Z",
+          "caption": "Bezos receives the James Smithson Bicentennial medal on June 14, 2016, for his work with Amazon.[71]",
+          "retrievedAt": "2026-12-26T23:39:43.418Z",
           "src": "/entities/gallery/jeff-bezos-0fb0952f7c.webp",
           "width": 480,
           "height": 343
@@ -2731,8 +2755,8 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "Los Angeles Air Force Base Space and Missile System Center",
-          "caption": "Jeff Bezos, founder of private space company Blue Origin and the Amazon.com, visited the Los Angeles Air Force base, Space and Missile Systems center and spoke to the Airmen, Civilians, and Contractor",
-          "retrievedAt": "2026-12-25T18:06:41.871Z",
+          "caption": "Bezos on October 25, 2017, on his visit to Los Angeles Air Force Base[77]",
+          "retrievedAt": "2026-12-26T23:39:43.859Z",
           "src": "/entities/gallery/jeff-bezos-8e42e3ff9d.webp",
           "width": 480,
           "height": 721
@@ -2743,27 +2767,15 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "Bill Ingalls",
-          "caption": "NASA Deputy Administrator Lori Garver, fourth from left meets Blue Origin Founder Jeff Bezos, third from left, next to Blue Origin's crew capsule along with other Blue Origin team members, Bretton Ale",
-          "retrievedAt": "2026-12-25T18:06:42.216Z",
+          "caption": "Bezos and Rob Meyerson (fifth from left) giving NASA Deputy Administrator Lori Garver (fourth from left) a tour of Blue Origin's crew capsule in 2011",
+          "retrievedAt": "2026-12-26T23:39:44.238Z",
           "src": "/entities/gallery/jeff-bezos-1375f0677f.webp",
           "width": 480,
           "height": 355
-        },
-        {
-          "file": "Secretary of Defense Ash Carter meets with Jeff Bezos, May 5, 2016 (1).jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:Secretary_of_Defense_Ash_Carter_meets_with_Jeff_Bezos,_May_5,_2016_(1).jpg",
-          "license": "CC BY 2.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-          "artist": "DoD photo by Senior Master Sgt. Adrian Cadiz (Released)",
-          "caption": "Secretary of Defense Ash Carter meets with Jeff Bezos on May 5, 2016.",
-          "retrievedAt": "2026-12-25T18:06:42.563Z",
-          "src": "/entities/gallery/jeff-bezos-f7c4a17f06.webp",
-          "width": 480,
-          "height": 320
         }
       ],
       "videos": [],
-      "retrievedAt": "2026-12-25T18:06:36.140Z"
+      "retrievedAt": "2026-12-26T23:39:36.973Z"
     },
     "jensen-huang": {
       "slug": "jensen-huang",
@@ -2775,7 +2787,7 @@
         "url": "https://en.wikipedia.org/wiki/Jensen_Huang",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:07:08.739Z",
+        "retrievedAt": "2026-12-26T23:40:14.574Z",
         "sha256": "9731be04dd5b467371e758607e7acec9cbef2a47396d621e1730813f2392549e"
       },
       "facts": [
@@ -2795,34 +2807,10 @@
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "artist": "Anderseidesvik",
           "caption": "Jensen Huang, founder and CEO of Nvidia, during a fireside chat in Stanford University's CS 153 course on April 30, 2026.",
-          "retrievedAt": "2026-12-25T18:07:10.421Z",
+          "retrievedAt": "2026-12-26T23:40:17.112Z",
           "src": "/entities/gallery/jensen-huang-b386b9928c.webp",
           "width": 480,
           "height": 640
-        },
-        {
-          "file": "Sun GX version 1.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:Sun_GX_version_1.jpg",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-          "artist": "DavidSHRosenthal",
-          "caption": "Sun GX version 1 board. Note the two large LSI Logic chips implementing the accelerator.",
-          "retrievedAt": "2026-12-25T18:07:10.903Z",
-          "src": "/entities/gallery/jensen-huang-6caa7262b0.webp",
-          "width": 480,
-          "height": 640
-        },
-        {
-          "file": "2484 Berryessa Road.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:2484_Berryessa_Road.jpg",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-          "artist": "Coolcaesar",
-          "caption": "A Denny's roadside diner at 2484 Berryessa Road in San Jose, California. The three co-founders of NVIDIA made the decision to start the company while eating in this restaurant in late 1992. Photograph",
-          "retrievedAt": "2026-12-25T18:07:11.249Z",
-          "src": "/entities/gallery/jensen-huang-4619404733.webp",
-          "width": 480,
-          "height": 308
         },
         {
           "file": "Jensen Huang at Computex Taipei 20160531a.jpg",
@@ -2830,33 +2818,9 @@
           "license": "CC BY 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "NVIDIA Taiwan",
-          "caption": "​2016台北國際電腦展，NVIDIA CEO黃仁勳。",
-          "retrievedAt": "2026-12-25T18:07:12.033Z",
+          "caption": "Huang at Computex Taipei in 2016",
+          "retrievedAt": "2026-12-26T23:40:17.443Z",
           "src": "/entities/gallery/jensen-huang-467b4e5b4f.webp",
-          "width": 480,
-          "height": 320
-        },
-        {
-          "file": "JensenHuangSC18.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:JensenHuangSC18.jpg",
-          "license": "CC0",
-          "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-          "artist": "Raysonho @ Open Grid Scheduler / Scalable Grid Engine",
-          "caption": "Huang at the ACM/IEEE Supercomputing Conference in 2018",
-          "retrievedAt": "2026-12-25T18:07:12.371Z",
-          "src": "/entities/gallery/jensen-huang-e0499cd596.webp",
-          "width": 480,
-          "height": 318
-        },
-        {
-          "file": "P20260929DT-1541 (55560393492).jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:P20260929DT-1541_(55560393492).jpg",
-          "license": "Public domain",
-          "licenseUrl": null,
-          "artist": "The White House",
-          "caption": "President Donald J. Trump hosts a luncheon on Super Intelligence (AI) in the East Room of the White House, Tuesday, September 29, 2026.(Official White House Photo by Daniel Torok)",
-          "retrievedAt": "2026-12-25T18:07:12.713Z",
-          "src": "/entities/gallery/jensen-huang-df938b9006.webp",
           "width": 480,
           "height": 320
         },
@@ -2866,23 +2830,11 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "U.S. Senate COMMITTEE ON BANKING, HOUSING, AND URBAN AFFAIRS",
-          "caption": "Jensen Huang testifying before the Committe on Banking, Housing, and Urban Affairs in relation to his leadership of Nvidia amid a scandal about his relationship with a suspected Chinese spy (3 Decembe",
-          "retrievedAt": "2026-12-25T18:07:13.036Z",
+          "caption": "Huang testifying before the Senate Banking Committee on December 3, 2026",
+          "retrievedAt": "2026-12-26T23:40:17.801Z",
           "src": "/entities/gallery/jensen-huang-f717c2f6fc.webp",
           "width": 480,
           "height": 270
-        },
-        {
-          "file": "P20251119DT-0030.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:P20251119DT-0030.jpg",
-          "license": "Public domain",
-          "licenseUrl": null,
-          "artist": "The White House",
-          "caption": "Huang with U.S. president Donald Trump and Saudi crown prince Mohammed bin Salman at the U.S.-Saudi Investment Forum at the Kennedy Center in Washington, D.C., November 19, 2025",
-          "retrievedAt": "2026-12-25T18:07:13.381Z",
-          "src": "/entities/gallery/jensen-huang-5296959932.webp",
-          "width": 480,
-          "height": 320
         }
       ],
       "videos": [
@@ -2893,14 +2845,14 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
           "artist": "Narendra Modi",
           "caption": "After the roundtable meeting of prominent CEOs of Tech Companies with PM Narendra Modi, Nvidia CEO Jensen Huang said, \"I have enjoyed so many meetings with Prime Minister. He is such an incredible stu",
-          "retrievedAt": "2026-12-25T18:07:10.672Z",
+          "retrievedAt": "2026-12-26T23:40:17.363Z",
           "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/PM_Modi_is_such_an_incredible_student%2C_NVIDIA_CEO_Jensen_Huang.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
           "mime": "video/webm",
           "poster": "/entities/gallery/jensen-huang-video-95e4653cde.webp",
           "durationSeconds": 104
         }
       ],
-      "retrievedAt": "2026-12-25T18:07:08.739Z"
+      "retrievedAt": "2026-12-26T23:40:14.574Z"
     },
     "kimi": {
       "slug": "kimi",
@@ -3053,7 +3005,7 @@
         "url": "https://en.wikipedia.org/wiki/Mark_Zuckerberg",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:06:43.636Z",
+        "retrievedAt": "2026-12-26T23:39:45.400Z",
         "sha256": "2221fce78be4ff523c198797d3009e9ad839578c0f6f77dfc127f0a4d1ab03bb"
       },
       "facts": [
@@ -3078,7 +3030,7 @@
           "licenseUrl": null,
           "artist": "The White House",
           "caption": "President Donald J. Trump hosts a luncheon on Super Intelligence (AI) in the East Room of the White House, Tuesday, September 29, 2026.(Official White House Photo by Daniel Torok)",
-          "retrievedAt": "2026-12-25T18:06:46.339Z",
+          "retrievedAt": "2026-12-26T23:39:48.603Z",
           "src": "/entities/gallery/mark-zuckerberg-a4a786832e.webp",
           "width": 414,
           "height": 552
@@ -3089,8 +3041,8 @@
           "license": "CC BY 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
           "artist": "Premier.gov.ru",
-          "caption": "Дмитрий Медведев провёл встречу с президентом и основателем компании Facebook Марком Цукербергом",
-          "retrievedAt": "2026-12-25T18:06:46.912Z",
+          "caption": "Zuckerberg and Russian Prime Minister Dmitry Medvedev during their meeting at the Russian leader's residence outside Moscow, October 1, 2012",
+          "retrievedAt": "2026-12-26T23:39:49.204Z",
           "src": "/entities/gallery/mark-zuckerberg-5a96b0dfbb.webp",
           "width": 480,
           "height": 359
@@ -3101,23 +3053,11 @@
           "license": "CC BY-SA 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
           "artist": "Copyright by World Economic Forum. Photo by Remy Steinegger.",
-          "caption": "DAVOS-KLOSTERS/SWITZERLAND, 30JAN09 - Mark Zuckerberg, Founder and Chief Executive Officer, Facebook, USA, captured during the session 'The Next Digital Experience' at the Annual Meeting 2009 of the W",
-          "retrievedAt": "2026-12-25T18:06:47.352Z",
+          "caption": "Zuckerberg at the World Economic Forum in Davos, Switzerland (January 2009)",
+          "retrievedAt": "2026-12-26T23:39:49.671Z",
           "src": "/entities/gallery/mark-zuckerberg-7f8647146e.webp",
           "width": 480,
           "height": 725
-        },
-        {
-          "file": "Jesse Eisenberg by Gage Skidmore.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:Jesse_Eisenberg_by_Gage_Skidmore.jpg",
-          "license": "CC BY-SA 3.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-          "artist": "Gage Skidmore",
-          "caption": "Jesse Eisenberg at the 2015 San Diego Comic Con International in San Diego, California",
-          "retrievedAt": "2026-12-25T18:06:47.784Z",
-          "src": "/entities/gallery/mark-zuckerberg-a1ef763193.webp",
-          "width": 480,
-          "height": 710
         },
         {
           "file": "Mark Zuckerberg in Prague 2013.jpg",
@@ -3125,8 +3065,8 @@
           "license": "CC BY 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Lukasz Porwol",
-          "caption": "Priscilla Chan and Mark Zuckerberg in Prague (2013).",
-          "retrievedAt": "2026-12-25T18:06:48.269Z",
+          "caption": "Zuckerberg and his wife Priscilla Chan in May 2013",
+          "retrievedAt": "2026-12-26T23:39:50.178Z",
           "src": "/entities/gallery/mark-zuckerberg-332f7baabf.webp",
           "width": 480,
           "height": 723
@@ -3137,8 +3077,8 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "White House (Pete Souza) / Maison Blanche (Pete Souza)",
-          "caption": "Barack Obama and w:en:Mark Zuckerberg talk before a private meeting where Obama dined with technology business leaders in {{w:en:Woodside, California}}. Also shown, from left: Carol Bartz, Yahoo! Pres",
-          "retrievedAt": "2026-12-25T18:06:48.610Z",
+          "caption": "With Barack Obama before a private meeting between Obama and technology business leaders in February 2011",
+          "retrievedAt": "2026-12-26T23:39:50.548Z",
           "src": "/entities/gallery/mark-zuckerberg-a9af98282f.webp",
           "width": 480,
           "height": 316
@@ -3149,8 +3089,8 @@
           "license": "CC BY 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
           "artist": "内閣官房内閣広報室",
-          "caption": "The Prime Minister Receives a Courtesy Call from Mr. Mark Elliot Zuckerberg, CEO of Facebook",
-          "retrievedAt": "2026-12-25T18:06:48.980Z",
+          "caption": "Zuckerberg with Japanese Prime Minister Shinzo Abe in Tokyo, October 2014",
+          "retrievedAt": "2026-12-26T23:39:51.043Z",
           "src": "/entities/gallery/mark-zuckerberg-b4c4c0e29f.webp",
           "width": 480,
           "height": 372
@@ -3161,15 +3101,27 @@
           "license": "GODL-India",
           "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
           "artist": "Prime Minister's Office, Government of India",
-          "caption": "The Prime Minister, Shri Narendra Modi and the Facebook Chairman and CEO, Mr. Mark Zuckerberg at Townhall Q&A session, at Facebook HQ, in San Jose, California on September 27, 2015.",
-          "retrievedAt": "2026-12-25T18:06:49.324Z",
+          "caption": "Zuckerberg with Indian Prime Minister Narendra Modi at Facebook headquarters in Menlo Park, California, September 2015",
+          "retrievedAt": "2026-12-26T23:39:51.387Z",
           "src": "/entities/gallery/mark-zuckerberg-dc5dc9b54a.webp",
           "width": 480,
           "height": 300
+        },
+        {
+          "file": "President Trump Meets with Mark Zuckerberg (48765153148).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:President_Trump_Meets_with_Mark_Zuckerberg_(48765153148).jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "The White House from Washington, DC",
+          "caption": "With then-President Donald Trump at the White House in September 2019",
+          "retrievedAt": "2026-12-26T23:39:51.771Z",
+          "src": "/entities/gallery/mark-zuckerberg-c3b6a4590e.webp",
+          "width": 480,
+          "height": 320
         }
       ],
       "videos": [],
-      "retrievedAt": "2026-12-25T18:06:43.636Z"
+      "retrievedAt": "2026-12-26T23:39:45.400Z"
     },
     "meta": {
       "slug": "meta",
@@ -4385,13 +4337,13 @@
       "wikidata": "Q7407093",
       "description": "American entrepreneur and investor (born 1985)",
       "summary": {
-        "text": "Samuel Harris Altman is an American entrepreneur and investor who has been the chief executive officer (CEO) of the artificial intelligence (AI) company OpenAI since 2019, except for a brief removal from that role in 2023.",
+        "text": "Samuel Harris Gibstine Altman is an American entrepreneur and investor who has been the chief executive officer (CEO) of the artificial intelligence (AI) company OpenAI since 2019, except for a brief removal from that role in 2023.",
         "title": "Sam Altman",
         "url": "https://en.wikipedia.org/wiki/Sam_Altman",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:10:46.152Z",
-        "sha256": "53a3fc6127d60ee7c31c2d0e6b42d0b8f18d841d2e7e739e0743a79300734fb9"
+        "retrievedAt": "2026-12-26T23:39:52.869Z",
+        "sha256": "e34012e87bd36a50ce9026cbe6822441686b07f4f9c4c54de97ebc7c53917635"
       },
       "facts": [
         {
@@ -4410,7 +4362,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Steve Jurvetson",
           "caption": "OpenAI’s user base doubled in just the past few weeks (an accidental disclosure on stage). “10% of the world now uses our systems a lot.” Reflecting on the life ahead for his newborn: “My kids will ne",
-          "retrievedAt": "2026-12-25T18:10:48.784Z",
+          "retrievedAt": "2026-12-26T23:39:55.761Z",
           "src": "/entities/gallery/sam-altman-a9a2b3591a.webp",
           "width": 480,
           "height": 450
@@ -4422,7 +4374,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Phil Glockner from Round Rock, TX, USA",
           "caption": "Altman in 2009 as CEO of Loopt",
-          "retrievedAt": "2026-12-25T18:10:49.168Z",
+          "retrievedAt": "2026-12-26T23:39:56.168Z",
           "src": "/entities/gallery/sam-altman-c55f1c51a9.webp",
           "width": 480,
           "height": 600
@@ -4434,20 +4386,8 @@
           "licenseUrl": null,
           "artist": "Office of Nancy Pelosi",
           "caption": "Nancy Pelosi presenting Altman with the Ric Weiland Award in 2017",
-          "retrievedAt": "2026-12-25T18:10:49.827Z",
+          "retrievedAt": "2026-12-26T23:39:56.784Z",
           "src": "/entities/gallery/sam-altman-a92a3de684.webp",
-          "width": 480,
-          "height": 320
-        },
-        {
-          "file": "SlavaBlazerPhotography-31.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:SlavaBlazerPhotography-31.jpg",
-          "license": "CC BY 2.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-          "artist": "TechCrunch",
-          "caption": "Orb-shaped iris scanners on display",
-          "retrievedAt": "2026-12-25T18:10:50.177Z",
-          "src": "/entities/gallery/sam-altman-b63aff2a6e.webp",
           "width": 480,
           "height": 320
         },
@@ -4458,7 +4398,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Steve Jurvetson",
           "caption": "Altman at TED in 2025",
-          "retrievedAt": "2026-12-25T18:10:50.590Z",
+          "retrievedAt": "2026-12-26T23:39:57.169Z",
           "src": "/entities/gallery/sam-altman-22c085a375.webp",
           "width": 480,
           "height": 579
@@ -4470,7 +4410,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "UK Prime Minister",
           "caption": "Then Prime Minister of the UK Rishi Sunak and Technology Secretary Chloe Smith meets with Demis Hassabis (CEO of DeepMind), Dario Amodei (CEO of Anthropic), and Altman (CEO of OpenAI) in May 2023.",
-          "retrievedAt": "2026-12-25T18:10:50.936Z",
+          "retrievedAt": "2026-12-26T23:39:57.572Z",
           "src": "/entities/gallery/sam-altman-5000ca7426.webp",
           "width": 480,
           "height": 320
@@ -4482,7 +4422,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Village Global",
           "caption": "Sam Altman at The Grove 2022",
-          "retrievedAt": "2026-12-25T18:10:51.414Z",
+          "retrievedAt": "2026-12-26T23:39:58.066Z",
           "src": "/entities/gallery/sam-altman-ac84116650.webp",
           "width": 480,
           "height": 815
@@ -4496,14 +4436,14 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
           "artist": "World Economic Forum",
           "caption": "Altman at the 2024 World Economic Forum",
-          "retrievedAt": "2026-12-25T18:10:49.035Z",
+          "retrievedAt": "2026-12-26T23:39:56.012Z",
           "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Human_connection_is_still_important_to_people_Sam_Altman.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
           "mime": "video/webm",
           "poster": "/entities/gallery/sam-altman-video-5e502f6376.webp",
           "durationSeconds": 60
         }
       ],
-      "retrievedAt": "2026-12-25T18:10:46.152Z"
+      "retrievedAt": "2026-12-26T23:39:52.869Z"
     },
     "satya-nadella": {
       "slug": "satya-nadella",
@@ -4515,7 +4455,7 @@
         "url": "https://en.wikipedia.org/wiki/Satya_Nadella",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:07:14.803Z",
+        "retrievedAt": "2026-12-26T23:40:19.471Z",
         "sha256": "712dc28e2f784085e01639162348aa82839cfcdbbbcaf6d9a17fc0170869bcec"
       },
       "facts": [
@@ -4540,7 +4480,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "artist": "Brian Smale and Microsoft",
           "caption": "Microsoft CEO Satya Nadella",
-          "retrievedAt": "2026-12-25T18:07:17.217Z",
+          "retrievedAt": "2026-12-26T23:40:22.427Z",
           "src": "/entities/gallery/satya-nadella-2583092421.webp",
           "width": 480,
           "height": 614
@@ -4551,21 +4491,9 @@
           "license": "CC BY-SA 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "artist": "Briansmale",
-          "caption": "Microsoft CEOs: Current and former. L-R: Bill Gates, Satya Nadella, Steve Ballmer, photographed on Nadella’s first day as CEO.",
-          "retrievedAt": "2026-12-25T18:07:17.565Z",
+          "caption": "Nadella on his first day as CEO of Microsoft, with former CEOs Bill Gates (left) and Steve Ballmer (right)",
+          "retrievedAt": "2026-12-26T23:40:22.825Z",
           "src": "/entities/gallery/satya-nadella-db1e363189.webp",
-          "width": 480,
-          "height": 320
-        },
-        {
-          "file": "Microsoft Linux.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:Microsoft_Linux.jpg",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-          "artist": "Richard Morgenstein",
-          "caption": "Satya Nadella, CEO, Microsoft, leads a live discussion on Microsoft’s cloud strategy in San Francisco.",
-          "retrievedAt": "2026-12-25T18:07:18.140Z",
-          "src": "/entities/gallery/satya-nadella-59c265fe25.webp",
           "width": 480,
           "height": 320
         },
@@ -4576,7 +4504,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "artist": "Briansmale",
           "caption": "Microsoft CEO Satya Nadella, photographed on Nadella’s first day as CEO.",
-          "retrievedAt": "2026-12-25T18:07:18.592Z",
+          "retrievedAt": "2026-12-26T23:40:23.539Z",
           "src": "/entities/gallery/satya-nadella-eb8500d973.webp",
           "width": 480,
           "height": 568
@@ -4588,7 +4516,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "artist": "Microsoft Corporation",
           "caption": "Satya Nadella, CEO of Microsoft, holds the gold master disc of Gears of War 4 at The Coalition game development studio in 2016.",
-          "retrievedAt": "2026-12-25T18:07:18.934Z",
+          "retrievedAt": "2026-12-26T23:40:23.921Z",
           "src": "/entities/gallery/satya-nadella-ca37f3c03e.webp",
           "width": 480,
           "height": 322
@@ -4600,7 +4528,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "artist": "Richard Morgenstein",
           "caption": "Satya Nadella talking at a conference",
-          "retrievedAt": "2026-12-25T18:07:19.265Z",
+          "retrievedAt": "2026-12-26T23:40:27.172Z",
           "src": "/entities/gallery/satya-nadella-d3a0d69d5a.webp",
           "width": 480,
           "height": 345
@@ -4612,7 +4540,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "OFFICIAL LEWEB PHOTOS",
           "caption": "Satya Nadella",
-          "retrievedAt": "2026-12-25T18:07:19.603Z",
+          "retrievedAt": "2026-12-26T23:40:27.510Z",
           "src": "/entities/gallery/satya-nadella-02751994a5.webp",
           "width": 480,
           "height": 417
@@ -4624,7 +4552,7 @@
           "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
           "artist": "Ministry of Electronics & IT, Government of India",
           "caption": "The CEO of Microsoft, Shri Satya Narayana Nadella meeting the Union Minister for Electronics & Information Technology and Law & Justice, Shri Ravi Shankar Prasad, in New Delhi on February 21, 2017.",
-          "retrievedAt": "2026-12-25T18:07:19.939Z",
+          "retrievedAt": "2026-12-26T23:40:27.887Z",
           "src": "/entities/gallery/satya-nadella-c37a564339.webp",
           "width": 480,
           "height": 277
@@ -4638,14 +4566,14 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
           "artist": "Tech.Science.Society",
           "caption": "Humankind is at the threshold of transformation driven by the confluence of emerging technologies. How will the Fourth Industrial Revolution transform industries and societies? This session was develo",
-          "retrievedAt": "2026-12-25T18:07:18.391Z",
+          "retrievedAt": "2026-12-26T23:40:23.076Z",
           "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Sheryl_Sandberg_and_Satya_Nadella_-_The_Fourth_Industrial_Revolution.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
           "mime": "video/webm",
           "poster": "/entities/gallery/satya-nadella-video-91c302156f.webp",
           "durationSeconds": 3615
         }
       ],
-      "retrievedAt": "2026-12-25T18:07:14.803Z"
+      "retrievedAt": "2026-12-26T23:40:19.471Z"
     },
     "spacex": {
       "slug": "spacex",
@@ -4928,7 +4856,7 @@
         "url": "https://en.wikipedia.org/wiki/Sundar_Pichai",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:06:56.704Z",
+        "retrievedAt": "2026-12-26T23:39:59.580Z",
         "sha256": "1c4b1d22aca463999a17f8891b5494e1e260a0824d69380e5d73cfee578c3404"
       },
       "facts": [
@@ -4953,7 +4881,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
           "artist": "Photographer: Lukasz Kobus (European Commission)",
           "caption": "Sundar Pichai, CEO of Google.",
-          "retrievedAt": "2026-12-25T18:07:00.303Z",
+          "retrievedAt": "2026-12-26T23:40:04.398Z",
           "src": "/entities/gallery/sundar-pichai-adbbb59b08.webp",
           "width": 480,
           "height": 720
@@ -4964,21 +4892,9 @@
           "license": "CC BY 2.0",
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Maurizio Pesce",
-          "caption": "Sundar Pichai",
-          "retrievedAt": "2026-12-25T18:07:00.882Z",
+          "caption": "Pichai speaking at the 2015 Mobile World Congress",
+          "retrievedAt": "2026-12-26T23:40:04.974Z",
           "src": "/entities/gallery/sundar-pichai-6416b18b96.webp",
-          "width": 480,
-          "height": 320
-        },
-        {
-          "file": "P20260929MR-0168 (55561513053).jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:P20260929MR-0168_(55561513053).jpg",
-          "license": "Public domain",
-          "licenseUrl": null,
-          "artist": "The White House",
-          "caption": "President Donald J. Trump speaks to the press with tech CEO’s outside of the West Wing Lobby, Tuesday, September 29, 2026, following a luncheon on Super Intelligence (AI). (Official White House Photo ",
-          "retrievedAt": "2026-12-25T18:07:01.299Z",
-          "src": "/entities/gallery/sundar-pichai-dba5ee7a9b.webp",
           "width": 480,
           "height": 320
         },
@@ -4989,7 +4905,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Steve Jurvetson",
           "caption": "Google CEO Sundar Pichai and Supermodel Karlie Kloss",
-          "retrievedAt": "2026-12-25T18:07:01.676Z",
+          "retrievedAt": "2026-12-26T23:40:05.426Z",
           "src": "/entities/gallery/sundar-pichai-f96e66b389.webp",
           "width": 480,
           "height": 295
@@ -5001,7 +4917,7 @@
           "licenseUrl": null,
           "artist": "Consulate General of Indonesia in San Francisco",
           "caption": "Joko Widodo and Sundar Pichai in Googleplex, California",
-          "retrievedAt": "2026-12-25T18:07:02.009Z",
+          "retrievedAt": "2026-12-26T23:40:05.803Z",
           "src": "/entities/gallery/sundar-pichai-acf911aab5.webp",
           "width": 480,
           "height": 321
@@ -5013,7 +4929,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
           "artist": "Krystian Maj",
           "caption": "Prime Minister Mateusz Morawiecki and Sundar Pichai, CEO of Alphabet Inc. and its subsidiary Google, talked about the fight for the truth, the fight for true information to reach Russia as well",
-          "retrievedAt": "2026-12-25T18:07:02.353Z",
+          "retrievedAt": "2026-12-26T23:40:06.213Z",
           "src": "/entities/gallery/sundar-pichai-68ba72e2af.webp",
           "width": 480,
           "height": 320
@@ -5025,7 +4941,7 @@
           "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
           "artist": "Nguyen Hung Vu from Hanoi, Vietnam",
           "caption": "2015/122/2 Meet Google CEO Sundar Pichai @Hanoi, Vietnam.",
-          "retrievedAt": "2026-12-25T18:07:02.673Z",
+          "retrievedAt": "2026-12-26T23:40:06.580Z",
           "src": "/entities/gallery/sundar-pichai-4a9bfc9d5f.webp",
           "width": 480,
           "height": 270
@@ -5037,10 +4953,22 @@
           "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
           "artist": "Prime Minister's Office",
           "caption": "The Prime Minister, Shri Narendra Modi being shown the demos of cutting-edge Google technologies, during his visit to Google (Alphabet) campus, in Silicon Valley, California on September 27, 2015. The",
-          "retrievedAt": "2026-12-25T18:07:03.035Z",
+          "retrievedAt": "2026-12-26T23:40:06.986Z",
           "src": "/entities/gallery/sundar-pichai-b619142185.webp",
           "width": 480,
           "height": 394
+        },
+        {
+          "file": "Pedro Sánchez y Sundar Pichai en La Moncloa 20220328 (1).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Pedro_S%C3%A1nchez_y_Sundar_Pichai_en_La_Moncloa_20220328_(1).jpg",
+          "license": "Attribution",
+          "licenseUrl": null,
+          "artist": "Borja Puig de la Bellacasa",
+          "caption": "The Prime Minister, Pedro Sánchez, and the Executive Director of Google, Sundar Pichai, during their meeting in La Moncloa.",
+          "retrievedAt": "2026-12-26T23:40:07.375Z",
+          "src": "/entities/gallery/sundar-pichai-3ed1dd6a8f.webp",
+          "width": 480,
+          "height": 319
         }
       ],
       "videos": [
@@ -5051,14 +4979,14 @@
           "licenseUrl": null,
           "artist": "United States House Committee on the Judiciary",
           "caption": "Sundar Pichai on being CEO of Google",
-          "retrievedAt": "2026-12-25T18:07:03.286Z",
+          "retrievedAt": "2026-12-26T23:40:07.625Z",
           "url": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Sundar_Pichai_on_being_CEO_of_Google.ogg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
           "mime": "video/ogg",
           "poster": "/entities/gallery/sundar-pichai-video-434927b1d6.webp",
           "durationSeconds": 310
         }
       ],
-      "retrievedAt": "2026-12-25T18:06:56.704Z"
+      "retrievedAt": "2026-12-26T23:39:59.580Z"
     },
     "suno": {
       "slug": "suno",

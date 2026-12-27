@@ -1,6 +1,6 @@
 import "server-only";
 import {getFredHistories} from "@/lib/data/repositories/fred-observations";
-import {countUnclassifiedSince,latestIngestionRun,listThreatSnapshots,loadClassifiedStories,loadNewsDesk,loadNewsStory,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
+import {countUnclassifiedSince,latestIngestionRun,listThreatSnapshots,loadClassifiedStories,loadNewsDesk,loadNewsStories,loadNewsStory,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
 import {buildExposureMetric,EXPOSURE_METRICS,type ExposureMetric} from "./economic-exposure";
 import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./engine";
 import {activeTagger,type ActiveTagger} from "./tagger-config";
@@ -112,6 +112,11 @@ export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:
 }
 
 /** One story for its own page, with its classification under the active tagger. */
+/** The stories behind index contributions, by id, for the Threat page's cards. Missing stories are left out. */
+export async function loadStoriesById(ids:readonly string[]):Promise<NewsDeskRow[]>{
+  try{ return await loadNewsStories(activeTagger().version,ids); }catch{ return []; }
+}
+
 export async function loadStory(id:string):Promise<{row:NewsDeskRow|null;tagger:ActiveTagger;error:string|null}>{
   const tagger=activeTagger();
   try{return {row:await loadNewsStory(tagger.version,id),tagger,error:null};}

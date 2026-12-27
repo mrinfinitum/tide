@@ -1,8 +1,18 @@
 import {feedAge} from "@/lib/future-feed/format";
+import {ShareButton} from "@/components/ui/share-button";
 import {columnWriter,STANCE_LABELS} from "@/lib/columns/writers";
 import type {StoredColumn} from "@/lib/data/repositories/columns";
+import {writerFaces} from "@/lib/columns/photos";
+import type {ColumnWriter} from "@/lib/columns/writers";
 
-const initials=(name:string)=>name.split(/\s+and\s+|\s+/).filter((part)=>/^[A-Z]/.test(part)).slice(0,2).map((part)=>part[0]).join("");
+/** The writer's face: a Commons portrait where one exists (credited on the page), otherwise an initial. Two authors
+ *  overlap. The photo carries its author and licence in its tooltip. */
+export function WriterAvatars({writer,size="h-10 w-10"}:{writer:ColumnWriter;size?:string}){
+  return <span aria-hidden className="flex shrink-0 -space-x-2.5">{writerFaces(writer).map((face)=>face.photo
+    // eslint-disable-next-line @next/next/no-img-element -- self-hosted 200px portraits; next/image adds nothing here
+    ?<img key={face.name} src={face.photo.src} alt="" width={face.photo.width} height={face.photo.height} loading="lazy" title={`${face.name}. Photo: ${face.photo.artist}, ${face.photo.license}, via Wikimedia Commons`} className={`${size} rounded-full object-cover ring-2 ring-[var(--surface)]`} style={{objectPosition:face.focus}}/>
+    :<span key={face.name} title={face.name} className={`${size} grid place-items-center rounded-full bg-[var(--chip)] text-[13px] font-medium ring-2 ring-[var(--surface)]`}>{face.initial}</span>)}</span>;
+}
 
 /** Text-led column cards: writer, headline, a short excerpt and a link to the writer's own site. */
 export function ColumnCards({items,asOfMs}:{items:readonly StoredColumn[];asOfMs:number}){
@@ -11,7 +21,7 @@ export function ColumnCards({items,asOfMs}:{items:readonly StoredColumn[];asOfMs
     if(!writer)return null;
     return <li key={item.id} data-column-id={item.id} className="card flex flex-col p-5 md:p-6">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--chip)] text-[13px] font-medium tracking-[.02em]">{initials(writer.name)}</span>
+        <WriterAvatars writer={writer}/>
         <div className="min-w-0 text-[13px] leading-5">
           <p className="truncate">{writer.name}</p>
           <p className="truncate text-muted">{writer.publication}</p>
@@ -25,7 +35,11 @@ export function ColumnCards({items,asOfMs}:{items:readonly StoredColumn[];asOfMs
           <span>{STANCE_LABELS[writer.stance]}</span>
           <time dateTime={item.publishedAt} title={new Date(item.publishedAt).toUTCString()}>{feedAge(item.publishedAt,asOfMs)}</time>
         </div>
-        <a href={item.url} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 border-t border-[var(--line)] pt-3 text-[13px] text-muted hover:text-ink w-full">Read at {writer.publication} <span aria-hidden>↗</span></a>
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-2">
+          <a href={item.url} target="_blank" rel="noopener" className="text-[13px] text-muted hover:text-ink">Read at {writer.publication}</a>
+          {/* A column has no page of ours, so a share points at the writer's own post. */}
+          <ShareButton url={item.url} title={`${item.title} (${writer.name})`}/>
+        </div>
       </div>
     </li>;
   })}</ul>;

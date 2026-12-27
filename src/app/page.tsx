@@ -267,26 +267,26 @@ export default async function Observatory(){
           :!newsLayout?.lead?<p className="mt-4 text-[13px] text-muted">No stories in the last three days.</p>
           :<div className={`mt-3 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden gap-3 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-5 ${newsPictures?"wider:grid-cols-[minmax(0,6fr)_minmax(0,4fr)_minmax(0,5fr)]":""}`}>
             {(()=>{const row=newsLayout.lead,image=displayableNewsImage(row.imageUrl),{headline,publisher}=splitHeadline(row.title,row.sourceName);
-              return image?<a href={row.url} target="_blank" rel="noreferrer" className="group/lead relative block min-h-0 overflow-hidden rounded-[14px] bg-raised">
+              return image?<a href={row.url} target="_blank" rel="noreferrer" className="no-ext group/lead relative block min-h-0 overflow-hidden rounded-[14px] bg-raised">
                 <Image src={image} alt="" fill draggable={false} sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover transition-transform duration-500 group-hover/lead:scale-[1.03]"/>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-3.5 text-white">
                   <span className="eyebrow mono block text-inherit opacity-80">{publisher} · {ago(row.publishedAt,nowMs)}</span>
-                  <span className="mt-1 line-clamp-3 text-[15px] leading-snug font-medium wide:text-[clamp(15px,min(2.4cqi,6cqh),22px)]">{headline}</span>
+                  <span className="mt-1 line-clamp-3 text-[15px] leading-snug font-medium wide:text-[clamp(15px,min(2.4cqi,6cqh),22px)]">{headline}<span aria-hidden className="ext-icon"/></span>
                 </span>
               </a>
-              :<a href={row.url} target="_blank" rel="noreferrer" className="flex min-h-0 flex-col justify-end overflow-hidden rounded-[14px] bg-[var(--raised)] p-4 hover:bg-[var(--chip-active)]">
+              :<a href={row.url} target="_blank" rel="noreferrer" className="no-ext flex min-h-0 flex-col justify-end overflow-hidden rounded-[14px] bg-[var(--raised)] p-4 hover:bg-[var(--chip-active)]">
                 <span className="eyebrow mono">{publisher} · {ago(row.publishedAt,nowMs)}</span>
-                <span className="display mt-1.5 line-clamp-3 text-[clamp(1rem,min(5cqi,4.8cqh),1.6rem)] leading-[1.15] wide:line-clamp-5 wide:text-[clamp(1.2rem,min(3.4cqi,7cqh),2.2rem)]">{headline}</span>
+                <span className="display mt-1.5 line-clamp-3 text-[clamp(1rem,min(5cqi,4.8cqh),1.6rem)] leading-[1.15] wide:line-clamp-5 wide:text-[clamp(1.2rem,min(3.4cqi,7cqh),2.2rem)]">{headline}<span aria-hidden className="ext-icon"/></span>
               </a>;})()}
-            {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-3 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <a key={row.id} href={row.url} target="_blank" rel="noreferrer" className="group/pic flex min-h-0 flex-col overflow-hidden">
+            {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-3 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <a key={row.id} href={row.url} target="_blank" rel="noreferrer" className="no-ext group/pic flex min-h-0 flex-col overflow-hidden">
               <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[12px] bg-raised"><Image src={displayableNewsImage(row.imageUrl)!} alt="" fill draggable={false} sizes="20vw" className="object-cover transition-transform duration-500 group-hover/pic:scale-[1.04]"/></span>
               <span className="mono mt-1.5 block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher}</span>
-              <span className="line-clamp-2 text-[13px] leading-snug group-hover/pic:underline">{headline}</span>
+              <span className="line-clamp-2 text-[13px] leading-snug group-hover/pic:underline">{headline}<span aria-hidden className="ext-icon"/></span>
             </a>;})}</div>}
             <ol className="min-h-0 space-y-2.5 overflow-hidden [&>li:nth-child(n+2)]:hidden wide:[&>li:nth-child(n+2)]:block">{newsLayout.rest.slice(0,6).map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id}>
-              <a href={row.url} target="_blank" rel="noreferrer" className="group/row block">
+              <a href={row.url} target="_blank" rel="noreferrer" className="no-ext group/row block">
                 <span className="mono block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
-                <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug group-hover/row:underline">{headline}</span>
+                <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug group-hover/row:underline">{headline}<span aria-hidden className="ext-icon"/></span>
               </a>
             </li>;})}</ol>
           </div>}
@@ -365,7 +365,7 @@ export default async function Observatory(){
           :headlines.rows.length===0?<p className="mt-4 text-[13px] text-muted">No stories tagged as threats in the window.</p>
           :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:grid-cols-2 wide:gap-x-8 wider:grid-cols-3`}>{headlines.rows.map((row)=><li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
             <p className="mono text-[11px] text-muted">{row.sourceName} · {ago(row.publishedAt,nowMs)}</p>
-            <a href={row.url} target="_blank" rel="noreferrer" className="mt-0.5 line-clamp-2 text-[13px] leading-6 hover:underline">{row.title} <span aria-hidden>↗</span></a>
+            <a href={row.url} target="_blank" rel="noreferrer" className="mt-0.5 line-clamp-2 text-[13px] leading-6 hover:underline">{row.title}</a>
           </li>)}</ol>}
         <Link href="/news" className={`${FOOT} group hover:text-ink`}>The news desk <Arrow/></Link>
       </section>:undefined,
@@ -451,7 +451,7 @@ export default async function Observatory(){
           </div>}
         <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
           <Link href="/ai" className="group inline-flex items-center gap-3 text-muted hover:text-ink">AI capital <Arrow/></Link>
-          <span className="mono text-[11px] text-muted">Not investment advice · <a href="https://fred.stlouisfed.org/series/NASDAQ100" target="_blank" rel="noreferrer" className="hover:text-ink">FRED ↗</a></span>
+          <span className="mono text-[11px] text-muted">Not investment advice · <a href="https://fred.stlouisfed.org/series/NASDAQ100" target="_blank" rel="noreferrer" className="hover:text-ink">FRED</a></span>
         </div>
       </section>:undefined,
     })}/>

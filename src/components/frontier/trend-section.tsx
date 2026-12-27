@@ -70,7 +70,7 @@ function TrendCard({series, now, nowMs}: {series: TrendSeries; now: number; nowM
         </table>
       </div>
       <ul className="mt-4 space-y-2">{series.sources.map((source) => <li key={source.uri} className="text-[13px] leading-5">
-        <a href={source.uri} target="_blank" rel="noreferrer" className="hover:underline">{source.title} ↗</a>
+        <a href={source.uri} target="_blank" rel="noreferrer" className="hover:underline">{source.title}</a>
         <span className="mono block text-[11px] text-muted" title={source.content_hash}>{source.publisher} · {source.published} · retrieved {source.retrieved_at.slice(0, 10)} · sha256 {source.content_hash.slice(0, 10)}…</span>
       </li>)}</ul>
     </details>

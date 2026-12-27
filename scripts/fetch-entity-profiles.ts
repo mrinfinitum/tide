@@ -120,7 +120,7 @@ const mediaFields=(page:any):Media=>{
   };
 };
 
-async function profile(slug:string,qid:string,aliases:readonly string[]):Promise<Profile>{
+async function profile(slug:string,qid:string,aliases:readonly string[],person=false):Promise<Profile>{
   const data=await json(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|descriptions|sitelinks&languages=en&sitefilter=enwiki&ids=${qid}`);
   const entity=data?.entities?.[qid];
   if(!entity)throw new Error(`no Wikidata item ${qid}`);
@@ -178,7 +178,25 @@ async function profile(slug:string,qid:string,aliases:readonly string[]):Promise
   const ordered=[...curated.keys(),...fromCategory];
   const byTitle=new Map<string,any>();
   for(let i=0;i<ordered.length;i+=25){for(const page of await commonsInfo(ordered.slice(i,i+25),THUMB))byTitle.set(page.title,page);await sleep(300);}
-  const pages=ordered.map((t)=>byTitle.get(t)).filter(Boolean);
+  let pages=ordered.map((t)=>byTitle.get(t)).filter(Boolean);
+  // People: a gallery must show the person. An article's images include other people (an actor who played
+  // them, a politician they met) and places (their school), and a caption naming them proves nothing. So
+  // beyond Wikidata's own image, a file qualifies only when its title names them, or when Commons' structured
+  // data says it depicts them (P180 = their Wikidata item).
+  if(person){
+    const surname=aliases[0].trim().split(/\s+/).at(-1)!.toLowerCase();
+    const names=new Set([surname,...aliases.filter((a)=>/\s/.test(a)).map((a)=>a.toLowerCase())]);
+    const titleNames=(t:string)=>{const w=` ${t.toLowerCase().replace(/^file:/,"").replace(/[^a-z0-9]+/g," ")} `;return [...names].some((n)=>w.includes(` ${n.replace(/[^a-z0-9]+/g," ").trim()} `));};
+    const own=new Set([...(claims.P18??[]),...(claims.P10??[])].map((c:any)=>norm(`File:${c.mainsnak?.datavalue?.value??""}`)));
+    const depicts=new Set<string>();
+    const ids=pages.map((page:any)=>`M${page.pageid}`);
+    for(let i=0;i<ids.length;i+=40){
+      const media=await json(`https://commons.wikimedia.org/w/api.php?action=wbgetentities&format=json&props=claims&ids=${ids.slice(i,i+40).join("|")}`);
+      for(const [mid,entity] of Object.entries<any>(media?.entities??{}))if((entity.statements?.P180??[]).some((st:any)=>st.mainsnak?.datavalue?.value?.id===qid))depicts.add(mid);
+      await sleep(300);
+    }
+    pages=pages.filter((page:any)=>own.has(page.title)||titleNames(page.title)||depicts.has(`M${page.pageid}`));
+  }
   const images:GalleryImage[]=[];
   const videos:Video[]=[];
   const seenCaptions=new Set<string>();
@@ -244,7 +262,7 @@ for(const entity of ENTITIES){
   if(!qid)continue;
   if(manifest.profiles[entity.slug]&&!refresh)continue;
   try{
-    const p=await profile(entity.slug,qid,[entity.name,...entity.aliases]);
+    const p=await profile(entity.slug,qid,[entity.name,...entity.aliases],entity.group==="leaders");
     manifest.profiles[entity.slug]=p;
     console.log(`${entity.slug}: summary ${p.summary?"yes":"no"}, ${p.facts.length} facts, ${p.images.length} images, ${p.videos.length} videos`);
     await writeFile(MANIFEST,JSON.stringify({...manifest,profiles:Object.fromEntries(Object.entries(manifest.profiles).sort(([a],[b])=>a.localeCompare(b)))},null,2)+"\n");

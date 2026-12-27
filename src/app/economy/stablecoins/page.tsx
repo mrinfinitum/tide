@@ -105,7 +105,7 @@ export default async function StablecoinsPage(){
       <div className="card p-6 md:p-8"><div className="overflow-x-auto"><table className="w-full text-sm">
         <thead className="border-b hairline"><tr><th className={TH}>Coin</th><th className={TH}>Issuer, as the page names it</th><th className={`${TH} hidden md:table-cell`}>What it publishes</th><th className={TH}>Newest shown</th><th className={`${TH} hidden md:table-cell`}>Checked</th></tr></thead>
         <tbody className="divide-y divide-[var(--line)]">{ATTESTATIONS.map((row)=><tr key={row.coin}>
-          <td className={`${TD} font-medium`}><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.coin} ↗</a></td>
+          <td className={`${TD} font-medium`}><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.coin}</a></td>
           <td className={`${TD} text-muted`}>{row.issuer}<span className="meta mt-1 block md:hidden">{row.reports} · {row.frequency}</span></td>
           <td className={`${TD} hidden text-muted md:table-cell`}>{row.reports} · {row.frequency}</td>
           <td className={TD}>{row.latest??<span className="text-muted">{row.note??"See the issuer's page"}</span>}<span className="meta mt-1 block md:hidden">Checked {row.checkedOn}</span></td>
@@ -135,7 +135,7 @@ export default async function StablecoinsPage(){
           <thead className="border-b hairline"><tr><th className={`${TH} hidden md:table-cell`}>Where</th><th className={TH}>Rule</th><th className={TH}>Stage</th><th className={TH}>Date</th></tr></thead>
           <tbody className="divide-y divide-[var(--line)]">{RULES_ELSEWHERE.map((row)=><tr key={row.url}>
             <td className={`${TD} hidden font-medium md:table-cell`}>{row.jurisdiction}</td>
-            <td className={TD}><span className="eyebrow mb-1 block md:hidden">{row.jurisdiction}</span><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.rule} ↗</a><span className="meta mt-1 block">{row.agency}</span></td>
+            <td className={TD}><span className="eyebrow mb-1 block md:hidden">{row.jurisdiction}</span><a href={row.url} target="_blank" rel="noreferrer" className="hover:underline">{row.rule}</a><span className="meta mt-1 block">{row.agency}</span></td>
             <td className={TD}><span className="tag">{row.stage}</span></td>
             <td className={`${TD} text-muted`}>{row.date}<span className="meta mt-1 block" title={row.sha256?`SHA-256 of the page as retrieved: ${row.sha256}`:row.note}>Checked {row.checkedOn}{row.sha256?` · ${row.sha256.slice(0,10)}…`:""}</span></td>
           </tr>)}</tbody>

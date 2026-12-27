@@ -19,7 +19,7 @@ export function CanonicalDrawer({rows}:{rows:readonly CanonicalRow[]}){
     <dl className="mt-5 divide-y divide-[var(--line)] border-t hairline">
       {rows.map((row)=><div key={row.label} className="grid gap-2 py-3 md:grid-cols-[11rem_1fr_auto] md:items-center">
         <dt><span className="block text-sm">{row.label}</span><span className="meta block !text-[12px]">{MATURITY[row.maturity]} · {row.standard}</span></dt>
-        <dd className="mono min-w-0 break-all text-[12px] leading-5 text-muted">{row.value?row.href?<a href={row.href} className="text-link hover:text-ink">{row.value}</a>:row.value:"—"}</dd>
+        <dd className="mono min-w-0 break-all text-[12px] leading-5 text-muted">{row.value?row.href?<a href={row.href} {...(/^https?:/.test(row.href)?{target:"_blank",rel:"noreferrer"}:{})} className="text-link hover:text-ink">{row.value}</a>:row.value:"—"}</dd>
         {row.value?<CopyButton value={row.value} label={row.label}/>:<span/>}
       </div>)}
     </dl>

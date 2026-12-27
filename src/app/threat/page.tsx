@@ -9,7 +9,8 @@ import {FeedStatus} from "@/components/threat/feed-status";
 import {ThreatHero} from "@/components/threat/threat-hero";
 import {TrendLine} from "@/components/threat/trend-line";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
-import {loadThreatDashboard} from "@/lib/threat/live";
+import {loadStoriesById,loadThreatDashboard} from "@/lib/threat/live";
+import {contributionsByStory} from "@/lib/threat/story-contributions";
 import {SCORED_SOURCES} from "@/lib/threat/sources";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
@@ -21,13 +22,15 @@ export const metadata:Metadata=pageMetadata({title:"Threat index",description:"D
 
 export default async function ThreatPage(){
   const {index,history,feeds,exposure,tagger,error}=await loadThreatDashboard();
+  const moving=index?contributionsByStory(index.contributions,12):[];
+  const movingRows=await loadStoriesById(moving.map((story)=>story.newsItemId));
   const config=THREAT_INDEX_CONFIG;
   return <AppShell active="threat">
     <JsonLd data={sectionGraph("/threat","WebPage")}/>
     <ThreatHero index={index} feeds={feeds} error={error} sourceCount={SCORED_SOURCES.length}/>
     {index&&<section className="page-section"><SectionHeading index="01" eyebrow="Threat categories" title="Where the pressure is coming from"/><CategoryGrid components={index.components}/></section>}
     <section className="page-section"><SectionHeading index="02" eyebrow="Trend" title="Threat Index over 30 days"/><TrendLine points={history}/></section>
-    {index&&<section className="page-section"><SectionHeading index="03" eyebrow="Evidence" title="Stories moving the index" aside={<Link href="/news" className="pill pill-sm hidden sm:inline-flex">All news ↗</Link>}/><ContributionList contributions={index.contributions}/></section>}
+    {index&&<section className="page-section"><SectionHeading index="03" eyebrow="Evidence" title="Stories moving the index" aside={<Link href="/news" className="pill pill-sm hidden sm:inline-flex">All news →</Link>}/><ContributionList stories={moving} rows={movingRows} now={index.asOf?Date.parse(index.asOf):0}/></section>}
     <section className="page-section"><SectionHeading index="04" eyebrow="Economic exposure" title="Is it showing up in the data?"/><p className="mb-6 max-w-3xl px-1 text-sm leading-6 text-muted">News pressure is a leading signal; official statistics are lagging. These FRED series show whether AI disruption is reaching jobs and markets. TIDE does not attribute their moves to AI.</p><ExposureGrid metrics={exposure}/><p className="meta mt-4 px-1">See <Link href="/ai" className="text-link">AI Capital</Link> and <Link href="/markets" className="text-link">Markets</Link> for the money behind the buildout.</p></section>
     <section className="light-panel mt-14 px-6 py-10 md:mt-[4.5rem] md:px-10 md:py-12"><SectionHeading index="05" eyebrow="Method" title="How the index is built"/>
       <div className="grid gap-8 text-sm leading-6 text-muted md:grid-cols-3">

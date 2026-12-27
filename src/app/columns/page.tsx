@@ -1,9 +1,9 @@
 import type {Metadata} from "next";
 import Link from "next/link";
-import {ColumnCards} from "@/components/columns/column-cards";
+import {ColumnCards,WriterAvatars} from "@/components/columns/column-cards";
+import {photoCredits} from "@/lib/columns/photos";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
-import {DeskTabs} from "@/components/news/desk-tabs";
 import {loadColumns} from "@/lib/columns/live";
 import {COLUMN_STANCES,COLUMN_WRITERS,EXCERPT_WORDS,STANCE_LABELS,STANCE_NOTES,columnWriter,type ColumnStance} from "@/lib/columns/writers";
 import {feedAge} from "@/lib/future-feed/format";
@@ -26,11 +26,10 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
   const page=await loadColumns({limit:36,perWriter:writer?36:4,stance,writer});
   const asOfMs=Date.parse(page.asOf);
   const chosen=writer?columnWriter(writer):undefined;
-  const pill=(href:string,active:boolean,label:string)=><Link key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</Link>;
+  const pill=(href:string,active:boolean,label:string)=><Link scroll={false} key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</Link>;
 
-  return <AppShell active="news">
+  return <AppShell active="columns">
     <JsonLd data={sectionGraph("/columns","CollectionPage")}/>
-    <DeskTabs active="columns"/>
     <PageHero tone="violet" eyebrow={`Columns · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Columns"
       lede={<p>What people who write about AI for a living are arguing this week, from skeptics to builders. Each card is a short excerpt; the column itself is on the writer&apos;s own site.</p>}
       note={<span className="meta block">{page.stale?<span className="!text-rust">Stale: </span>:null}{page.lastRun?.completedAt?`Feeds checked ${feedAge(page.lastRun.completedAt,asOfMs)}`:"Feeds not checked yet"}</span>}/>
@@ -55,10 +54,11 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
       <div className="mt-6 grid gap-6 px-1 md:grid-cols-2 xl:grid-cols-4">{COLUMN_STANCES.map((key)=><div key={key}>
         <h3 className="eyebrow text-ink">{STANCE_LABELS[key]}</h3>
         <p className="mt-1 text-[13px] leading-5 text-muted">{STANCE_NOTES[key]}</p>
-        <ul className="mt-3 space-y-1.5 text-[14px]">{COLUMN_WRITERS.filter((w)=>w.stance===key).map((w)=><li key={w.key}><Link href={`/columns?writer=${w.key}`} className="hover:underline">{w.name}</Link> <span className="text-muted">· {w.publication}</span></li>)}</ul>
+        <ul className="mt-3 space-y-2.5 text-[14px]">{COLUMN_WRITERS.filter((w)=>w.stance===key).map((w)=><li key={w.key} className="flex items-center gap-3"><WriterAvatars writer={w} size="h-9 w-9"/><span className="min-w-0"><Link href={`/columns?writer=${w.key}`} className="hover:underline">{w.name}</Link> <span className="text-muted">· {w.publication}</span></span></li>)}</ul>
       </div>)}</div>
     </section>
 
     <p className="meta mt-12 max-w-3xl px-1 leading-6">How this works: columns come from each writer&apos;s public RSS feed, checked through the day. The site shows the headline, the date and at most {EXCERPT_WORDS} words of the writer&apos;s own summary, then links to the full column. It never copies the rest, and nothing from behind a paywall. Columns are opinion and are kept apart from the verified records and the news desk. Writers can ask to be removed.</p>
+    <p className="meta mt-4 max-w-3xl px-1 leading-6">Photos from Wikimedia Commons: {photoCredits(COLUMN_WRITERS).map((photo,index)=><span key={photo.wikidata}>{index>0?"; ":""}{photo.name} by {photo.artist} (<a href={photo.sourcePage} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">{photo.license}</a>)</span>)}. Writers without an openly licensed photo are shown by initial.</p>
   </AppShell>;
 }

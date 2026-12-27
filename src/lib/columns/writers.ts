@@ -31,18 +31,21 @@ export interface ColumnWriter {
   site: string;
   feed: string;
   stance: ColumnStance;
+  /** The people who write it, with their Wikidata item where one exists, for a Commons portrait
+   *  (scripts/fetch-columnist-photos.ts). Someone with no item or no openly licensed photo gets an initial. */
+  people: readonly {name: string; wikidata?: string; /** CSS object-position for a photo whose face is off centre. */ focus?: string}[];
 }
 
 export const COLUMN_WRITERS: readonly ColumnWriter[] = [
-  {key: "marcus", name: "Gary Marcus", publication: "Marcus on AI", site: "https://garymarcus.substack.com", feed: "https://garymarcus.substack.com/feed", stance: "skeptic"},
-  {key: "zitron", name: "Ed Zitron", publication: "Where's Your Ed At", site: "https://www.wheresyoured.at", feed: "https://www.wheresyoured.at/rss/", stance: "skeptic", skipTitle: /\[ad-free\]|^premium\b/i},
-  {key: "normaltech", name: "Arvind Narayanan and Sayash Kapoor", publication: "AI as Normal Technology", site: "https://www.normaltech.ai", feed: "https://www.normaltech.ai/feed", stance: "skeptic"},
-  {key: "willison", name: "Simon Willison", publication: "Simon Willison's Weblog", site: "https://simonwillison.net", feed: "https://simonwillison.net/atom/entries/", stance: "builder"},
-  {key: "mollick", name: "Ethan Mollick", publication: "One Useful Thing", site: "https://www.oneusefulthing.org", feed: "https://www.oneusefulthing.org/feed", stance: "builder"},
-  {key: "lambert", name: "Nathan Lambert", publication: "Interconnects", site: "https://www.interconnects.ai", feed: "https://www.interconnects.ai/feed", stance: "builder"},
-  {key: "clark", name: "Jack Clark", publication: "Import AI", site: "https://importai.substack.com", feed: "https://importai.substack.com/feed", stance: "policy"},
-  {key: "zvi", name: "Zvi Mowshowitz", publication: "Don't Worry About the Vase", site: "https://thezvi.substack.com", feed: "https://thezvi.substack.com/feed", stance: "policy"},
-  {key: "evans", name: "Benedict Evans", publication: "Benedict Evans", site: "https://www.ben-evans.com", feed: "https://www.ben-evans.com/benedictevans?format=rss", stance: "analysis"},
+  {key: "marcus", name: "Gary Marcus", publication: "Marcus on AI", site: "https://garymarcus.substack.com", feed: "https://garymarcus.substack.com/feed", stance: "skeptic", people: [{name: "Gary Marcus", wikidata: "Q3348133"}]},
+  {key: "zitron", name: "Ed Zitron", publication: "Where's Your Ed At", site: "https://www.wheresyoured.at", feed: "https://www.wheresyoured.at/rss/", stance: "skeptic", skipTitle: /\[ad-free\]|^premium\b/i, people: [{name: "Ed Zitron", wikidata: "Q57747258"}]},
+  {key: "normaltech", name: "Arvind Narayanan and Sayash Kapoor", publication: "AI as Normal Technology", site: "https://www.normaltech.ai", feed: "https://www.normaltech.ai/feed", stance: "skeptic", people: [{name: "Arvind Narayanan", wikidata: "Q16442100"}, {name: "Sayash Kapoor", wikidata: "Q133824454"}]},
+  {key: "willison", name: "Simon Willison", publication: "Simon Willison's Weblog", site: "https://simonwillison.net", feed: "https://simonwillison.net/atom/entries/", stance: "builder", people: [{name: "Simon Willison", wikidata: "Q7520062"}]},
+  {key: "mollick", name: "Ethan Mollick", publication: "One Useful Thing", site: "https://www.oneusefulthing.org", feed: "https://www.oneusefulthing.org/feed", stance: "builder", people: [{name: "Ethan Mollick", wikidata: "Q109621287"}]},
+  {key: "lambert", name: "Nathan Lambert", publication: "Interconnects", site: "https://www.interconnects.ai", feed: "https://www.interconnects.ai/feed", stance: "builder", people: [{name: "Nathan Lambert", wikidata: "Q130369864"}]},
+  {key: "clark", name: "Jack Clark", publication: "Import AI", site: "https://importai.substack.com", feed: "https://importai.substack.com/feed", stance: "policy", people: [{name: "Jack Clark", wikidata: "Q135111322"}]},
+  {key: "zvi", name: "Zvi Mowshowitz", publication: "Don't Worry About the Vase", site: "https://thezvi.substack.com", feed: "https://thezvi.substack.com/feed", stance: "policy", people: [{name: "Zvi Mowshowitz", wikidata: "Q8075542"}]},
+  {key: "evans", name: "Benedict Evans", publication: "Benedict Evans", site: "https://www.ben-evans.com", feed: "https://www.ben-evans.com/benedictevans?format=rss", stance: "analysis", people: [{name: "Benedict Evans", wikidata: "Q105138120", focus: "30% 40%"}]},
 ];
 
 export const columnWriter = (key: string) => COLUMN_WRITERS.find((writer) => writer.key === key);

@@ -52,8 +52,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       lede={<p>How the web changes as agents start negotiating for people and proof outlives the servers it came from. Each forecast names its signals and what would prove it wrong. Predictions, not observations.</p>}
       stats={[{value:all.length,label:topic?`${TOPIC_LABELS[topic]} forecasts`:"Forecasts"},{value:chapterCount,label:"Chapters"},{value:SIGNALS.length,label:"Sourced signals"}]}
       actions={<nav aria-label="Filter forecasts by topic" className="flex flex-wrap gap-1.5">
-        <Link href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
-        {FORECAST_TOPICS.map((key)=><Link key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
+        <Link scroll={false} href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
+        {FORECAST_TOPICS.map((key)=><Link scroll={false} key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
       </nav>}
       visual={HERO_SCENE&&<figure>
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10">
@@ -66,7 +66,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     {topic&&<section aria-labelledby="filtered" className="glow-panel glow-amber mt-2 rounded-[20px] px-6 py-6 md:px-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="filtered" className="text-xl tracking-[-.02em]">{TOPIC_LABELS[topic]}: {all.length} {all.length===1?"forecast":"forecasts"} in {chapterCount} {chapterCount===1?"chapter":"chapters"}</h2>
-        <Link href="/horizon-2045" className="pill pill-sm">Show all topics <span aria-hidden>×</span></Link>
+        <Link scroll={false} href="/horizon-2045" className="pill pill-sm">Show all topics <span aria-hidden>×</span></Link>
       </div>
       <ol className="mt-4 grid gap-2 md:grid-cols-2">{all.map((forecast)=><li key={forecast.id}><a href={`#${forecast.id}`} className="flex gap-3 rounded-xl bg-white/[.06] p-3 ring-1 ring-white/10 hover:bg-white/[.1]">
         <span className="mono shrink-0 text-[12px] text-[#f2b33d]">{forecast.id}</span><span className="text-[14px] leading-snug">{forecast.claim}</span>
@@ -167,7 +167,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
         </div>
         <ul className="grid gap-2 lg:grid-cols-2">{group.signals.map((signal)=><li key={signal.key} id={`signal-${signal.key}`} className="card flex scroll-mt-24 flex-col p-5 target:outline-2 target:outline-offset-2 target:outline-[var(--ink)]/50 md:p-6">
           <p className="text-[13px] text-muted">{signal.publisher} · {signal.published}</p>
-          <a href={signal.uri} target="_blank" rel="noreferrer" className="mt-1 text-[17px] leading-snug tracking-[-.01em] hover:underline">{signal.title} <span aria-hidden className="text-muted">↗</span></a>
+          <a href={signal.uri} target="_blank" rel="noreferrer" className="mt-1 text-[17px] leading-snug tracking-[-.01em] hover:underline">{signal.title}</a>
           <p className="mt-2 max-w-prose text-[15px] leading-7 text-muted">{signal.shows}</p>
           <p className="mono mt-auto pt-4 text-[10.5px] text-muted/70" title={`SHA-256 ${signal.content_hash}`}>Retrieved {signal.retrieved_at.slice(0,10)} · sha256 {signal.content_hash.slice(0,10)}…</p>
         </li>)}</ul>

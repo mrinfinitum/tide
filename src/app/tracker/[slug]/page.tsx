@@ -64,10 +64,10 @@ export default async function EntityPage({params}:Params){
         </div>
         {entity.context&&<p className="mt-6 max-w-xl leading-7 text-muted">{entity.context.text} <a href={entity.context.source} target="_blank" rel="noreferrer" className="text-link">{entity.context.publisher}, {entity.context.published}</a></p>}
         <nav aria-label="Elsewhere" className="mt-6 flex flex-wrap gap-1.5">
-          {profile?.summary&&<a href={profile.summary.url} target="_blank" rel="noreferrer" className="pill pill-sm">Wikipedia ↗</a>}
-          {profile?.website&&<a href={profile.website} target="_blank" rel="noreferrer" className="pill pill-sm">Official site ↗</a>}
-          {profile&&<a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="pill pill-sm">Wikidata ↗</a>}
-          {profile?.commonsCategory&&<a href={`https://commons.wikimedia.org/wiki/Category:${encodeURIComponent(profile.commonsCategory.replace(/ /g,"_"))}`} target="_blank" rel="noreferrer" className="pill pill-sm">Commons ↗</a>}
+          {profile?.summary&&<a href={profile.summary.url} target="_blank" rel="noreferrer" className="pill pill-sm">Wikipedia</a>}
+          {profile?.website&&<a href={profile.website} target="_blank" rel="noreferrer" className="pill pill-sm">Official site</a>}
+          {profile&&<a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="pill pill-sm">Wikidata</a>}
+          {profile?.commonsCategory&&<a href={`https://commons.wikimedia.org/wiki/Category:${encodeURIComponent(profile.commonsCategory.replace(/ /g,"_"))}`} target="_blank" rel="noreferrer" className="pill pill-sm">Commons</a>}
         </nav>
       </div>
       <figure className="self-end">
@@ -105,10 +105,10 @@ export default async function EntityPage({params}:Params){
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2>{profile?.images.length?<p className="meta">From Wikimedia Commons. Select an image for its source and licence.</p>:null}</div>
       {!profile?.images.length?<p className="card p-6 text-muted">{profile?"Wikimedia Commons has no freely licensed photographs matched to this name yet.":`${entity.name} is a topic rather than a single person or company, with no linked Wikidata item, so there is no gallery.`}</p>
       :<ul className="columns-2 gap-2 md:columns-3 xl:columns-4">{profile.images.map((img)=><li key={img.src} className="mb-2 break-inside-avoid">
-        <a href={img.sourcePage} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-inner bg-surface">
+        <a href={img.sourcePage} target="_blank" rel="noreferrer" className="no-ext group block overflow-hidden rounded-inner bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element -- self-hosted, pre-sized WebP */}
           <img src={img.src} alt={img.caption} width={img.width} height={img.height} loading="lazy" className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"/>
-          <span className="block px-3.5 py-3"><span className="line-clamp-2 text-[13px] leading-5">{img.caption}</span><span className="meta mt-1 block truncate">{credit(img)}</span></span>
+          <span className="block px-3.5 py-3"><span className="line-clamp-2 text-[13px] leading-5">{img.caption}</span><span className="meta mt-1 block truncate">{credit(img)}<span aria-hidden className="ext-icon"/></span></span>
         </a>
       </li>)}</ul>}
     </section>
@@ -119,7 +119,7 @@ export default async function EntityPage({params}:Params){
       :<ul className="grid gap-2 md:grid-cols-2">{profile.videos.map((video)=><li key={video.url} className="card overflow-hidden">
         <video controls preload="none" poster={video.poster??undefined} className="aspect-video w-full bg-black">
           <source src={video.url} type={video.mime}/>
-          Your browser cannot play this video. <a href={video.sourcePage}>Open it on Wikimedia Commons</a>.
+          Your browser cannot play this video. <a href={video.sourcePage} target="_blank" rel="noreferrer">Open it on Wikimedia Commons</a>.
         </video>
         <div className="p-4"><p className="line-clamp-2 text-[14px] leading-6">{video.caption}</p><p className="meta mt-1"><a href={video.sourcePage} target="_blank" rel="noreferrer" className="text-link">{credit(video)}</a></p></div>
       </li>)}</ul>}

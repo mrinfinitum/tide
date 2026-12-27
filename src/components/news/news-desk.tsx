@@ -1,4 +1,6 @@
 import Image from "next/image";
+import {ShareButton} from "@/components/ui/share-button";
+import {absoluteUrl} from "@/lib/frontier/site";
 import Link from "next/link";
 import type {NewsDeskRow} from "@/lib/data/repositories/news";
 import {deskQuery,maxSeverity,type DeskFilters} from "@/lib/threat/news-desk";
@@ -9,7 +11,7 @@ import {decodeEntities} from "@/lib/columns/writers";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 
 function Chip({href,active,children}:{href:string;active:boolean;children:React.ReactNode}){
-  return <Link href={`/news${href}`} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
+  return <Link scroll={false} href={`/news${href}`} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
 }
 
 function FilterRow({label,children}:{label:string;children:React.ReactNode}){
@@ -81,6 +83,8 @@ function Byline({publisher,row,now,domains}:{publisher:string;row:NewsDeskRow;no
 }
 
 export const storyHref=(row:NewsDeskRow)=>`/news/${row.id}`;
+/** Shares point at our own story page, which links on to the publisher. */
+const Share=({row,headline,tone,className}:{row:NewsDeskRow;headline:string;tone?:"default"|"inverse";className?:string})=><ShareButton url={absoluteUrl(storyHref(row))} title={headline} tone={tone} className={className}/>;
 
 /** The publisher's own photo from its feed, shown through this site's image optimizer. Stories without one get no picture. */
 export function StoryPicture({src,sizes,eager=false,className=""}:{src:string;sizes:string;eager?:boolean;className?:string}){
@@ -97,7 +101,6 @@ function SourceLine({publisher,row,now,className=""}:{publisher:string;row:NewsD
   </p>;
 }
 
-const Arrow=()=><span aria-hidden className="mt-0.5 shrink-0 text-[18px] leading-none text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink">↗</span>;
 const HighRisk=({className=""}:{className?:string})=><p className={`text-[12px] font-medium text-rust ${className}`}>High-severity threat signal</p>;
 
 /** The story's threat type, else its first area, as a short label for the no-photo tile. */
@@ -117,10 +120,11 @@ export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
     <p className="relative flex items-center justify-between gap-3"><span className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">Lead story · {topicOf(row)}</span><span className="mono text-[10px] tracking-[.08em] text-inverse-muted uppercase">No photo</span></p>
     <h2 className="display relative mt-10 max-w-4xl text-[clamp(1.7rem,3.2vw,2.75rem)] leading-[1.06] text-white md:mt-16"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
     {s.summary&&<p className="relative mt-4 line-clamp-2 max-w-3xl text-[16px] leading-7 text-inverse-muted">{s.summary}</p>}
-    <p className="relative mt-6 flex flex-wrap items-center gap-x-2 text-[13px] text-inverse-muted">
+    <div className="relative mt-6 flex flex-wrap items-center gap-x-2 text-[13px] text-inverse-muted">
       <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
       {s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-[#ff8a9a]">High-severity threat signal</span></>}
-    </p>
+      <Share row={row} headline={s.headline} tone="inverse" className="ml-auto"/>
+    </div>
   </article>;
   return <article className="group relative overflow-hidden rounded-panel bg-raised">
     <StoryPicture src={photo} sizes="(min-width: 1280px) 1200px, 100vw" eager className="aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/7]"/>
@@ -129,10 +133,11 @@ export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
       <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Lead story{s.domains[0]?` · ${s.domains[0]}`:""}</p>
       <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.9vw,2.6rem)] leading-[1.08] text-white"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
       {s.summary&&<p className="mt-3 line-clamp-2 max-w-3xl text-[14px] leading-6 text-white/80 md:text-[15px]">{s.summary}</p>}
-      <p className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-white/80">
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-white/80">
         <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
         {s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-[#ff8a9a]">High-severity threat signal</span></>}
-      </p>
+        <Share row={row} headline={s.headline} tone="inverse" className="ml-auto"/>
+      </div>
     </div>
   </article>;
 }
@@ -153,7 +158,8 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
  *  and the source. Without one: the headline itself is set large on a plain dark tile in the news page's colour,
  *  marked "No photo", so the tile never reads as a picture of the story. High-severity stories carry a 3px rust
  *  rule under the top and the "High-severity threat signal" label. */
-function StoryCard({row,now}:{row:NewsDeskRow;now:number}){
+/** extra: page-specific lines under the description (the Threat page puts each story's index contribution here). */
+export function StoryCard({row,now,extra}:{row:NewsDeskRow;now:number;extra?:React.ReactNode}){
   const s=story(row);
   const link=<Link href={storyHref(row)} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link>;
   return <li className="card group relative flex flex-col overflow-hidden">
@@ -169,17 +175,26 @@ function StoryCard({row,now}:{row:NewsDeskRow;now:number}){
     {/* With a photo the body takes a taller row's spare height; without one the tile above grows instead. */}
     <div className={`flex flex-col p-5 md:p-6 ${s.image?"flex-1":""}`}>
       {s.image&&<div className="flex items-start justify-between gap-3">
-        <h3 className="line-clamp-3 text-[17px] leading-snug font-semibold tracking-[-.015em] md:text-[18px]">{link}</h3><Arrow/>
+        <h3 className="line-clamp-3 text-[17px] leading-snug font-semibold tracking-[-.015em] md:text-[18px]">{link}</h3>
       </div>}
+      {/* The description is the feed's own summary (or the classifier's); feeds that only repeat the headline get none. */}
       {s.summary&&<p className={`line-clamp-3 text-[14px] leading-6 text-muted ${s.image?"mt-2":""}`}>{s.summary}</p>}
+      {/* The whole card is the link (the headline's ::after); this is its visible cue. */}
+      <p aria-hidden className={`text-[14px] font-medium text-ink ${s.image||s.summary?"mt-3":""}`}>Read more <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></p>
       {s.severity>=3&&<HighRisk className="mt-3"/>}
-      <div className={`mt-auto flex items-center justify-between gap-3 ${s.image||s.summary||s.severity>=3?"pt-5":""}`}><SourceLine publisher={s.publisher} row={row} now={now}/>{!s.image&&<Arrow/>}</div>
+      {extra}
+      <div className="mt-auto flex items-center justify-between gap-3 pt-5"><SourceLine publisher={s.publisher} row={row} now={now}/><Share row={row} headline={s.headline}/></div>
     </div>
   </li>;
 }
 
 /** Every other story, newest day first: a day heading, then a grid of story cards in time order. Stories that came
  *  with a publisher photo show it; the rest get the no-photo tile, so no story gets a made-up picture. */
+/** The grid the news cards sit in, for pages that show a handful of stories (Threat, Economy). */
+export function StoryGrid({children}:{children:React.ReactNode}){
+  return <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{children}</ul>;
+}
+
 export function NewsCards({days,now}:{days:readonly {day:string;stories:NewsDeskRow[]}[];now:number}){
   return <div>{days.map(({day,stories})=><section key={day} aria-labelledby={`day-${day}`} className="pt-8 first:pt-6">
     <div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h2 id={`day-${day}`} className="h-section">{dayHeading(day,now)}</h2><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>
@@ -197,7 +212,7 @@ export function NewsStory({row,now}:{row:NewsDeskRow;now:number}){
       <Byline publisher={s.publisher} row={row} now={now} domains={s.domains}/>
       <h1 className="display mt-4 text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.06]">{s.headline}</h1>
       {s.summary?<p className="mt-5 text-[18px] leading-8 text-muted">{s.summary}</p>:<p className="mt-5 text-muted">The feed carried no summary for this story.</p>}
-      <a href={row.url} target="_blank" rel="noreferrer" className="pill pill-active mt-7 inline-flex">Read it at {s.publisher} ↗</a>
+      <div className="mt-7 flex flex-wrap items-center gap-3"><a href={row.url} target="_blank" rel="noreferrer" className="pill pill-active inline-flex">Read it at {s.publisher}</a><ShareButton url={absoluteUrl(storyHref(row))} title={s.headline}/></div>
       <div className="mt-10 border-t hairline pt-6">
         <h2 className="eyebrow">How it was tagged</h2>
         <ClassificationLine row={row} className="mt-3"/>

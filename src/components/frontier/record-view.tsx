@@ -68,7 +68,7 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
           <h2 id="evidence" className="section-title">{scenario?"Present-day signposts":"Sources"}</h2>
           <ol className="mt-2 divide-y divide-[var(--line)]">
             {record.evidence.map((source)=><li key={source.uri} className="py-4">
-              <a href={source.uri} rel="noreferrer" target="_blank" className="block text-[16px] font-medium leading-snug hover:underline">{source.title} <span aria-hidden className="text-muted">↗</span></a>
+              <a href={source.uri} rel="noreferrer" target="_blank" className="block text-[16px] font-medium leading-snug hover:underline">{source.title}</a>
               <p className="meta mt-1.5">{source.publisher} · <span className="capitalize">{source.type}</span>{source.published_at?<> · {readableDate(source.published_at)}</>:null}</p>
               <p className="meta mt-0.5">Retrieved {readableTimestamp(source.retrieved_at)}{source.content_hash?<> · <span className="mono text-[12px]" title={`sha256 ${source.content_hash}`}>sha256 {source.content_hash.slice(0,12)}…</span></>:" · page hash not captured"}</p>
             </li>)}

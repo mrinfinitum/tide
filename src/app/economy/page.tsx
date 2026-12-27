@@ -14,7 +14,7 @@ import {sectionGraph} from "@/lib/frontier/structured-data";
 import {loadNewsDeskData} from "@/lib/threat/live";
 import {economyHeadlines} from "@/lib/economy/headlines";
 import {MOVER_WINDOW_DAYS} from "@/lib/economy/movers";
-import {splitHeadline} from "@/lib/headline";
+import {StoryCard,StoryGrid} from "@/components/news/news-desk";
 import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
 import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
 import {ECONOMY_GUIDE} from "@/lib/economy/indicator-guide";
@@ -22,8 +22,6 @@ import {ECONOMY_GUIDE} from "@/lib/economy/indicator-guide";
 export const metadata:Metadata=pageMetadata({title:"Economy",description:"Jobs, prices, rates, money and housing from official sources, and what changed this week, to see whether AI is reaching the real economy.",path:"/economy"});
 
 export const dynamic = "force-dynamic";
-
-const shortDate=(iso:string)=>new Date(iso).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
 
 export default async function EconomyPage() {
   const now=new Date();
@@ -35,7 +33,7 @@ export default async function EconomyPage() {
   const extra=([["AI in the economy",hub.aiEconomy,"What these would show if AI were reaching jobs, output and prices; none of them claims it is."],["Money and liquidity",money,null],["Housing",hub.housing,null]] as const).filter(([,list])=>list.length>0);
   const metrics=[...core.flatMap(([,list])=>list),...extra.flatMap(([,list])=>list)];
   const stale=metrics.filter((metric)=>metric.freshness==="stale").length;
-  const headlines=economyHeadlines(desk.rows);
+  const headlines=economyHeadlines(desk.rows,6);
   const pillars=pillarBalance([...core,...extra.map(([group,list])=>[group,list] as const)]);
   // The header describes the page; the current reading is the brief's, computed from the indicators below.
   return <AppShell active="economy">
@@ -46,6 +44,15 @@ export default async function EconomyPage() {
       stats={[{value:metrics.length,label:"Indicators"},{value:core.length+extra.length,label:"Pillars"},{value:stale,label:"Stale"}]}
       note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
       visual={<EconomyRing pillars={pillars}/>}/>
+
+    {/* The week's economy stories first, as the news desk's cards; the indicators and brief follow. */}
+    <section aria-labelledby="economy-news" className="pt-8">
+      <SectionHeading eyebrow="From the news desk" title="Economy headlines" aside={<Link href="/news?view=threats" className="pill pill-sm shrink-0 text-muted hover:text-ink">News desk →</Link>}/>
+      {desk.error?<p className="card p-6 text-sm text-muted">News could not be loaded right now.</p>
+        :headlines.length===0?<p className="card p-6 text-sm text-muted">No story in the last week was tagged &ldquo;Jobs &amp; economic disruption&rdquo;.</p>
+        :<StoryGrid>{headlines.map((row)=><StoryCard key={row.id} row={row} now={now.getTime()}/>)}</StoryGrid>}
+      {desk.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
+    </section>
 
     <PillarBalanceCard pillars={pillars}/>
 
@@ -76,16 +83,6 @@ export default async function EconomyPage() {
     </section>)}
     </div>
 
-    <section aria-labelledby="economy-news" className="page-section">
-      <SectionHeading eyebrow="From the news desk" title="Economy headlines" aside={<Link href="/news?view=threats" className="pill pill-sm shrink-0 text-muted hover:text-ink">News desk →</Link>}/>
-      {desk.error?<p className="card p-6 text-sm text-muted">News could not be loaded right now.</p>
-        :headlines.length===0?<p className="card p-6 text-sm text-muted">No story in the last week was tagged &ldquo;Jobs &amp; economic disruption&rdquo;.</p>
-        :<ul className="card divide-y divide-[var(--line)] px-6 md:px-8">{headlines.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id} className="py-4">
-          <a href={row.url} target="_blank" rel="noreferrer" className="text-[15px] leading-6 hover:underline">{headline}</a>
-          <p className="meta mt-1">{publisher??row.sourceName} · {shortDate(row.publishedAt)} · <Link href={`/news/${row.id}`} className="hover:text-ink">How it was tagged</Link></p>
-        </li>;})}</ul>}
-      {desk.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
-    </section>
     <p className="meta px-1 pt-2">Sources: FRED (Federal Reserve Bank of St. Louis) and the agencies it republishes. Not financial advice.</p>
   </AppShell>;
 }

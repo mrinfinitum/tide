@@ -39,8 +39,8 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
 
     <nav aria-label="Filter scenes by theme" className="card flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
       <div className="flex flex-wrap gap-1.5">
-        <Link href="/gallery" aria-current={active ? undefined : "page"} className={`pill pill-sm ${active ? "text-muted hover:text-ink" : "pill-active"}`}>All</Link>
-        {GALLERY_THEMES.map((key) => <Link key={key} href={`/gallery?theme=${key}`} aria-current={active === key ? "page" : undefined} className={`pill pill-sm ${active === key ? "pill-active" : "text-muted hover:text-ink"}`}>{GALLERY_THEME_LABELS[key]}</Link>)}
+        <Link scroll={false} href="/gallery" aria-current={active ? undefined : "page"} className={`pill pill-sm ${active ? "text-muted hover:text-ink" : "pill-active"}`}>All</Link>
+        {GALLERY_THEMES.map((key) => <Link scroll={false} key={key} href={`/gallery?theme=${key}`} aria-current={active === key ? "page" : undefined} className={`pill pill-sm ${active === key ? "pill-active" : "text-muted hover:text-ink"}`}>{GALLERY_THEME_LABELS[key]}</Link>)}
       </div>
       <p className="eyebrow">{scenes.length} shown</p>
     </nav>

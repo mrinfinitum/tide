@@ -24,7 +24,7 @@ export function ThreatHero({index,feeds,error,sourceCount}:{index:ThreatIndexRes
         ].map((stat)=><div key={stat.label} className="stat-tile backdrop-blur-sm"><p className="number text-3xl">{stat.value}</p><p className="eyebrow mt-2 !text-inverse-muted">{stat.label}</p></div>)}
       </div>}
       <div className="mt-7 flex flex-wrap items-center gap-2">
-        <Link href="/news" className="pill pill-active">Read the stories behind it ↗</Link>
+        <Link href="/news" className="pill pill-active">Read the stories behind it →</Link>
         <span className="pill pill-sm text-muted">{sourceCount} sources · {index?.counts.storiesInWindow??0} classified stories in window</span>
       </div>
       {index&&<p className="eyebrow mt-6 !text-inverse-muted">Model v{index.version} · {Math.round(index.confidence*100)}% of window classified · as of {formatDateTime(index.asOf)}</p>}
