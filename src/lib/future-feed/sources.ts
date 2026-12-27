@@ -2,6 +2,7 @@
 // keeps where it came from, who made it, its license (when the source states one) and when it was published
 // and retrieved. Nothing here fetches: the parsers turn each source's JSON into feed items, and the filters
 // decide what may be shown. Providers in src/lib/data/providers/future-feed.ts do the fetching.
+import {isSexualizedContent} from "@/lib/content/sexual-content";
 
 export type FeedSource="nasa"|"commons"|"mastodon"|"instagram";
 
@@ -69,7 +70,7 @@ const blocked=new RegExp(`\\b(${BLOCKED_WORDS.join("|")})\\b`,"i");
 
 /** False when the text names something the feed never shows. */
 export function passesBlocklist(...texts:(string|null|undefined)[]):boolean{
-  return !texts.some((text)=>text&&blocked.test(text));
+  return !texts.some((text)=>text&&blocked.test(text))&&!isSexualizedContent(...texts);
 }
 
 const ENTITIES:Record<string,string>={amp:"&",lt:"<",gt:">",quot:"\"","#39":"'",apos:"'",nbsp:" "};

@@ -1,4 +1,5 @@
 import "server-only";
+import {isSexualizedContent} from "@/lib/content/sexual-content";
 import {databaseTimestampString,queryRows} from "@/lib/db/server";
 import {uniqueByUrl} from "@/lib/news/unique";
 import type {ClassifiedStory,IndexPack,ThreatIndexResult,ThreatSignal} from "@/lib/threat/engine";
@@ -223,7 +224,8 @@ async function deskRows(promptVersion:number,sinceIso:string,limit:number,releva
     order by n.published_at desc
     limit $3`,[promptVersion,sinceIso,limit,relevantOnly,storyIds?[...storyIds]:null]);
   const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
-  return rows.map((row)=>({
+  // Stored stories are kept, but sexualized ones are never shown: lib/content/sexual-content.ts.
+  return rows.filter((row)=>!isSexualizedContent(row.title,row.summary,row.neutral_summary)).map((row)=>({
     ...mapItem(row),
     classification:row.status===null?null:{status:row.status,model:row.model??"",classifiedAt:row.classified_at?databaseTimestampString(row.classified_at):"",relevant:row.relevant,stage:row.stage,domains:strings(row.domains),signals:parseSignals(row.signals),entities:strings(row.entities),neutralSummary:row.neutral_summary,economicRelevance:row.economic_relevance},
   }));
@@ -254,7 +256,7 @@ export async function loadRecentHeadlineTexts(sinceIso:string,limit:number):Prom
   const rows=await queryRows<{id:string;title:string;summary:string|null;source_name:string;published_at:Timestamp}>(`select id,title,summary,source_name,published_at
     from public.news_items where published_at >= $1 and available_at <= now()
     order by published_at desc limit $2`,[sinceIso,limit]);
-  return rows.map((row)=>({id:row.id,title:row.title,summary:row.summary,sourceName:row.source_name,publishedAt:databaseTimestampString(row.published_at)}));
+  return rows.filter((row)=>!isSexualizedContent(row.title,row.summary)).map((row)=>({id:row.id,title:row.title,summary:row.summary,sourceName:row.source_name,publishedAt:databaseTimestampString(row.published_at)}));
 }
 
 /** The stored URL of each story id; unknown ids are left out. */
@@ -271,7 +273,7 @@ export async function loadHeadlinesLike(patterns:readonly string[],sinceIso:stri
   const rows=await queryRows<Parameters<typeof mapItem>[0]>(`select id,url,source_name,source_kind,title,summary,published_at,available_at
     from public.news_items where published_at >= $1 and available_at <= $2 and (title ilike any($3::text[]) or summary ilike any($3::text[]))
     order by published_at desc limit $4`,[sinceIso,asOfIso,[...patterns],limit]);
-  return rows.map(mapItem);
+  return rows.filter((row)=>!isSexualizedContent(row.title,row.summary)).map(mapItem);
 }
 
 /** When headline collection began: the earliest time any stored headline became available. */

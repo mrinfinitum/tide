@@ -1,6 +1,7 @@
 // Public profiles for tracked entities, built by scripts/fetch-entity-profiles.ts from Wikipedia, Wikidata and
 // Wikimedia Commons. Every field keeps its source; nothing here is written by hand.
 import data from "./entity-profiles.json";
+import {galleryImageAllowed} from "@/lib/content/sexual-content";
 
 export interface ProfileMedia {file:string;sourcePage:string;license:string;licenseUrl:string|null;artist:string;caption:string;retrievedAt:string}
 export interface ProfileImage extends ProfileMedia {src:string;width:number;height:number}
@@ -14,4 +15,10 @@ export interface EntityProfile {
 
 const PROFILES=(data as unknown as {profiles:Record<string,EntityProfile>}).profiles;
 
-export function entityProfile(slug:string):EntityProfile|undefined{ return PROFILES[slug]; }
+/** An entity's profile. Pictures that fail the shared content check are dropped here too, so one that slipped into
+ *  the generated file is never shown. */
+export function entityProfile(slug:string):EntityProfile|undefined{
+  const profile=PROFILES[slug];
+  if(!profile)return undefined;
+  return {...profile,images:profile.images.filter((image)=>galleryImageAllowed(slug,image)),videos:profile.videos.filter((video)=>galleryImageAllowed(slug,video))};
+}

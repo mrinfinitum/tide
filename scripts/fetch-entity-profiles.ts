@@ -14,6 +14,7 @@ import {existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {join} from "node:path";
 import {ENTITIES} from "../src/lib/frontier/entities.ts";
+import {galleryImageAllowed} from "../src/lib/content/sexual-content.ts";
 
 const ROOT=new URL("..",import.meta.url).pathname;
 const GALLERY_DIR=join(ROOT,"public/entities/gallery");
@@ -213,6 +214,8 @@ async function profile(slug:string,qid:string,aliases:readonly string[],person=f
   await mkdir(GALLERY_DIR,{recursive:true});
   for(const page of pages){
     if(LEFT_OUT.has(String(page.title).replace(/^File:/,"")))continue;
+    // Sexualized pictures never, and product galleries (Grok) show only the product: lib/content/sexual-content.ts.
+    if(!galleryImageAllowed(slug,{caption:curated.get(page.title)||mediaFields(page).caption,file:mediaFields(page).file}))continue;
     const ii=page.imageinfo[0];
     if(VIDEO_TYPES.has(ii.mime)&&videos.length<MAX_VIDEOS){
       const own=curated.get(page.title);

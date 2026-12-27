@@ -2684,7 +2684,7 @@
         "url": "https://en.wikipedia.org/wiki/Grok_(chatbot)",
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "retrievedAt": "2026-12-25T18:09:01.178Z",
+        "retrievedAt": "2026-12-27T22:13:52.147Z",
         "sha256": "cedc290877088d8dc3f3f8fecbcc9f35e6349c4406301a64a2bf3d5a092e81d3"
       },
       "facts": [
@@ -2714,7 +2714,7 @@
           "licenseUrl": null,
           "artist": "Software: xAIScreenshot:VulcanSphere",
           "caption": "Screenshot of Grok 3 output describing Wikipedia in thoughtful way",
-          "retrievedAt": "2026-12-25T18:09:03.443Z",
+          "retrievedAt": "2026-12-27T22:13:54.885Z",
           "src": "/entities/gallery/grok-ce7f6073e9.webp",
           "width": 480,
           "height": 381
@@ -2725,35 +2725,11 @@
           "license": "Public domain",
           "licenseUrl": null,
           "artist": "Grok-3",
-          "caption": "An example of Grok's DeepSearch feature, where it thinks and searches multiple sources before responding",
-          "retrievedAt": "2026-12-25T18:09:03.845Z",
+          "caption": "An example of Grok's DeepSearch feature, where it reasons and searches multiple sources before responding",
+          "retrievedAt": "2026-12-27T22:13:55.653Z",
           "src": "/entities/gallery/grok-b8f22d357e.webp",
           "width": 480,
           "height": 420
-        },
-        {
-          "file": "Man using laptop during sunset (Grok Aurora 2025).webp",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:Man_using_laptop_during_sunset_(Grok_Aurora_2025).webp",
-          "license": "Public domain",
-          "licenseUrl": null,
-          "artist": "VulcanSphere based on prompt by Rampion",
-          "caption": "A synthograph of a man using laptop during sunset created in Grok with Aurora. Prompt is Generate an image with Style: warm tones, urbanism. In the distant background, a young man is sitting with a la",
-          "retrievedAt": "2026-12-25T18:09:04.187Z",
-          "src": "/entities/gallery/grok-9bf453d852.webp",
-          "width": 480,
-          "height": 360
-        },
-        {
-          "file": "伊織もえ202508.jpg",
-          "sourcePage": "https://commons.wikimedia.org/wiki/File:%E4%BC%8A%E7%B9%94%E3%82%82%E3%81%88202508.jpg",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-          "artist": "TOMO0208",
-          "caption": "Japanese cosplayer Moe Iori dressed as the Grok companion 'Ani', Taipei Expo Park, August 2025",
-          "retrievedAt": "2026-12-25T18:09:04.554Z",
-          "src": "/entities/gallery/grok-cd514bb8fb.webp",
-          "width": 480,
-          "height": 720
         },
         {
           "file": "Grok chatbot describe Wikipedia.jpg",
@@ -2762,14 +2738,14 @@
           "licenseUrl": null,
           "artist": "Autor: Grok",
           "caption": "Captura de pantalla del chatbot de Grok describiendo a Wikipedia de forma minuciosa.",
-          "retrievedAt": "2026-12-25T18:09:04.886Z",
+          "retrievedAt": "2026-12-27T22:13:56.008Z",
           "src": "/entities/gallery/grok-d7da04b0e8.webp",
           "width": 480,
           "height": 242
         }
       ],
       "videos": [],
-      "retrievedAt": "2026-12-25T18:09:01.178Z"
+      "retrievedAt": "2026-12-27T22:13:52.147Z"
     },
     "helion": {
       "slug": "helion",
