@@ -502,3 +502,10 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
   }
 }
 @keyframes bar-settle { from { box-shadow: 0 1px 0 transparent; } to { box-shadow: 0 1px 0 var(--hairline), 0 22px 40px -34px rgba(0,0,0,.75); } }
+
+/* The animated logo (LogoMark animated): both lines draw out from their shared start at the bottom left, the
+   baseline running flat while the curve lifts away a beat later. Plays once; reduced motion shows the mark. */
+.logo-draw path { stroke-dasharray: 1 2; stroke-dashoffset: 1.01; animation: logo-draw 1.1s var(--ease) .15s forwards; }
+.logo-draw path + path { animation-duration: 1.3s; animation-delay: .25s; }
+@keyframes logo-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .logo-draw path { animation: none; stroke-dashoffset: 0; } }
