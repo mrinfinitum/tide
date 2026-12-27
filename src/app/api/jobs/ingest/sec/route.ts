@@ -1,4 +1,5 @@
 import {timingSafeEqual} from "node:crypto";
+import {READS_CHANGED_BY,withReadRefresh} from "@/lib/data/refresh-reads";
 import {NextResponse} from "next/server";
 import {CAPEX_COMPANIES,capexSymbol,fetchCapexFacts,quarterlyCapex} from "@/lib/data/providers/sec-capex";
 import {createIngestionRun,findIndicatorId,finishIngestionRun,getObservationVersions,insertIndicatorObservations} from "@/lib/data/repositories/ingestion";
@@ -47,5 +48,5 @@ async function ingest(request:Request){
   return NextResponse.json({runId,status,requested:CAPEX_COMPANIES.length,successful,failed:errors.length,observationsWritten:written,errors},{status:status==="failed"?502:200});
 }
 
-export const POST=ingest;
-export const GET=ingest;
+export const POST=withReadRefresh(READS_CHANGED_BY.indicators,ingest);
+export const GET=withReadRefresh(READS_CHANGED_BY.indicators,ingest);

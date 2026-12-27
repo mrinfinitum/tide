@@ -1,4 +1,5 @@
 import {NextResponse} from "next/server";
+import {READS_CHANGED_BY,withReadRefresh} from "@/lib/data/refresh-reads";
 import {fetchAllNewsSources} from "@/lib/data/providers/news-sources";
 import {createIngestionRun,finishIngestionRun} from "@/lib/data/repositories/ingestion";
 import {insertNewsItems} from "@/lib/data/repositories/news";
@@ -25,4 +26,4 @@ async function ingest(request:Request){
   return NextResponse.json({runId,status,sources:results.length,successful,newStories:written,errors},{status:status==="failed"?502:200});
 }
 
-export const GET=ingest;export const POST=ingest;
+export const GET=withReadRefresh(READS_CHANGED_BY.newsIngest,ingest);export const POST=withReadRefresh(READS_CHANGED_BY.newsIngest,ingest);

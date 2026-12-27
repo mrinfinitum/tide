@@ -1,6 +1,6 @@
 import "server-only";
 import {getFredHistoriesCached} from "@/lib/data/cached-reads";
-import {bucketIso,cachedClassifiedStories,cachedLatestRun,cachedNewsDesk,cachedNewsStories,cachedNewsStory,cachedUnclassifiedCount} from "@/lib/data/cached-reads";
+import {bucketIso,dayIso,cachedClassifiedStories,cachedLatestRun,cachedNewsDesk,cachedNewsStories,cachedNewsStory,cachedUnclassifiedCount} from "@/lib/data/cached-reads";
 import {listThreatSnapshots,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
 import {buildExposureMetric,EXPOSURE_METRICS,type ExposureMetric} from "./economic-exposure";
 import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./engine";
@@ -42,7 +42,7 @@ export async function loadThreatDashboard(now=new Date()):Promise<ThreatDashboar
     .then((result)=>EXPOSURE_METRICS.map((definition)=>buildExposureMetric(definition,result.histories.get(definition.symbol),now)));
   try{
     const [stories,unclassified,history,run,exposure]=await Promise.all([
-      cachedClassifiedStories(tagger.version,bucketIso(since)),
+      cachedClassifiedStories(tagger.version,dayIso(since)),
       cachedUnclassifiedCount(tagger.version,bucketIso(since),bucketIso(asOf)),
       listThreatSnapshots(THREAT_INDEX_CONFIG.version,tagger.version,new Date(now.getTime()-30*DAY_MS).toISOString()),
       cachedLatestRun("news"),
@@ -68,7 +68,7 @@ export async function loadThreatPosture(now=new Date()):Promise<ThreatPosture>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
     const [stories,unclassified,run]=await Promise.all([
-      cachedClassifiedStories(tagger.version,bucketIso(since)),
+      cachedClassifiedStories(tagger.version,dayIso(since)),
       cachedUnclassifiedCount(tagger.version,bucketIso(since),bucketIso(asOf)),
       cachedLatestRun("news"),
     ]);
@@ -89,7 +89,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
   const tagger=activeTagger();
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([cachedNewsDesk(tagger.version,bucketIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news")]);
+    const [rows,run]=await Promise.all([cachedNewsDesk(tagger.version,dayIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news")]);
     return {rows,feeds:freshness(run,now),tagger,error:null};
   }catch(error){
     return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};
@@ -100,7 +100,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
 export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:NewsDeskRow[];feeds:ReturnType<typeof freshness>;error:string|null}>{
   const since=new Date(now.getTime()-3*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([cachedNewsDesk(activeTagger().version,bucketIso(since),limit,false),cachedLatestRun("news")]);
+    const [rows,run]=await Promise.all([cachedNewsDesk(activeTagger().version,dayIso(since),limit,false),cachedLatestRun("news")]);
     return {rows,feeds:freshness(run,now),error:null};
   }catch(error){ return {rows:[],feeds:freshness(null,now),error:error instanceof Error?error.message:"News data is unavailable"}; }
 }
@@ -108,7 +108,7 @@ export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:News
 /** The newest threat-relevant headlines for the home widget: a short list, or an honest error. */
 export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
-  try{ return {rows:await cachedNewsDesk(activeTagger().version,bucketIso(since),limit,true),error:null}; }
+  try{ return {rows:await cachedNewsDesk(activeTagger().version,dayIso(since),limit,true),error:null}; }
   catch(error){ return {rows:[],error:error instanceof Error?error.message:"News data is unavailable"}; }
 }
 

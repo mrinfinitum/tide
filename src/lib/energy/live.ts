@@ -1,5 +1,5 @@
 import "server-only";
-import {bucketIso,cachedHeadlinesLike,cachedLatestRun} from "@/lib/data/cached-reads";
+import {dayIso,cachedHeadlinesLike,cachedLatestRun} from "@/lib/data/cached-reads";
 import type {NewsDeskRow} from "@/lib/data/repositories/news";
 import {freshness,loadStoriesById,type FeedFreshness} from "@/lib/threat/live";
 import {ENERGY_LIKE_PATTERNS,energyHeadlines} from "./headlines";
@@ -14,7 +14,7 @@ export interface EnergyNews{rows:NewsDeskRow[];feeds:FeedFreshness;error:string|
 export async function loadEnergyNews(now=new Date(),limit=6):Promise<EnergyNews>{
   const since=new Date(now.getTime()-ENERGY_NEWS_DAYS*86_400_000).toISOString();
   try{
-    const [candidates,run]=await Promise.all([cachedHeadlinesLike(ENERGY_LIKE_PATTERNS,bucketIso(since),bucketIso(now.toISOString()),CANDIDATES),cachedLatestRun("news")]);
+    const [candidates,run]=await Promise.all([cachedHeadlinesLike(ENERGY_LIKE_PATTERNS,dayIso(since),CANDIDATES),cachedLatestRun("news")]);
     const picked=energyHeadlines(candidates,limit);
     const byId=new Map((await loadStoriesById(picked.map((story)=>story.id))).map((row)=>[row.id,row]));
     return {rows:picked.flatMap((story)=>byId.get(story.id)??[]),feeds:freshness(run,now),error:null};

@@ -1,7 +1,7 @@
 import "server-only";
 import {databaseTimestampString,queryRows} from "@/lib/db/server";
 import {uniqueByUrl} from "@/lib/news/unique";
-import type {ClassifiedStory,ThreatIndexResult,ThreatSignal} from "@/lib/threat/engine";
+import type {ClassifiedStory,IndexPack,ThreatIndexResult,ThreatSignal} from "@/lib/threat/engine";
 import {isThreatCategory,type SourceKind,type ThreatStage} from "@/lib/threat/taxonomy";
 import {UNSCORED_SOURCE_SLUGS} from "@/lib/threat/sources";
 
@@ -103,6 +103,33 @@ export async function loadClassifiedStories(promptVersion:number,sinceIso:string
   }));
 }
 
+/** What the Threat Index reads, already packed (see packForIndex): full rows only for relevant stories with
+ *  signals, and just the three timestamps for every other classified story. Packing in SQL keeps the rest of
+ *  each row off the network, which counts against the database's monthly transfer allowance. */
+export async function loadIndexPack(promptVersion:number,sinceIso:string):Promise<IndexPack>{
+  const scoringFilter="c.relevant is true and jsonb_typeof(c.signals)='array' and jsonb_array_length(c.signals)>0";
+  const [scoring,others]=await Promise.all([
+    queryRows<ClassifiedRow>(`select n.id as news_item_id,c.id as classification_id,n.title,n.url,n.source_name,n.source_kind,
+        n.published_at,n.available_at,c.classified_at,c.model,c.prompt_version,c.relevant,c.stage,c.signals
+      from public.news_items n
+      join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1 and c.status='classified'
+      where n.published_at >= $2 and not (n.source_slug = any($3::text[])) and ${scoringFilter}
+      order by n.published_at desc`,[promptVersion,sinceIso,[...UNSCORED_SOURCE_SLUGS]]),
+    queryRows<{published_at:Timestamp;available_at:Timestamp;classified_at:Timestamp}>(`select n.published_at,n.available_at,c.classified_at
+      from public.news_items n
+      join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1 and c.status='classified'
+      where n.published_at >= $2 and not (n.source_slug = any($3::text[])) and not (${scoringFilter})`,[promptVersion,sinceIso,[...UNSCORED_SOURCE_SLUGS]]),
+  ]);
+  return {
+    scoring:scoring.map((row)=>({
+      newsItemId:row.news_item_id,classificationId:row.classification_id,title:row.title,url:row.url,sourceName:row.source_name,sourceKind:row.source_kind,
+      publishedAt:databaseTimestampString(row.published_at),availableAt:databaseTimestampString(row.available_at),classifiedAt:databaseTimestampString(row.classified_at),
+      model:row.model,promptVersion:row.prompt_version,relevant:true,stage:row.stage??"speculative",signals:parseSignals(row.signals),
+    })),
+    others:others.map((row)=>[databaseTimestampString(row.published_at),databaseTimestampString(row.available_at),databaseTimestampString(row.classified_at)]),
+  };
+}
+
 /** Stories in the window that have no successful classification yet (pending or refused). */
 export async function countUnclassifiedSince(promptVersion:number,sinceIso:string,asOfIso:string):Promise<number>{
   const rows=await queryRows<{count:string|number}>(`select count(*) as count
@@ -199,6 +226,23 @@ export async function loadRecentHeadlines(sinceIso:string,asOfIso:string,limit:n
     from public.news_items where published_at >= $1 and available_at <= $2
     order by published_at desc limit $3`,[sinceIso,asOfIso,limit]);
   return rows.map(mapItem);
+}
+
+/** Recent headlines' text for matching companies and people, without URLs (the largest field: aggregator links run
+ *  to hundreds of characters). Fetch the URLs of the few stories shown with headlineUrls. */
+export async function loadRecentHeadlineTexts(sinceIso:string,limit:number):Promise<{id:string;title:string;summary:string|null;sourceName:string;publishedAt:string}[]>{
+  const rows=await queryRows<{id:string;title:string;summary:string|null;source_name:string;published_at:Timestamp}>(`select id,title,summary,source_name,published_at
+    from public.news_items where published_at >= $1 and available_at <= now()
+    order by published_at desc limit $2`,[sinceIso,limit]);
+  return rows.map((row)=>({id:row.id,title:row.title,summary:row.summary,sourceName:row.source_name,publishedAt:databaseTimestampString(row.published_at)}));
+}
+
+/** The stored URL of each story id; unknown ids are left out. */
+export async function headlineUrls(ids:readonly string[]):Promise<Map<string,string>>{
+  const valid=[...new Set(ids)].filter((id)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id));
+  if(!valid.length)return new Map();
+  const rows=await queryRows<{id:string;url:string}>(`select id,url from public.news_items where id=any($1::uuid[])`,[valid]);
+  return new Map(rows.map((row)=>[row.id,row.url]));
 }
 
 /** Headlines whose title or summary contains any of the given ILIKE patterns, newest first. */

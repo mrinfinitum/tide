@@ -1,4 +1,5 @@
 import {NextResponse} from "next/server";
+import {READS_CHANGED_BY,withReadRefresh} from "@/lib/data/refresh-reads";
 import {z} from "zod";
 import type {NormalizedObservation} from "@/lib/data/types";
 import {isAuthorizedJob} from "@/lib/jobs/auth";
@@ -54,5 +55,5 @@ async function ingest(request:Request){
   return NextResponse.json({runId,status,successful,failed:errors.length,observationsWritten:written,errors},{status:status==="failed"?502:200});
 }
 
-export const GET=ingest;
-export const POST=ingest;
+export const GET=withReadRefresh(READS_CHANGED_BY.stablecoins,ingest);
+export const POST=withReadRefresh(READS_CHANGED_BY.stablecoins,ingest);

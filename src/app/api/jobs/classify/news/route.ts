@@ -1,4 +1,5 @@
 import {NextResponse} from "next/server";
+import {READS_CHANGED_BY,withReadRefresh} from "@/lib/data/refresh-reads";
 import {z} from "zod";
 import {insertClassification,listUnclassifiedItems,type StoredNewsItem} from "@/lib/data/repositories/news";
 import {isAuthorizedJob} from "@/lib/jobs/auth";
@@ -75,4 +76,4 @@ async function classify(request:Request){
   return NextResponse.json({status,tagger:tagger.kind,version:tagger.version,pending:items.length,...counts,errors:errors.slice(0,10)},{status:status==="failed"&&items.length>0?502:200});
 }
 
-export const GET=classify;export const POST=classify;
+export const GET=withReadRefresh(READS_CHANGED_BY.newsClassify,classify);export const POST=withReadRefresh(READS_CHANGED_BY.newsClassify,classify);

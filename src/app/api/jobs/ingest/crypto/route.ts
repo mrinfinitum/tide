@@ -1,4 +1,5 @@
 import {timingSafeEqual} from "node:crypto";
+import {READS_CHANGED_BY,withReadRefresh} from "@/lib/data/refresh-reads";
 import {NextResponse} from "next/server";
 import {z} from "zod";
 import type {NormalizedObservation} from "@/lib/data/types";
@@ -26,4 +27,4 @@ async function ingest(request:Request){
   try{const ticker=await new CoinbaseExchangeProvider().fetchBtcUsdTicker();const identifiers=await findAssetAndSource("BTC","coinbase-exchange");if(!identifiers)throw new Error("Coinbase asset or source is not seeded");await insertAssetPrice({assetId:identifiers.assetId,priceDate:ticker.time,availableAt:ticker.fetchedAt,close:ticker.price,volume:ticker.volume,sourceId:identifiers.sourceId});written+=1;successful+=1;}catch(error){errors.push({symbol:"BTC-USD",message:error instanceof Error?error.message:"Unknown error"});}
   const failed=errors.length,status=failed===0?"success":successful>0?"partial":"failed";await finishIngestionRun(runId,{completedAt:new Date().toISOString(),status,successfulSeries:successful,failedSeries:failed,observationsWritten:written,errors});return NextResponse.json({runId,status,successful,failed,observationsWritten:written,errors},{status:status==="failed"?502:200});
 }
-export const GET=ingest;export const POST=ingest;
+export const GET=withReadRefresh(READS_CHANGED_BY.indicators,ingest);export const POST=withReadRefresh(READS_CHANGED_BY.indicators,ingest);

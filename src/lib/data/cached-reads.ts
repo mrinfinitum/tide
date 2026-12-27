@@ -4,7 +4,8 @@ import {listColumns} from "@/lib/data/repositories/columns";
 import {countFeedItems,listFeedItems} from "@/lib/data/repositories/future-feed";
 import {listRegulatoryDocuments} from "@/lib/data/repositories/regulatory-documents";
 import {fredHistoriesFromRows,readFredRows,type FredHistoryResult} from "@/lib/data/repositories/fred-observations";
-import {countUnclassifiedSince,latestIngestionRun,loadClassifiedStories,loadHeadlinesLike,loadNewsDesk,loadNewsStories,loadNewsStory,loadRecentHeadlines,firstHeadlineAvailableAt} from "@/lib/data/repositories/news";
+import {countUnclassifiedSince,headlineUrls,latestIngestionRun,loadIndexPack,loadHeadlinesLike,loadNewsDesk,loadNewsStories,loadNewsStory,loadRecentHeadlineTexts,firstHeadlineAvailableAt} from "@/lib/data/repositories/news";
+import {trackEntities,type TrackedStory} from "@/lib/frontier/entities";
 
 // Shared, short-lived copies of the database reads that pages make on every visit. The feeds and scores are
 // written once a day by the cron jobs, so a page re-reading the same rows from Neon for every visitor only spends
@@ -15,34 +16,52 @@ import {countUnclassifiedSince,latestIngestionRun,loadClassifiedStories,loadHead
 // ask the same question. Rounding down can only leave out the newest few minutes of rows; it never admits a row
 // that was not yet available at the real time, so it cannot introduce look-ahead.
 
-import {READ_TTL_SECONDS} from "@/lib/data/time-bucket";
-import {packForIndex,unpackForIndex} from "@/lib/threat/engine";
-export {bucketIso,READ_TTL_SECONDS} from "@/lib/data/time-bucket";
+import {DAY_READ_TTL_SECONDS,READ_TTL_SECONDS} from "@/lib/data/time-bucket";
+import {unpackForIndex} from "@/lib/threat/engine";
+export {bucketIso,dayIso,READ_TTL_SECONDS} from "@/lib/data/time-bucket";
+
+/** Next refuses to cache a result over 2 MB and then reads the database on every request, so each read below is
+ *  shaped to stay well under it: packed or reduced in SQL, or cached as a computed result instead of raw rows. */
 
 /** A cached copy of a read. Results must be plain JSON (strings, numbers, arrays, objects); failures are not cached. */
 function cachedRead<A extends unknown[],R>(name:string,read:(...args:A)=>Promise<R>,ttl=READ_TTL_SECONDS):(...args:A)=>Promise<R>{
   return unstable_cache(read,[`db-read:${name}`],{revalidate:ttl,tags:["db-read",`db-read:${name}`]});
 }
 
-// Packed to what the threat index reads: the full list passed Next's 2 MB cache limit, so it was never cached.
-const cachedIndexPack=cachedRead("classified-stories-pack",(promptVersion:number,sinceIso:string)=>loadClassifiedStories(promptVersion,sinceIso).then(packForIndex));
+// Packed in SQL to what the threat index reads. Callers pass a window start rounded to the day (dayIso): the index
+// filters to its exact window itself, so the extra older rows change nothing.
+const cachedIndexPack=cachedRead("classified-stories-pack",(promptVersion:number,sinceIso:string)=>loadIndexPack(promptVersion,sinceIso),DAY_READ_TTL_SECONDS);
 export const cachedClassifiedStories=async(promptVersion:number,sinceIso:string)=>unpackForIndex(await cachedIndexPack(promptVersion,sinceIso));
 export const cachedUnclassifiedCount=cachedRead("unclassified-count",(promptVersion:number,sinceIso:string,asOfIso:string)=>countUnclassifiedSince(promptVersion,sinceIso,asOfIso));
 export const cachedLatestRun=cachedRead("latest-run",(provider:string)=>latestIngestionRun(provider));
-export const cachedNewsDesk=cachedRead("news-desk",(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean)=>loadNewsDesk(promptVersion,sinceIso,limit,relevantOnly));
-export const cachedRecentHeadlines=cachedRead("recent-headlines",(sinceIso:string,asOfIso:string,limit:number)=>loadRecentHeadlines(sinceIso,asOfIso,limit));
-export const cachedHeadlinesLike=cachedRead("headlines-like",(patterns:readonly string[],sinceIso:string,asOfIso:string,limit:number)=>loadHeadlinesLike(patterns,sinceIso,asOfIso,limit));
+export const cachedNewsDesk=cachedRead("news-desk",(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean)=>loadNewsDesk(promptVersion,sinceIso,limit,relevantOnly),DAY_READ_TTL_SECONDS);
+/** The tracker's per-entity counts and latest stories since a day-rounded start, computed from the headlines' text
+ *  and cached as that small result. Only the stories shown have their URLs read. */
+export const cachedTrackerActivity=cachedRead("tracker-activity",async(sinceIso:string,limit:number):Promise<{storyCount:number;activity:{slug:string;count:number;stories:TrackedStory[]}[]}>=>{
+  const rows=await loadRecentHeadlineTexts(sinceIso,limit);
+  const activity=trackEntities(rows.map((row)=>({...row,url:""})));
+  const urls=await headlineUrls(activity.flatMap((item)=>item.stories.map((story)=>story.id)));
+  return {storyCount:rows.length,activity:activity.map((item)=>({slug:item.entity.slug,count:item.count,stories:item.stories.map((story)=>({...story,url:urls.get(story.id)??""}))}))};
+},DAY_READ_TTL_SECONDS);
+/** Headlines matching any pattern since a day-rounded start. Every stored row is already available, so the cache
+ *  key leaves out the time of the request (which would make a new entry every hour) and the read uses the fill time. */
+export const cachedHeadlinesLike=cachedRead("headlines-like",(patterns:readonly string[],sinceIso:string,limit:number)=>loadHeadlinesLike(patterns,sinceIso,new Date().toISOString(),limit),DAY_READ_TTL_SECONDS);
 export const cachedFirstHeadline=cachedRead("first-headline",()=>firstHeadlineAvailableAt(),3600);
 /** One story rarely changes once classified: kept for 15 minutes. */
 export const cachedNewsStory=cachedRead("news-story",(promptVersion:number,id:string)=>loadNewsStory(promptVersion,id),900);
 export const cachedNewsStories=cachedRead("news-stories",(promptVersion:number,ids:readonly string[])=>loadNewsStories(promptVersion,ids));
 
-const cachedFredRows=cachedRead("fred-rows",(symbols:readonly string[],since:string)=>readFredRows(symbols,since));
-/** getFredHistories for pages: the same result, built from a shared cached copy of the rows. */
+// One cached copy per series from a shared start date, so pages asking for different sets and starts share entries
+// and no single entry can pass the 2 MB limit. Each page then keeps only the rows from its own start date.
+const FRED_FLOOR="2023-01-01";
+const cachedFredSeries=cachedRead("fred-series",(symbol:string,since:string)=>readFredRows([symbol],since),DAY_READ_TTL_SECONDS);
+/** getFredHistories for pages: the same result, built from shared cached copies of each series. */
 export async function getFredHistoriesCached(symbols:readonly string[],since="2025-01-01"):Promise<FredHistoryResult>{
   try{
     if(!symbols.length)return{histories:new Map(),error:"No indicators were requested"};
-    return fredHistoriesFromRows(await cachedFredRows([...new Set(symbols)].sort(),since));
+    const floor=since<FRED_FLOOR?since:FRED_FLOOR;
+    const series=await Promise.all([...new Set(symbols)].sort().map((symbol)=>cachedFredSeries(symbol,floor)));
+    return fredHistoriesFromRows(series.flat().filter((row)=>row.observationDate>=since));
   }catch(error){
     return {histories:new Map(),error:error instanceof Error?error.message:"Unable to load FRED observations"};
   }

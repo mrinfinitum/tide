@@ -1,4 +1,5 @@
 import {NextResponse} from "next/server";
+import {READS_CHANGED_BY,withReadRefresh} from "@/lib/data/refresh-reads";
 import {isAuthorizedJob} from "@/lib/jobs/auth";
 import {refreshColumns} from "@/lib/columns/refresh";
 
@@ -16,4 +17,4 @@ async function ingest(request:Request){
   }
 }
 
-export const GET=ingest;export const POST=ingest;
+export const GET=withReadRefresh(READS_CHANGED_BY.columns,ingest);export const POST=withReadRefresh(READS_CHANGED_BY.columns,ingest);

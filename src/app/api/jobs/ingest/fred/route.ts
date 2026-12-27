@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import {READS_CHANGED_BY,withReadRefresh} from "@/lib/data/refresh-reads";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { FredProvider } from "@/lib/data/providers/fred";
@@ -54,4 +55,4 @@ async function ingest(request: Request) {
 }
 
 export const POST = ingest;
-export const GET = ingest;
+export const GET=withReadRefresh(READS_CHANGED_BY.indicators,ingest);
