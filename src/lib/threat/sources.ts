@@ -78,6 +78,9 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"variety-ai",name:"Variety",kind:"press",format:"xml",url:"https://variety.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:30,scored:false},
   {slug:"billboard-ai",name:"Billboard",kind:"press",format:"xml",url:"https://www.billboard.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:30,scored:false},
   {slug:"google-news-media-models",name:"Google News · Image, video & music models",kind:"breaking",format:"xml",url:googleNews("(Midjourney OR \"Runway AI\" OR \"Runway Gen\" OR \"Kling AI\" OR Suno OR Udio OR ElevenLabs OR \"Stable Diffusion\" OR \"Black Forest Labs\" OR \"OpenAI Sora\" OR \"Google Veo\" OR \"Nano Banana\" OR Lyria OR Seedance OR \"Grok Imagine\") when:2d"),requiresAiMention:true,maxItems:60,scored:false},
+  // Holographic, light-field and volumetric displays: tracker coverage only (scored:false). "Hologram" is paired with
+  // display, screen or technology, which keeps out most ID-card security features and holiday attractions.
+  {slug:"google-news-holographic",name:"Google News · Holographic displays",kind:"breaking",format:"xml",url:googleNews("(hologram OR holographic) (display OR screen OR technology) when:3d"),requiresAiMention:false,maxItems:30,scored:false},
 ];
 
 /** Feeds kept out of classification and the Threat index (see scored). */

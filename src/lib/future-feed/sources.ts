@@ -5,7 +5,7 @@
 
 export type FeedSource="nasa"|"commons"|"mastodon"|"instagram";
 
-export const FEED_TOPICS=["Space","Robots","Energy","Cities","Transport","Solarpunk","Retrofuture","Sci-fi art"] as const;
+export const FEED_TOPICS=["Space","Robots","Energy","Cities","Transport","Solarpunk","Retrofuture","Sci-fi art","Inventions"] as const;
 export type FeedTopic=(typeof FEED_TOPICS)[number];
 
 export const SOURCE_LABELS:Record<FeedSource,string>={
@@ -220,6 +220,22 @@ export function parseInstagram(json:unknown,query:FeedQuery,retrievedAt:string):
     }];
   });
 }
+
+/**
+ * Posts added to the feed by hand, each with why it is here. They keep their real publish date (so an old post sits
+ * where its date puts it, not at the top), are credited to the account that posted them, and are shown only through
+ * the platform's own embed. Written by the feed refresh like any fetched item; already stored items are left alone.
+ */
+export const CURATED_FEED_ITEMS:readonly FeedItemWrite[]=[
+  // Added 2026-12-27 at the editor's request. A compilation reposted by @airesearches that names none of the
+  // inventions or their makers, so the description says it is unverified. Publish time decoded from the post id.
+  {source:"instagram",sourceId:"3431743333755423535",url:"https://www.instagram.com/p/C-gAGFAzosv/",
+    title:"Inventions that look like science fiction (a compilation)",
+    text:"A carousel of clips reposted by @airesearches. The post does not name the inventions or who made them, so none of them is verified here, and some may be concept renders.",
+    author:"@airesearches",authorUrl:"https://www.instagram.com/airesearches/",license:null,
+    imageUrl:null,imageAlt:null,imageWidth:null,imageHeight:null,
+    topic:"Inventions",tag:"technology",publishedAt:"2024-08-10T18:48:26.000Z",retrievedAt:"2026-12-27T00:30:00.000Z"},
+];
 
 /** The items that may be shown: allowed by the blocklist, and with an image unless the source is embedded. */
 export function acceptFeedItems(items:readonly FeedItemWrite[]):FeedItemWrite[]{

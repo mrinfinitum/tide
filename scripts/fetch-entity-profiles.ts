@@ -34,6 +34,11 @@ const LEFT_OUT=new Set([
   "Create Jaw-Dropping Fantasy Art with Midjourney V5 and ChatGPT - Step By Step Tutorial.webm",
   "Stability AI launches AI-powered music generator – Stable Audio (Tutorial).webm",
   "Udio Tutorial - How To Make A Full Song - Detailed Guide.webm","Udio Sound Produktion lernen – Tutorial auf Deutsch.webm",
+  // Holographic displays: stock concept composites and 3D renders of "holograms", not real holograms or displays.
+  "Doctors using transparent tablet with hologram medical technology (50812636116).jpg","Soldier using virtual tablet hologram army technology (50810306376).jpg",
+  "Hologram Earth (14676390490).jpg","Hologram Mars (14863401192).jpg","Hologram Moon (14677101899).jpg",
+  // Real holograms, but anti-forgery features on cards and banknotes rather than displays.
+  "Visa Dove Hologram Rainbow.jpg","£20 Holograms - Flickr - austinevan.jpg",
 ]);
 
 interface Media{
@@ -120,7 +125,7 @@ const mediaFields=(page:any):Media=>{
   };
 };
 
-async function profile(slug:string,qid:string,aliases:readonly string[],person=false):Promise<Profile>{
+async function profile(slug:string,qid:string,aliases:readonly string[],person=false,extra:{categories?:readonly string[];phrases?:readonly string[]}={}):Promise<Profile>{
   const data=await json(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|descriptions|sitelinks&languages=en&sitefilter=enwiki&ids=${qid}`);
   const entity=data?.entities?.[qid];
   if(!entity)throw new Error(`no Wikidata item ${qid}`);
@@ -165,13 +170,16 @@ async function profile(slug:string,qid:string,aliases:readonly string[],person=f
     await sleep(300);
   }
   const fromCategory=new Set<string>();
-  if(commonsCategory){
-    const members=await json(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=categorymembers&cmtype=file&cmlimit=60&cmtitle=${encodeURIComponent(`Category:${commonsCategory}`)}`);
+  // The item's own Commons category, plus any the entity names (galleryCategories) for topics Wikidata gives none.
+  for(const category of [...new Set([...(commonsCategory?[commonsCategory]:[]),...(extra.categories??[])])]){
+    const members=await json(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=categorymembers&cmtype=file&cmlimit=60&cmtitle=${encodeURIComponent(`Category:${category}`)}`);
     // Category files must name the entity: categories collect loosely related material (an "Anthropic"
     // category can hold ancient textiles), so a file only qualifies when its title mentions the entity.
     // Case-sensitive, like the tracker's own aliases: "Anthropic" the company, not "an anthropic figure".
     const words=(t:string)=>` ${t.replace(/[^A-Za-z0-9]+/g," ")} `;
-    const mentions=(t:string)=>aliases.some((n)=>words(t).includes(words(n)));
+    // A topic's case-insensitive phrases ("holograms?") count too, matched the way the tracker matches headlines.
+    const phrases=(extra.phrases??[]).map((p)=>new RegExp(`(?<![A-Za-z0-9])(?:${p})(?![A-Za-z0-9])`,"i"));
+    const mentions=(t:string)=>aliases.some((n)=>words(t).includes(words(n)))||phrases.some((r)=>r.test(t.replace(/[_]/g," ")));
     for(const m of members?.query?.categorymembers??[])if(!curated.has(norm(m.title))&&mentions(m.title))fromCategory.add(norm(m.title));
     await sleep(300);
   }
@@ -262,7 +270,7 @@ for(const entity of ENTITIES){
   if(!qid)continue;
   if(manifest.profiles[entity.slug]&&!refresh)continue;
   try{
-    const p=await profile(entity.slug,qid,[entity.name,...entity.aliases],entity.group==="leaders");
+    const p=await profile(entity.slug,qid,[entity.name,...entity.aliases],entity.group==="leaders",{categories:entity.galleryCategories,phrases:entity.caseInsensitive});
     manifest.profiles[entity.slug]=p;
     console.log(`${entity.slug}: summary ${p.summary?"yes":"no"}, ${p.facts.length} facts, ${p.images.length} images, ${p.videos.length} videos`);
     await writeFile(MANIFEST,JSON.stringify({...manifest,profiles:Object.fromEntries(Object.entries(manifest.profiles).sort(([a],[b])=>a.localeCompare(b)))},null,2)+"\n");

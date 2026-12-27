@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {feedAge,mixSources} from "./format";
 import {displayableFeedImage} from "./image-hosts";
-import {acceptFeedItems,FEED_QUERIES,instagramEmbedUrl,parseCommons,parseInstagram,parseMastodon,parseNasa,passesBlocklist,stripHtml,type FeedItemWrite,type FeedQuery} from "./sources";
+import {acceptFeedItems,CURATED_FEED_ITEMS,FEED_QUERIES,instagramEmbedUrl,parseCommons,parseInstagram,parseMastodon,parseNasa,passesBlocklist,stripHtml,type FeedItemWrite,type FeedQuery} from "./sources";
 
 const AT="2026-12-25T12:00:00.000Z";
 const q=(source:FeedQuery["source"]):FeedQuery=>FEED_QUERIES.find((query)=>query.source===source) as FeedQuery;
@@ -109,5 +109,20 @@ describe("mixSources",()=>{
   it("takes items in turn from each source",()=>{
     const items=[{source:"m",id:1},{source:"m",id:2},{source:"m",id:3},{source:"c",id:4},{source:"n",id:5}];
     expect(mixSources(items,4).map((item)=>item.id)).toEqual([1,4,5,2]);
+  });
+});
+
+describe("CURATED_FEED_ITEMS",()=>{
+  it("are credited, embeddable, within the stored limits and accepted by the feed's own filter",()=>{
+    expect(acceptFeedItems(CURATED_FEED_ITEMS)).toHaveLength(CURATED_FEED_ITEMS.length);
+    for(const item of CURATED_FEED_ITEMS){
+      expect(item.author,item.url).toBeTruthy();
+      expect(item.authorUrl?.startsWith("https://")).toBe(true);
+      expect(item.title.length).toBeLessThanOrEqual(200);
+      expect((item.text??"").length).toBeLessThanOrEqual(400);
+      expect(Date.parse(item.publishedAt)).toBeLessThanOrEqual(Date.parse(item.retrievedAt));
+      expect(Date.parse(item.retrievedAt)).toBeLessThanOrEqual(Date.now());
+      if(item.source==="instagram")expect(instagramEmbedUrl(item.url)).not.toBeNull();
+    }
   });
 });

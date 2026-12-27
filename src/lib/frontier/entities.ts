@@ -6,7 +6,7 @@ export const ENTITY_GROUPS=[
   {key:"companies",title:"Big tech and labs",summary:"Platforms, labs and the companies building the compute underneath them."},
   {key:"models",title:"Models",summary:"Frontier and open-weight model families, US and Chinese, and the image, video and music models."},
   {key:"crypto",title:"Crypto and payments",summary:"Networks, stablecoins and exchanges where money meets software agents."},
-  {key:"physical",title:"Physical AI",summary:"Companies taking AI into the physical world: robots, self-driving vehicles, factories and industry."},
+  {key:"physical",title:"Physical AI",summary:"Companies taking AI into the physical world: robots, self-driving vehicles, factories, industry and 3D displays."},
 ] as const;
 export type EntityGroup=(typeof ENTITY_GROUPS)[number]["key"];
 /** Each group's identity hue (hue-1 … hue-5), in group order. */
@@ -32,6 +32,9 @@ export interface EntityDefinition{
   /** Wikidata item for the entity's profile page (summary, facts, gallery), when it differs from wikidata[0].
    *  Read only by scripts/fetch-entity-profiles.ts. */
   profileWikidata?:string;
+  /** Extra Wikimedia Commons categories for the profile gallery, for topics whose Wikidata item has none. Files still
+   *  have to name the entity (an alias or case-insensitive phrase). Read only by scripts/fetch-entity-profiles.ts. */
+  galleryCategories?:readonly string[];
 }
 
 export const ENTITIES:readonly EntityDefinition[]=[
@@ -103,6 +106,9 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"boston-dynamics",profileWikidata:"Q2298325",name:"Boston Dynamics",group:"physical",aliases:["Boston Dynamics","Atlas robot"],wikidata:["Q57334737"]},
   {slug:"unitree",name:"Unitree",group:"physical",aliases:["Unitree"],wikidata:["Q106369174"]},
   {slug:"humanoids",profileWikidata:"Q584529",name:"Humanoid robots",group:"physical",aliases:[],caseInsensitive:["humanoids?","humanoid robots?"]},
+  // Displays that draw images in 3D space: holographic, light-field and volumetric. "Looking Glass" alone would match the
+  // phrase, so only the company's full name counts.
+  {slug:"holographic-displays",profileWikidata:"Q3557228",name:"Holographic displays",group:"physical",aliases:["Looking Glass Factory","Light Field Lab","Proto Hologram"],caseInsensitive:["holographic displays?","holograms?","holographic","light[- ]field displays?","volumetric displays?"],exclude:["holographic foil","hologram sticker"],wikidata:["Q3557228"],galleryCategories:["Volumetric display","Holograms","Holography"]},
 ];
 
 const escapeFree=(pattern:string)=>pattern.replace(/ /g,"\\s+");

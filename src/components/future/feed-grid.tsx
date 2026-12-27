@@ -31,6 +31,9 @@ export function FeedGrid({items,asOfMs,eagerCount=0}:{items:readonly StoredFeedI
           </a>:<InstagramEmbed embedUrl={embed as string} permalink={item.url} title={item.title}/>}
           <div className="px-4 pb-4 pt-3">
             <h2 className="line-clamp-2 text-[15px] leading-6 tracking-[-.01em]"><a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{item.title}</a></h2>
+            {/* Instagram posts have no picture to caption, so their description (for hand-added posts, why it is here and
+                what is unverified) is shown instead. */}
+            {embed&&item.text&&<p className="mt-1.5 line-clamp-3 text-[13px] leading-5 text-muted">{item.text}</p>}
             <Credit item={item} asOfMs={asOfMs}/>
           </div>
         </article>

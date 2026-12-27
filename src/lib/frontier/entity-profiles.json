@@ -2578,6 +2578,163 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:01.178Z"
     },
+    "holographic-displays": {
+      "slug": "holographic-displays",
+      "wikidata": "Q3557228",
+      "description": "type of display",
+      "summary": {
+        "text": "A holographic display is a type of 3D display that utilizes light diffraction to reconstruct a 3D wavefront of an object or a scene and therefore display a three-dimensional image to the viewer. Holographic displays are distinguished from other forms of 3D displays in that they do not require the viewer to wear any special glasses or use external equipment to be able to see the image, and do not cause a vergence-accommodation conflict.",
+        "title": "Holographic display",
+        "url": "https://en.wikipedia.org/wiki/Holographic_display",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T00:32:43.359Z",
+        "sha256": "2194693ab228c6d85341c9e127929c862908f55a85ecd85a7b4f2d4102fd16a0"
+      },
+      "facts": [],
+      "website": null,
+      "commonsCategory": null,
+      "images": [
+        {
+          "file": "Hologram by Ken Harris, 2012 Switzerland.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Hologram_by_Ken_Harris,_2012_Switzerland.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Harris,Ken",
+          "caption": "Hologram by Ken Harris, Barr Switzerland.",
+          "retrievedAt": "2026-12-27T00:32:47.244Z",
+          "src": "/entities/gallery/holographic-displays-9ad7cd94b0.webp",
+          "width": 480,
+          "height": 359
+        },
+        {
+          "file": "Holographic autoportrait, Sofia.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Holographic_autoportrait,_Sofia.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Georgy Palpurin ShareBulgaria team",
+          "caption": "Holographic self-portrait. Ventseslav Saynov. Belgium, 1995. Exhibited at the National Polytechnic Museum, Sofia.",
+          "retrievedAt": "2026-12-27T00:32:47.583Z",
+          "src": "/entities/gallery/holographic-displays-075c093fa1.webp",
+          "width": 480,
+          "height": 321
+        },
+        {
+          "file": "Structure of a holographic recording.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Structure_of_a_holographic_recording.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Epzcaw",
+          "caption": "The hologram recorded images of a toy car and van. It was viewed with a high magnification microscope, and the magnified image was photographed with an iphone. The hologram was not bleached.",
+          "retrievedAt": "2026-12-27T00:32:48.014Z",
+          "src": "/entities/gallery/holographic-displays-d1ec7ba5dd.webp",
+          "width": 480,
+          "height": 875
+        },
+        {
+          "file": "Yves GENTET & His Holographic Portraiture.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yves_GENTET_%26_His_Holographic_Portraiture.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Holopro",
+          "caption": "Yves GENTET & His Holographic Portraiture",
+          "retrievedAt": "2026-12-27T00:32:48.354Z",
+          "src": "/entities/gallery/holographic-displays-59b81c4dfc.webp",
+          "width": 480,
+          "height": 382
+        },
+        {
+          "file": "Alice, The First Holographic Robotic Holographer.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Alice,_The_First_Holographic_Robotic_Holographer.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "HarrisKen",
+          "caption": "Holographic. Direct Imaging Robotic Holographer. First commercially available in 2015 from DiARTs AG, a Switzerland company. A invention and original creator Ken Harris.",
+          "retrievedAt": "2026-12-27T00:32:48.680Z",
+          "src": "/entities/gallery/holographic-displays-d23975a405.webp",
+          "width": 480,
+          "height": 290
+        },
+        {
+          "file": "Broken hologram.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Broken_hologram.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "Epzcaw",
+          "caption": "Photograph of holographic reconstructions of two different sections of a broken hologram.",
+          "retrievedAt": "2026-12-27T00:32:49.030Z",
+          "src": "/entities/gallery/holographic-displays-5f3b30bcb5.webp",
+          "width": 480,
+          "height": 635
+        },
+        {
+          "file": "DNA model Projected By Handmade Pyramid Hologram.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:DNA_model_Projected_By_Handmade_Pyramid_Hologram.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "MagzhanArtykov",
+          "caption": "DNA model projected by Pyramid Hologram",
+          "retrievedAt": "2026-12-27T00:32:49.406Z",
+          "src": "/entities/gallery/holographic-displays-c23b095abd.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Emblem of Nazarbaev University projected by Pyramid Hologram.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Emblem_of_Nazarbaev_University_projected_by_Pyramid_Hologram.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "MagzhanArtykov",
+          "caption": "Logo of Nazarbaev University projected by Pyramid Hologram",
+          "retrievedAt": "2026-12-27T00:32:50.425Z",
+          "src": "/entities/gallery/holographic-displays-bdb79c1788.webp",
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "videos": [
+        {
+          "file": "Hologram show in MAP, Bangalore (2025) 01.webm",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Hologram_show_in_MAP,_Bangalore_(2025)_01.webm",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Gpkp",
+          "caption": "Hologram show of M. F. Husain, in Museum of Art and Photography, Bangalore (2025)",
+          "retrievedAt": "2026-12-27T00:32:47.496Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Hologram_show_in_MAP%2C_Bangalore_%282025%29_01.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/webm",
+          "poster": "/entities/gallery/holographic-displays-video-434f156f5c.webp",
+          "durationSeconds": 40
+        },
+        {
+          "file": "Hologram show in MAP, Bangalore (2025).webm",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Hologram_show_in_MAP,_Bangalore_(2025).webm",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Gpkp",
+          "caption": "Hologram show in Museum of Art and Photography, Bangalore (2025)",
+          "retrievedAt": "2026-12-27T00:32:47.496Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Hologram_show_in_MAP%2C_Bangalore_%282025%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/webm",
+          "poster": "/entities/gallery/holographic-displays-video-c48aae5fca.webp",
+          "durationSeconds": 27
+        },
+        {
+          "file": "Holograms were created on this day in history.webm",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Holograms_were_created_on_this_day_in_history.webm",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "artist": "IBM Research",
+          "caption": "Months before the first episode of Star Trek aired, IBM researchers were showing off something that must have felt like science fiction at the time. On this day in 1967, IBM unveiled a new method for ",
+          "retrievedAt": "2026-12-27T00:32:47.496Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Holograms_were_created_on_this_day_in_history.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/webm",
+          "poster": "/entities/gallery/holographic-displays-video-b51bf75163.webp",
+          "durationSeconds": 59
+        }
+      ],
+      "retrievedAt": "2026-12-27T00:32:43.359Z"
+    },
     "humanoids": {
       "slug": "humanoids",
       "wikidata": "Q584529",
