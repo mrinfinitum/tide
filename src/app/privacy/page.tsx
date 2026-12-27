@@ -57,6 +57,7 @@ export default function PrivacyPage(){
 
     <Block title="Email links">
       <p>If you create an account or ask for a sign-in link, your address goes to <strong>Resend</strong>, our email provider, to deliver that one message. We don&apos;t keep the address; Resend keeps delivery records under its own privacy policy. The emails are plain text with no tracking.</p>
+      <p>To keep bots from creating accounts or guessing passwords, the forms that create an account, sign in with a password or send a sign-in email run <strong>Cloudflare Turnstile</strong>. Cloudflare reads signals such as your IP address, browser user agent and connection fingerprint, solely to tell people from bots, and tells us only whether the check passed. For this check Cloudflare processes the data on our behalf; see its <a href="https://www.cloudflare.com/turnstile-privacy-policy/" className="text-link">Turnstile privacy addendum</a>. Passkey sign-in and the rest of the site don&apos;t use it.</p>
     </Block>
 
     <Block title="Download or delete">
@@ -85,7 +86,7 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Where data is processed">
-      <p>Vercel, Neon, Resend and, if you accept analytics, Google may process data outside your country, including in the United States, under their own data processing terms. Server logs at our host are short-lived; the account data above stays until you delete the account, apart from the time limits given there.</p>
+      <p>Vercel, Neon, Resend, Cloudflare and, if you accept analytics, Google may process data outside your country, including in the United States, under their own data processing terms. Server logs at our host are short-lived; the account data above stays until you delete the account, apart from the time limits given there.</p>
     </Block>
 
     <Block title="Children">

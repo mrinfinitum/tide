@@ -1,7 +1,7 @@
 import {z} from "zod";
 import {authOrigin,emailDailyCap,emailKey,emailSignInEnabled} from "@/lib/account/config";
 import {sendSignInEmail} from "@/lib/account/email";
-import {TOO_MANY,failure,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
+import {TOO_MANY,failure,humanCheck,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
 import {currentSession} from "@/lib/account/session";
 import {emailHashForAccount,hitRateLimit,saveLoginToken} from "@/lib/account/store";
 import {emailHash,newToken,normalizeEmail,sha256Hex} from "@/lib/account/tokens";
@@ -24,6 +24,11 @@ export async function POST(request:Request){
   const email=parsed.success?normalizeEmail(parsed.data.email):null;
   if(!parsed.success||!email)return failure(400,"Enter a valid email address.");
   const {purpose}=parsed.data;
+  // Links for a signed-in account need its session; only the signed-out sign-in link gets the bot check.
+  if(purpose==="sign-in"){
+    const bot=await humanCheck(request,read.body,"email");
+    if(bot)return bot;
+  }
   try{
     const hash=emailHash(email,emailKey()!);
     const session=purpose==="sign-in"?null:await currentSession();

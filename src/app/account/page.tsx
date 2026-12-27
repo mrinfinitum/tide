@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {currentAdmin} from "@/lib/account/admin";
+import {turnstileSiteKey} from "@/lib/account/turnstile";
 import {AccountPanel, type AccountView} from "@/components/account/account-panel";
 import {needsSetup} from "@/lib/account/fields";
 import {AppShell} from "@/components/layout/app-shell";
@@ -38,13 +39,13 @@ export default async function AccountPage(){
   const unavailable=<section className="card mx-auto max-w-[460px] px-6 py-7 md:px-9"><p role="alert">Accounts are unavailable right now. The rest of the site works as usual, and your settings are still saved in this browser.</p></section>;
   // Signed out, and signed in but not yet set up, the page is just one centered card.
   if(!view||needsSetup(view))return <AppShell active="account">
-    <div className="px-0 py-6 md:py-14">{error?unavailable:<AccountPanel view={view} emailEnabled={emailSignInEnabled()}/>}</div>
+    <div className="px-0 py-6 md:py-14">{error?unavailable:<AccountPanel view={view} emailEnabled={emailSignInEnabled()} turnstileSiteKey={turnstileSiteKey()}/>}</div>
   </AppShell>;
   const admin=await currentAdmin().catch(()=>null);
   return <AppShell active="account">
     <PageHero tone="teal" eyebrow="Account" title="Your account"
       lede={<p>Your home board, trackers, tracker page order and theme follow you to every browser you sign in to. Download or delete everything at any time.</p>}/>
     {admin&&<p className="mb-3"><Link href="/admin" className="pill pill-sm">Admin: users and sign-ups</Link></p>}
-    <AccountPanel view={view} emailEnabled={emailSignInEnabled()}/>
+    <AccountPanel view={view} emailEnabled={emailSignInEnabled()} turnstileSiteKey={turnstileSiteKey()}/>
   </AppShell>;
 }

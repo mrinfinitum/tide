@@ -1,6 +1,6 @@
 import {z} from "zod";
 import {emailKey,passwordSignInEnabled} from "@/lib/account/config";
-import {TOO_MANY,failure,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
+import {TOO_MANY,failure,humanCheck,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
 import {hashPassword,needsRehash,verifyDecoy,verifyPassword} from "@/lib/account/password";
 import {currentSession} from "@/lib/account/session";
 import {completeSignIn} from "@/lib/account/sign-in";
@@ -23,6 +23,8 @@ export async function POST(request:Request){
   const parsed=bodySchema.safeParse(read.body);
   const email=parsed.success?normalizeEmail(parsed.data.email):null;
   if(!parsed.success||!email||!parsed.data.password)return failure(400,"Enter your email address and password.");
+  const bot=await humanCheck(request,read.body,"signin");
+  if(bot)return bot;
   try{
     const hash=emailHash(email,emailKey()!);
     if(!await limitAddress(request,"signin",900,20)||!await hitRateLimit(`signin:${hash}`,900,10))return failure(429,TOO_MANY);

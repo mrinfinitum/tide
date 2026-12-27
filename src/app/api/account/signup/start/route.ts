@@ -1,7 +1,7 @@
 import {z} from "zod";
 import {emailDailyCap,emailKey,emailSignInEnabled} from "@/lib/account/config";
 import {sendCodeEmail} from "@/lib/account/email";
-import {TOO_MANY,failure,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
+import {TOO_MANY,failure,humanCheck,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
 import {newPasswordProblem} from "@/lib/account/password";
 import {accountForEmail,hitRateLimit,passwordHashFor,saveLoginToken} from "@/lib/account/store";
 import {codeHash,emailHash,newCode,normalizeEmail} from "@/lib/account/tokens";
@@ -23,6 +23,8 @@ export async function POST(request:Request){
   if(!parsed.success||!email)return failure(400,"Enter a valid email address.");
   const problem=newPasswordProblem(parsed.data.password,email);
   if(problem)return failure(400,problem);
+  const bot=await humanCheck(request,read.body,"signup");
+  if(bot)return bot;
   try{
     const hash=emailHash(email,emailKey()!);
     const existing=await accountForEmail(hash);

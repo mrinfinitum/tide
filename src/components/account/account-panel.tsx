@@ -4,6 +4,7 @@ import {useId, useRef, useState, useSyncExternalStore, type FormEvent, type Reac
 import {needsSetup} from "@/lib/account/fields";
 import {callAccount, passkey, passkeysSupported, type ApiResult, type Replaced} from "./account-api";
 import {ReplacedNotice} from "./replaced-notice";
+import {TurnstileProvider, TurnstileTrouble, useTurnstile} from "./turnstile";
 
 export type AccountView = {
   passkeys: {id: string; createdAt: string; lastUsedAt: string | null}[];
@@ -57,18 +58,23 @@ function EmailForm({purpose, label, button}: {purpose: "sign-in" | "link" | "con
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ApiResult | null>(null);
+  const human = useTurnstile("email", purpose === "sign-in");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!human.ready) return;
     setBusy(true);
-    setResult(await callAccount("email/start", {email, purpose}));
+    setResult(await callAccount("email/start", {email, purpose, ...human.fields()}));
+    human.reset();
     setBusy(false);
   };
   return <form onSubmit={(event) => void submit(event)} className="mt-3">
     <label className="meta block" htmlFor={id}>{label}</label>
     <div className="mt-2 flex flex-wrap gap-2">
       <input id={id} type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className={`${INPUT} min-w-0 flex-1`}/>
-      <button type="submit" disabled={busy} className="pill pill-active !py-2 disabled:opacity-60">{busy ? "Sending…" : button}</button>
+      <button type="submit" disabled={busy || !human.ready} className="pill pill-active !py-2 disabled:opacity-60">{busy ? "Sending…" : button}</button>
     </div>
+    {human.widget}
+    <TurnstileTrouble state={human}/>
     <Message result={result}/>
   </form>;
 }
@@ -83,20 +89,24 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResult | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const human = useTurnstile(mode === "create" ? "signup" : mode === "sign-in" ? "signin" : "email", !verifying);
 
   const go = (next: typeof mode) => { setMode(next); setResult(null); };
   const run = async (key: string, action: () => Promise<ApiResult>, after?: (done: ApiResult) => void) => {
     setBusy(key); setResult(null);
     const done = await action();
+    human.reset();
     setBusy(null);
     if (!done.ok || !after) { setResult(done); return; }
     after(done);
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (mode === "forgot") void run("forgot", () => callAccount("email/start", {email, purpose: "sign-in"}));
-    else if (mode === "create") void run("create", () => callAccount("signup/start", {email, password}), () => setVerifying(true));
-    else void run("sign-in", () => callAccount("password/signin", {email, password}), onSignedIn);
+    if (!human.ready) return;
+    const check = human.fields();
+    if (mode === "forgot") void run("forgot", () => callAccount("email/start", {email, purpose: "sign-in", ...check}));
+    else if (mode === "create") void run("create", () => callAccount("signup/start", {email, password, ...check}), () => setVerifying(true));
+    else void run("sign-in", () => callAccount("password/signin", {email, password, ...check}), onSignedIn);
   };
 
   if (verifying) return <VerifyStep email={email} password={password} onBack={() => { setVerifying(false); setResult(null); }} onSignedIn={onSignedIn}/>;
@@ -120,9 +130,11 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
         <PasswordInput id={`${id}-password`} name="password" value={password} onChange={setPassword} autoComplete={mode === "create" ? "new-password" : "current-password"} minLength={mode === "create" ? PASSWORD_MIN : undefined}/>
       </Field>}
       {mode === "sign-in" && emailEnabled && <p className="-mt-1 text-right"><button type="button" onClick={() => go("forgot")} className="text-link text-[13px] text-muted hover:text-ink">Forgot password?</button></p>}
-      <button type="submit" disabled={busy !== null} className={PRIMARY}>
-        {mode === "create" ? (busy ? "Creating your account…" : "Create account") : mode === "sign-in" ? (busy ? "Signing in…" : "Sign in") : (busy ? "Sending…" : "Email me a sign-in link")}
+      {human.widget}
+      <button type="submit" disabled={busy !== null || !human.ready} className={PRIMARY}>
+        {!human.ready && !busy ? "Checking you're not a bot…" : mode === "create" ? (busy ? "Creating your account…" : "Create account") : mode === "sign-in" ? (busy ? "Signing in…" : "Sign in") : (busy ? "Sending…" : "Email me a sign-in link")}
       </button>
+      <TurnstileTrouble state={human}/>
       <Message result={result}/>
     </form>
 
@@ -146,6 +158,7 @@ function VerifyStep({email, password, onBack, onSignedIn}: {email: string; passw
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<"verify" | "resend" | null>(null);
   const [result, setResult] = useState<ApiResult | null>(null);
+  const human = useTurnstile("signup");
   const verify = async (event: FormEvent) => {
     event.preventDefault();
     setBusy("verify"); setResult(null);
@@ -154,8 +167,10 @@ function VerifyStep({email, password, onBack, onSignedIn}: {email: string; passw
     if (done.ok) onSignedIn(done); else setResult(done);
   };
   const resend = async () => {
+    if (!human.ready) return;
     setBusy("resend"); setResult(null);
-    const done = await callAccount("signup/start", {email, password});
+    const done = await callAccount("signup/start", {email, password, ...human.fields()});
+    human.reset();
     setBusy(null);
     setResult(done.ok ? {ok: true, message: "We sent a new code. The newest one works, and so do earlier ones until they expire."} : done);
   };
@@ -170,8 +185,9 @@ function VerifyStep({email, password, onBack, onSignedIn}: {email: string; passw
       <button type="submit" disabled={busy !== null || code.replace(/\D/g, "").length !== 6} className={PRIMARY}>{busy === "verify" ? "Creating your account…" : "Confirm and create account"}</button>
       <Message result={result}/>
     </form>
+    <div className="mt-4">{human.widget}<TurnstileTrouble state={human}/></div>
     <p className="meta mt-6 !text-[12px] leading-5">
-      No email? Check spam, or <button type="button" disabled={busy !== null} onClick={() => void resend()} className="text-link text-ink disabled:opacity-60">{busy === "resend" ? "sending…" : "send a new code"}</button>. Wrong address? <button type="button" onClick={onBack} className="text-link text-ink">Go back</button>.
+      No email? Check spam, or <button type="button" disabled={busy !== null || !human.ready} onClick={() => void resend()} className="text-link text-ink disabled:opacity-60">{busy === "resend" ? "sending…" : "send a new code"}</button>. Wrong address? <button type="button" onClick={onBack} className="text-link text-ink">Go back</button>.
     </p>
   </section>;
 }
@@ -255,7 +271,12 @@ function ConfirmPassword({busy, onConfirmed}: {busy: boolean; onConfirmed: () =>
 }
 
 /** The account page: sign in or create an account when signed out; manage it when signed in. */
-export function AccountPanel({view, emailEnabled}: {view: AccountView | null; emailEnabled: boolean}) {
+/** The account card or page, with the Turnstile site key (null when the bot check is off) for its forms. */
+export function AccountPanel({view, emailEnabled, turnstileSiteKey = null}: {view: AccountView | null; emailEnabled: boolean; turnstileSiteKey?: string | null}) {
+  return <TurnstileProvider siteKey={turnstileSiteKey}><AccountPanelBody view={view} emailEnabled={emailEnabled}/></TurnstileProvider>;
+}
+
+function AccountPanelBody({view, emailEnabled}: {view: AccountView | null; emailEnabled: boolean}) {
   const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<{key: string; value: ApiResult} | null>(null);

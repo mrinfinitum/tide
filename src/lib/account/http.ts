@@ -3,6 +3,7 @@ import {loungeClientAddress} from "@/lib/frontier/lounge";
 import {rateKey} from "./config";
 import {hitRateLimit} from "./store";
 import {addressKey,isSameOrigin} from "./tokens";
+import {bareHost,readTurnstileToken,turnstileConfig,verifyTurnstile,type TurnstileAction} from "./turnstile";
 
 // Shared request handling for the account API: same-origin JSON only, small bodies, never cached.
 
@@ -32,3 +33,23 @@ export async function limitAddress(request:Request,action:string,windowSeconds:n
 }
 
 export const TOO_MANY="Too many attempts. Please wait a while and try again.";
+
+/**
+ * The Turnstile bot check for a form (src/lib/account/turnstile.ts). Returns a reply to send when the check fails,
+ * or null to carry on. Off, and always null, until both Turnstile keys are set.
+ */
+export async function humanCheck(request:Request,body:unknown,action:TurnstileAction):Promise<Response|null>{
+  const config=turnstileConfig();
+  if(!config)return null;
+  const token=readTurnstileToken(body);
+  if(!token)return failure(400,"Please wait for the check that you're not a bot to finish, then try again.");
+  const outcome=await verifyTurnstile({
+    token,secret:config.secret,action,
+    remoteIp:loungeClientAddress(request.headers),
+    hostname:bareHost(request.headers.get("x-forwarded-host")??request.headers.get("host")),
+    strict:process.env.NODE_ENV==="production",
+  });
+  if(outcome==="fail")return failure(403,"We couldn't confirm you're not a bot. Please try again.");
+  if(outcome==="unavailable")console.warn("[account] Turnstile could not verify a token; allowed without the check");
+  return null;
+}

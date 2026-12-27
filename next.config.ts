@@ -12,13 +12,14 @@ const PRODUCTION_HOST="frontierdrift.org";
 // when a visitor presses play (they are too large to self-host). Their posters are self-hosted.
 const csp=[
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev?" 'unsafe-eval'":""}`,
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com${isDev?" 'unsafe-eval'":""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self'",
   "media-src 'self' https://upload.wikimedia.org",
-  // Instagram posts in the 2045 feed are embedded only after a visitor presses "Load the post".
-  "frame-src https://www.instagram.com",
+  // Instagram posts in the 2045 feed are embedded only after a visitor presses "Load the post". Cloudflare
+  // Turnstile (the bot check on the account forms) runs in its own frame.
+  "frame-src https://www.instagram.com https://challenges.cloudflare.com",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",
