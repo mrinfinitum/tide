@@ -90,10 +90,11 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
             const tip=`mode-tip-${m.value}`;
             // Selecting a chip filters the list further down without scrolling, so the chip turns solid and a line
             // below says what the list now shows. Selecting it again clears the filter. The definition shows on
-            // hover and keyboard focus, and screen readers hear it as the chip's description.
+            // hover and keyboard focus, and screen readers hear it as the chip's description. It is out of the layout (not
+            // just invisible) until then, so a tooltip near the right edge never makes the page scroll sideways.
             return <li key={m.value} className="group relative">
               <Link scroll={false} href={recordsQuery(filters,{mode:on?null:m.value})} aria-current={on?"true":undefined} aria-describedby={definition?tip:undefined} className={`pill !py-1.5 !text-[13px] ${on?"pill-active":"hover:text-ink"}`}>{filterLabel("mode",m.value)} <span className={`mono text-[11px] ${on?"opacity-70":"text-muted"}`}>{m.count}</span></Link>
-              {definition&&<span id={tip} role="tooltip" className="pointer-events-none invisible absolute top-full left-0 z-20 mt-2 w-64 rounded-xl bg-ink px-3 py-2 text-[12.5px] leading-5 text-canvas opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">{definition}</span>}
+              {definition&&<span id={tip} role="tooltip" className="pointer-events-none absolute top-full left-0 z-20 mt-2 hidden w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-ink px-3 py-2 text-[12.5px] leading-5 text-canvas shadow-lg group-hover:block group-focus-within:block">{definition}</span>}
             </li>;
           })}</ul>
           {filters.mode
