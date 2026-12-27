@@ -55,7 +55,7 @@ export function TrackerTile({tracker,data,setup,starter=false}:{tracker:Tracker;
       {data.feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
       {data.error?<p className="mt-4 text-[13px] text-rust">The tracker is unavailable right now.</p>
         :list.length===0?<p className="mt-4 text-[13px] text-muted">Nothing to show yet. Choose what this tracker follows.</p>
-        :<ul className={`${CLIP} mt-3 grid content-start gap-2 wide:grid-cols-2 wide:gap-x-3 wider:grid-cols-3 [&>li:nth-child(n+4)]:hidden wide:[&>li:nth-child(n+4)]:block`}>{list.map((item)=>{const story=item.stories[0];return <li key={item.entity.slug} className={`subcard ${groupHue(item.entity.group)} px-3 py-2`}>
+        :<ul className="fit mt-3 flex-1 [--fit-gap:.75rem] [--fit-row:.5rem] wide:[--fit-cols:2] wider:[--fit-cols:3] [&>li:nth-child(n+4)]:hidden wide:[&>li:nth-child(n+4)]:block">{list.map((item)=>{const story=item.stories[0];return <li key={item.entity.slug} className={`subcard ${groupHue(item.entity.group)} px-3 py-2`}>
           <div className="flex items-center gap-3">
             <EntityAvatar slug={item.entity.slug} name={item.entity.name}/>
             <div className="min-w-0 flex-1"><Link href={`/tracker/${item.entity.slug}`} className="block truncate text-[14px] hover:underline">{item.entity.name}</Link><p className="mono truncate text-[11px] text-muted">{groupTitle(item.entity.group)}</p></div>

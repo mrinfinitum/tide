@@ -14,6 +14,13 @@ function Plot({chart, active, setActive, className, compact = false, fill = fals
     setActive(best);
   };
   const tooltipLeft = sample ? (sample.x / width) * 100 : 0;
+  // Threshold labels sit just above their lines; where lines run close (a work week, month and year on a log
+  // scale), each label above the lowest moves up until it clears the one below, so none print over another.
+  const labelY: number[] = [];
+  [...chart.thresholds.keys()].sort((a, b) => chart.thresholds[b].y - chart.thresholds[a].y).reduce((below, i) => {
+    labelY[i] = Math.min(chart.thresholds[i].y - 5, below - 13);
+    return labelY[i];
+  }, Infinity);
 
   return <div className={`relative ${className}`}>
     <svg viewBox={`0 0 ${width} ${height}`} className={`block w-full overflow-visible ${fill ? "h-full" : "h-auto"}`} aria-hidden>
@@ -27,14 +34,15 @@ function Plot({chart, active, setActive, className, compact = false, fill = fals
       <line x1={chart.nowX} x2={chart.nowX} y1={plot.top} y2={plot.bottom} stroke="var(--line)" strokeWidth={1}/>
       <text x={chart.nowX + 4} y={plot.bottom - 6} className="chart-tick">now</text>
 
+      {/* Threshold lines here; their labels are drawn last, over every line and dot, so nothing runs through them. */}
+      {chart.thresholds.map((threshold) => <line key={threshold.label} x1={plot.left} x2={plot.right} y1={threshold.y} y2={threshold.y} stroke="var(--muted)" strokeOpacity={.7} strokeWidth={1.5} strokeDasharray="6 4"/>)}
       {chart.thresholds.map((threshold) => <g key={threshold.label}>
-        <line x1={plot.left} x2={plot.right} y1={threshold.y} y2={threshold.y} stroke="var(--muted)" strokeOpacity={.7} strokeWidth={1.5} strokeDasharray="6 4"/>
-        <text x={plot.left + 6} y={threshold.y - 5} className="fill-[var(--muted)] text-[11px]">{compact ? threshold.label : `${threshold.label} · ${threshold.value}`}</text>
         {threshold.crossing !== null && threshold.crossingX !== null && (() => {
           const x = threshold.crossingX;
           return <g>
             <circle cx={x} cy={threshold.y} r={5} fill="var(--surface)" stroke="var(--ink)" strokeWidth={2}/>
-            <text x={x} y={threshold.y + 17} textAnchor="middle" className="mono fill-[var(--ink)] text-[10.5px]">{Math.floor(threshold.crossing)}</text>
+            {/* Compact, the year is in the threshold's label instead: close crossings would print their years on top of each other. */}
+            {!compact && <text x={x} y={threshold.y + 17} textAnchor="middle" stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke" className="mono fill-[var(--ink)] text-[10.5px]">{Math.floor(threshold.crossing)}</text>}
           </g>;
         })()}
       </g>)}
@@ -58,6 +66,7 @@ function Plot({chart, active, setActive, className, compact = false, fill = fals
         </g>;
       })()}
 
+      {chart.thresholds.map((threshold, i) => <text key={threshold.label} x={plot.left + 6} y={labelY[i]} stroke="var(--surface)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" className="fill-[var(--muted)] text-[11px]">{compact ? (threshold.crossing !== null ? `${threshold.label} · ${Math.floor(threshold.crossing)}` : threshold.label) : `${threshold.label} · ${threshold.value}`}</text>)}
       {sample && <line x1={sample.x} x2={sample.x} y1={plot.top} y2={plot.bottom} stroke="var(--ink)" strokeOpacity={.35} strokeWidth={1}/>}
       {sample?.y != null && <circle cx={sample.x} cy={sample.y} r={4} fill={sample.projected ? "var(--chart-projected)" : "var(--chart-measured)"} stroke="var(--surface)" strokeWidth={2}/>}
       <rect x={plot.left} y={plot.top} width={plot.right - plot.left} height={plot.bottom - plot.top} fill="transparent" onPointerMove={nearest} onPointerLeave={() => setActive(null)}/>

@@ -25,8 +25,8 @@ export function AppShell({children, active, overlay = false}: {children: React.R
       <AutoRefresh/>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-canvas">Skip to content</a>
       {/* Grouped pills: the logo, the page links in one tray, and the release links with the theme toggle.
-          Tablets (md to lg) show the logo mark without its name, and the release links wait for xl, so all eleven
-          page links fit on one line. Phones: one row with the logo, the theme toggle and a menu button that opens the pages full screen (see
+          Tablets (md to lg) show the logo mark without its name and drop the Observatory link (the mark itself goes
+          home), and the release links wait for xl, so the page links and the account button fit on one line. Phones: one row with the logo, the theme toggle and a menu button that opens the pages full screen (see
           MobileNav). It hides while scrolling down and comes back on scrolling up (see HeaderAutoHide). */}
       <HeaderAutoHide overlay={overlay}/>
       <header id="site-header" className={overlay
@@ -36,7 +36,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
           <Link href="/" className="pill-group order-1 shrink-0 md:max-lg:[&_.logo-word]:hidden" aria-label="Frontier Drift, observatory home"><LogoLockup size={22}/></Link>
           <nav className="pill-group max-md:!hidden md:order-2 md:!flex md:flex-1 md:justify-start" aria-label="Primary navigation">
             {links.map((link) => (
-              <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined} className="py-1.5 md:max-lg:!px-[.5em] lg:max-xl:!px-[.6em]">{link.label}</Link>
+              <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined} className={`py-1.5 md:max-lg:!px-[.5em] lg:max-xl:!px-[.6em] ${link.key === "home" ? "md:max-lg:!hidden" : ""}`}>{link.label}</Link>
             ))}
           </nav>
           <div className="order-2 flex shrink-0 items-center gap-2 max-md:ml-auto md:order-3">

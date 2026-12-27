@@ -22,7 +22,8 @@ import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts
 import {LOUNGE_NOTICE,formatLoungeTime} from "@/lib/frontier/lounge";
 import {listLoungeCheckIns} from "@/lib/frontier/lounge-store";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
-import {RECENT_RECORD_YEARS,RECORD_YEARS,filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
+import {RECENT_RECORD_YEARS,RECORD_YEARS,facet,filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
+import {filterLabel} from "@/lib/frontier/filters";
 import {evidenceTotals} from "@/lib/frontier/records-insights";
 import {SITE_DESCRIPTION,SITE_NAME,absoluteUrl} from "@/lib/frontier/site";
 import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
@@ -97,6 +98,9 @@ export default async function Observatory(){
   const verified=filterRecords(records,{status:"verified"});
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
+  // Failure modes across verified records, commonest first, for the search card's quick filters.
+  const allModes=facet(verified,"mode");
+  const commonModes=allModes.slice(0,10);
   const jar=await cookies();
   const trackersRaw=jar.get(TRACKERS_COOKIE)?.value, watchRaw=jar.get(WATCH_COOKIE)?.value;
   const trackers=resolveTrackers(trackersRaw,{watch:watchRaw,focus:jar.get(TRACKER_FOCUS_COOKIE)?.value});
@@ -180,7 +184,7 @@ export default async function Observatory(){
         <span className={`${FOOT} group-hover:text-ink`}>All records <Arrow/></span>
         </div>
         <div className={SIDE}>
-        <ul className={`${CLIP} mt-3 grid content-start gap-1.5 wide:mt-0 wider:grid-cols-2`}>{verified.slice(0,8).map((item)=><li key={item.record.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
+        <ul className="fit mt-3 flex-1 [--fit-gap:.375rem] [--fit-row:.375rem] wide:mt-0 wider:[--fit-cols:2]">{verified.slice(0,8).map((item)=><li key={item.record.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
           <span className="mono block text-[11px] text-muted">{item.record.id} · {item.record.occurred_at}</span>
           <span className="mt-0.5 block truncate text-[13px]">{item.record.title}</span>
         </li>)}</ul>
@@ -191,7 +195,7 @@ export default async function Observatory(){
         <div className={SIDE}>
         <h2 className={TITLE}>Forecast to 2045</h2>
         <p className={DESC}>{FORECASTS.length} forecasts for 2030, 2035 and 2045, each naming what would prove it wrong.</p>
-        <ul className={`${CLIP} mt-4 hidden content-start gap-3 wide:grid`}>{horizons.map(({horizon,lead,count})=>lead&&<li key={horizon} className="text-[13px]">
+        <ul className="fit mt-4 hidden flex-1 [--fit-row:.75rem] wide:block">{horizons.map(({horizon,lead,count})=>lead&&<li key={horizon} className="text-[13px]">
           <span className="mono block text-[11px] text-scenario">{horizon} · {count} {count===1?"forecast":"forecasts"}</span>
           <span className="mt-0.5 line-clamp-2 leading-5">{lead.claim}</span>
         </li>)}</ul>
@@ -267,11 +271,11 @@ export default async function Observatory(){
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full border-2 border-[var(--chart-projected)]"/>forecast</span>
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rotate-45 border-2 border-[var(--ink)]"/>trend crossing</span>
         </p>
-        <ul className={`${CLIP} mt-2 grid content-start gap-1 wide:mt-3 wide:grid-cols-3 wide:grid-rows-[minmax(0,1fr)] wide:content-stretch wide:gap-2`}>{horizons.map(({horizon,lead})=>lead&&<li key={horizon} className="wide:min-h-0">
-          <Link href={`/horizon-2045#${lead.id}`} className="subcard flex flex-col px-3 py-1.5 hover:bg-chip wide:h-full wide:min-h-0 wide:overflow-hidden wide:px-4 wide:py-3.5">
-            <span className="mono text-[11px] text-scenario">{horizon} · {lead.id}</span>
-            <span className="mt-0.5 line-clamp-1 text-[13px] leading-5 @[22rem]:line-clamp-2 wide:mt-1.5 wide:line-clamp-3 wide:text-[15px] wide:leading-snug">{lead.claim}</span>
-            <span className="mt-2 hidden min-h-0 overflow-hidden text-[12px] leading-5 text-muted wide:line-clamp-4">{lead.story}</span>
+        <ul className={`mt-2 grid min-h-0 flex-1 content-start gap-1 overflow-hidden wide:mt-3 wide:grid-cols-3 wide:grid-rows-[minmax(0,1fr)] wide:content-stretch wide:gap-2`}>{horizons.map(({horizon,lead})=>lead&&<li key={horizon} className="wide:min-h-0">
+          <Link href={`/horizon-2045#${lead.id}`} className="subcard flex flex-col px-3 py-1.5 hover:bg-chip wide:fit wide:block wide:h-full wide:px-4 wide:py-3.5 wide:[--fit-row:.375rem]">
+            <span className="mono block text-[11px] text-scenario">{horizon} · {lead.id}</span>
+            <span className="mt-0.5 line-clamp-1 text-[13px] leading-5 @[22rem]:line-clamp-2 wide:line-clamp-3 wide:text-[15px] wide:leading-snug">{lead.claim}</span>
+            <span className="hidden text-[12px] leading-5 text-muted wide:line-clamp-3">{lead.story}</span>
           </Link>
         </li>)}</ul>
         <ul className="sr-only">{crossings.map((c)=><li key={c.label}>{c.label}: {Math.floor(c.year)}, if the fitted trend held{c.stale?". Stale data":""}.</li>)}</ul>
@@ -300,7 +304,7 @@ export default async function Observatory(){
               <span className="mono mt-1.5 block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher}</span>
               <span className="line-clamp-2 text-[13px] leading-snug group-hover/pic:underline">{headline}</span>
             </StoryLink>;})}</div>}
-            <ol className="min-h-0 space-y-2.5 overflow-hidden [&>li:nth-child(n+2)]:hidden wide:[&>li:nth-child(n+2)]:block">{newsLayout.rest.slice(0,6).map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id}>
+            <ol className="fit [--fit-row:.625rem] [&>li:nth-child(n+2)]:hidden wide:[&>li:nth-child(n+2)]:block">{newsLayout.rest.slice(0,6).map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id}>
               <StoryLink id={row.id} className="no-ext group/row block">
                 <span className="mono block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
                 <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug group-hover/row:underline">{headline}</span>
@@ -330,7 +334,7 @@ export default async function Observatory(){
         <Link href={`/records/${latest.record.id}`} className={`${FOOT} group hover:text-ink wide:mt-auto`}>Open the record <Arrow/></Link>
         </div>
         <div className={SIDE}>
-        <dl className={`${CLIP} mt-3 text-[13px] wide:mt-0 wide:flex wide:flex-col wide:justify-center wider:grid wider:grid-cols-2 wider:content-center wider:gap-x-8`}>
+        <dl className="fit mt-3 flex-1 text-[13px] [--fit-row:0px] wide:mt-0 wide:flex-none wide:my-auto wider:[--fit-cols:2]">
           {([
             ["Status",<StatusBadge key="s" status={latest.record.status}/>],
             ["Occurred",latest.record.occurred_at],
@@ -355,13 +359,23 @@ export default async function Observatory(){
           <input id="home-q" name="q" type="search" placeholder="Agent, model, failure…" className="min-w-0 flex-1 rounded-[10px] bg-raised px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--ink)]"/>
           <button type="submit" data-no-drag className="pill pill-active cursor-pointer">Search</button>
         </form>
-        <Link href="/records" className={`${FOOT} group hover:text-ink wide:mt-auto`}>Browse all records <Arrow/></Link>
+        {/* Wide, the space under the box holds the commonest failure modes as one-click filters, counted from the records. */}
+        {commonModes.length>0&&<div className="mt-5 hidden min-h-0 flex-1 flex-col wide:flex">
+          <p className="t-status shrink-0 text-muted">Most common failure modes</p>
+          <ul className="mt-2.5 flex min-h-0 flex-wrap content-start gap-1.5 overflow-hidden">{commonModes.map((mode)=><li key={mode.value}>
+            <Link href={`/records?mode=${encodeURIComponent(mode.value)}`} data-no-drag className="pill pill-sm inline-flex items-center gap-1.5 text-muted hover:text-ink">{filterLabel("mode",mode.value)}<span className="mono text-[11px] opacity-70">{mode.count}</span></Link>
+          </li>)}</ul>
+        </div>}
+        <Link href="/records" className={`${FOOT} group hover:text-ink`}>Browse all records <Arrow/></Link>
         </div>
         <div className={SIDE}>
-        <div className="mt-auto grid shrink-0 grid-cols-2 gap-3 pt-4 wide:my-auto wide:pt-0">
-          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2.2rem,min(7cqi,22cqh),4.5rem)]">{verified.length}</span><span className="mt-1.5 block text-[11px] text-muted">Verified records</span></p>
-          <p><span className="number block text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(2.2rem,min(7cqi,22cqh),4.5rem)]">{evidenceTotals(verified).sources}</span><span className="mt-1.5 block text-[11px] text-muted">Sources cited</span></p>
-        </div>
+        {/* Wide, the figures sit on the card's floor, level with the footer, instead of floating mid-card. */}
+        <dl className="mt-auto grid shrink-0 grid-cols-2 gap-3 pt-4 wide:grid-cols-1 wide:gap-0 wide:divide-y wide:divide-[var(--line)] wide:pt-0 wider:grid-cols-3 wider:divide-x wider:divide-y-0">
+          {([[verified.length,"Verified records"],[evidenceTotals(verified).sources,"Sources cited"],[allModes.length,"Failure modes seen"]] as const).map(([value,label],i)=><div key={label} className={`${i===2?"hidden wide:flex":"flex"} flex-col wide:flex-row wide:items-baseline wide:justify-between wide:gap-4 wide:py-3 wider:flex-col wider:items-start wider:justify-start wider:gap-0 wider:px-5 wider:py-0 wider:first:pl-0`}>
+            <dt className="order-2 mt-1.5 text-[11px] text-muted wide:mt-0 wide:text-[13px] wider:mt-2">{label}</dt>
+            <dd className="number order-1 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(1.8rem,min(5cqi,14cqh),3.2rem)] wider:text-[clamp(2.2rem,min(4.5cqi,20cqh),4.2rem)]">{value}</dd>
+          </div>)}
+        </dl>
         </div>
       </div>,
       agents:<div className={TILE}>
@@ -380,7 +394,7 @@ export default async function Observatory(){
         {feeds.stale&&<p className="mono mt-1 shrink-0 text-[11px] text-rust">Stale: the feeds missed a run</p>}
         {headlines.error?<p className="mt-4 text-[13px] text-rust">Headlines are unavailable right now.</p>
           :headlines.rows.length===0?<p className="mt-4 text-[13px] text-muted">No stories tagged as threats in the window.</p>
-          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:grid-cols-2 wide:gap-x-8 wider:grid-cols-3`}>{headlines.rows.map((row)=><li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
+          :<ol className="fit mt-4 flex-1 [--fit-row:.625rem] wide:[--fit-cols:2] wider:[--fit-cols:3]">{headlines.rows.map((row)=><li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
             <p className="mono text-[11px] text-muted">{row.sourceName} · {ago(row.publishedAt,nowMs)}</p>
             <StoryLink id={row.id} className="mt-0.5 line-clamp-2 text-[13px] leading-6 hover:underline">{row.title}</StoryLink>
           </li>)}</ol>}
@@ -394,7 +408,7 @@ export default async function Observatory(){
         <p className="mt-1 line-clamp-2 shrink-0 text-[12px] leading-5 text-muted">{LOUNGE_NOTICE}</p>
         {!lounge?<p className="mt-4 text-[13px] text-rust">The lounge is unavailable right now.</p>
           :lounge.checkIns.length===0?<p className="mt-4 text-[13px] text-muted">No agents have checked in yet.</p>
-          :<ul className={`${CLIP} mt-4 grid content-start gap-2 wide:grid-cols-2 wider:grid-cols-3`}>{lounge.checkIns.map((entry)=><li key={entry.id} className="subcard p-3.5">
+          :<ul className="fit mt-4 flex-1 [--fit-gap:.5rem] [--fit-row:.5rem] wide:[--fit-cols:2] wider:[--fit-cols:3]">{lounge.checkIns.map((entry)=><li key={entry.id} className="subcard p-3.5">
             <p className="text-[12px]"><span className="font-medium">{entry.name}</span> <span className="text-muted">· {entry.model?`${entry.model} · `:""}self-reported</span></p>
             <blockquote className="mt-1.5 line-clamp-3 text-[13px] leading-5">{entry.message}</blockquote>
             <time dateTime={entry.created_at} className="mono mt-1.5 block text-[11px] text-muted">{formatLoungeTime(entry.created_at)}</time>
@@ -417,11 +431,11 @@ export default async function Observatory(){
         {release?<>
           <div className={SIDE}>
           <h2 id="w-release" className={TITLE}>Latest release</h2>
-          <p className="number mt-4 shrink-0 text-[clamp(1.8rem,10cqi,2.6rem)] leading-none wide:my-auto wide:text-[clamp(2.2rem,min(6cqi,22cqh),4.5rem)]">{release.quarter}</p>
-          <Link href={`/releases/${release.quarter}`} className={`${FOOT} group hover:text-ink wide:mt-auto`}>Open the release <Arrow/></Link>
+          <p className="number mt-4 shrink-0 text-[clamp(1.8rem,10cqi,2.6rem)] leading-none wide:mt-auto wide:text-[clamp(2.4rem,min(7cqi,26cqh),5.5rem)]">{release.quarter}</p>
+          <Link href={`/releases/${release.quarter}`} className={`${FOOT} group hover:text-ink`}>Open the release <Arrow/></Link>
           </div>
           <div className={SIDE}>
-          <dl className={`${CLIP} mt-4 text-[13px] wide:mt-0 wide:flex wide:flex-col wide:justify-center wide:text-[14px]`}>{([
+          <dl className="fit mt-4 flex-1 text-[13px] [--fit-row:0px] wide:mt-auto wide:flex-none wide:text-[14px]">{([
             ["Records",`${release.record_count} · ${release.records.filter((entry)=>entry.status==="verified").length} verified`],
             ["Frozen",release.frozen_at.slice(0,10)],
             ["Methodology",release.methodology_release],
@@ -445,7 +459,7 @@ export default async function Observatory(){
         </div>
         <div className="hidden wide:flex wide:min-h-0 wide:flex-col">
           {shares.length>0&&<div className="shrink-0"><ShareBar items={shares} label="Largest coins' share of covered supply"/></div>}
-          <ul className={`${CLIP} mt-4 grid content-start gap-1.5`}>{coinNews.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
+          <ul className="fit mt-4 flex-1 [--fit-row:.375rem]">{coinNews.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
             <StoryLink id={story.id} className="line-clamp-2 text-[13px] leading-5 hover:underline">{headline}</StoryLink>
             <span className="mono mt-0.5 block truncate text-[11px] text-muted">{publisher??story.sourceName} · {ago(story.publishedAt,nowMs)}</span>
           </li>;})}{coinNews.length===0&&<li className="text-[13px] text-muted">No stablecoin headline in the last 90 days.</li>}</ul>
@@ -474,7 +488,7 @@ export default async function Observatory(){
         <p className={DESC}>Image, video, music and voice generators, and what artists and studios say. {ARTS_TOOLS.filter((tool)=>!tool.discontinued).length} tools tracked.</p>
         {arts.error?<p className="mt-4 text-[13px] text-rust">Arts news is unavailable right now.</p>
           :arts.rows.length===0?<p className="mt-4 text-[13px] text-muted">No arts story in the last two weeks.</p>
-          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:grid-cols-2 wide:gap-x-8 wider:grid-cols-3`}>{arts.rows.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
+          :<ol className="fit mt-4 flex-1 [--fit-row:.625rem] wide:[--fit-cols:2] wider:[--fit-cols:3]">{arts.rows.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
             <p className="mono truncate text-[11px] text-muted">{publisher??row.sourceName} · {ago(row.publishedAt,nowMs)}</p>
             <StoryLink id={row.id} className="mt-0.5 line-clamp-2 text-[13px] leading-5 hover:underline">{headline}</StoryLink>
           </li>;})}</ol>}
@@ -489,7 +503,7 @@ export default async function Observatory(){
           <Link href="/energy" className={`${FOOT} group hover:text-ink wide:mt-auto`}>Energy <Arrow/></Link>
         </div>
         <div className={SIDE}>
-          <ul className={`${CLIP} mt-4 grid content-start gap-2 text-[13px] wide:mt-0 wide:content-center`}>{top.map((part)=><li key={part.key} className="flex items-center justify-between gap-3 border-b border-dashed hairline pb-2 last:border-0">
+          <ul className="fit mt-4 flex-1 text-[13px] [--fit-row:.5rem] wide:mt-0 wide:my-auto wide:flex-none">{top.map((part)=><li key={part.key} className="flex items-center justify-between gap-3 border-b border-dashed hairline pb-2 last:border-0">
             <span className="flex items-center gap-2"><span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${part.hue??""}`} style={{background:part.hue?"var(--hue)":"var(--ink)",opacity:part.hue?1:part.shade??.35}}/>{part.label}</span>
             <span className="number">{part.share.toFixed(1)}%<span className="mono ml-2 text-[11px] text-muted">US</span></span>
           </li>)}</ul>
@@ -507,7 +521,7 @@ export default async function Observatory(){
           <Link href="/economy/circular" className={`${FOOT} group hover:text-ink wide:mt-auto`}>All the deals <Arrow/></Link>
         </div>
         <div className={SIDE}>
-          <ul className={`${CLIP} mt-4 grid content-start gap-1.5 wide:mt-0`}>{biggest.map((deal)=><li key={deal.id} className="subcard flex min-w-0 items-baseline justify-between gap-3 !rounded-[10px] !bg-surface px-3 py-2 text-[13px]">
+          <ul className="fit mt-4 flex-1 [--fit-row:.375rem] wide:mt-0">{biggest.map((deal)=><li key={deal.id} className="subcard flex min-w-0 items-baseline justify-between gap-3 !rounded-[10px] !bg-surface px-3 py-2 text-[13px]">
             <span className="min-w-0 truncate">{name(deal.from)} <span className="text-muted">→</span> {name(deal.to)}<span className="text-muted"> · {deal.what}</span></span>
             <span className="number shrink-0">{deal.upTo?"≤ ":""}{usdShort(deal.amountUsd!)}</span>
           </li>)}</ul>
@@ -516,7 +530,7 @@ export default async function Observatory(){
       buildout:on("buildout")?<section aria-labelledby="w-buildout" className={TILE}>
         <h2 id="w-buildout" className={TITLE}>AI build-out</h2>
         <p className={DESC}>The largest disclosed AI capital programs, from company and government sources.</p>
-        <ul className={`${CLIP} mt-4 grid content-start gap-1.5 wide:grid-cols-2 wider:grid-cols-3`}>{aiCapitalProjects.map((project)=><li key={project.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
+        <ul className="fit mt-4 flex-1 [--fit-gap:.375rem] [--fit-row:.375rem] wide:[--fit-cols:2] wider:[--fit-cols:3]">{aiCapitalProjects.map((project)=><li key={project.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
           <span className="flex items-baseline justify-between gap-3"><span className="truncate text-[13px]">{project.name}</span><span className="number shrink-0 text-[13px]">{project.spendAmount}</span></span>
           <span className="mono mt-0.5 block truncate text-[11px] text-muted">{STAGE_LABEL.get(project.stage)} · {project.location}</span>
         </li>)}</ul>
