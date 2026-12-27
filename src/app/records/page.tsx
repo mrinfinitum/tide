@@ -1,3 +1,4 @@
+import {Fragment} from "react";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {RecordRow} from "@/components/frontier/record-row";
@@ -109,18 +110,22 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <div><p className="eyebrow">Harm profile</p><h2 id="harms" className="mt-2 text-2xl tracking-[-.02em]">Where each record does damage</h2></div>
         <p aria-hidden className="meta flex flex-wrap items-center gap-3">{["none","limited","material","severe"].map((level,i)=><span key={level} className="inline-flex items-center gap-1.5"><span className={`size-3 rounded-[3px] bg-rust ${HARM_FILL[i]}`}/>{HARM_WORD[level]}</span>)}<span className="inline-flex items-center gap-1.5"><span className="mono flex size-3 items-center justify-center rounded-[3px] text-[9px] ring-1 ring-[var(--line)]">?</span>Unknown</span></p>
       </div>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[34rem] border-separate border-spacing-[3px] text-left">
-          <thead><tr><th className="eyebrow pb-2 font-normal">Record</th>{HARM_DIMENSIONS.map((d)=><th key={d.key} scope="col" className="eyebrow w-[14%] pb-2 text-center font-normal">{d.label}</th>)}</tr></thead>
-          <tbody>{grid.map((row)=><tr key={row.id}>
-            <th scope="row" className="py-0.5 pr-4 font-normal"><Link href={`/records/${row.id}`} className="group flex items-baseline gap-2.5"><span className={`mono shrink-0 text-[12px] ${row.scenario?"text-scenario":"text-verified"}`}>{row.id}</span><span className="line-clamp-1 text-[13px] text-muted group-hover:text-ink group-hover:underline">{row.title}</span></Link></th>
+      {/* Phones: each record's ID and title sit on their own line above its four cells, so the table fits the
+          screen without sideways scrolling. Wider screens keep the title in the first column. */}
+      <div className="mt-6">
+        <table className="w-full table-fixed border-separate border-spacing-[3px] text-left sm:table-auto">
+          <thead><tr><th className="eyebrow pb-2 font-normal max-sm:hidden">Record</th>{HARM_DIMENSIONS.map((d)=><th key={d.key} scope="col" className="eyebrow pb-2 text-center font-normal max-sm:!text-[9px] max-sm:!tracking-[.04em] sm:w-[14%]">{d.label}</th>)}</tr></thead>
+          <tbody>{grid.map((row)=>{const title=<Link href={`/records/${row.id}`} className="group flex min-w-0 items-baseline gap-2.5"><span className={`mono shrink-0 text-[12px] ${row.scenario?"text-scenario":"text-verified"}`}>{row.id}</span><span className="line-clamp-1 text-[13px] text-muted group-hover:text-ink group-hover:underline">{row.title}</span></Link>;return <Fragment key={row.id}>
+          <tr className="sm:hidden"><th scope="row" colSpan={HARM_DIMENSIONS.length} className="pt-2.5 pb-0.5 font-normal">{title}</th></tr>
+          <tr>
+            <th scope="row" className="py-0.5 pr-4 font-normal max-sm:hidden">{title}</th>
             {HARM_DIMENSIONS.map((d)=>{const level=row.levels[d.key];const weight=HARM_WEIGHT[level];return <td key={d.key} className="p-0">
               <span title={`${d.label}: ${HARM_WORD[level]}`} className="relative flex h-8 items-center justify-center overflow-hidden rounded-[6px] ring-1 ring-[var(--line)]">
                 {weight!==null&&<span aria-hidden className={`absolute inset-0 bg-rust ${HARM_FILL[weight]}`}/>}
                 <span className={`relative mono text-[10px] ${weight!==null&&weight>=2?"text-white":"text-muted"}`}>{weight===null?"?":HARM_WORD[level]}</span>
               </span>
             </td>;})}
-          </tr>)}</tbody>
+          </tr></Fragment>;})}</tbody>
         </table>
       </div>
       <p className="meta mt-4">Harm levels are part of each record and explained on its page. Unknown means the sources do not establish it; nothing is guessed.</p>
