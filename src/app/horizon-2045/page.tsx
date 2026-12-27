@@ -7,6 +7,7 @@ import {TrendSection} from "@/components/frontier/trend-section";
 import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
+import {CountdownDial} from "@/components/frontier/countdown-dial";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
 import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOPIC_LABELS,forecastsFor,signalsByMaturity,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
@@ -55,12 +56,9 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
         <Link scroll={false} href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
         {FORECAST_TOPICS.map((key)=><Link scroll={false} key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
       </nav>}
-      visual={HERO_SCENE&&<figure>
-        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10">
-          <Image src={HERO_SCENE.src} alt={`AI-generated concept image: ${HERO_SCENE.caption}`} fill loading="eager" sizes="(min-width: 1024px) 42vw, 92vw" className="object-cover"/>
-          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-[13px] text-white">{HERO_SCENE.title}</span>
-        </div>
-        <figcaption className="mono mt-2 text-[11px] text-inverse-muted">Concept image · AI-generated · <Link href="/gallery" className="underline hover:text-white">all 2045 scenes</Link></figcaption>
+      visual={<figure>
+        <CountdownDial initialNowMs={nowMs} image={HERO_SCENE?{src:HERO_SCENE.src,alt:`AI-generated concept image: ${HERO_SCENE.caption}`}:undefined}/>
+        <figcaption className="mono mt-3 text-center text-[11px] leading-5 text-inverse-muted">Counting down to 1 January 2045, 00:00 UTC, by your device&apos;s clock.{HERO_SCENE&&<> Behind it: {HERO_SCENE.title.toLowerCase()}, a concept image, AI-generated · <Link href="/gallery" className="underline hover:text-white">all 2045 scenes</Link></>}</figcaption>
       </figure>}/>
 
     {topic&&<section aria-labelledby="filtered" className="glow-panel glow-amber mt-2 rounded-[20px] px-6 py-6 md:px-10">

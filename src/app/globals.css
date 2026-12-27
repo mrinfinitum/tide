@@ -532,6 +532,15 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
   background-image: linear-gradient(rgba(214,230,227,.62), rgba(214,230,227,.5)), var(--clip-photo);
 }
 
+/* The forecast countdown dial: the seconds sweep turns once a minute and the marker on today pulses. With reduced
+   motion neither moves; the sweep steps to each second instead (its inline transform). */
+@media (prefers-reduced-motion: no-preference) {
+  .dial-sweep { animation: dial-spin 60s linear infinite; }
+  .dial-pulse { animation: dial-pulse 2.4s var(--ease, ease-out) infinite; }
+}
+@keyframes dial-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes dial-pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+
 /* Desktop bar: frosted glass, with an edge and a soft shadow that appear once the page scrolls under it. */
 @supports (animation-timeline: scroll()) {
   @media (width >= 48rem) {
