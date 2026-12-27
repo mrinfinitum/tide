@@ -9,7 +9,7 @@ import {ThreatMeter} from "./threat-meter";
 export function ThreatHero({index,feeds,error,sourceCount}:{index:ThreatIndexResult|null;feeds:FeedFreshness;error:string|null;sourceCount:number}){
   const live=index?.status==="live"&&index.score!==null;
   const level=error?"Unavailable":live?index.level:"Insufficient data";
-  return <section className="glow-panel grid items-center gap-10 px-6 py-10 md:px-10 md:py-14 lg:grid-cols-[1.1fr_.9fr]" id="full-dashboard">
+  return <section className="glow-panel hero-frame grid items-center gap-10 px-6 py-10 md:px-10 md:py-14 lg:grid-cols-[1.1fr_.9fr]" id="full-dashboard">
     <div className="order-2 lg:order-1">
       <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--accent-from)]">AI threat intelligence · last {index?.windowDays??7} days</p>
       <h1 className="display mt-4 text-[clamp(2.75rem,6vw,5.25rem)] leading-[.95]">AI Threat Index</h1>

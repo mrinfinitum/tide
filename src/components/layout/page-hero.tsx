@@ -14,7 +14,7 @@ export type HeroStat={value:ReactNode;label:string};
  */
 export function PageHero({tone,eyebrow,title,lede,stats,actions,note,visual,leadVisual,id}:{tone:HeroTone;eyebrow:string;title:ReactNode;lede:ReactNode;stats?:HeroStat[];actions?:ReactNode;note?:ReactNode;visual?:ReactNode;leadVisual?:ReactNode;id?:string}){
   const compact=!visual;
-  return <header id={id} className={`glow-panel glow-soft ${TONE[tone]} grid items-center gap-10 rounded-panel px-6 md:px-10 ${compact?"py-9 md:py-11":"py-10 md:py-12 lg:grid-cols-[1.05fr_.95fr]"}`}>
+  return <header id={id} className={`glow-panel glow-soft hero-frame ${TONE[tone]} grid items-center gap-10 rounded-panel px-6 md:px-10 ${compact?"py-9 md:py-11":"py-10 md:py-12 lg:grid-cols-[1.05fr_.95fr]"}`}>
     {leadVisual&&<div className="min-w-0 lg:hidden">{leadVisual}</div>}
     <div className="min-w-0">
       <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">{eyebrow}</p>

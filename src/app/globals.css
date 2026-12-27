@@ -181,7 +181,7 @@ a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
 /* Kicker: an eyebrow led by a small dot. The dot takes --kicker (defaults to the muted ink); set it to a
    meaning or page colour, e.g. style={{"--kicker":"var(--verified)"}} or a hue-N parent with --kicker: var(--hue). */
 .kicker { display: inline-flex; align-items: center; gap: .55rem; }
-.kicker::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--kicker, var(--muted)); flex-shrink: 0; }
+.kicker::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--kicker, var(--muted)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kicker, var(--muted)) 20%, transparent); flex-shrink: 0; }
 /* A mono index before a kicker or eyebrow ("01"), read as a sequence number. */
 .index-num { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
 /* Section tag: a quiet outlined label. */
@@ -198,11 +198,17 @@ a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
 /* Dim words inside a bright sentence, as in the hero statement. 4.5:1+ on the canvas. */
 .dim { color: var(--dim); }
 
-.card { border-radius: var(--radius-panel); background-color: var(--surface); background-image: var(--grain); box-shadow: inset 0 0 0 1px var(--hairline); }
+.card { border-radius: var(--radius-panel); background-color: var(--surface); background-image: radial-gradient(420px circle at var(--mx, 50%) var(--my, -400px), var(--spot), transparent 70%), var(--grain); box-shadow: inset 0 0 0 1px var(--hairline); transition: --spot var(--dur) var(--ease); }
+/* Pointer light: a soft glow that follows a mouse across the card it is over (PointerLight sets --mx/--my).
+   --spot is a registered colour so it fades in and out; cards with their own background image keep theirs. */
+@property --spot { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@media (hover: hover) and (pointer: fine) { .card:hover { --spot: var(--spot-tint); } }
+:root { --spot-tint: rgba(255,255,255,.085); }
+:root[data-theme="light"] { --spot-tint: rgba(255,255,255,.6); }
 /* A card nested inside a card. */
 .subcard { border-radius: var(--radius-inner); background: var(--raised); }
 /* Whole-card links answer the pointer: the hairline brightens. */
-a.card { transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+a.card { transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease), --spot var(--dur) var(--ease); }
 a.card:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong); }
 /* The inset panel that holds a hero's own visual (a chart, the latest release) on a dark glow panel. */
 .hero-inset { border-radius: var(--radius-inner); background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); padding: 1.25rem; }
@@ -454,3 +460,45 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 10 14'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 10 14'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+
+/* Instrument frame on page headers: a faint measuring grid that fades out from the top corner, and four
+   registration ticks just inside the rounded edge. Drawn under the content (the header is isolated, the marks
+   sit at z-index -1), in white, because these panels are always dark. Decoration only: no data, no labels. */
+.hero-frame { position: relative; isolation: isolate; }
+.hero-frame::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 48px 48px; background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(90% 85% at 100% 0%, #000 0%, transparent 70%); mask-image: radial-gradient(90% 85% at 100% 0%, #000 0%, transparent 70%);
+}
+.hero-frame::after {
+  --tick: rgba(255,255,255,.3);
+  content: ""; position: absolute; inset: 16px; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(var(--tick), var(--tick)) left top / 12px 1px no-repeat, linear-gradient(var(--tick), var(--tick)) left top / 1px 12px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) right top / 12px 1px no-repeat, linear-gradient(var(--tick), var(--tick)) right top / 1px 12px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) left bottom / 12px 1px no-repeat, linear-gradient(var(--tick), var(--tick)) left bottom / 1px 12px no-repeat,
+    linear-gradient(var(--tick), var(--tick)) right bottom / 12px 1px no-repeat, linear-gradient(var(--tick), var(--tick)) right bottom / 1px 12px no-repeat;
+}
+
+/* Cards settle into place as they scroll into view: a short fade and rise, done by the time a card's top edge is
+   120px above the bottom of the screen. Screens only, never print. Browsers without scroll-driven animations, and readers who ask for reduced motion, see cards as they
+   are. Only the "from" state is set, so a card returns to its own opacity and position the moment the rise ends;
+   cards already on screen when the page opens never move. In the components layer, so a card's own animation
+   utility wins. */
+@layer components {
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      main .card { animation: card-rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 120px; }
+    }
+  }
+}
+@keyframes card-rise { from { opacity: 0; translate: 0 16px; } }
+
+/* Desktop bar: frosted glass, with an edge and a soft shadow that appear once the page scrolls under it. */
+@supports (animation-timeline: scroll()) {
+  @media (width >= 48rem) {
+    .shell-header { animation: bar-settle linear both; animation-timeline: scroll(root); animation-range: 0 140px; }
+  }
+}
+@keyframes bar-settle { from { box-shadow: 0 1px 0 transparent; } to { box-shadow: 0 1px 0 var(--hairline), 0 22px 40px -34px rgba(0,0,0,.75); } }
