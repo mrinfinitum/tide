@@ -12,6 +12,22 @@ describe("displayableNewsImage",()=>{
     expect(displayableNewsImage("https://techcrunch.com/2026/12/26/story/")).toBeNull();
     expect(displayableNewsImage("https://images.ctfassets.net/another-space/abc/hero.png")).toBeNull();
   });
+  it("allows the publishers added on 2026-12-27, at the paths their feeds and pages use",()=>{
+    for(const url of [
+      "https://i.insider.com/6b312f7a616bd8d572a465e2?width=1200",
+      "https://helios-i.mashable.com/imagery/articles/abc/hero-image.fill.size_1200x675.jpg",
+      "https://img.etimg.com/photo/msid-1/ai.jpg",
+      "https://www.livemint.com/lm-img/img/2026/12/23/1600x900/logo/AI_1.jpg",
+      "https://cdn.i-scmp.com/sites/default/files/styles/1200x800/public/d8/images/a.jpg",
+      "https://cdn.mos.cms.futurecdn.net/gEJdx2NFWboiG3Ct7HbrbN-1920-80.jpg",
+      "https://image.cnbcfm.com/api/v1/image/108577295-1798124049217-a.jpeg?v=1&w=1920&h=1080",
+      "https://cdn.benzinga.com/files/images/story/2026/12/27/a.jpeg",
+      "https://cdn.decrypt.co/wp-content/uploads/2026/12/a.png",
+      "https://cdn.sanity.io/images/6oftkxoa/production/abc-1200x675.png",
+    ])expect(displayableNewsImage(url),url).not.toBeNull();
+    expect(displayableNewsImage("https://cdn.sanity.io/images/someoneelse/production/a.png")).toBeNull();
+    expect(displayableNewsImage("https://www.livemint.com/news/a.html")).toBeNull();
+  });
   it("refuses other hosts, other paths on a listed host, plain http and odd ports",()=>{
     expect(displayableNewsImage("https://example.com/a.jpg")).toBeNull();
     expect(displayableNewsImage("https://storage.googleapis.com/someone-else/a.jpg")).toBeNull();

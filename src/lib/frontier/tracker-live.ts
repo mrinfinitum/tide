@@ -5,7 +5,7 @@ import {ENTITIES,trackEntities,type EntityActivity} from "./entities";
 
 /** The tracker counts the last seven calendar days in UTC: today so far and the six days before it. */
 export const TRACKER_WINDOW_DAYS=7;
-const HEADLINE_LIMIT=4000;
+const HEADLINE_LIMIT=6000;
 
 export interface TrackerData{asOf:string;activity:EntityActivity[];storyCount:number;windowDays:number;feeds:FeedFreshness;error:string|null}
 

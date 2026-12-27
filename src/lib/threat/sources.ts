@@ -44,6 +44,20 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"engadget",name:"Engadget",kind:"press",format:"xml",url:"https://www.engadget.com/rss.xml",requiresAiMention:true,maxItems:30},
   {slug:"cnet-news",name:"CNET",kind:"press",format:"xml",url:"https://www.cnet.com/rss/news/",requiresAiMention:true,maxItems:30},
   {slug:"new-scientist-tech",name:"New Scientist",kind:"press",format:"xml",url:"https://www.newscientist.com/subject/technology/feed/",requiresAiMention:true,maxItems:20},
+  // More publishers that attach a photo to each story, chosen from those that most often appear behind Google News
+  // links (which carry no picture and hide the article address). Checked 2026-12-27: each feed was current and gave
+  // a picture with every AI story. CNBC's feed has no pictures, but its links go straight to the article, so the
+  // daily article-image job reads the article's own picture.
+  {slug:"business-insider",name:"Business Insider",kind:"press",format:"xml",url:"https://feeds.businessinsider.com/custom/all",requiresAiMention:true,maxItems:40},
+  {slug:"mashable-tech",name:"Mashable",kind:"press",format:"xml",url:"https://mashable.com/feeds/rss/tech",requiresAiMention:true,maxItems:60},
+  {slug:"economic-times-tech",name:"The Economic Times",kind:"press",format:"xml",url:"https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms",requiresAiMention:true,maxItems:50},
+  {slug:"livemint-ai",name:"Mint",kind:"press",format:"xml",url:"https://www.livemint.com/rss/AI",requiresAiMention:false,maxItems:40},
+  {slug:"scmp-tech",name:"South China Morning Post",kind:"press",format:"xml",url:"https://www.scmp.com/rss/36/feed",requiresAiMention:true,maxItems:50},
+  {slug:"techradar",name:"TechRadar",kind:"press",format:"xml",url:"https://www.techradar.com/feeds/articletype/news",requiresAiMention:true,maxItems:50},
+  {slug:"cnbc-tech",name:"CNBC",kind:"press",format:"xml",url:"https://www.cnbc.com/id/19854910/device/rss/rss.html",requiresAiMention:true,maxItems:30},
+  {slug:"benzinga",name:"Benzinga",kind:"press",format:"xml",url:"https://www.benzinga.com/feed",requiresAiMention:true,maxItems:30},
+  {slug:"decrypt",name:"Decrypt",kind:"press",format:"xml",url:"https://decrypt.co/feed",requiresAiMention:true,maxItems:40},
+  {slug:"the-defiant",name:"The Defiant",kind:"press",format:"xml",url:"https://thedefiant.io/feed",requiresAiMention:true,maxItems:60},
   // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
   {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators

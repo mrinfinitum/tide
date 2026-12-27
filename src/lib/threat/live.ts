@@ -5,6 +5,12 @@ import {listThreatSnapshots,type IngestionStatus,type NewsDeskRow,type ThreatSna
 import {buildExposureMetric,EXPOSURE_METRICS,type ExposureMetric} from "./economic-exposure";
 import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./engine";
 import {activeTagger,type ActiveTagger} from "./tagger-config";
+import {splitHeadline} from "@/lib/headline";
+import {displayableNewsImage} from "@/lib/news/image-hosts";
+import {oneRowPerStory} from "@/lib/news/unique";
+
+/** The same story from several feeds is shown once, preferring the copy with the publisher's picture. */
+const oneEach=(rows:NewsDeskRow[])=>oneRowPerStory(rows,(row)=>splitHeadline(row.title,row.sourceName).headline,(row)=>displayableNewsImage(row.imageUrl)!==null);
 
 const DAY_MS=86_400_000;
 /** The news desk shows at most this many stories; a full page means there were more. */
@@ -90,7 +96,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
     const [rows,run]=await Promise.all([cachedNewsDesk(tagger.version,dayIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news")]);
-    return {rows,feeds:freshness(run,now),tagger,error:null};
+    return {rows:oneEach(rows),feeds:freshness(run,now),tagger,error:null};
   }catch(error){
     return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};
   }
@@ -101,7 +107,7 @@ export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:News
   const since=new Date(now.getTime()-3*DAY_MS).toISOString();
   try{
     const [rows,run]=await Promise.all([cachedNewsDesk(activeTagger().version,dayIso(since),limit,false),cachedLatestRun("news")]);
-    return {rows,feeds:freshness(run,now),error:null};
+    return {rows:oneEach(rows),feeds:freshness(run,now),error:null};
   }catch(error){ return {rows:[],feeds:freshness(null,now),error:error instanceof Error?error.message:"News data is unavailable"}; }
 }
 

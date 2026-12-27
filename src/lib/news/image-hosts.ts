@@ -29,6 +29,17 @@ export const NEWS_IMAGE_HOSTS:readonly {hostname:string;pathname:string;publishe
   // Pictures read from the article page's own og:image (src/lib/news/article-image.ts), for feeds that send none.
   {hostname:"techcrunch.com",pathname:"/wp-content/uploads/**",publisher:"TechCrunch"},
   {hostname:"images.ctfassets.net",pathname:"/kftzwdyauwt9/**",publisher:"OpenAI"},
+  // Feeds added 2026-12-27 (src/lib/threat/sources.ts), each publisher's own image server and path.
+  {hostname:"i.insider.com",pathname:"/**",publisher:"Business Insider"},
+  {hostname:"helios-i.mashable.com",pathname:"/imagery/**",publisher:"Mashable"},
+  {hostname:"img.etimg.com",pathname:"/photo/**",publisher:"The Economic Times"},
+  {hostname:"www.livemint.com",pathname:"/lm-img/**",publisher:"Mint"},
+  {hostname:"cdn.i-scmp.com",pathname:"/sites/**",publisher:"South China Morning Post"},
+  {hostname:"cdn.mos.cms.futurecdn.net",pathname:"/**",publisher:"TechRadar"},
+  {hostname:"image.cnbcfm.com",pathname:"/api/v1/image/**",publisher:"CNBC"},
+  {hostname:"cdn.benzinga.com",pathname:"/files/**",publisher:"Benzinga"},
+  {hostname:"cdn.decrypt.co",pathname:"/wp-content/**",publisher:"Decrypt"},
+  {hostname:"cdn.sanity.io",pathname:"/images/6oftkxoa/**",publisher:"The Defiant"},
 ];
 
 function matches(pattern:string,path:string){
