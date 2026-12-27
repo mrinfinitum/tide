@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {paymentLink, supportLinks} from "./support";
+import {paymentLink, SUPPORT_PLANS} from "./support";
 
 describe("support payment links", () => {
   it("accepts Stripe Payment Links only", () => {
@@ -12,8 +12,27 @@ describe("support payment links", () => {
       expect(paymentLink(value), String(value)).toBeNull();
     }
   });
-  it("reads each link from its own variable and leaves an unset one off", () => {
-    expect(supportLinks({SUPPORT_ONE_TIME_URL: "https://buy.stripe.com/one"})).toEqual({oneTime: "https://buy.stripe.com/one", monthly: null});
-    expect(supportLinks({})).toEqual({oneTime: null, monthly: null});
+});
+
+describe("support plans", () => {
+  const byFrequency = Object.fromEntries(SUPPORT_PLANS.map((plan) => [plan.frequency, plan]));
+
+  it("offers one-time and monthly, one-time first", () => {
+    expect(SUPPORT_PLANS.map((plan) => plan.frequency)).toEqual(["one-time", "monthly"]);
+  });
+  it("offers $5, $10, $25, $50 and $100 in each, every one a valid link", () => {
+    for (const plan of SUPPORT_PLANS) {
+      expect(plan.amounts.map((amount) => amount.dollars), plan.label).toEqual([5, 10, 25, 50, 100]);
+      for (const amount of plan.amounts) expect(paymentLink(amount.href)).toBe(amount.href);
+    }
+  });
+  it("has another amount for one-time only, because Stripe subscriptions need a fixed price", () => {
+    expect(byFrequency["one-time"].other).not.toBeNull();
+    expect(byFrequency.monthly.other).toBeNull();
+  });
+  it("never sends two buttons to the same checkout", () => {
+    const links = SUPPORT_PLANS.flatMap((plan) => [...plan.amounts.map((amount) => amount.href), ...(plan.other ? [plan.other] : [])]);
+    expect(new Set(links).size).toBe(links.length);
+    expect(links).toHaveLength(11);
   });
 });

@@ -5,24 +5,15 @@ import {PageHero} from "@/components/layout/page-hero";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {ContactLine, LegalBlock} from "@/components/legal/legal-parts";
 import {LEGAL_UPDATED} from "@/lib/frontier/legal";
-import {SUPPORT_REFUND_DAYS, supportLinks} from "@/lib/frontier/support";
+import {SupportChooser} from "@/components/legal/support-chooser";
+import {SUPPORT_PLANS, SUPPORT_REFUND_DAYS} from "@/lib/frontier/support";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
 export const metadata: Metadata = pageMetadata({title: "Support Frontier Drift", description: "How to support Frontier Drift, the free and independent technology risk reference: voluntary one-time or monthly payments through Stripe, what they pay for, refunds and cancellations.", path: "/support"});
 
-/** An external link to Stripe's checkout, marked as leaving the site. */
-function PayButton({href, children}: {href: string; children: React.ReactNode}) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className="pill pill-active inline-flex items-center gap-2">
-    {children}
-    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
-    <span className="sr-only">(opens Stripe checkout in a new tab)</span>
-  </a>;
-}
-
 export default function SupportPage() {
-  const {oneTime, monthly} = supportLinks();
-  const open = Boolean(oneTime || monthly);
+  const open = SUPPORT_PLANS.some((plan) => plan.amounts.length > 0 || plan.other);
   return <AppShell active="support">
     <JsonLd data={sectionGraph("/support", "WebPage")}/>
     <PageHero tone="blue" eyebrow={`Support · updated ${LEGAL_UPDATED}`} title="Support Frontier Drift"
@@ -30,11 +21,8 @@ export default function SupportPage() {
 
     <LegalBlock title="Make a payment" id="pay">
       {open ? <>
-        <p>Payments are handled by <strong>Stripe</strong>. The button takes you to Stripe&apos;s secure checkout page, which shows the amount before you pay. Nothing is charged until you confirm there.</p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          {oneTime && <PayButton href={oneTime}>Give once</PayButton>}
-          {monthly && <PayButton href={monthly}>Give monthly</PayButton>}
-        </div>
+        <p>Choose one-time or monthly, then an amount. Payments are handled by <strong>Stripe</strong>: each amount opens Stripe&apos;s secure checkout page in a new tab, which shows the amount before you pay. Nothing is charged until you confirm there.</p>
+        <SupportChooser plans={SUPPORT_PLANS}/>
       </> : <p>Payments aren&apos;t open yet. When they are, the buttons will appear here and lead to Stripe&apos;s secure checkout. Until then, the free ways to help below make just as much difference.</p>}
     </LegalBlock>
 
