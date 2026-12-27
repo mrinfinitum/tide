@@ -7,6 +7,7 @@ export interface SitePage{path:string;title:string;about:string;section:PageSect
 
 export const SITE_PAGES:readonly SitePage[]=[
   {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your own trackers.",section:"Start here",changeFrequency:"daily"},
+  {path:"/links",title:"Links",about:"The main pages and the Instagram and X accounts on one short page, for social profiles.",section:"Start here",changeFrequency:"monthly"},
   {path:"/records",title:"Records",about:"Verified AI incidents with hashed sources, and clearly labelled 2045 scenarios. Filterable.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045",title:"Forecast to 2045",about:"Forecasts in four chapters, each with its present-day signals and what would prove it wrong.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045/feed",title:"The 2045 feed",about:"A live feed of concept art and renders of the future from NASA, Wikimedia Commons and Mastodon, each credited and linked.",section:"Records and forecasts",changeFrequency:"hourly"},
