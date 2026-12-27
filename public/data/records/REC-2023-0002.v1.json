@@ -1,0 +1,66 @@
+{
+  "id": "REC-2023-0002",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "ChatGPT bug showed users others' chat titles and some subscribers' payment details",
+  "summary": "On 20 March 2023 OpenAI took ChatGPT offline after a bug in an open-source library let some users see titles from other users' chat histories. OpenAI said the same bug may have shown the name, email, payment address, card type, last four digits and expiry date of 1.2% of ChatGPT Plus subscribers active in a nine-hour window. Italy's data-protection authority cited the breach when it temporarily blocked ChatGPT on 30 March.",
+  "occurred_at": "2023-03-20",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "ChatGPT"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "data-exposure"
+    ],
+    "domains": [
+      "security",
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "material",
+    "provenance_integrity": "material",
+    "basis": "Partial payment details were visible to other users, so integrity harm is material. A national regulator ordered a temporary block, rated material for legal harm."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "March 20 ChatGPT outage: Here's what happened",
+      "publisher": "OpenAI",
+      "uri": "https://openai.com/index/march-20-chatgpt-outage/",
+      "published_at": "2023-03-24",
+      "retrieved_at": "2026-12-27T05:11:23Z",
+      "content_hash": "0f440319f832c3d1989eaa8604a8f3e8615b93ed7704330043893122bcbe6ca2"
+    },
+    {
+      "type": "official-bulletin",
+      "title": "Intelligenza artificiale: il Garante blocca ChatGPT",
+      "publisher": "Garante per la protezione dei dati personali",
+      "uri": "https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9870847",
+      "published_at": "2023-03-31",
+      "retrieved_at": "2026-12-27T05:11:24Z",
+      "content_hash": "abbbb3e0624d3daea2e21990716b954a428e8ee02f29f2d7f999cfac894d1b61"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2023-0002",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2023-0002"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2023-0002",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

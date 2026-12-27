@@ -1,0 +1,67 @@
+{
+  "id": "REC-2025-0015",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Deloitte refunded part of a A$440,000 government report with AI-made citations",
+  "summary": "A report Deloitte wrote for Australia's Department of Employment and Workplace Relations, published in July 2025, contained nonexistent references, including reports attributed to academics and a made-up reference to a court decision. Deloitte republished it noting use of an Azure OpenAI GPT-4o tool chain, and DEWR confirmed in October that Deloitte would repay the final instalment of its contract.",
+  "occurred_at": "2025-07",
+  "occurred_at_note": "Published 4 July 2025; errors reported in August; partial refund confirmed 6 October 2025.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "model",
+    "identifier": "Azure OpenAI GPT-4o tool chain"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output"
+    ],
+    "domains": [
+      "governance",
+      "information-integrity"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "limited",
+    "provenance_integrity": "material",
+    "basis": "A partial refund was paid, so economic harm is limited. Fabricated citations in an official government review are rated material for integrity."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Deloitte to pay money back to Albanese government after using AI in $440,000 report",
+      "publisher": "The Guardian",
+      "uri": "https://www.theguardian.com/australia-news/2025/oct/06/deloitte-to-pay-money-back-to-albanese-government-after-using-ai-in-440000-report",
+      "published_at": "2025-10-06",
+      "retrieved_at": "2026-12-27T05:02:21Z",
+      "content_hash": "6976610d4a44382f73e317931b391f34b49d96fdcbec7d1c2c86949793b7b659"
+    },
+    {
+      "type": "press",
+      "title": "Deloitte refunds Australian government over AI in report",
+      "publisher": "The Register",
+      "uri": "https://www.theregister.com/2025/10/06/deloitte_ai_report_australia/",
+      "published_at": "2025-10-06",
+      "retrieved_at": "2026-12-27T05:02:59Z",
+      "content_hash": "6f5103a7b1ffe615f603e7ffb016909d27df350d051052aa663d400cbc2d3421"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0015",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0015"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0015",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "REC-2024-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Deepfake video call of senior staff tricked an Arup employee into sending HK$200m",
+  "summary": "An employee in Arup's Hong Kong office joined a video conference in which the other participants, posing as senior officers of the company, were AI-generated fakes. Believing them real, the employee made 15 transfers totalling HK$200m (about US$25m) to five local bank accounts. Hong Kong police reported the case in February 2024; Arup confirmed in May that it was the victim and that fake voices and images were used.",
+  "occurred_at": "2024-01",
+  "occurred_at_note": "Arup says it notified Hong Kong police in January 2024; police described the case in February and Arup was named in May.",
+  "system": {
+    "class": "generative-media",
+    "identifier_type": "category",
+    "identifier": "Deepfake video and voice"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "likeness-misappropriation"
+    ],
+    "domains": [
+      "finance",
+      "security"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "severe",
+    "legal_regulatory": "limited",
+    "provenance_integrity": "material",
+    "basis": "About US$25m was transferred to criminals, so economic harm is rated severe. Fabricated video of real executives is rated material for provenance integrity. A police case was opened but no ruling is reported, so legal harm is limited. No physical harm."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Arup revealed as victim of $25 million deepfake scam involving Hong Kong employee",
+      "publisher": "CNN",
+      "uri": "https://www.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+      "published_at": "2024-05-16",
+      "retrieved_at": "2026-12-27T05:02:12Z",
+      "content_hash": "e9bbf5c4b6da2e46ae3c5f7b61c92e22f48d9f5855ef1ff7c74c6aafb0f977f9"
+    },
+    {
+      "type": "press",
+      "title": "UK engineering firm Arup falls victim to £20m deepfake scam",
+      "publisher": "The Guardian",
+      "uri": "https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video",
+      "published_at": "2024-05-17",
+      "retrieved_at": "2026-12-27T05:02:12Z",
+      "content_hash": "de08ca57b30ffb551a125ab5bf463d17591938d17687c7118a44f96a7d296c83"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

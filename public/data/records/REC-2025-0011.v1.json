@@ -1,0 +1,68 @@
+{
+  "id": "REC-2025-0011",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Stolen tokens from Salesloft's Drift AI chat agent opened customers' Salesforce data",
+  "summary": "Google Threat Intelligence Group reported that from at least 8 to 18 August 2025 an actor it tracks as UNC6395 used compromised OAuth tokens for Salesloft Drift, which Salesloft sells as an AI chat agent, to export large volumes of data from customers' Salesforce instances and search it for credentials such as AWS keys. GTIG later advised treating all tokens connected to Drift as compromised.",
+  "occurred_at": "2025-08",
+  "occurred_at_note": "Activity ran from at least 8 August to 18 August 2025; GTIG published on 26 August.",
+  "system": {
+    "class": "customer-service-bot",
+    "identifier_type": "product",
+    "identifier": "Salesloft Drift"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "supply-chain-compromise",
+      "data-exposure"
+    ],
+    "domains": [
+      "security",
+      "software"
+    ],
+    "severity_tier": "T2-cascade",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "material",
+    "legal_regulatory": "unknown",
+    "provenance_integrity": "material",
+    "basis": "Data was taken from many separate organisations through one integration, so the tier is cascade and economic harm material. Stolen credentials are rated material for integrity."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Widespread Data Theft Targets Salesforce Instances via Salesloft Drift",
+      "publisher": "Google Threat Intelligence Group",
+      "uri": "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift",
+      "published_at": "2025-08-26",
+      "retrieved_at": "2026-12-27T05:02:21Z",
+      "content_hash": "5ee325f7f982978e176a7331f6718a5eececf2f72a1c11a9ac4a7091e86196a2"
+    },
+    {
+      "type": "primary-report",
+      "title": "AI Chat Agent for B2B Sales (Drift product page)",
+      "publisher": "Salesloft",
+      "uri": "https://www.salesloft.com/platform/drift",
+      "published_at": null,
+      "retrieved_at": "2026-12-27T05:05:37Z",
+      "content_hash": "306fbae41902f2d727d419cb97176085f9532fd675c729fd6dd112527980e1da"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0011",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0011"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0011",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

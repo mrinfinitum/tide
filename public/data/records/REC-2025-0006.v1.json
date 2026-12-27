@@ -1,0 +1,65 @@
+{
+  "id": "REC-2025-0006",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Cursor's AI support agent invented a one-device policy and users cancelled",
+  "summary": "Developers using the Cursor code editor found that switching machines logged them out. A support agent called Sam replied that Cursor was designed to work with one device per subscription as a core security feature. No such policy existed and Sam was an AI model. The reply spread on Hacker News and Reddit with cancellation threats before Cursor apologised.",
+  "occurred_at": "2025-04",
+  "system": {
+    "class": "customer-service-bot",
+    "identifier_type": "product",
+    "identifier": "Cursor support bot"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output"
+    ],
+    "domains": [
+      "software"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Some users said they cancelled subscriptions, so economic harm is limited. A bot stating a false company policy as fact, while appearing human, is rated material for integrity."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Company apologizes after AI support agent invents policy that causes user uproar",
+      "publisher": "Ars Technica",
+      "uri": "https://arstechnica.com/ai/2025/04/cursor-ai-support-bot-invents-fake-policy-and-triggers-user-uproar/",
+      "published_at": "2025-04-17",
+      "retrieved_at": "2026-12-27T05:02:21Z",
+      "content_hash": "0c8eb17b7c93fa489a305e799e5af0b2b688cf3de1af36cc3a62184057b641c6"
+    },
+    {
+      "type": "press",
+      "title": "Cursor AI support bot hallucinated its own company policy",
+      "publisher": "The Register",
+      "uri": "https://www.theregister.com/2025/04/18/cursor_ai_support_bot_lies/",
+      "published_at": "2025-04-18",
+      "retrieved_at": "2026-12-27T05:02:43Z",
+      "content_hash": "fd034181bd2172062de66d2e9ab965724a79b64e5b1d440eee019e9e5d41d6a0"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0006",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0006"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0006",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

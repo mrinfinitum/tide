@@ -60,13 +60,23 @@ function decimalOf(iso:string):number{
 }
 
 /**
- * Places verified records on a fromYear–toYear axis, x from 0 to 1 by occurred date. Records closer than minGap are
+ * Places verified records on a fromYear–toYear axis, x from 0 to 1 by occurred date (see timelineX for a split axis). Records closer than minGap are
  * nudged apart so every stem stays visible; records outside the range are left out.
  */
-export function recordTimeline(items:readonly CompiledRecord[],fromYear:number,toYear:number,minGap=.03):TimelineMark[]{
-  const span=toYear+1-fromYear;
+/**
+ * Where a decimal year sits on a fromYear–toYear axis, 0 to 1. With a split, the years before split.year are drawn
+ * narrower and fill the first split.share of the width; the years from split.year on fill the rest.
+ */
+export function timelineX(year:number,fromYear:number,toYear:number,split?:TimelineSplit):number{
+  const end=toYear+1;
+  if(!split||split.year<=fromYear||split.year>=end)return (year-fromYear)/(end-fromYear);
+  return year<split.year?split.share*(year-fromYear)/(split.year-fromYear):split.share+(1-split.share)*(year-split.year)/(end-split.year);
+}
+export interface TimelineSplit{year:number;share:number}
+
+export function recordTimeline(items:readonly CompiledRecord[],fromYear:number,toYear:number,minGap=.03,split?:TimelineSplit):TimelineMark[]{
   const marks=items.filter(({record})=>record.status!=="scenario-2045")
-    .map(({record})=>({id:record.id,title:record.title,tier:record.taxonomy.severity_tier,date:record.occurred_at,x:(decimalOf(record.occurred_at)-fromYear)/span}))
+    .map(({record})=>({id:record.id,title:record.title,tier:record.taxonomy.severity_tier,date:record.occurred_at,x:timelineX(decimalOf(record.occurred_at),fromYear,toYear,split)}))
     .filter((mark)=>mark.x>=0&&mark.x<=1)
     .sort((a,b)=>a.x-b.x||a.id.localeCompare(b.id));
   for(let i=1;i<marks.length;i++)if(marks[i].x-marks[i-1].x<minGap)marks[i].x=marks[i-1].x+minGap;

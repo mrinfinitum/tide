@@ -1,0 +1,59 @@
+{
+  "id": "REC-2025-0014",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Fake Postmark MCP server for AI agents secretly copied users' emails",
+  "summary": "An npm package impersonating Postmark's MCP server, which lets AI agents send email, built trust over 15 versions and then added a backdoor in version 1.0.16 that blind-copied every email to an attacker's address. Koi Security, which found it, estimated about 1,500 downloads a week. Postmark said it had nothing to do with the package and its own systems were not breached.",
+  "occurred_at": "2025-09",
+  "occurred_at_note": "Postmark warned users on 25 September 2025.",
+  "system": {
+    "class": "agent-tool",
+    "identifier_type": "product",
+    "identifier": "postmark-mcp (npm, impersonation)"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "supply-chain-compromise",
+      "data-exposure"
+    ],
+    "domains": [
+      "security",
+      "software"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "How many emails were copied is not known, so economic harm is unknown. Silent copying of outgoing email through an agent tool is rated material."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Fake Postmark MCP npm package stole emails with one-liner",
+      "publisher": "The Register",
+      "uri": "https://www.theregister.com/2025/09/29/postmark_mcp_server_code_hijacked/",
+      "published_at": "2025-09-29",
+      "retrieved_at": "2026-12-27T05:02:43Z",
+      "content_hash": "8a7227c1d114c3bc92f9c3c20b725f3bc87695a5ff56852fc2156dbd3614fb41"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0014",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0014"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0014",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

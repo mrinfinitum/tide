@@ -8,7 +8,7 @@ import {HARM_DIMENSIONS,HARM_WEIGHT,countTags,evidenceTotals,groupByYear,harmGri
 import {HARM_FILL,HARM_WORD} from "@/components/frontier/harm-strip";
 import {RecordTimeline} from "@/components/frontier/record-timeline";
 import {filterDefinition,filterLabel,recordsQuery} from "@/lib/frontier/filters";
-import {FILTER_KEYS,facet,filterRecords,latestRecords,parseRecordFilters} from "@/lib/frontier/records";
+import {FILTER_KEYS,RECORD_TIMELINE_SPLIT,RECORD_YEARS,facet,filterRecords,latestRecords,parseRecordFilters} from "@/lib/frontier/records";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -58,7 +58,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <input id="q" name="q" type="search" defaultValue={filters.q??""} placeholder="Search by ID, system, mode…" className="min-w-0 flex-1 rounded-full bg-white/[.07] px-4 py-2.5 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/50 focus:ring-white/60"/>
         <button type="submit" className="pill pill-active cursor-pointer">Search</button>
       </form>}
-      visual={<RecordTimeline marks={recordTimeline(all,2025,2026,.04)} version={version} fromYear={2025} toYear={2026}/>}/>
+      visual={<RecordTimeline marks={recordTimeline(all,RECORD_YEARS.from,RECORD_YEARS.to,.014,RECORD_TIMELINE_SPLIT)} version={version} fromYear={RECORD_YEARS.from} toYear={RECORD_YEARS.to} split={RECORD_TIMELINE_SPLIT}/>}/>
 
     <section aria-labelledby="glance" className="pt-8">
       <h2 id="glance" className="sr-only">The records at a glance</h2>

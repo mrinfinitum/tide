@@ -1,0 +1,57 @@
+{
+  "id": "REC-2024-0008",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Unauthorized access to Hugging Face Spaces may have exposed users' secrets",
+  "summary": "Hugging Face said it had detected unauthorized access to its Spaces platform and suspected that a subset of the secrets users store for their Spaces apps could have been accessed. It revoked a number of tokens found in those secrets, told affected users by email, recommended refreshing keys, and reported the incident to law enforcement and data-protection authorities.",
+  "occurred_at": "2024-05",
+  "occurred_at_note": "Disclosed on 31 May 2024 as detected earlier that week.",
+  "system": {
+    "class": "model-hub",
+    "identifier_type": "product",
+    "identifier": "Hugging Face Spaces"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "data-exposure"
+    ],
+    "domains": [
+      "security"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "limited",
+    "provenance_integrity": "limited",
+    "basis": "Hugging Face did not report misuse of the secrets, so economic harm is unknown. Reporting to data-protection authorities is rated limited legal harm. Credentials were revoked, so integrity harm is limited."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Space secrets leak disclosure",
+      "publisher": "Hugging Face",
+      "uri": "https://huggingface.co/blog/space-secrets-disclosure",
+      "published_at": "2024-05-31",
+      "retrieved_at": "2026-12-27T05:02:11Z",
+      "content_hash": "4405929e8f5b6ca25acbbae5bfb3e02a4fffc8904151fcfd3d6479bea25f338e"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0008",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0008"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0008",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

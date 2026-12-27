@@ -1,0 +1,57 @@
+{
+  "id": "REC-2025-0010",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "McDonald's hiring chatbot exposed up to 64 million job applications",
+  "summary": "Security researchers Ian Carroll and Sam Curry found that the admin side of McHire, the AI recruiting chatbot (Olivia, by Paradox.ai) used by most McDonald's franchisees, accepted the default login 123456:123456. Combined with a flaw in an internal API, this let anyone retrieve applicants' contacts and chats, potentially 64 million records. The credentials stopped working on 30 June 2025 and Paradox.ai confirmed a fix on 1 July.",
+  "occurred_at": "2025-06-30",
+  "system": {
+    "class": "customer-service-bot",
+    "identifier_type": "product",
+    "identifier": "McHire (Paradox.ai Olivia)"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "data-exposure"
+    ],
+    "domains": [
+      "security",
+      "labor"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "unknown",
+    "provenance_integrity": "material",
+    "basis": "Names, contact details and chats of job seekers were exposed; whether others accessed them is unknown. Exposure at this scale is rated material."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Would you like an IDOR with that? Leaking 64 million McDonald's job applications",
+      "publisher": "Ian Carroll",
+      "uri": "https://ian.sh/mcdonalds",
+      "published_at": null,
+      "retrieved_at": "2026-12-27T05:02:21Z",
+      "content_hash": "573c5f32728bce9ba668e444cbf2474272b935c8132c7909c93f40cea6b191c5"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0010",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0010"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0010",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

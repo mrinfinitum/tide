@@ -1,0 +1,56 @@
+{
+  "id": "REC-2024-0007",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Google's AI Overviews told searchers to add glue to pizza and to eat rocks",
+  "summary": "Days after AI Overviews launched widely in Google Search, people shared answers such as using glue to make cheese stick to pizza and eating rocks. Google confirmed that some odd, inaccurate or unhelpful overviews did appear, often drawn from satirical or forum content for unusual queries, while noting many viral screenshots were fake. It said it had made more than a dozen technical improvements.",
+  "occurred_at": "2024-05",
+  "system": {
+    "class": "ai-summarizer",
+    "identifier_type": "product",
+    "identifier": "Google AI Overviews"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output"
+    ],
+    "domains": [
+      "information-integrity"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "limited",
+    "economic": "none",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Some answers were unsafe if followed, rated limited for physical harm as no injury was reported. Inaccurate answers shown above search results are rated material for integrity."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "AI Overviews: About last week",
+      "publisher": "Google",
+      "uri": "https://blog.google/products/search/ai-overviews-update-may-2024/",
+      "published_at": "2024-05-30",
+      "retrieved_at": "2026-12-27T05:02:11Z",
+      "content_hash": "c2b04642146d680e2f3044fb11c34e2ac790ace10ff555e7154e27a2eb0e0960"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0007",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0007"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0007",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

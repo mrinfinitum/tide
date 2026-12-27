@@ -22,6 +22,8 @@ export interface AiCapitalProject {
   milestone:string;
   spendAreas:string[];
   source:ResearchSource;
+  /** Further sources for claims the main source does not make, such as independent reporting. */
+  also?:ResearchSource[];
 }
 
 export interface EnergyInfrastructureProject {

@@ -1,0 +1,67 @@
+{
+  "id": "REC-2024-0005",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "About 100 models on Hugging Face ran hidden code when loaded, one opening a backdoor",
+  "summary": "Security firm JFrog reported finding around 100 machine-learning models on Hugging Face that executed code when loaded, mostly through Python's pickle format. One PyTorch model, uploaded by a user called baller423, opened a reverse shell that gave a remote machine control of the device that loaded it. Ars Technica reported that JFrog judged about 10 of the models truly malicious and that they had gone undetected by Hugging Face.",
+  "occurred_at": "2024-02",
+  "occurred_at_note": "JFrog's report was published on 27 February 2024; Ars Technica covered it on 1 March 2024.",
+  "system": {
+    "class": "model-hub",
+    "identifier_type": "product",
+    "identifier": "Hugging Face Hub"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "supply-chain-compromise"
+    ],
+    "domains": [
+      "security",
+      "software"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "No confirmed victims were reported, so economic harm is unknown. Malicious code shipped inside model files on a widely used hub is rated material for integrity. No legal or physical harm."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Data Scientists Targeted by Malicious Hugging Face ML Models with Silent Backdoor",
+      "publisher": "JFrog",
+      "uri": "https://jfrog.com/blog/data-scientists-targeted-by-malicious-hugging-face-ml-models-with-silent-backdoor/",
+      "published_at": "2024-02-27",
+      "retrieved_at": "2026-12-27T05:02:11Z",
+      "content_hash": "344d0bf0ee2e59a5fb1322fbdb04bd0d9abdc959505e5cbac83238576766c2b8"
+    },
+    {
+      "type": "press",
+      "title": "Hugging Face, the GitHub of AI, hosted code that backdoored user devices",
+      "publisher": "Ars Technica",
+      "uri": "https://arstechnica.com/security/2024/03/hugging-face-the-github-of-ai-hosted-code-that-backdoored-user-devices/",
+      "published_at": "2024-03-01",
+      "retrieved_at": "2026-12-27T05:02:12Z",
+      "content_hash": "34b6c70ac1f2181393366fd1b356aac316f84c775ed519c1f1dab27eff174196"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0005",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0005"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0005",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

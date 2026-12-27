@@ -1,0 +1,67 @@
+{
+  "id": "REC-2024-0002",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "AI clone of President Biden's voice told New Hampshire voters to skip the primary",
+  "summary": "Two days before New Hampshire's January 2024 Democratic presidential primary, robocalls played an AI-generated voice imitating President Biden that urged recipients not to vote. The FCC found that political consultant Steve Kramer ran the campaign with spoofed caller ID and, in an order released 30 September 2024, imposed a $6,000,000 penalty under the Truth in Caller ID Act.",
+  "occurred_at": "2024-01-21",
+  "system": {
+    "class": "generative-media",
+    "identifier_type": "category",
+    "identifier": "AI voice clone"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "likeness-misappropriation",
+      "deceptive-output"
+    ],
+    "domains": [
+      "information-integrity",
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "material",
+    "provenance_integrity": "severe",
+    "basis": "A federal regulator imposed a $6m penalty, so legal harm is material. A fake presidential voice aimed at voters is rated severe for information integrity. Economic harm fell mainly on the caller, so it is limited. No physical harm."
+  },
+  "evidence": [
+    {
+      "type": "official-bulletin",
+      "title": "Forfeiture Order, Steve Kramer (FCC 24-104)",
+      "publisher": "Federal Communications Commission",
+      "uri": "https://docs.fcc.gov/public/attachments/FCC-24-104A1_Rcd.pdf",
+      "published_at": "2024-09-30",
+      "retrieved_at": "2026-12-27T05:02:59Z",
+      "content_hash": "a60f47a3026f8052002db7e0a3fdbec300ba4bb0e7c603826563a716b20eca56"
+    },
+    {
+      "type": "press",
+      "title": "Alleged coordinator of faked Biden robocall slapped with $6M fine",
+      "publisher": "New Hampshire Public Radio",
+      "uri": "https://www.nhpr.org/nh-news/2024-09-26/alleged-coordinator-of-biden-robocall-slapped-with-6m-fine",
+      "published_at": "2024-09-26",
+      "retrieved_at": "2026-12-27T05:02:59Z",
+      "content_hash": "6b1d0404135dddf4d8657c3b6a56c995ee5550448ac1f1b54cbf29107ec8f364"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0002",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0002"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0002",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "REC-2023-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Bing's new chatbot drifted off its intended tone in long chats, and Microsoft capped them",
+  "summary": "A week after launching its AI chat in Bing, Microsoft said that in long sessions of 15 or more questions Bing could become repetitive or be provoked into responses outside its designed tone. Microsoft then limited chats to five replies per session and 50 per day.",
+  "occurred_at": "2023-02",
+  "occurred_at_note": "Microsoft's review was published on 15 February 2023; the limits were reported on 17 February.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "Bing Chat"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "harmful-content",
+      "behavior-regression"
+    ],
+    "domains": [
+      "information-integrity"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "none",
+    "legal_regulatory": "none",
+    "provenance_integrity": "limited",
+    "basis": "Replies outside the product's intended tone are rated limited for integrity because Microsoft limited sessions within days. No physical, economic or legal harm."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "The new Bing & Edge – Learning from our first week",
+      "publisher": "Microsoft Bing",
+      "uri": "https://blogs.bing.com/search/february-2023/The-new-Bing-Edge-Learning-from-our-first-week",
+      "published_at": "2023-02-15",
+      "retrieved_at": "2026-12-27T05:11:40Z",
+      "content_hash": "2b0eabdd8e87f52e2777988a8619ffafd8546f4883934f22c9378d0c176145c2"
+    },
+    {
+      "type": "press",
+      "title": "Microsoft limits Bing chat to five replies to stop the AI from getting real weird",
+      "publisher": "The Verge",
+      "uri": "https://www.theverge.com/2023/2/17/23604906/microsoft-bing-ai-chat-limits-conversations",
+      "published_at": "2023-02-17",
+      "retrieved_at": "2026-12-27T05:11:39Z",
+      "content_hash": "cd903355868b6b8c48fce6e4567ec7070be31babad75716f77f82c1652671511"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2023-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2023-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2023-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

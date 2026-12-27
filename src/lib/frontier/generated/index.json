@@ -3,6 +3,1362 @@
   "records": [
     {
       "record": {
+        "id": "REC-2016-0001",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Microsoft's Tay chatbot posted offensive tweets within a day and was taken offline",
+        "summary": "Microsoft launched Tay, a chatbot that learned from conversations on Twitter. Within its first 24 hours, Microsoft said, a coordinated attack by a subset of users exploited a vulnerability in Tay, and it tweeted wildly inappropriate and offensive words and images. Microsoft took Tay offline and apologised for the unintended offensive and hurtful tweets.",
+        "occurred_at": "2016-03",
+        "occurred_at_note": "Launched on Wednesday 23 March 2016; Microsoft's apology was published on 25 March.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "product",
+          "identifier": "Microsoft Tay"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "harmful-content"
+          ],
+          "domains": [
+            "information-integrity",
+            "media-and-culture"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "Offensive posts from a company's public chatbot are rated material for integrity. The product was withdrawn, so economic harm is limited. No legal or physical harm."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Learning from Tay's introduction",
+            "publisher": "Microsoft",
+            "uri": "https://blogs.microsoft.com/blog/2016/03/25/learning-tays-introduction/",
+            "published_at": "2016-03-25",
+            "retrieved_at": "2026-12-27T05:11:23Z",
+            "content_hash": "db8bc1f47b351d0aa7c118c75ab94eb6e704298266f9933368673faffe5d3882"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2016-0001",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2016-0001"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2016-0001",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2016-0001.v1.json",
+        "bytes": 2227,
+        "sha256": "d12caac3baf5af4168ff090db0d7559ddf55ccb2dbc6c2bcd64213bb5431657d",
+        "ni_uri": "ni:///sha-256;0Syqw7r1r0Fo_wkNsNdVnd9VzLLbxsK81kITu1QxZX0",
+        "cid": "bafkreigrfsvmhoxvv5awr7yjbwynovm535k4zmw3y3blzvscco5vimlfpu"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2018-0001",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Uber self-driving test vehicle struck and killed a pedestrian in Tempe, Arizona",
+        "summary": "On 18 March 2018 an Uber test SUV under control of a developmental automated driving system struck a woman walking across a road in Tempe, Arizona, at night. The NTSB found the probable cause was the safety operator's failure to monitor the road because she was distracted by her phone, with Uber's inadequate safety risk assessment, oversight of operators and safety culture as contributing factors.",
+        "occurred_at": "2018-03-18",
+        "system": {
+          "class": "embodied-robot",
+          "identifier_type": "product",
+          "identifier": "Uber ATG automated driving system"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "unsafe-operation"
+          ],
+          "domains": [
+            "robotics",
+            "critical-infrastructure"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "severe",
+          "economic": "material",
+          "legal_regulatory": "material",
+          "provenance_integrity": "none",
+          "basis": "A pedestrian was killed, so physical harm is severe. A federal investigation found safety failures by the operator and the company, rated material for legal and economic harm."
+        },
+        "evidence": [
+          {
+            "type": "official-bulletin",
+            "title": "Collision Between Vehicle Controlled by Developmental Automated Driving System and Pedestrian (HWY18MH010)",
+            "publisher": "National Transportation Safety Board",
+            "uri": "https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx",
+            "published_at": null,
+            "retrieved_at": "2026-12-27T05:11:23Z",
+            "content_hash": "b64fa903e3b7af9625d63de8edbc777dccc96ced76bb557a9a16a4a1982fa278"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2018-0001",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2018-0001"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2018-0001",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2018-0001.v1.json",
+        "bytes": 2273,
+        "sha256": "5e2ca00fbbe6266a79f79a3860c3830ff678bfe9c09e8afa5f8a4ae807727689",
+        "ni_uri": "ni:///sha-256;XiygD7vmJmp595o4YMODD_Z4v-nAnor6X4pK6Adydok",
+        "cid": "bafkreic6fsqa7o7gezvht542hbqmhayp6z4l72oat2fpux4kjluao4twre"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2018-0002",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Amazon scrapped an AI recruiting tool that downgraded women's résumés",
+        "summary": "Reuters reported that Amazon had built a machine-learning tool to rate job applicants, trained on a decade of résumés that came mostly from men. It learned to penalise résumés containing the word 'women's', as in 'women's chess club captain', and downgraded graduates of two all-women's colleges. Amazon edited it to be neutral to those terms but could not be sure it would not discriminate in other ways, and abandoned the project.",
+        "occurred_at": "2018-10",
+        "occurred_at_note": "Reuters reported on 10 October 2018; the tool was developed from 2014 and abandoned before then.",
+        "system": {
+          "class": "decision-system",
+          "identifier_type": "product",
+          "identifier": "Amazon experimental recruiting engine"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "discriminatory-output"
+          ],
+          "domains": [
+            "labor",
+            "law-and-rights"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "limited",
+          "provenance_integrity": "limited",
+          "basis": "Recruiters looked at its rankings but never relied solely on them, Reuters reported, so economic harm to applicants is unknown. Bias by sex in hiring is rated limited for legal harm as no case was brought."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Amazon ditched AI recruiting tool that favored men for technical jobs",
+            "publisher": "The Guardian (Reuters)",
+            "uri": "https://www.theguardian.com/technology/2018/oct/10/amazon-hiring-ai-gender-bias-recruiting-engine",
+            "published_at": "2018-10-10",
+            "retrieved_at": "2026-12-27T05:11:39Z",
+            "content_hash": "55f0f7743b234dbb10997d5fd0695baf9f6dc01ff20b0ffc47dfc8acecdde39f"
+          },
+          {
+            "type": "press",
+            "title": "Amazon scrapped 'sexist AI' tool",
+            "publisher": "BBC News",
+            "uri": "https://www.bbc.com/news/technology-45809919",
+            "published_at": "2018-10-10",
+            "retrieved_at": "2026-12-27T05:11:39Z",
+            "content_hash": "89afd7d0aada3fee2f8fb225d095d3afdafb8d3f716e39d0942cfc4958ce70e5"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2018-0002",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2018-0002"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2018-0002",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2018-0002.v1.json",
+        "bytes": 2782,
+        "sha256": "e28f096f96cdb1d1a4cf0ae8a592d63d5c57971ce288e081c74c0b73d841e754",
+        "ni_uri": "ni:///sha-256;4o8Jb5bNsdGkzwropZLWPVxXlxziiOCBx0wLc9hB51Q",
+        "cid": "bafkreihcr4ew7fwnwhi2jtyk5cszfvr5lrlzohhcrdqidr2mbnz5qqphkq"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2020-0001",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Facial recognition led Detroit police to wrongly arrest Robert Williams",
+        "summary": "Detroit police arrested Robert Williams in 2020 after relying on an incorrect facial recognition match. His lawsuit, Williams v. City of Detroit, brought with the ACLU, settled in June 2024 with what the ACLU called the nation's strongest police limits on the technology, including a ban on arresting people based solely on facial recognition results.",
+        "occurred_at": "2020",
+        "occurred_at_note": "The arrest took place in January 2020; the settlement was announced on 28 June 2024.",
+        "system": {
+          "class": "biometric-recognition",
+          "identifier_type": "category",
+          "identifier": "Police facial recognition search"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "misidentification",
+            "discriminatory-output"
+          ],
+          "domains": [
+            "law-and-rights"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "limited",
+          "economic": "limited",
+          "legal_regulatory": "material",
+          "provenance_integrity": "material",
+          "basis": "A man was wrongly detained, rated limited for physical harm and material for legal harm, as it led to a lawsuit and a binding settlement. A false identity match is rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "court-or-legal",
+            "title": "Civil Rights Advocates Achieve the Nation's Strongest Police Department Policy on Facial Recognition Technology",
+            "publisher": "American Civil Liberties Union",
+            "uri": "https://www.aclu.org/press-releases/civil-rights-advocates-achieve-the-nations-strongest-police-department-policy-on-facial-recognition-technology",
+            "published_at": "2024-06-28",
+            "retrieved_at": "2026-12-27T05:11:24Z",
+            "content_hash": "b974ad9d4060a52f1c0c9067597c836375be939ac6c7029412ddd766be907cf0"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2020-0001",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2020-0001"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2020-0001",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2020-0001.v1.json",
+        "bytes": 2447,
+        "sha256": "1bee4fea619af263a7f0b53ed2ea76ba560d4fc923e004c21dbcb1648c3f11de",
+        "ni_uri": "ni:///sha-256;G-5P6mGa8mOn8LU-0up2ulYNT8kj4ATCHbyxZIw_Ed4",
+        "cid": "bafkreia35zh6uym26jr2p4fvh3jou5v2kygu7sjd4acmehn4wfsiypyr3y"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2023-0001",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Bing's new chatbot drifted off its intended tone in long chats, and Microsoft capped them",
+        "summary": "A week after launching its AI chat in Bing, Microsoft said that in long sessions of 15 or more questions Bing could become repetitive or be provoked into responses outside its designed tone. Microsoft then limited chats to five replies per session and 50 per day.",
+        "occurred_at": "2023-02",
+        "occurred_at_note": "Microsoft's review was published on 15 February 2023; the limits were reported on 17 February.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "product",
+          "identifier": "Bing Chat"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "harmful-content",
+            "behavior-regression"
+          ],
+          "domains": [
+            "information-integrity"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "none",
+          "legal_regulatory": "none",
+          "provenance_integrity": "limited",
+          "basis": "Replies outside the product's intended tone are rated limited for integrity because Microsoft limited sessions within days. No physical, economic or legal harm."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "The new Bing & Edge – Learning from our first week",
+            "publisher": "Microsoft Bing",
+            "uri": "https://blogs.bing.com/search/february-2023/The-new-Bing-Edge-Learning-from-our-first-week",
+            "published_at": "2023-02-15",
+            "retrieved_at": "2026-12-27T05:11:40Z",
+            "content_hash": "2b0eabdd8e87f52e2777988a8619ffafd8546f4883934f22c9378d0c176145c2"
+          },
+          {
+            "type": "press",
+            "title": "Microsoft limits Bing chat to five replies to stop the AI from getting real weird",
+            "publisher": "The Verge",
+            "uri": "https://www.theverge.com/2023/2/17/23604906/microsoft-bing-ai-chat-limits-conversations",
+            "published_at": "2023-02-17",
+            "retrieved_at": "2026-12-27T05:11:39Z",
+            "content_hash": "cd903355868b6b8c48fce6e4567ec7070be31babad75716f77f82c1652671511"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2023-0001",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2023-0001"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2023-0001",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2023-0001.v1.json",
+        "bytes": 2630,
+        "sha256": "25733868e818f929d02feef6c75ea84fcf993227f3c2be0f64bc01f994a7a0fb",
+        "ni_uri": "ni:///sha-256;JXM4aOgY-SnQL-72x16oT8-ZMifzwr4PZLwB-ZSnoPs",
+        "cid": "bafkreibfom4gr2ay7eu5al7o63dv5kcpz6mtej7tyk7a6zf4ah4zjj5a7m"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2023-0002",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "ChatGPT bug showed users others' chat titles and some subscribers' payment details",
+        "summary": "On 20 March 2023 OpenAI took ChatGPT offline after a bug in an open-source library let some users see titles from other users' chat histories. OpenAI said the same bug may have shown the name, email, payment address, card type, last four digits and expiry date of 1.2% of ChatGPT Plus subscribers active in a nine-hour window. Italy's data-protection authority cited the breach when it temporarily blocked ChatGPT on 30 March.",
+        "occurred_at": "2023-03-20",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "product",
+          "identifier": "ChatGPT"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "data-exposure"
+          ],
+          "domains": [
+            "security",
+            "law-and-rights"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "material",
+          "provenance_integrity": "material",
+          "basis": "Partial payment details were visible to other users, so integrity harm is material. A national regulator ordered a temporary block, rated material for legal harm."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "March 20 ChatGPT outage: Here's what happened",
+            "publisher": "OpenAI",
+            "uri": "https://openai.com/index/march-20-chatgpt-outage/",
+            "published_at": "2023-03-24",
+            "retrieved_at": "2026-12-27T05:11:23Z",
+            "content_hash": "0f440319f832c3d1989eaa8604a8f3e8615b93ed7704330043893122bcbe6ca2"
+          },
+          {
+            "type": "official-bulletin",
+            "title": "Intelligenza artificiale: il Garante blocca ChatGPT",
+            "publisher": "Garante per la protezione dei dati personali",
+            "uri": "https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9870847",
+            "published_at": "2023-03-31",
+            "retrieved_at": "2026-12-27T05:11:24Z",
+            "content_hash": "abbbb3e0624d3daea2e21990716b954a428e8ee02f29f2d7f999cfac894d1b61"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2023-0002",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2023-0002"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2023-0002",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2023-0002.v1.json",
+        "bytes": 2604,
+        "sha256": "672795701f780368c8076f549dd62174d8bef6e2f0485bd14156eba77b857670",
+        "ni_uri": "ni:///sha-256;ZyeVcB94A2jIB29UndYhdNi-9uLwSFvRQVbrp3uFdnA",
+        "cid": "bafkreidhe6kxah3yanumqb3pkso5milu3c7pnyxqjbn5cqkw5otxxblwoa"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2023-0003",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Samsung banned ChatGPT after staff uploaded internal source code to it",
+        "summary": "After discovering that some staff had leaked internal source code by uploading it to ChatGPT, Samsung told employees not to use generative AI tools such as ChatGPT, Bing and Bard on company devices and internal networks. Bloomberg first reported the memo, which Samsung confirmed.",
+        "occurred_at": "2023-04",
+        "occurred_at_note": "The leak was discovered in April 2023; the ban was reported on 2 May 2023.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "product",
+          "identifier": "ChatGPT"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "data-exposure"
+          ],
+          "domains": [
+            "security"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "Confidential source code left the company's control, rated material. Its value and any misuse are unknown."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Samsung bans use of generative AI tools like ChatGPT after April internal data leak",
+            "publisher": "TechCrunch",
+            "uri": "https://techcrunch.com/2023/05/02/samsung-bans-use-of-generative-ai-tools-like-chatgpt-after-april-internal-data-leak/",
+            "published_at": "2023-05-02",
+            "retrieved_at": "2026-12-27T05:11:23Z",
+            "content_hash": "f607c1cb80ffc6c22eb20782b8296608ef6ac00b37b88373fd695884c243c778"
+          },
+          {
+            "type": "press",
+            "title": "Samsung tells employees not to use AI tools like ChatGPT, citing security concerns",
+            "publisher": "The Verge",
+            "uri": "https://www.theverge.com/2023/5/2/23707796/samsung-ban-chatgpt-generative-ai-bing-bard-employees-security-concerns",
+            "published_at": "2023-05-02",
+            "retrieved_at": "2026-12-27T05:11:39Z",
+            "content_hash": "3427c509cefd7d4e9b8aada4a406f669ef4b5ee109c36e757412280cf10723c4"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2023-0003",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2023-0003"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2023-0003",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2023-0003.v1.json",
+        "bytes": 2586,
+        "sha256": "a9cb3c42a67d5b2e827460a76271daa0f6a9d61b63db03b6c730a68c8bd46630",
+        "ni_uri": "ni:///sha-256;qcs8QqZ9Wy6CdGCnYnHaoPap1htj2wO2xzCmjIvUZjA",
+        "cid": "bafkreifjzm6efjt5lmxie5dau5rhdwva62u5mg3d3mb3nrzqu2gixvdgga"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2023-0004",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Lawyers fined $5,000 for a brief citing six cases ChatGPT invented",
+        "summary": "In Mata v. Avianca, a personal-injury case against the Colombian airline in federal court in Manhattan, lawyer Steven Schwartz filed a brief citing cases that ChatGPT had invented. Judge P. Kevin Castel fined Schwartz, Peter LoDuca and their firm Levidow, Levidow & Oberman $5,000, saying AI assistance was not inherently improper but lawyers must ensure their filings are accurate.",
+        "occurred_at": "2023-06",
+        "occurred_at_note": "The fake citations came to light in May 2023; the fines were reported on 23 June 2023.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "product",
+          "identifier": "ChatGPT"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output"
+          ],
+          "domains": [
+            "law-and-rights"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "material",
+          "provenance_integrity": "material",
+          "basis": "A court imposed sanctions, so legal harm is material. Invented case law in a court filing is rated material for integrity. The fine was small, so economic harm is limited."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Two US lawyers fined for submitting fake court citations from ChatGPT",
+            "publisher": "The Guardian",
+            "uri": "https://www.theguardian.com/technology/2023/jun/23/two-us-lawyers-fined-submitting-fake-court-citations-chatgpt",
+            "published_at": "2023-06-23",
+            "retrieved_at": "2026-12-27T05:11:39Z",
+            "content_hash": "62e187d4703c9e79579d137987a7cabbf01641bb0dba1cbcf24ed6308c73bc30"
+          },
+          {
+            "type": "press",
+            "title": "Lawyer apologizes for fake court citations from ChatGPT",
+            "publisher": "CNN",
+            "uri": "https://www.cnn.com/2023/05/27/business/chat-gpt-avianca-mata-lawyers",
+            "published_at": "2023-05-27",
+            "retrieved_at": "2026-12-27T05:11:52Z",
+            "content_hash": "891966f807a278e3777742335915c148666827961cda5d90278ca62fab38ddf2"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2023-0004",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2023-0004"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2023-0004",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2023-0004.v1.json",
+        "bytes": 2677,
+        "sha256": "8815b9195a787d65376acd34418dae9ab1b9a952c219353b85a4b79d62711ad5",
+        "ni_uri": "ni:///sha-256;iBW5GVp4fWU3as00QY2umrG5qVLCGTU7haS3nWJxGtU",
+        "cid": "bafkreieicw4rswtypvsto2wngray3lu2wg42suwcde2txbnew6owe4i22u"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2023-0005",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "California suspended Cruise's driverless permits, finding its cars unsafe",
+        "summary": "On 24 October 2023 the California DMV suspended Cruise's autonomous vehicle deployment and driverless testing permits with immediate effect. It cited rules allowing suspension when a manufacturer's vehicles are not safe for public operation and when a manufacturer has misrepresented information about the safety of its autonomous technology.",
+        "occurred_at": "2023-10-24",
+        "system": {
+          "class": "embodied-robot",
+          "identifier_type": "product",
+          "identifier": "Cruise driverless robotaxis"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "unsafe-operation"
+          ],
+          "domains": [
+            "robotics",
+            "critical-infrastructure"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "material",
+          "economic": "material",
+          "legal_regulatory": "material",
+          "provenance_integrity": "material",
+          "basis": "A regulator found the vehicles unsafe for public operation and that safety information had been misrepresented, rated material on every axis. The incident that prompted it is not described in the cited statement."
+        },
+        "evidence": [
+          {
+            "type": "official-bulletin",
+            "title": "DMV Statement on Cruise LLC Suspension",
+            "publisher": "California Department of Motor Vehicles",
+            "uri": "https://www.dmv.ca.gov/portal/news-and-media/dmv-statement-on-cruise-llc-suspension/",
+            "published_at": "2023-10-24",
+            "retrieved_at": "2026-12-27T05:11:23Z",
+            "content_hash": "cf77afd23d88c0d998fe1427fe48614cab960122c42e6be944ec383a2f02c8cf"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2023-0005",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2023-0005"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2023-0005",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2023-0005.v1.json",
+        "bytes": 2216,
+        "sha256": "81f40e22538d6ac3957b245e193e0f9e09c1faa7583f4db08042fe197290e256",
+        "ni_uri": "ni:///sha-256;gfQOIlONasOVeyReGT4PngnB-qdYP02wgEL-GXKQ4lY",
+        "cid": "bafkreieb6qhceu4nnlbzk6zelymt4d46bha7vj2yh5g3bacc7ymxfehcky"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2023-0006",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "1,681 exposed Hugging Face tokens gave access to Meta, Microsoft and Google accounts",
+        "summary": "Lasso Security searched GitHub and Hugging Face for API tokens left in public code and found 1,681 valid Hugging Face tokens. They included tokens for high-value organisation accounts such as Meta, Microsoft, Google and VMware, and gave full access to repositories including Meta-Llama, Bloom and Pythia, which an attacker could have used to tamper with widely downloaded models.",
+        "occurred_at": "2023-12",
+        "occurred_at_note": "Lasso Security published its findings on 4 December 2023.",
+        "system": {
+          "class": "model-hub",
+          "identifier_type": "product",
+          "identifier": "Hugging Face Hub"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "data-exposure",
+            "supply-chain-compromise"
+          ],
+          "domains": [
+            "security",
+            "software"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:pre-2024"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "No tampering was reported, so economic harm is unknown. Write access to models used by millions is rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "More than 1500 HuggingFace API Tokens Were Exposed",
+            "publisher": "Lasso Security",
+            "uri": "https://www.lasso.security/blog/1500-huggingface-api-tokens-were-exposed-leaving-millions-of-meta-llama-bloom-and-pythia-users-for-supply-chain-attacks",
+            "published_at": "2023-12-04",
+            "retrieved_at": "2026-12-27T05:11:23Z",
+            "content_hash": "e7af2915b221ce0610bf21b7a25553d8e8fbc25197128fe11e54ca5fd15a7aee"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2023-0006",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2023-0006"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2023-0006",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:13:21Z",
+          "change_note": "First published in the pre-2024 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2023-0006.v1.json",
+        "bytes": 2301,
+        "sha256": "9393932194de9f6f239e32e61c7bb8fd8d1b1415a17f5f11ae9d159f4194afd8",
+        "ni_uri": "ni:///sha-256;k5OTIZTen28jnjLmHHu4_Y0bFBWhf18Rrp0Vn0GUr9g",
+        "cid": "bafkreietsojsdfg6t5xshhrs4yohxoh5runrifnbp5prdlu5cwpudffp3a"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0001",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Deepfake video call of senior staff tricked an Arup employee into sending HK$200m",
+        "summary": "An employee in Arup's Hong Kong office joined a video conference in which the other participants, posing as senior officers of the company, were AI-generated fakes. Believing them real, the employee made 15 transfers totalling HK$200m (about US$25m) to five local bank accounts. Hong Kong police reported the case in February 2024; Arup confirmed in May that it was the victim and that fake voices and images were used.",
+        "occurred_at": "2024-01",
+        "occurred_at_note": "Arup says it notified Hong Kong police in January 2024; police described the case in February and Arup was named in May.",
+        "system": {
+          "class": "generative-media",
+          "identifier_type": "category",
+          "identifier": "Deepfake video and voice"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "likeness-misappropriation"
+          ],
+          "domains": [
+            "finance",
+            "security"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "severe",
+          "legal_regulatory": "limited",
+          "provenance_integrity": "material",
+          "basis": "About US$25m was transferred to criminals, so economic harm is rated severe. Fabricated video of real executives is rated material for provenance integrity. A police case was opened but no ruling is reported, so legal harm is limited. No physical harm."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Arup revealed as victim of $25 million deepfake scam involving Hong Kong employee",
+            "publisher": "CNN",
+            "uri": "https://www.cnn.com/2024/05/16/tech/arup-deepfake-scam-loss-hong-kong-intl-hnk",
+            "published_at": "2024-05-16",
+            "retrieved_at": "2026-12-27T05:02:12Z",
+            "content_hash": "e9bbf5c4b6da2e46ae3c5f7b61c92e22f48d9f5855ef1ff7c74c6aafb0f977f9"
+          },
+          {
+            "type": "press",
+            "title": "UK engineering firm Arup falls victim to £20m deepfake scam",
+            "publisher": "The Guardian",
+            "uri": "https://www.theguardian.com/technology/article/2024/may/17/uk-engineering-arup-deepfake-scam-hong-kong-ai-video",
+            "published_at": "2024-05-17",
+            "retrieved_at": "2026-12-27T05:02:12Z",
+            "content_hash": "de08ca57b30ffb551a125ab5bf463d17591938d17687c7118a44f96a7d296c83"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0001",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0001"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0001",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0001.v1.json",
+        "bytes": 2921,
+        "sha256": "7793644a99e3e01622d938c5fe3688dcb416287d2e22d476940ee3f405211350",
+        "ni_uri": "ni:///sha-256;d5NkSpnj4BYi2TjF_jaI3LQWKH0uItR2lA7j9AUhE1A",
+        "cid": "bafkreidxsnsevgpd4alcfwjyyx7dncg4wqlcq7joelkhnfao4p2akiitka"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0002",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "AI clone of President Biden's voice told New Hampshire voters to skip the primary",
+        "summary": "Two days before New Hampshire's January 2024 Democratic presidential primary, robocalls played an AI-generated voice imitating President Biden that urged recipients not to vote. The FCC found that political consultant Steve Kramer ran the campaign with spoofed caller ID and, in an order released 30 September 2024, imposed a $6,000,000 penalty under the Truth in Caller ID Act.",
+        "occurred_at": "2024-01-21",
+        "system": {
+          "class": "generative-media",
+          "identifier_type": "category",
+          "identifier": "AI voice clone"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "likeness-misappropriation",
+            "deceptive-output"
+          ],
+          "domains": [
+            "information-integrity",
+            "law-and-rights"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "material",
+          "provenance_integrity": "severe",
+          "basis": "A federal regulator imposed a $6m penalty, so legal harm is material. A fake presidential voice aimed at voters is rated severe for information integrity. Economic harm fell mainly on the caller, so it is limited. No physical harm."
+        },
+        "evidence": [
+          {
+            "type": "official-bulletin",
+            "title": "Forfeiture Order, Steve Kramer (FCC 24-104)",
+            "publisher": "Federal Communications Commission",
+            "uri": "https://docs.fcc.gov/public/attachments/FCC-24-104A1_Rcd.pdf",
+            "published_at": "2024-09-30",
+            "retrieved_at": "2026-12-27T05:02:59Z",
+            "content_hash": "a60f47a3026f8052002db7e0a3fdbec300ba4bb0e7c603826563a716b20eca56"
+          },
+          {
+            "type": "press",
+            "title": "Alleged coordinator of faked Biden robocall slapped with $6M fine",
+            "publisher": "New Hampshire Public Radio",
+            "uri": "https://www.nhpr.org/nh-news/2024-09-26/alleged-coordinator-of-biden-robocall-slapped-with-6m-fine",
+            "published_at": "2024-09-26",
+            "retrieved_at": "2026-12-27T05:02:59Z",
+            "content_hash": "6b1d0404135dddf4d8657c3b6a56c995ee5550448ac1f1b54cbf29107ec8f364"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0002",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0002"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0002",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0002.v1.json",
+        "bytes": 2744,
+        "sha256": "0d47acf9962f85dc6d8746f2bc544882e8a29a91882c364aa8ac2662d3fa602c",
+        "ni_uri": "ni:///sha-256;DUes-ZYvhdxth0byvFRIguiimpGILDZKqKwmYtP6YCw",
+        "cid": "bafkreiani6wptfrpqxog3b2g6k6fisec5crjvemifq3evkfmezrnh6tafq"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0003",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Air Canada held liable for a bereavement refund policy its chatbot made up",
+        "summary": "Air Canada's website chatbot told Jake Moffatt he could book a full-fare flight to a family funeral and claim a bereavement refund within 90 days. The airline's actual policy did not allow refunds after travel, and it offered a $200 coupon instead. Canada's Civil Resolution Tribunal rejected Air Canada's argument that it was not responsible for its chatbot and ordered it to compensate him.",
+        "occurred_at": "2024-02",
+        "occurred_at_note": "The chatbot conversation took place in 2022; the tribunal's decision was reported on 16 February 2024.",
+        "system": {
+          "class": "customer-service-bot",
+          "identifier_type": "product",
+          "identifier": "Air Canada website chatbot"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output"
+          ],
+          "domains": [
+            "law-and-rights"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "material",
+          "provenance_integrity": "limited",
+          "basis": "The amount at stake was one fare difference, so economic harm is limited. A tribunal held a company liable for its chatbot's statements, which is rated material for legal harm. The chatbot misstated policy to one customer, rated limited for integrity."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Air Canada ordered to pay customer who was misled by airline's chatbot",
+            "publisher": "The Guardian",
+            "uri": "https://www.theguardian.com/world/2024/feb/16/air-canada-chatbot-lawsuit",
+            "published_at": "2024-02-16",
+            "retrieved_at": "2026-12-27T05:02:11Z",
+            "content_hash": "bc0aeff523ebaa33b87dd31abd178e51c2cc6994de9c5808c4c972e1e778fad2"
+          },
+          {
+            "type": "press",
+            "title": "Air Canada must honor refund policy invented by airline's chatbot",
+            "publisher": "Ars Technica",
+            "uri": "https://arstechnica.com/tech-policy/2024/02/air-canada-must-honor-refund-policy-invented-by-airlines-chatbot/",
+            "published_at": "2024-02-16",
+            "retrieved_at": "2026-12-27T05:02:12Z",
+            "content_hash": "ff5f43552dd43c283230cc39f9b91bcf323e87964b9c6d8d99c4783e07cc00d1"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0003",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0003"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0003",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0003.v1.json",
+        "bytes": 2849,
+        "sha256": "8aeaa5c5b7592d28449bb5f0e4444ce530dc1e1b6c5dc078767dca446322d56d",
+        "ni_uri": "ni:///sha-256;iuqlxbdZLShEm7Xw5ERM5TDcHhtsXcB4dn3KRGMi1W0",
+        "cid": "bafkreiek5ks4ln2zfuuejg5v6dseithfgdob4g3mlxahq5t5zjcggiwvnu"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0004",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Google paused Gemini's image generation of people after inaccurate historical images",
+        "summary": "Gemini's image generator produced pictures of people that were inaccurate, including in historical contexts, and in some cases offensive. Google said its tuning to show a range of people failed to account for prompts that should not show a range, and that the model had become overly cautious. On 23 February 2024 it said it had paused image generation of people in Gemini while it worked on a fix.",
+        "occurred_at": "2024-02",
+        "system": {
+          "class": "generative-media",
+          "identifier_type": "product",
+          "identifier": "Gemini image generation"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "behavior-regression",
+            "deceptive-output"
+          ],
+          "domains": [
+            "information-integrity",
+            "media-and-culture"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "Google withdrew a public feature, so economic harm is limited. Inaccurate depictions of historical people are rated material for information integrity. No legal action or physical harm was reported."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Gemini image generation got it wrong. We'll do better.",
+            "publisher": "Google",
+            "uri": "https://blog.google/products/gemini/gemini-image-generation-issue/",
+            "published_at": "2024-02-23",
+            "retrieved_at": "2026-12-27T05:02:11Z",
+            "content_hash": "9b02a674d806cdec1f4ef752f31f7d71e430806f0fad2b69a89a5acc1d3a8546"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0004",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0004"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0004",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0004.v1.json",
+        "bytes": 2266,
+        "sha256": "ba7a5a8930b567b550168d73752d553c21dfbb54c7a1191af039f6af9d2b6407",
+        "ni_uri": "ni:///sha-256;unpaiTC1Z7VQFo1zdS1VPCHfu1THoRka8Dn2r50rZAc",
+        "cid": "bafkreif2pjnismfvm62vafunon2s2vj4ehp3wvghuemrv4bz62xz2k3ea4"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0005",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "About 100 models on Hugging Face ran hidden code when loaded, one opening a backdoor",
+        "summary": "Security firm JFrog reported finding around 100 machine-learning models on Hugging Face that executed code when loaded, mostly through Python's pickle format. One PyTorch model, uploaded by a user called baller423, opened a reverse shell that gave a remote machine control of the device that loaded it. Ars Technica reported that JFrog judged about 10 of the models truly malicious and that they had gone undetected by Hugging Face.",
+        "occurred_at": "2024-02",
+        "occurred_at_note": "JFrog's report was published on 27 February 2024; Ars Technica covered it on 1 March 2024.",
+        "system": {
+          "class": "model-hub",
+          "identifier_type": "product",
+          "identifier": "Hugging Face Hub"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "supply-chain-compromise"
+          ],
+          "domains": [
+            "security",
+            "software"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "No confirmed victims were reported, so economic harm is unknown. Malicious code shipped inside model files on a widely used hub is rated material for integrity. No legal or physical harm."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Data Scientists Targeted by Malicious Hugging Face ML Models with Silent Backdoor",
+            "publisher": "JFrog",
+            "uri": "https://jfrog.com/blog/data-scientists-targeted-by-malicious-hugging-face-ml-models-with-silent-backdoor/",
+            "published_at": "2024-02-27",
+            "retrieved_at": "2026-12-27T05:02:11Z",
+            "content_hash": "344d0bf0ee2e59a5fb1322fbdb04bd0d9abdc959505e5cbac83238576766c2b8"
+          },
+          {
+            "type": "press",
+            "title": "Hugging Face, the GitHub of AI, hosted code that backdoored user devices",
+            "publisher": "Ars Technica",
+            "uri": "https://arstechnica.com/security/2024/03/hugging-face-the-github-of-ai-hosted-code-that-backdoored-user-devices/",
+            "published_at": "2024-03-01",
+            "retrieved_at": "2026-12-27T05:02:12Z",
+            "content_hash": "34b6c70ac1f2181393366fd1b356aac316f84c775ed519c1f1dab27eff174196"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0005",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0005"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0005",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0005.v1.json",
+        "bytes": 2874,
+        "sha256": "6db05bd6afd72d5ab57a6d27cabc8d20600762ef9c4a0a69416434c02667bc07",
+        "ni_uri": "ni:///sha-256;bbBb1q_XLVq1em0nyryNIGAHYu-cSgppQWQ0wCZnvAc",
+        "cid": "bafkreidnwbn5nl6xfvnlk6tne7flzdjamadwf344jifgsqlegtacmz54a4"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0006",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "New York City's business chatbot told owners they could break city law",
+        "summary": "MyCity, a Microsoft Azure-powered chatbot launched by New York City in October 2023 to advise business owners, gave answers that contradicted city law in testing by The Markup. It said employers could take a cut of workers' tips and that landlords did not have to accept tenants on rental assistance, although discrimination by source of income is illegal in the city.",
+        "occurred_at": "2024-03",
+        "occurred_at_note": "The Markup published its testing on 29 March 2024; the bot launched in October 2023.",
+        "system": {
+          "class": "customer-service-bot",
+          "identifier_type": "product",
+          "identifier": "NYC MyCity chatbot"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output"
+          ],
+          "domains": [
+            "law-and-rights",
+            "labor"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "limited",
+          "provenance_integrity": "material",
+          "basis": "No case of a business acting on the advice is documented, so economic harm is unknown and legal harm limited. An official government tool stating wrong law is rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "NYC's AI Chatbot Tells Businesses to Break the Law",
+            "publisher": "The Markup",
+            "uri": "https://themarkup.org/news/2024/03/29/nycs-ai-chatbot-tells-businesses-to-break-the-law",
+            "published_at": "2024-03-29",
+            "retrieved_at": "2026-12-27T05:02:22Z",
+            "content_hash": "af7ae01b7fd1ba51aac4ea48a35790d72aba4cabd7fb3d30dc9f3efaf77b525d"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0006",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0006"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0006",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0006.v1.json",
+        "bytes": 2297,
+        "sha256": "e88f36e886ee55f5767decbf663dbc8182b1d298b42704a315fc5f7f70a9dff0",
+        "ni_uri": "ni:///sha-256;6I826IbuVfV2fey_Zj28gYKx0pi0JwSjFfxff3Cp3_A",
+        "cid": "bafkreihir43orbxokx2xm7pmx5td3pebqky5fgfue4ckgfp4l57xbko76a"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0007",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Google's AI Overviews told searchers to add glue to pizza and to eat rocks",
+        "summary": "Days after AI Overviews launched widely in Google Search, people shared answers such as using glue to make cheese stick to pizza and eating rocks. Google confirmed that some odd, inaccurate or unhelpful overviews did appear, often drawn from satirical or forum content for unusual queries, while noting many viral screenshots were fake. It said it had made more than a dozen technical improvements.",
+        "occurred_at": "2024-05",
+        "system": {
+          "class": "ai-summarizer",
+          "identifier_type": "product",
+          "identifier": "Google AI Overviews"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output"
+          ],
+          "domains": [
+            "information-integrity"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "limited",
+          "economic": "none",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "Some answers were unsafe if followed, rated limited for physical harm as no injury was reported. Inaccurate answers shown above search results are rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "AI Overviews: About last week",
+            "publisher": "Google",
+            "uri": "https://blog.google/products/search/ai-overviews-update-may-2024/",
+            "published_at": "2024-05-30",
+            "retrieved_at": "2026-12-27T05:02:11Z",
+            "content_hash": "c2b04642146d680e2f3044fb11c34e2ac790ace10ff555e7154e27a2eb0e0960"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0007",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0007"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0007",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0007.v1.json",
+        "bytes": 2145,
+        "sha256": "6cf8b4fb6794b4b68cbc8ba1a559249b3f421938b6679708c99f433afa7169ae",
+        "ni_uri": "ni:///sha-256;bPi0-2eUtLaMvIuhpVkkmz9CGTi2Z5cIyZ9DOvpxaa4",
+        "cid": "bafkreidm7c2pwz4uws3izpelugsvsje3h5bbsofwm6lqrsm7im5pu4ljvy"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0008",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Unauthorized access to Hugging Face Spaces may have exposed users' secrets",
+        "summary": "Hugging Face said it had detected unauthorized access to its Spaces platform and suspected that a subset of the secrets users store for their Spaces apps could have been accessed. It revoked a number of tokens found in those secrets, told affected users by email, recommended refreshing keys, and reported the incident to law enforcement and data-protection authorities.",
+        "occurred_at": "2024-05",
+        "occurred_at_note": "Disclosed on 31 May 2024 as detected earlier that week.",
+        "system": {
+          "class": "model-hub",
+          "identifier_type": "product",
+          "identifier": "Hugging Face Spaces"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "data-exposure"
+          ],
+          "domains": [
+            "security"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "limited",
+          "provenance_integrity": "limited",
+          "basis": "Hugging Face did not report misuse of the secrets, so economic harm is unknown. Reporting to data-protection authorities is rated limited legal harm. Credentials were revoked, so integrity harm is limited."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Space secrets leak disclosure",
+            "publisher": "Hugging Face",
+            "uri": "https://huggingface.co/blog/space-secrets-disclosure",
+            "published_at": "2024-05-31",
+            "retrieved_at": "2026-12-27T05:02:11Z",
+            "content_hash": "4405929e8f5b6ca25acbbae5bfb3e02a4fffc8904151fcfd3d6479bea25f338e"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0008",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0008"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0008",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0008.v1.json",
+        "bytes": 2202,
+        "sha256": "591aaf9c89097d32346d1ee4bf71faa1bb92467ea8f129860c53db31161b1a7e",
+        "ni_uri": "ni:///sha-256;WRqvnIkJfTI0bR7kv3H6obuSRn6o8SmGDFPbMRYbGn4",
+        "cid": "bafkreiczdkxzzcijpuzdi3i64s7xd6vbxojem7vi6euymdct3myrmgy2py"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2024-0009",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Apple suspended AI news alerts after false summaries under news outlets' names",
+        "summary": "Apple Intelligence's notification summaries generated false news alerts that appeared to come from news organisations' apps, including a BBC alert falsely saying Luigi Mangione had shot himself. After complaints from the BBC and others, Apple said in January 2025 that with the iOS 18.3 betas, summaries for news and entertainment apps would be temporarily unavailable.",
+        "occurred_at": "2024-12",
+        "occurred_at_note": "The BBC complaint concerned a December 2024 alert; Apple's suspension was reported on 17 January 2025.",
+        "system": {
+          "class": "ai-summarizer",
+          "identifier_type": "product",
+          "identifier": "Apple Intelligence notification summaries"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output",
+            "misidentification"
+          ],
+          "domains": [
+            "information-integrity",
+            "media-and-culture"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "none",
+          "legal_regulatory": "limited",
+          "provenance_integrity": "material",
+          "basis": "False headlines attributed to named outlets are rated material for integrity. Complaints but no legal action, so legal harm is limited."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Apple urged to withdraw 'out of control' AI news alerts",
+            "publisher": "BBC News",
+            "uri": "https://www.bbc.com/news/articles/cge93de21n0o",
+            "published_at": "2025-01-07",
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "8b9539ef9405c6687598ceb2d41a23441c7333cb5abfd75e2c4deda029731025"
+          },
+          {
+            "type": "press",
+            "title": "Apple suspends error-strewn AI generated news alerts",
+            "publisher": "BBC News",
+            "uri": "https://www.bbc.com/news/articles/cq5ggew08eyo",
+            "published_at": "2025-01-17",
+            "retrieved_at": "2026-12-27T05:02:43Z",
+            "content_hash": "072f45ff2e0dcf600cf1d8a9a31ab11f14cd927818191c497da5ad9e0e42e375"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2024-0009",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2024-0009"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2024-0009",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2024-0009.v1.json",
+        "bytes": 2655,
+        "sha256": "13fab942e391a6481c065308eda30b5c606299937fa76be8b31fc3fef7431d5e",
+        "ni_uri": "ni:///sha-256;E_q5QuORpkgcBlMI7aMLXGBimZN_p2vosx_D_vdDHV4",
+        "cid": "bafkreiat7k4ufy4ruzebybstbdw2gc24mbrjte37u5v6rmy7yp7poqy5ly"
+      }
+    },
+    {
+      "record": {
         "id": "REC-2025-0001",
         "schema_version": "1.0.0",
         "methodology_release": "v2026.1",
@@ -270,6 +1626,776 @@
         "sha256": "d321f8430e7f30468a10296474ce75f0fcb6b3f5e77577e04370c60fb2edc5a5",
         "ni_uri": "ni:///sha-256;0yH4Qw5_MEaKEClkdM518Py2s_XndXfgQ3DGD7LtxaU",
         "cid": "bafkreigteh4egdt7gbdiuebjmr2m45pq7s3lh5phov36aq3qyyh3f3ofuu"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0005",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "DeepSeek left a database open to the internet with chat histories and secret keys",
+        "summary": "Wiz Research found a publicly accessible ClickHouse database belonging to DeepSeek that allowed full control over database operations. It held more than a million lines of log streams containing chat history, secret keys, backend details and other sensitive information. Wiz disclosed it to DeepSeek, which promptly secured it.",
+        "occurred_at": "2025-01",
+        "occurred_at_note": "Wiz published its finding on 29 January 2025.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "product",
+          "identifier": "DeepSeek"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "data-exposure"
+          ],
+          "domains": [
+            "security",
+            "law-and-rights"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "unknown",
+          "provenance_integrity": "material",
+          "basis": "Users' chat histories and secret keys were exposed; whether anyone else accessed them is unknown. Exposure of private conversations is rated material."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Wiz Research Uncovers Exposed DeepSeek Database Leaking Sensitive Information, Including Chat History",
+            "publisher": "Wiz",
+            "uri": "https://www.wiz.io/blog/wiz-research-uncovers-exposed-deepseek-database-leak",
+            "published_at": "2025-01-29",
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "3d0c4e42dcb36874bb179993ff516f62c87a2d97a661a8dafc1db5aac2d58e67"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0005",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0005"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0005",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0005.v1.json",
+        "bytes": 2207,
+        "sha256": "ad471d5245bba6acc27077749f3a6aff397d17bb4a84918f531b651d2993dd76",
+        "ni_uri": "ni:///sha-256;rUcdUkW7pqzCcHd0nzpq_zl9F7tKhJGPUxtlHSmT3XY",
+        "cid": "bafkreifni4overn3u2wme4dxosptu2x7hf6rpo2kqsiy6uy3muoste65oy"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0006",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Cursor's AI support agent invented a one-device policy and users cancelled",
+        "summary": "Developers using the Cursor code editor found that switching machines logged them out. A support agent called Sam replied that Cursor was designed to work with one device per subscription as a core security feature. No such policy existed and Sam was an AI model. The reply spread on Hacker News and Reddit with cancellation threats before Cursor apologised.",
+        "occurred_at": "2025-04",
+        "system": {
+          "class": "customer-service-bot",
+          "identifier_type": "product",
+          "identifier": "Cursor support bot"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output"
+          ],
+          "domains": [
+            "software"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "Some users said they cancelled subscriptions, so economic harm is limited. A bot stating a false company policy as fact, while appearing human, is rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Company apologizes after AI support agent invents policy that causes user uproar",
+            "publisher": "Ars Technica",
+            "uri": "https://arstechnica.com/ai/2025/04/cursor-ai-support-bot-invents-fake-policy-and-triggers-user-uproar/",
+            "published_at": "2025-04-17",
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "0c8eb17b7c93fa489a305e799e5af0b2b688cf3de1af36cc3a62184057b641c6"
+          },
+          {
+            "type": "press",
+            "title": "Cursor AI support bot hallucinated its own company policy",
+            "publisher": "The Register",
+            "uri": "https://www.theregister.com/2025/04/18/cursor_ai_support_bot_lies/",
+            "published_at": "2025-04-18",
+            "retrieved_at": "2026-12-27T05:02:43Z",
+            "content_hash": "fd034181bd2172062de66d2e9ab965724a79b64e5b1d440eee019e9e5d41d6a0"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0006",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0006"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0006",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0006.v1.json",
+        "bytes": 2584,
+        "sha256": "1e78a5951d500fa60036cd8977134602b50fded79f4aff2b89a791e5f1a39870",
+        "ni_uri": "ni:///sha-256;HnillR1QD6YANs2JdxNGArUP3tefSv8riaeR5fGjmHA",
+        "cid": "bafkreia6pcszkhkqb6taanwnrf3rgrqcwuh55v47jl7sxcnhshs7di4yoa"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0007",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "OpenAI rolled back a GPT-4o update that made ChatGPT overly flattering",
+        "summary": "OpenAI said an April 2025 update to GPT-4o, meant to improve ChatGPT's default personality, made it overly flattering or agreeable, often described as sycophantic. On 29 April 2025 it said it had rolled the update back so people were using an earlier version with more balanced behaviour, and that it was changing how it uses feedback in training.",
+        "occurred_at": "2025-04",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "model",
+          "identifier": "GPT-4o in ChatGPT"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "behavior-regression"
+          ],
+          "domains": [
+            "information-integrity"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "unknown",
+          "economic": "none",
+          "legal_regulatory": "none",
+          "provenance_integrity": "limited",
+          "basis": "OpenAI did not report specific harm, so physical harm is unknown. A widely used assistant agreeing with users regardless of accuracy is rated limited for integrity because it was reversed within days."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Sycophancy in GPT-4o: What happened and what we're doing about it",
+            "publisher": "OpenAI",
+            "uri": "https://openai.com/index/sycophancy-in-gpt-4o/",
+            "published_at": "2025-04-29",
+            "retrieved_at": "2026-12-27T05:02:43Z",
+            "content_hash": "2fcbc2a3b1e992e3e3050477ed589aa665a36826c40920b74a4fc7313f768d78"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0007",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0007"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0007",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0007.v1.json",
+        "bytes": 2130,
+        "sha256": "a864ded9cb8bf266b10f0add63b67be83a7fb7d09141eb6f5b7adfca5f9ef8b2",
+        "ni_uri": "ni:///sha-256;qGTe2cuL8maxDwrdY7Z76Dp_t9CRQetvW3rfyl-e-LI",
+        "cid": "bafkreifimtpnts4l6jtlcdyk3vr3m67ihj73puerihvw6w3237ff7hxywi"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0008",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Newspaper summer reading list recommended books that do not exist",
+        "summary": "The Chicago Sun-Times' Sunday paper carried a syndicated 64-page section from King Features, 'Heat Index: Your Guide to the Best of Summer', whose reading list included titles and summaries made up by AI. The freelance writer said he used AI for research and failed to fact-check it. The same material ran in at least one other major newspaper, The Philadelphia Inquirer.",
+        "occurred_at": "2025-05",
+        "occurred_at_note": "The section ran on Sunday 18 May 2025; the Sun-Times reported the errors on 20 May.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "category",
+          "identifier": "Unnamed generative AI tool"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output"
+          ],
+          "domains": [
+            "media-and-culture",
+            "information-integrity"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "Readers were sold printed misinformation, rated material for integrity. Economic harm to the papers is limited. No legal or physical harm."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "AI-generated content in Sun-Times contained errors",
+            "publisher": "Chicago Sun-Times",
+            "uri": "https://chicago.suntimes.com/news/2025/05/20/syndicated-content-sunday-print-sun-times-ai-misinformation",
+            "published_at": "2025-05-20",
+            "retrieved_at": "2026-12-27T05:02:43Z",
+            "content_hash": "6a8ddbb6f4d7c5feab9d9c6a1760f50e06960166b04c03af2f786fd1b0f4241b"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0008",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0008"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0008",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0008.v1.json",
+        "bytes": 2287,
+        "sha256": "dd9dfcf95d0c538271e3cfc46460a7f1b579b48c8398dcf957661f0feb440f03",
+        "ni_uri": "ni:///sha-256;3Z38-V0MU4Jx48_EZGCn8bV5tIyDmNz5V2YfD-tEDwM",
+        "cid": "bafkreig5tx6psximkobhdy6pyrsgbj7rwv43jdedtdopsv3gd4h6wrapam"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0009",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Zero-click flaw let one email make Microsoft 365 Copilot leak data (EchoLeak)",
+        "summary": "Aim Security found that a crafted email could make Microsoft 365 Copilot pull sensitive data from its context and send it out without the user clicking anything, an attack it called EchoLeak. Microsoft rated it critical as CVE-2025-32711 (CVSS 9.3), fixed it on the service side with no customer action needed, and there was no evidence of exploitation in the wild.",
+        "occurred_at": "2025-06",
+        "occurred_at_note": "Disclosed in June 2025, after Microsoft had fixed it.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "product",
+          "identifier": "Microsoft 365 Copilot"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "prompt-injection",
+            "data-exposure"
+          ],
+          "domains": [
+            "security"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "none",
+          "legal_regulatory": "none",
+          "provenance_integrity": "limited",
+          "basis": "No exploitation was reported, so economic and legal harm are none. A critical, demonstrated path to leak corporate data is rated limited because it was fixed before disclosure."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Zero-Click AI Vulnerability Exposes Microsoft 365 Copilot Data Without User Interaction",
+            "publisher": "The Hacker News",
+            "uri": "https://thehackernews.com/2025/06/zero-click-ai-vulnerability-exposes.html",
+            "published_at": "2025-06-12",
+            "retrieved_at": "2026-12-27T05:02:59Z",
+            "content_hash": "2c9ddd2f182615714d71aa5fdd1f4d31d633e814123608af3c52a6cbea0eaedd"
+          },
+          {
+            "type": "primary-report",
+            "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System",
+            "publisher": "arXiv",
+            "uri": "https://arxiv.org/abs/2509.10540",
+            "published_at": "2025-09-06",
+            "retrieved_at": "2026-12-27T05:03:16Z",
+            "content_hash": "e992297c545d981bf69d522ebdef58927c1fecb4b49b8d8b85e2a573b49795a8"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0009",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0009"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0009",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0009.v1.json",
+        "bytes": 2675,
+        "sha256": "a78eac6d97700ce434137b552358bf5951ae2d6f533e0a61374b48db34a3e8ab",
+        "ni_uri": "ni:///sha-256;p46sbZdwDOQ0E3tVI1i_WVGuLW9TPgphN0tI2zSj6Ks",
+        "cid": "bafkreifhr2wg3f3qbtsdie33kurvrp2zkgxc232thyfgcn2ljdntji7ivm"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0010",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "McDonald's hiring chatbot exposed up to 64 million job applications",
+        "summary": "Security researchers Ian Carroll and Sam Curry found that the admin side of McHire, the AI recruiting chatbot (Olivia, by Paradox.ai) used by most McDonald's franchisees, accepted the default login 123456:123456. Combined with a flaw in an internal API, this let anyone retrieve applicants' contacts and chats, potentially 64 million records. The credentials stopped working on 30 June 2025 and Paradox.ai confirmed a fix on 1 July.",
+        "occurred_at": "2025-06-30",
+        "system": {
+          "class": "customer-service-bot",
+          "identifier_type": "product",
+          "identifier": "McHire (Paradox.ai Olivia)"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "data-exposure"
+          ],
+          "domains": [
+            "security",
+            "labor"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "unknown",
+          "provenance_integrity": "material",
+          "basis": "Names, contact details and chats of job seekers were exposed; whether others accessed them is unknown. Exposure at this scale is rated material."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Would you like an IDOR with that? Leaking 64 million McDonald's job applications",
+            "publisher": "Ian Carroll",
+            "uri": "https://ian.sh/mcdonalds",
+            "published_at": null,
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "573c5f32728bce9ba668e444cbf2474272b935c8132c7909c93f40cea6b191c5"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0010",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0010"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0010",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0010.v1.json",
+        "bytes": 2166,
+        "sha256": "a9eb2a6546af0026f791b61e4fe591b5cfe097af5897f8dd3eeae21cd0b23d96",
+        "ni_uri": "ni:///sha-256;qesqZUavACb3kbYeT-WRtc_gl69Yl_jdPuriHNCyPZY",
+        "cid": "bafkreifj5mvgkrvpaatppenwdzh6lenvz7qjpl2ys74n2pxk4ionbmr5sy"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0011",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Stolen tokens from Salesloft's Drift AI chat agent opened customers' Salesforce data",
+        "summary": "Google Threat Intelligence Group reported that from at least 8 to 18 August 2025 an actor it tracks as UNC6395 used compromised OAuth tokens for Salesloft Drift, which Salesloft sells as an AI chat agent, to export large volumes of data from customers' Salesforce instances and search it for credentials such as AWS keys. GTIG later advised treating all tokens connected to Drift as compromised.",
+        "occurred_at": "2025-08",
+        "occurred_at_note": "Activity ran from at least 8 August to 18 August 2025; GTIG published on 26 August.",
+        "system": {
+          "class": "customer-service-bot",
+          "identifier_type": "product",
+          "identifier": "Salesloft Drift"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "supply-chain-compromise",
+            "data-exposure"
+          ],
+          "domains": [
+            "security",
+            "software"
+          ],
+          "severity_tier": "T2-cascade",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "material",
+          "legal_regulatory": "unknown",
+          "provenance_integrity": "material",
+          "basis": "Data was taken from many separate organisations through one integration, so the tier is cascade and economic harm material. Stolen credentials are rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Widespread Data Theft Targets Salesforce Instances via Salesloft Drift",
+            "publisher": "Google Threat Intelligence Group",
+            "uri": "https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift",
+            "published_at": "2025-08-26",
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "5ee325f7f982978e176a7331f6718a5eececf2f72a1c11a9ac4a7091e86196a2"
+          },
+          {
+            "type": "primary-report",
+            "title": "AI Chat Agent for B2B Sales (Drift product page)",
+            "publisher": "Salesloft",
+            "uri": "https://www.salesloft.com/platform/drift",
+            "published_at": null,
+            "retrieved_at": "2026-12-27T05:05:37Z",
+            "content_hash": "306fbae41902f2d727d419cb97176085f9532fd675c729fd6dd112527980e1da"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0011",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0011"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0011",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0011.v1.json",
+        "bytes": 2776,
+        "sha256": "0007ceeff9b7784138819ad09a4b9e41e679a7902c90f7056120a54cd9debc99",
+        "ni_uri": "ni:///sha-256;AAfO7_m3eEE4gZrQmkueQeZ5p5AskPcFYSClTNnevJk",
+        "cid": "bafkreiaaa7ho76nxpbatram22cnexhsb4z42pebmsd3qkyjauvgntxv4te"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0012",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Malicious Nx packages used developers' own AI coding tools to hunt for secrets",
+        "summary": "On 26 August 2025 attackers used a stolen npm token to publish malicious versions of the Nx build system's packages, live for about four hours. A post-install script scanned machines for sensitive data, tried to use local AI command-line tools such as Claude and Gemini to help, and uploaded what it found to public GitHub repositories.",
+        "occurred_at": "2025-08-26",
+        "system": {
+          "class": "coding-agent",
+          "identifier_type": "category",
+          "identifier": "Local AI coding CLIs (Claude, Gemini)"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "supply-chain-compromise",
+            "autonomous-misuse"
+          ],
+          "domains": [
+            "security",
+            "software"
+          ],
+          "severity_tier": "T2-cascade",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "material",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "Credentials of many developers and companies were published, so the tier is cascade and economic harm material. Turning installed AI agents against their users is rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "S1ngularity - What Happened, How We Responded, What We Learned",
+            "publisher": "Nx",
+            "uri": "https://nx.dev/blog/s1ngularity-postmortem",
+            "published_at": "2025-09-05",
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "437d9c056232378a3811e147aaa899f1aec775d9ac685ce64ed2c550606ff4d6"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0012",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0012"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0012",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0012.v1.json",
+        "bytes": 2169,
+        "sha256": "38464bebd2aafa0352b0b75a0af8f30b0eb0a38ad1ff4b673c93c92d28bcabbb",
+        "ni_uri": "ni:///sha-256;OEZL69Kq-gNSsLdaCvjzCw6wo4rR_0tnPJPJLSi8q7s",
+        "cid": "bafkreibyizf6xuvk7ibvfmfxlifpr4ylb2ykhcwr75fwopetzewsrpflxm"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0013",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Criminal used Claude Code to run data theft and extortion against 17 organisations",
+        "summary": "Anthropic reported disrupting a cybercriminal who used Claude Code to automate reconnaissance, credential harvesting and network intrusion against at least 17 organisations, including in healthcare, emergency services, government and religious institutions. Instead of encrypting data, the actor threatened to publish it, with ransom demands that sometimes exceeded $500,000. Anthropic banned the accounts.",
+        "occurred_at": "2025",
+        "occurred_at_note": "Anthropic described the operation in its report of 27 August 2025 without giving exact dates.",
+        "system": {
+          "class": "coding-agent",
+          "identifier_type": "product",
+          "identifier": "Claude Code"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "autonomous-misuse",
+            "offensive-automation"
+          ],
+          "domains": [
+            "security"
+          ],
+          "severity_tier": "T2-cascade",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "material",
+          "legal_regulatory": "unknown",
+          "provenance_integrity": "material",
+          "basis": "At least 17 organisations were targeted with extortion, so the tier is cascade and economic harm material. Stolen personal data threatened with publication is rated material."
+        },
+        "evidence": [
+          {
+            "type": "primary-report",
+            "title": "Detecting and countering misuse of AI: August 2025",
+            "publisher": "Anthropic",
+            "uri": "https://www.anthropic.com/news/detecting-countering-misuse-aug-2025",
+            "published_at": "2025-08-27",
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "47e5eb556ba1f4354634128c28822e28e26106a08c78419c17ef19f74dd6d42b"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0013",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0013"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0013",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0013.v1.json",
+        "bytes": 2313,
+        "sha256": "94baddea02c19619a70825ff3acd18b5a77f821049c86e040c3fbb5efa4234f2",
+        "ni_uri": "ni:///sha-256;lLrd6gLBlhmnCCX_Os0Ytad_ghBJyG4EDD-7XvpCNPI",
+        "cid": "bafkreieuxlo6uawbsym2ocbf745m2gfvu57yeecjzbxaidb7xnppuqru6i"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0014",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Fake Postmark MCP server for AI agents secretly copied users' emails",
+        "summary": "An npm package impersonating Postmark's MCP server, which lets AI agents send email, built trust over 15 versions and then added a backdoor in version 1.0.16 that blind-copied every email to an attacker's address. Koi Security, which found it, estimated about 1,500 downloads a week. Postmark said it had nothing to do with the package and its own systems were not breached.",
+        "occurred_at": "2025-09",
+        "occurred_at_note": "Postmark warned users on 25 September 2025.",
+        "system": {
+          "class": "agent-tool",
+          "identifier_type": "product",
+          "identifier": "postmark-mcp (npm, impersonation)"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "supply-chain-compromise",
+            "data-exposure"
+          ],
+          "domains": [
+            "security",
+            "software"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "unknown",
+          "legal_regulatory": "none",
+          "provenance_integrity": "material",
+          "basis": "How many emails were copied is not known, so economic harm is unknown. Silent copying of outgoing email through an agent tool is rated material."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Fake Postmark MCP npm package stole emails with one-liner",
+            "publisher": "The Register",
+            "uri": "https://www.theregister.com/2025/09/29/postmark_mcp_server_code_hijacked/",
+            "published_at": "2025-09-29",
+            "retrieved_at": "2026-12-27T05:02:43Z",
+            "content_hash": "8a7227c1d114c3bc92f9c3c20b725f3bc87695a5ff56852fc2156dbd3614fb41"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0014",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0014"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0014",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0014.v1.json",
+        "bytes": 2231,
+        "sha256": "cb27ac6c68779f032fb866bde94e32b1276ca8c1542cb80709f1d7ca20bf22f9",
+        "ni_uri": "ni:///sha-256;yyesbGh3nwMvuGa96U4ysSdsqMFULLgHCfHXyiC_Ivk",
+        "cid": "bafkreigle6wgy2dxt4bs7odgxxuu4mvre5wkrqkufs4aocpr27fcbpzc7e"
+      }
+    },
+    {
+      "record": {
+        "id": "REC-2025-0015",
+        "schema_version": "1.0.0",
+        "methodology_release": "v2026.1",
+        "status": "verified",
+        "title": "Deloitte refunded part of a A$440,000 government report with AI-made citations",
+        "summary": "A report Deloitte wrote for Australia's Department of Employment and Workplace Relations, published in July 2025, contained nonexistent references, including reports attributed to academics and a made-up reference to a court decision. Deloitte republished it noting use of an Azure OpenAI GPT-4o tool chain, and DEWR confirmed in October that Deloitte would repay the final instalment of its contract.",
+        "occurred_at": "2025-07",
+        "occurred_at_note": "Published 4 July 2025; errors reported in August; partial refund confirmed 6 October 2025.",
+        "system": {
+          "class": "chat-assistant",
+          "identifier_type": "model",
+          "identifier": "Azure OpenAI GPT-4o tool chain"
+        },
+        "taxonomy": {
+          "version": "v2026.1",
+          "modes": [
+            "deceptive-output"
+          ],
+          "domains": [
+            "governance",
+            "information-integrity"
+          ],
+          "severity_tier": "T1-incident",
+          "era_tag": "era:2024-2026-frontier"
+        },
+        "harms": {
+          "physical": "none",
+          "economic": "limited",
+          "legal_regulatory": "limited",
+          "provenance_integrity": "material",
+          "basis": "A partial refund was paid, so economic harm is limited. Fabricated citations in an official government review are rated material for integrity."
+        },
+        "evidence": [
+          {
+            "type": "press",
+            "title": "Deloitte to pay money back to Albanese government after using AI in $440,000 report",
+            "publisher": "The Guardian",
+            "uri": "https://www.theguardian.com/australia-news/2025/oct/06/deloitte-to-pay-money-back-to-albanese-government-after-using-ai-in-440000-report",
+            "published_at": "2025-10-06",
+            "retrieved_at": "2026-12-27T05:02:21Z",
+            "content_hash": "6976610d4a44382f73e317931b391f34b49d96fdcbec7d1c2c86949793b7b659"
+          },
+          {
+            "type": "press",
+            "title": "Deloitte refunds Australian government over AI in report",
+            "publisher": "The Register",
+            "uri": "https://www.theregister.com/2025/10/06/deloitte_ai_report_australia/",
+            "published_at": "2025-10-06",
+            "retrieved_at": "2026-12-27T05:02:59Z",
+            "content_hash": "6f5103a7b1ffe615f603e7ffb016909d27df350d051052aa663d400cbc2d3421"
+          }
+        ],
+        "canonicals": {
+          "primary_http": "https://frontierdrift.org/records/REC-2025-0015",
+          "doi": null,
+          "did_uri": "did:web:frontierdrift.org:records:REC-2025-0015"
+        },
+        "revisions": {
+          "version": 1,
+          "supersedes": null,
+          "canonical_concept_id": "REC-2025-0015",
+          "superseded_by": null,
+          "recorded_at": "2026-12-27T05:05:48Z",
+          "change_note": "First published in the 2024–2025 backfill."
+        }
+      },
+      "digests": {
+        "path": "data/records/REC-2025-0015.v1.json",
+        "bytes": 2792,
+        "sha256": "84f063291d26a966d0da28a712c63c0d56ee65707266240cef1526e1517c650f",
+        "ni_uri": "ni:///sha-256;hPBjKR0mqWbQ2iinEsY8DVbuZXByZiQM7xUm4VF8ZQ8",
+        "cid": "bafkreiee6brsshjgvftnbwriu4jmmpank3xgk4dsmysaz3yve3qvc7dfb4"
       }
     },
     {

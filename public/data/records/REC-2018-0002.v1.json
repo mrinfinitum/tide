@@ -1,0 +1,67 @@
+{
+  "id": "REC-2018-0002",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Amazon scrapped an AI recruiting tool that downgraded women's résumés",
+  "summary": "Reuters reported that Amazon had built a machine-learning tool to rate job applicants, trained on a decade of résumés that came mostly from men. It learned to penalise résumés containing the word 'women's', as in 'women's chess club captain', and downgraded graduates of two all-women's colleges. Amazon edited it to be neutral to those terms but could not be sure it would not discriminate in other ways, and abandoned the project.",
+  "occurred_at": "2018-10",
+  "occurred_at_note": "Reuters reported on 10 October 2018; the tool was developed from 2014 and abandoned before then.",
+  "system": {
+    "class": "decision-system",
+    "identifier_type": "product",
+    "identifier": "Amazon experimental recruiting engine"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "discriminatory-output"
+    ],
+    "domains": [
+      "labor",
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "limited",
+    "provenance_integrity": "limited",
+    "basis": "Recruiters looked at its rankings but never relied solely on them, Reuters reported, so economic harm to applicants is unknown. Bias by sex in hiring is rated limited for legal harm as no case was brought."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Amazon ditched AI recruiting tool that favored men for technical jobs",
+      "publisher": "The Guardian (Reuters)",
+      "uri": "https://www.theguardian.com/technology/2018/oct/10/amazon-hiring-ai-gender-bias-recruiting-engine",
+      "published_at": "2018-10-10",
+      "retrieved_at": "2026-12-27T05:11:39Z",
+      "content_hash": "55f0f7743b234dbb10997d5fd0695baf9f6dc01ff20b0ffc47dfc8acecdde39f"
+    },
+    {
+      "type": "press",
+      "title": "Amazon scrapped 'sexist AI' tool",
+      "publisher": "BBC News",
+      "uri": "https://www.bbc.com/news/technology-45809919",
+      "published_at": "2018-10-10",
+      "retrieved_at": "2026-12-27T05:11:39Z",
+      "content_hash": "89afd7d0aada3fee2f8fb225d095d3afdafb8d3f716e39d0942cfc4958ce70e5"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2018-0002",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2018-0002"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2018-0002",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

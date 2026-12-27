@@ -1,0 +1,66 @@
+{
+  "id": "REC-2023-0003",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Samsung banned ChatGPT after staff uploaded internal source code to it",
+  "summary": "After discovering that some staff had leaked internal source code by uploading it to ChatGPT, Samsung told employees not to use generative AI tools such as ChatGPT, Bing and Bard on company devices and internal networks. Bloomberg first reported the memo, which Samsung confirmed.",
+  "occurred_at": "2023-04",
+  "occurred_at_note": "The leak was discovered in April 2023; the ban was reported on 2 May 2023.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "ChatGPT"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "data-exposure"
+    ],
+    "domains": [
+      "security"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Confidential source code left the company's control, rated material. Its value and any misuse are unknown."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Samsung bans use of generative AI tools like ChatGPT after April internal data leak",
+      "publisher": "TechCrunch",
+      "uri": "https://techcrunch.com/2023/05/02/samsung-bans-use-of-generative-ai-tools-like-chatgpt-after-april-internal-data-leak/",
+      "published_at": "2023-05-02",
+      "retrieved_at": "2026-12-27T05:11:23Z",
+      "content_hash": "f607c1cb80ffc6c22eb20782b8296608ef6ac00b37b88373fd695884c243c778"
+    },
+    {
+      "type": "press",
+      "title": "Samsung tells employees not to use AI tools like ChatGPT, citing security concerns",
+      "publisher": "The Verge",
+      "uri": "https://www.theverge.com/2023/5/2/23707796/samsung-ban-chatgpt-generative-ai-bing-bard-employees-security-concerns",
+      "published_at": "2023-05-02",
+      "retrieved_at": "2026-12-27T05:11:39Z",
+      "content_hash": "3427c509cefd7d4e9b8aada4a406f669ef4b5ee109c36e757412280cf10723c4"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2023-0003",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2023-0003"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2023-0003",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

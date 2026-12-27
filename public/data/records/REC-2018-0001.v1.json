@@ -1,0 +1,57 @@
+{
+  "id": "REC-2018-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Uber self-driving test vehicle struck and killed a pedestrian in Tempe, Arizona",
+  "summary": "On 18 March 2018 an Uber test SUV under control of a developmental automated driving system struck a woman walking across a road in Tempe, Arizona, at night. The NTSB found the probable cause was the safety operator's failure to monitor the road because she was distracted by her phone, with Uber's inadequate safety risk assessment, oversight of operators and safety culture as contributing factors.",
+  "occurred_at": "2018-03-18",
+  "system": {
+    "class": "embodied-robot",
+    "identifier_type": "product",
+    "identifier": "Uber ATG automated driving system"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "unsafe-operation"
+    ],
+    "domains": [
+      "robotics",
+      "critical-infrastructure"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "severe",
+    "economic": "material",
+    "legal_regulatory": "material",
+    "provenance_integrity": "none",
+    "basis": "A pedestrian was killed, so physical harm is severe. A federal investigation found safety failures by the operator and the company, rated material for legal and economic harm."
+  },
+  "evidence": [
+    {
+      "type": "official-bulletin",
+      "title": "Collision Between Vehicle Controlled by Developmental Automated Driving System and Pedestrian (HWY18MH010)",
+      "publisher": "National Transportation Safety Board",
+      "uri": "https://www.ntsb.gov/investigations/Pages/HWY18MH010.aspx",
+      "published_at": null,
+      "retrieved_at": "2026-12-27T05:11:23Z",
+      "content_hash": "b64fa903e3b7af9625d63de8edbc777dccc96ced76bb557a9a16a4a1982fa278"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2018-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2018-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2018-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

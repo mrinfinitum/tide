@@ -1,0 +1,58 @@
+{
+  "id": "REC-2024-0006",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "New York City's business chatbot told owners they could break city law",
+  "summary": "MyCity, a Microsoft Azure-powered chatbot launched by New York City in October 2023 to advise business owners, gave answers that contradicted city law in testing by The Markup. It said employers could take a cut of workers' tips and that landlords did not have to accept tenants on rental assistance, although discrimination by source of income is illegal in the city.",
+  "occurred_at": "2024-03",
+  "occurred_at_note": "The Markup published its testing on 29 March 2024; the bot launched in October 2023.",
+  "system": {
+    "class": "customer-service-bot",
+    "identifier_type": "product",
+    "identifier": "NYC MyCity chatbot"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output"
+    ],
+    "domains": [
+      "law-and-rights",
+      "labor"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "limited",
+    "provenance_integrity": "material",
+    "basis": "No case of a business acting on the advice is documented, so economic harm is unknown and legal harm limited. An official government tool stating wrong law is rated material for integrity."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "NYC's AI Chatbot Tells Businesses to Break the Law",
+      "publisher": "The Markup",
+      "uri": "https://themarkup.org/news/2024/03/29/nycs-ai-chatbot-tells-businesses-to-break-the-law",
+      "published_at": "2024-03-29",
+      "retrieved_at": "2026-12-27T05:02:22Z",
+      "content_hash": "af7ae01b7fd1ba51aac4ea48a35790d72aba4cabd7fb3d30dc9f3efaf77b525d"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0006",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0006"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0006",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

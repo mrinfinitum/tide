@@ -22,7 +22,7 @@ import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts
 import {LOUNGE_NOTICE,formatLoungeTime} from "@/lib/frontier/lounge";
 import {listLoungeCheckIns} from "@/lib/frontier/lounge-store";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
-import {filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
+import {RECENT_RECORD_YEARS,RECORD_YEARS,filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
 import {evidenceTotals} from "@/lib/frontier/records-insights";
 import {SITE_DESCRIPTION,SITE_NAME,absoluteUrl} from "@/lib/frontier/site";
 import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
@@ -122,7 +122,8 @@ export default async function Observatory(){
   // Only the widgets on this visitor's board are sent to the browser.
   const onBoard=(nodes:Record<string,React.ReactNode>)=>Object.fromEntries(Object.entries(nodes).filter(([id])=>on(id as TileId)));
   const trackerSetup={trackers,groups:trackerGroups,options:trackerOptions};
-  const months=recordsByMonth(verified,2025,2026);
+  const months=recordsByMonth(verified,RECENT_RECORD_YEARS.from,RECENT_RECORD_YEARS.to);
+  const recordYears=Array.from({length:RECENT_RECORD_YEARS.to-RECENT_RECORD_YEARS.from+1},(_,i)=>RECENT_RECORD_YEARS.from+i);
   const peak=Math.max(1,...months.map((m)=>m.count));
 
   return <AppShell active="home" overlay>
@@ -156,11 +157,11 @@ export default async function Observatory(){
       <Link href="/records" className={`${TILE} ${WIDE} group !bg-tint-cool`}>
         <div className={SIDE}>
         <h2 className={TITLE}>Records</h2>
-        <p className={DESC}>{verified.length} verified incidents. Every source is retrieved, dated and hashed.</p>
-        <figure className="mt-4 shrink-0 wide:mt-auto wide:pt-4" aria-label={`Verified records by month, 2025 to 2026: ${months.filter((m)=>m.count>0).map((m)=>`${m.month} ${m.count}`).join(", ")}`}>
+        <p className={DESC}>{verified.length} verified incidents since {RECORD_YEARS.from}. Every source is retrieved, dated and hashed.</p>
+        <figure className="mt-4 shrink-0 wide:mt-auto wide:pt-4" aria-label={`Verified records by month, ${RECENT_RECORD_YEARS.from} to ${RECENT_RECORD_YEARS.to}: ${months.filter((m)=>m.count>0).map((m)=>`${m.month} ${m.count}`).join(", ")}`}>
           <div aria-hidden className="flex h-10 items-end gap-[3px] wide:h-20">{months.map((m)=><span key={m.month} title={`${m.month}: ${m.count}`}
             className={`flex-1 rounded-[2px] ${m.count>0?"bg-[var(--verified)]":"bg-[var(--line)]"}`} style={{height:m.count>0?`${30+70*m.count/peak}%`:"3px"}}/>)}</div>
-          <figcaption aria-hidden className="mono mt-1.5 grid grid-cols-2 text-[11px] text-muted"><span>2025</span><span className="pl-px">2026</span></figcaption>
+          <figcaption aria-hidden className="mono mt-1.5 flex text-[11px] text-muted">{recordYears.map((year)=><span key={year} className="flex-1 pl-px first:pl-0">{year}</span>)}</figcaption>
         </figure>
         <span className={`${FOOT} group-hover:text-ink`}>All records <Arrow/></span>
         </div>
@@ -226,11 +227,11 @@ export default async function Observatory(){
       story:<section aria-labelledby="story" className={`${TILE} ${WIDE}`}>
         <div className={`${SIDE} wide:justify-between`}>
         <h2 id="story" className="display shrink-0 text-[clamp(1.55rem,8.5cqi,2.6rem)] leading-[1.02] wide:text-[clamp(1.6rem,min(4.6cqi,11cqh),3.4rem)] wider:text-[clamp(1.6rem,min(3.4cqi,12cqh),3.8rem)]">What has already happened, <span className="fade">and what comes next</span></h2>
-        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4 wide:line-clamp-5 wide:max-w-md wide:text-[15px] wide:leading-6">A record of what AI systems actually broke in 2025 and 2026, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
+        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4 wide:line-clamp-5 wide:max-w-md wide:text-[15px] wide:leading-6">A record of what AI systems actually broke, from {RECORD_YEARS.from} to now, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
         </div>
         <div className={SIDE}>
         <dl className="mt-auto grid shrink-0 grid-cols-3 gap-3 pt-4 wide:mt-0 wide:h-full wide:grid-cols-1 wide:grid-rows-3 wide:gap-0 wide:divide-y wide:divide-[var(--line)] wide:pt-0 wider:grid-cols-3 wider:grid-rows-1 wider:divide-x wider:divide-y-0 wider:items-end wider:pb-1">
-          <div className="wide:flex wide:items-center wide:gap-5 wider:block wider:px-5 wider:first:pl-0"><dt className="sr-only">Verified records</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.2ch] wide:text-[clamp(2rem,min(6cqi,17cqh),4.4rem)] wider:w-auto wider:text-[clamp(2.4rem,min(5cqi,22cqh),5.5rem)]">{verified.length}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wide:text-[13px] wide:leading-5 wider:mt-2">Verified records, 2025–2026</dd></div>
+          <div className="wide:flex wide:items-center wide:gap-5 wider:block wider:px-5 wider:first:pl-0"><dt className="sr-only">Verified records</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.2ch] wide:text-[clamp(2rem,min(6cqi,17cqh),4.4rem)] wider:w-auto wider:text-[clamp(2.4rem,min(5cqi,22cqh),5.5rem)]">{verified.length}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wide:text-[13px] wide:leading-5 wider:mt-2">Verified records, {RECORD_YEARS.from}–{RECORD_YEARS.to}</dd></div>
           <div className="wide:flex wide:items-center wide:gap-5 wider:block wider:px-5 wider:first:pl-0"><dt className="sr-only">Latest frozen release</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.2ch] wide:text-[clamp(2rem,min(6cqi,17cqh),4.4rem)] wider:w-auto wider:text-[clamp(2.4rem,min(5cqi,22cqh),5.5rem)]">{release?.quarter.replace(/^\d{4}-/,"")??"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wide:text-[13px] wide:leading-5 wider:mt-2">{release?`Latest frozen release, ${release.quarter} · ${release.record_count} records`:"No release frozen yet"}</dd></div>
           <div className="wide:flex wide:items-center wide:gap-5 wider:block wider:px-5 wider:first:pl-0"><dt className="sr-only">First trend crossing</dt><dd className="number shrink-0 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:w-[4.2ch] wide:text-[clamp(2rem,min(6cqi,17cqh),4.4rem)] wider:w-auto wider:text-[clamp(2.4rem,min(5cqi,22cqh),5.5rem)]">{firstCrossing?Math.floor(firstCrossing.year):"—"}</dd><dd className="mt-1.5 text-[11px] leading-4 text-muted wide:mt-0 wide:text-[13px] wide:leading-5 wider:mt-2">{firstCrossing?<>First trend crossing, if the fitted trend held{firstCrossing.stale&&<span className="text-rust"> · stale data</span>}</>:"No trend crosses a threshold before 2045"}</dd></div>
         </dl>

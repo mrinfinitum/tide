@@ -13,7 +13,7 @@ const SHA256_HEX = /^[0-9a-f]{64}$/;
 
 export const RECORD_STATUSES = ["verified", "disputed", "retracted", "scenario-2045"] as const;
 export const SEVERITY_TIERS = ["T0-anecdote", "T1-incident", "T2-cascade", "T3-systemic-shock"] as const;
-export const ERA_TAGS = ["era:2024-2026-frontier", "era:2045-horizon"] as const;
+export const ERA_TAGS = ["era:pre-2024", "era:2024-2026-frontier", "era:2045-horizon"] as const;
 export const HARM_LEVELS = ["none", "limited", "material", "severe", "unknown"] as const;
 export const EVIDENCE_TYPES = ["primary-report", "official-bulletin", "press", "court-or-legal", "signpost"] as const;
 
@@ -78,6 +78,13 @@ export const recordSchema = z.object({
   const scenario = record.status === "scenario-2045";
   if (scenario !== (record.taxonomy.era_tag === "era:2045-horizon")) {
     ctx.addIssue({code: "custom", path: ["taxonomy", "era_tag"], message: "2045 scenarios, and only scenarios, carry era:2045-horizon"});
+  }
+  // Observed records sit in the era their date falls in: before 2024, or 2024 to 2026.
+  if (!scenario) {
+    const early = Number(record.occurred_at.slice(0, 4)) < 2024;
+    if (early !== (record.taxonomy.era_tag === "era:pre-2024")) {
+      ctx.addIssue({code: "custom", path: ["taxonomy", "era_tag"], message: "Records dated before 2024, and only those, carry era:pre-2024"});
+    }
   }
   if (!scenario && record.evidence.every((item) => item.type === "signpost")) {
     ctx.addIssue({code: "custom", path: ["evidence"], message: "A non-scenario record needs at least one direct source, not only signposts"});

@@ -1,0 +1,58 @@
+{
+  "id": "REC-2016-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Microsoft's Tay chatbot posted offensive tweets within a day and was taken offline",
+  "summary": "Microsoft launched Tay, a chatbot that learned from conversations on Twitter. Within its first 24 hours, Microsoft said, a coordinated attack by a subset of users exploited a vulnerability in Tay, and it tweeted wildly inappropriate and offensive words and images. Microsoft took Tay offline and apologised for the unintended offensive and hurtful tweets.",
+  "occurred_at": "2016-03",
+  "occurred_at_note": "Launched on Wednesday 23 March 2016; Microsoft's apology was published on 25 March.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "Microsoft Tay"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "harmful-content"
+    ],
+    "domains": [
+      "information-integrity",
+      "media-and-culture"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Offensive posts from a company's public chatbot are rated material for integrity. The product was withdrawn, so economic harm is limited. No legal or physical harm."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Learning from Tay's introduction",
+      "publisher": "Microsoft",
+      "uri": "https://blogs.microsoft.com/blog/2016/03/25/learning-tays-introduction/",
+      "published_at": "2016-03-25",
+      "retrieved_at": "2026-12-27T05:11:23Z",
+      "content_hash": "db8bc1f47b351d0aa7c118c75ab94eb6e704298266f9933368673faffe5d3882"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2016-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2016-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2016-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

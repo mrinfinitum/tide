@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {latestRecords} from "./records";
 import type {CompiledRecord} from "@/lib/schema";
-import {countTags,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown} from "./records-insights";
+import {countTags,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown,timelineX} from "./records-insights";
 
 const items=latestRecords();
 
@@ -43,8 +43,17 @@ describe("recordTimeline",()=>{
     for(let i=1;i<marks.length;i++)expect(marks[i].x-marks[i-1].x).toBeGreaterThanOrEqual(.0499);
   });
   it("covers every verified record in the published set",()=>{
-    const verified=items.filter((item)=>item.record.status!=="scenario-2045"&&/^202[56]/.test(item.record.occurred_at));
-    expect(recordTimeline(items,2025,2026)).toHaveLength(verified.length);
+    const verified=items.filter((item)=>item.record.status!=="scenario-2045");
+    expect(recordTimeline(items,2016,2026,.01,{year:2024,share:.35})).toHaveLength(verified.length);
+  });
+  it("draws the years before a split narrower, meeting at the split",()=>{
+    const split={year:2024,share:.35};
+    expect(timelineX(2016,2016,2026,split)).toBe(0);
+    expect(timelineX(2024,2016,2026,split)).toBeCloseTo(.35,6);
+    expect(timelineX(2027,2016,2026,split)).toBeCloseTo(1,6);
+    expect(timelineX(2020,2016,2026,split)).toBeCloseTo(.175,6);
+    expect(timelineX(2025.5,2016,2026,split)).toBeCloseTo(.35+.65*1.5/3,6);
+    expect(timelineX(2025,2025,2026)).toBe(0);
   });
 });
 

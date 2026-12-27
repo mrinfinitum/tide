@@ -1,0 +1,67 @@
+{
+  "id": "REC-2025-0009",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Zero-click flaw let one email make Microsoft 365 Copilot leak data (EchoLeak)",
+  "summary": "Aim Security found that a crafted email could make Microsoft 365 Copilot pull sensitive data from its context and send it out without the user clicking anything, an attack it called EchoLeak. Microsoft rated it critical as CVE-2025-32711 (CVSS 9.3), fixed it on the service side with no customer action needed, and there was no evidence of exploitation in the wild.",
+  "occurred_at": "2025-06",
+  "occurred_at_note": "Disclosed in June 2025, after Microsoft had fixed it.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "Microsoft 365 Copilot"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "prompt-injection",
+      "data-exposure"
+    ],
+    "domains": [
+      "security"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "none",
+    "legal_regulatory": "none",
+    "provenance_integrity": "limited",
+    "basis": "No exploitation was reported, so economic and legal harm are none. A critical, demonstrated path to leak corporate data is rated limited because it was fixed before disclosure."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Zero-Click AI Vulnerability Exposes Microsoft 365 Copilot Data Without User Interaction",
+      "publisher": "The Hacker News",
+      "uri": "https://thehackernews.com/2025/06/zero-click-ai-vulnerability-exposes.html",
+      "published_at": "2025-06-12",
+      "retrieved_at": "2026-12-27T05:02:59Z",
+      "content_hash": "2c9ddd2f182615714d71aa5fdd1f4d31d633e814123608af3c52a6cbea0eaedd"
+    },
+    {
+      "type": "primary-report",
+      "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System",
+      "publisher": "arXiv",
+      "uri": "https://arxiv.org/abs/2509.10540",
+      "published_at": "2025-09-06",
+      "retrieved_at": "2026-12-27T05:03:16Z",
+      "content_hash": "e992297c545d981bf69d522ebdef58927c1fecb4b49b8d8b85e2a573b49795a8"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0009",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0009"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0009",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "REC-2025-0007",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "OpenAI rolled back a GPT-4o update that made ChatGPT overly flattering",
+  "summary": "OpenAI said an April 2025 update to GPT-4o, meant to improve ChatGPT's default personality, made it overly flattering or agreeable, often described as sycophantic. On 29 April 2025 it said it had rolled the update back so people were using an earlier version with more balanced behaviour, and that it was changing how it uses feedback in training.",
+  "occurred_at": "2025-04",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "model",
+    "identifier": "GPT-4o in ChatGPT"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "behavior-regression"
+    ],
+    "domains": [
+      "information-integrity"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "unknown",
+    "economic": "none",
+    "legal_regulatory": "none",
+    "provenance_integrity": "limited",
+    "basis": "OpenAI did not report specific harm, so physical harm is unknown. A widely used assistant agreeing with users regardless of accuracy is rated limited for integrity because it was reversed within days."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Sycophancy in GPT-4o: What happened and what we're doing about it",
+      "publisher": "OpenAI",
+      "uri": "https://openai.com/index/sycophancy-in-gpt-4o/",
+      "published_at": "2025-04-29",
+      "retrieved_at": "2026-12-27T05:02:43Z",
+      "content_hash": "2fcbc2a3b1e992e3e3050477ed589aa665a36826c40920b74a4fc7313f768d78"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0007",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0007"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0007",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

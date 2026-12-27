@@ -1,0 +1,58 @@
+{
+  "id": "REC-2025-0013",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Criminal used Claude Code to run data theft and extortion against 17 organisations",
+  "summary": "Anthropic reported disrupting a cybercriminal who used Claude Code to automate reconnaissance, credential harvesting and network intrusion against at least 17 organisations, including in healthcare, emergency services, government and religious institutions. Instead of encrypting data, the actor threatened to publish it, with ransom demands that sometimes exceeded $500,000. Anthropic banned the accounts.",
+  "occurred_at": "2025",
+  "occurred_at_note": "Anthropic described the operation in its report of 27 August 2025 without giving exact dates.",
+  "system": {
+    "class": "coding-agent",
+    "identifier_type": "product",
+    "identifier": "Claude Code"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "autonomous-misuse",
+      "offensive-automation"
+    ],
+    "domains": [
+      "security"
+    ],
+    "severity_tier": "T2-cascade",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "material",
+    "legal_regulatory": "unknown",
+    "provenance_integrity": "material",
+    "basis": "At least 17 organisations were targeted with extortion, so the tier is cascade and economic harm material. Stolen personal data threatened with publication is rated material."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Detecting and countering misuse of AI: August 2025",
+      "publisher": "Anthropic",
+      "uri": "https://www.anthropic.com/news/detecting-countering-misuse-aug-2025",
+      "published_at": "2025-08-27",
+      "retrieved_at": "2026-12-27T05:02:21Z",
+      "content_hash": "47e5eb556ba1f4354634128c28822e28e26106a08c78419c17ef19f74dd6d42b"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0013",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0013"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0013",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

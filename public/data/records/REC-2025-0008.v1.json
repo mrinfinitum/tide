@@ -1,0 +1,58 @@
+{
+  "id": "REC-2025-0008",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Newspaper summer reading list recommended books that do not exist",
+  "summary": "The Chicago Sun-Times' Sunday paper carried a syndicated 64-page section from King Features, 'Heat Index: Your Guide to the Best of Summer', whose reading list included titles and summaries made up by AI. The freelance writer said he used AI for research and failed to fact-check it. The same material ran in at least one other major newspaper, The Philadelphia Inquirer.",
+  "occurred_at": "2025-05",
+  "occurred_at_note": "The section ran on Sunday 18 May 2025; the Sun-Times reported the errors on 20 May.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "category",
+    "identifier": "Unnamed generative AI tool"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output"
+    ],
+    "domains": [
+      "media-and-culture",
+      "information-integrity"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Readers were sold printed misinformation, rated material for integrity. Economic harm to the papers is limited. No legal or physical harm."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "AI-generated content in Sun-Times contained errors",
+      "publisher": "Chicago Sun-Times",
+      "uri": "https://chicago.suntimes.com/news/2025/05/20/syndicated-content-sunday-print-sun-times-ai-misinformation",
+      "published_at": "2025-05-20",
+      "retrieved_at": "2026-12-27T05:02:43Z",
+      "content_hash": "6a8ddbb6f4d7c5feab9d9c6a1760f50e06960166b04c03af2f786fd1b0f4241b"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0008",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0008"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0008",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

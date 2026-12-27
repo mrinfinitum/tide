@@ -1,0 +1,58 @@
+{
+  "id": "REC-2025-0005",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "DeepSeek left a database open to the internet with chat histories and secret keys",
+  "summary": "Wiz Research found a publicly accessible ClickHouse database belonging to DeepSeek that allowed full control over database operations. It held more than a million lines of log streams containing chat history, secret keys, backend details and other sensitive information. Wiz disclosed it to DeepSeek, which promptly secured it.",
+  "occurred_at": "2025-01",
+  "occurred_at_note": "Wiz published its finding on 29 January 2025.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "DeepSeek"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "data-exposure"
+    ],
+    "domains": [
+      "security",
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "unknown",
+    "provenance_integrity": "material",
+    "basis": "Users' chat histories and secret keys were exposed; whether anyone else accessed them is unknown. Exposure of private conversations is rated material."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Wiz Research Uncovers Exposed DeepSeek Database Leaking Sensitive Information, Including Chat History",
+      "publisher": "Wiz",
+      "uri": "https://www.wiz.io/blog/wiz-research-uncovers-exposed-deepseek-database-leak",
+      "published_at": "2025-01-29",
+      "retrieved_at": "2026-12-27T05:02:21Z",
+      "content_hash": "3d0c4e42dcb36874bb179993ff516f62c87a2d97a661a8dafc1db5aac2d58e67"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2025-0005",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2025-0005"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2025-0005",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

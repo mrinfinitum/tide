@@ -1,0 +1,58 @@
+{
+  "id": "REC-2024-0004",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Google paused Gemini's image generation of people after inaccurate historical images",
+  "summary": "Gemini's image generator produced pictures of people that were inaccurate, including in historical contexts, and in some cases offensive. Google said its tuning to show a range of people failed to account for prompts that should not show a range, and that the model had become overly cautious. On 23 February 2024 it said it had paused image generation of people in Gemini while it worked on a fix.",
+  "occurred_at": "2024-02",
+  "system": {
+    "class": "generative-media",
+    "identifier_type": "product",
+    "identifier": "Gemini image generation"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "behavior-regression",
+      "deceptive-output"
+    ],
+    "domains": [
+      "information-integrity",
+      "media-and-culture"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "Google withdrew a public feature, so economic harm is limited. Inaccurate depictions of historical people are rated material for information integrity. No legal action or physical harm was reported."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "Gemini image generation got it wrong. We'll do better.",
+      "publisher": "Google",
+      "uri": "https://blog.google/products/gemini/gemini-image-generation-issue/",
+      "published_at": "2024-02-23",
+      "retrieved_at": "2026-12-27T05:02:11Z",
+      "content_hash": "9b02a674d806cdec1f4ef752f31f7d71e430806f0fad2b69a89a5acc1d3a8546"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0004",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0004"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0004",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "REC-2023-0004",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Lawyers fined $5,000 for a brief citing six cases ChatGPT invented",
+  "summary": "In Mata v. Avianca, a personal-injury case against the Colombian airline in federal court in Manhattan, lawyer Steven Schwartz filed a brief citing cases that ChatGPT had invented. Judge P. Kevin Castel fined Schwartz, Peter LoDuca and their firm Levidow, Levidow & Oberman $5,000, saying AI assistance was not inherently improper but lawyers must ensure their filings are accurate.",
+  "occurred_at": "2023-06",
+  "occurred_at_note": "The fake citations came to light in May 2023; the fines were reported on 23 June 2023.",
+  "system": {
+    "class": "chat-assistant",
+    "identifier_type": "product",
+    "identifier": "ChatGPT"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output"
+    ],
+    "domains": [
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "material",
+    "provenance_integrity": "material",
+    "basis": "A court imposed sanctions, so legal harm is material. Invented case law in a court filing is rated material for integrity. The fine was small, so economic harm is limited."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Two US lawyers fined for submitting fake court citations from ChatGPT",
+      "publisher": "The Guardian",
+      "uri": "https://www.theguardian.com/technology/2023/jun/23/two-us-lawyers-fined-submitting-fake-court-citations-chatgpt",
+      "published_at": "2023-06-23",
+      "retrieved_at": "2026-12-27T05:11:39Z",
+      "content_hash": "62e187d4703c9e79579d137987a7cabbf01641bb0dba1cbcf24ed6308c73bc30"
+    },
+    {
+      "type": "press",
+      "title": "Lawyer apologizes for fake court citations from ChatGPT",
+      "publisher": "CNN",
+      "uri": "https://www.cnn.com/2023/05/27/business/chat-gpt-avianca-mata-lawyers",
+      "published_at": "2023-05-27",
+      "retrieved_at": "2026-12-27T05:11:52Z",
+      "content_hash": "891966f807a278e3777742335915c148666827961cda5d90278ca62fab38ddf2"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2023-0004",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2023-0004"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2023-0004",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

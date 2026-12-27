@@ -1,0 +1,57 @@
+{
+  "id": "REC-2023-0005",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "California suspended Cruise's driverless permits, finding its cars unsafe",
+  "summary": "On 24 October 2023 the California DMV suspended Cruise's autonomous vehicle deployment and driverless testing permits with immediate effect. It cited rules allowing suspension when a manufacturer's vehicles are not safe for public operation and when a manufacturer has misrepresented information about the safety of its autonomous technology.",
+  "occurred_at": "2023-10-24",
+  "system": {
+    "class": "embodied-robot",
+    "identifier_type": "product",
+    "identifier": "Cruise driverless robotaxis"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "unsafe-operation"
+    ],
+    "domains": [
+      "robotics",
+      "critical-infrastructure"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "material",
+    "economic": "material",
+    "legal_regulatory": "material",
+    "provenance_integrity": "material",
+    "basis": "A regulator found the vehicles unsafe for public operation and that safety information had been misrepresented, rated material on every axis. The incident that prompted it is not described in the cited statement."
+  },
+  "evidence": [
+    {
+      "type": "official-bulletin",
+      "title": "DMV Statement on Cruise LLC Suspension",
+      "publisher": "California Department of Motor Vehicles",
+      "uri": "https://www.dmv.ca.gov/portal/news-and-media/dmv-statement-on-cruise-llc-suspension/",
+      "published_at": "2023-10-24",
+      "retrieved_at": "2026-12-27T05:11:23Z",
+      "content_hash": "cf77afd23d88c0d998fe1427fe48614cab960122c42e6be944ec383a2f02c8cf"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2023-0005",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2023-0005"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2023-0005",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

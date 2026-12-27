@@ -7,6 +7,13 @@ import {compiledRecordSchema,latestSchema,releaseManifestSchema,type LatestPoint
 const indexSchema=z.object({schema_version:z.string(),records:z.array(compiledRecordSchema),releases:z.array(releaseManifestSchema),latest:latestSchema.nullable()});
 const INDEX=indexSchema.parse(generated);
 
+/** The years the observed records span, for the full timeline on /records. */
+export const RECORD_YEARS={from:2016,to:2026} as const;
+/** On the /records timeline, the years before 2024 hold few records, so they are drawn narrower. */
+export const RECORD_TIMELINE_SPLIT={year:2024,share:.35} as const;
+/** The recent years the home page charts month by month. */
+export const RECENT_RECORD_YEARS={from:2024,to:2026} as const;
+
 export function allVersions():readonly CompiledRecord[]{ return INDEX.records; }
 
 /** Newest version of every record, sorted newest first with scenarios last. */

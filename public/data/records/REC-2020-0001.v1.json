@@ -1,0 +1,58 @@
+{
+  "id": "REC-2020-0001",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Facial recognition led Detroit police to wrongly arrest Robert Williams",
+  "summary": "Detroit police arrested Robert Williams in 2020 after relying on an incorrect facial recognition match. His lawsuit, Williams v. City of Detroit, brought with the ACLU, settled in June 2024 with what the ACLU called the nation's strongest police limits on the technology, including a ban on arresting people based solely on facial recognition results.",
+  "occurred_at": "2020",
+  "occurred_at_note": "The arrest took place in January 2020; the settlement was announced on 28 June 2024.",
+  "system": {
+    "class": "biometric-recognition",
+    "identifier_type": "category",
+    "identifier": "Police facial recognition search"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "misidentification",
+      "discriminatory-output"
+    ],
+    "domains": [
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "limited",
+    "economic": "limited",
+    "legal_regulatory": "material",
+    "provenance_integrity": "material",
+    "basis": "A man was wrongly detained, rated limited for physical harm and material for legal harm, as it led to a lawsuit and a binding settlement. A false identity match is rated material for integrity."
+  },
+  "evidence": [
+    {
+      "type": "court-or-legal",
+      "title": "Civil Rights Advocates Achieve the Nation's Strongest Police Department Policy on Facial Recognition Technology",
+      "publisher": "American Civil Liberties Union",
+      "uri": "https://www.aclu.org/press-releases/civil-rights-advocates-achieve-the-nations-strongest-police-department-policy-on-facial-recognition-technology",
+      "published_at": "2024-06-28",
+      "retrieved_at": "2026-12-27T05:11:24Z",
+      "content_hash": "b974ad9d4060a52f1c0c9067597c836375be939ac6c7029412ddd766be907cf0"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2020-0001",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2020-0001"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2020-0001",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

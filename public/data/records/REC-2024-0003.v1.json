@@ -1,0 +1,66 @@
+{
+  "id": "REC-2024-0003",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Air Canada held liable for a bereavement refund policy its chatbot made up",
+  "summary": "Air Canada's website chatbot told Jake Moffatt he could book a full-fare flight to a family funeral and claim a bereavement refund within 90 days. The airline's actual policy did not allow refunds after travel, and it offered a $200 coupon instead. Canada's Civil Resolution Tribunal rejected Air Canada's argument that it was not responsible for its chatbot and ordered it to compensate him.",
+  "occurred_at": "2024-02",
+  "occurred_at_note": "The chatbot conversation took place in 2022; the tribunal's decision was reported on 16 February 2024.",
+  "system": {
+    "class": "customer-service-bot",
+    "identifier_type": "product",
+    "identifier": "Air Canada website chatbot"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output"
+    ],
+    "domains": [
+      "law-and-rights"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "limited",
+    "legal_regulatory": "material",
+    "provenance_integrity": "limited",
+    "basis": "The amount at stake was one fare difference, so economic harm is limited. A tribunal held a company liable for its chatbot's statements, which is rated material for legal harm. The chatbot misstated policy to one customer, rated limited for integrity."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Air Canada ordered to pay customer who was misled by airline's chatbot",
+      "publisher": "The Guardian",
+      "uri": "https://www.theguardian.com/world/2024/feb/16/air-canada-chatbot-lawsuit",
+      "published_at": "2024-02-16",
+      "retrieved_at": "2026-12-27T05:02:11Z",
+      "content_hash": "bc0aeff523ebaa33b87dd31abd178e51c2cc6994de9c5808c4c972e1e778fad2"
+    },
+    {
+      "type": "press",
+      "title": "Air Canada must honor refund policy invented by airline's chatbot",
+      "publisher": "Ars Technica",
+      "uri": "https://arstechnica.com/tech-policy/2024/02/air-canada-must-honor-refund-policy-invented-by-airlines-chatbot/",
+      "published_at": "2024-02-16",
+      "retrieved_at": "2026-12-27T05:02:12Z",
+      "content_hash": "ff5f43552dd43c283230cc39f9b91bcf323e87964b9c6d8d99c4783e07cc00d1"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0003",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0003"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0003",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}

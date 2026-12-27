@@ -1,0 +1,59 @@
+{
+  "id": "REC-2023-0006",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "1,681 exposed Hugging Face tokens gave access to Meta, Microsoft and Google accounts",
+  "summary": "Lasso Security searched GitHub and Hugging Face for API tokens left in public code and found 1,681 valid Hugging Face tokens. They included tokens for high-value organisation accounts such as Meta, Microsoft, Google and VMware, and gave full access to repositories including Meta-Llama, Bloom and Pythia, which an attacker could have used to tamper with widely downloaded models.",
+  "occurred_at": "2023-12",
+  "occurred_at_note": "Lasso Security published its findings on 4 December 2023.",
+  "system": {
+    "class": "model-hub",
+    "identifier_type": "product",
+    "identifier": "Hugging Face Hub"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "data-exposure",
+      "supply-chain-compromise"
+    ],
+    "domains": [
+      "security",
+      "software"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:pre-2024"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "unknown",
+    "legal_regulatory": "none",
+    "provenance_integrity": "material",
+    "basis": "No tampering was reported, so economic harm is unknown. Write access to models used by millions is rated material for integrity."
+  },
+  "evidence": [
+    {
+      "type": "primary-report",
+      "title": "More than 1500 HuggingFace API Tokens Were Exposed",
+      "publisher": "Lasso Security",
+      "uri": "https://www.lasso.security/blog/1500-huggingface-api-tokens-were-exposed-leaving-millions-of-meta-llama-bloom-and-pythia-users-for-supply-chain-attacks",
+      "published_at": "2023-12-04",
+      "retrieved_at": "2026-12-27T05:11:23Z",
+      "content_hash": "e7af2915b221ce0610bf21b7a25553d8e8fbc25197128fe11e54ca5fd15a7aee"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2023-0006",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2023-0006"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2023-0006",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:13:21Z",
+    "change_note": "First published in the pre-2024 backfill."
+  }
+}

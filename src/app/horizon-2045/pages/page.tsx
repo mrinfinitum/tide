@@ -6,7 +6,7 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata=pageMetadata({title:"A page in 2045",description:"Fictional concept renders of ordinary web pages in 2045 if the forecasts hold: agent receipts, a machine face for every site, proof that outlives the server.",path:"/horizon-2045/pages"});
+export const metadata:Metadata=pageMetadata({title:"A page in 2045",description:"Fictional concept renders of ordinary pages if the forecasts hold: agent receipts, a machine face for every site, proof that outlives the server, agents that pay by the cent, citations that notice edits and robots with release notes.",path:"/horizon-2045/pages"});
 
 export default function PagesIn2045() {
   return <AppShell active="horizon">

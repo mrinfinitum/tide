@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type {ReactNode} from "react";
+import {CONCEPT_RENDERS} from "@/lib/frontier/concept-renders";
 
 // Concept renders: what an ordinary web page might look like in 2045 if the forecasts hold.
 // Everything inside them is fictional (names use the reserved .example domain) and each says which forecast it illustrates.
+// Titles, captions and forecast links are in lib/frontier/concept-renders.ts; this file draws them.
 
 function Render({title, forecast, caption, glow, label, children}: {title: string; forecast: string; caption: string; glow: string; label: string; children: ReactNode}) {
   return <figure className="card flex flex-col overflow-hidden">
@@ -119,29 +121,146 @@ function ConsentSheet() {
   </div>;
 }
 
+const MUTED = "text-[#9a9ea4]", RED = "#ff6b6b";
+const Eyebrow = ({children}: {children: ReactNode}) => <span className={`text-[10px] tracking-[.12em] uppercase ${MUTED}`}>{children}</span>;
+const Button = ({children, primary = false}: {children: ReactNode; primary?: boolean}) => primary
+  ? <span className="rounded-full bg-[#ededed] px-3 py-1.5 text-[#0a0a0a]">{children}</span>
+  : <span className="rounded-full px-3 py-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,.18)]">{children}</span>;
+
+function DataStore() {
+  return <Pane className="p-5">
+    <div className="flex items-center justify-between"><Eyebrow>Your data store</Eyebrow><span className={`font-mono text-[10.5px] ${MUTED}`}>pod.you.example</span></div>
+    <p className="mt-4 text-[13px] text-[#c4c7cb]">lettings.example asks one question</p>
+    <p className="mt-1 text-[20px] leading-tight tracking-[-.02em]">Is monthly income above €3,000?</p>
+    <div className="mt-4 flex items-center justify-between rounded-xl bg-white/[.05] p-3 shadow-[inset_0_0_0_1px_rgba(255,255,255,.08)]">
+      <span><span className="flex items-center gap-2 text-[15px]"><Dot/>Yes</span><span className={`mt-1 block text-[11px] ${MUTED}`}>From 6 months of payslips in your pod</span></span>
+      <span className="font-mono text-[10.5px]" style={{color: TEAL}}>signed · 30 days</span>
+    </div>
+    <p className={`mt-4 text-[10px] tracking-[.1em] uppercase ${MUTED}`}>Stays in your pod</p>
+    <p className="mt-1 text-[12px] leading-snug text-[#c4c7cb]">Employer · exact salary · bank statements · payslips</p>
+    <div className="mt-5 flex gap-2 text-[12px] whitespace-nowrap"><Button primary>Send answer</Button><Button>Decline</Button></div>
+  </Pane>;
+}
+
+function CrawlerBill() {
+  const rows: [string, string, string, number][] = [
+    ["Research agents", "1.2M reads", "€3,140", 0.27],
+    ["Shopping agents", "340k reads", "€612", 0.05],
+    ["Model training", "2 licences", "€8,000", 0.68],
+  ];
+  return <Pane className="p-5">
+    <div className="flex items-center justify-between"><Eyebrow>Agent traffic · March 2045</Eyebrow><span className={`font-mono text-[10.5px] ${MUTED}`}>harbourgazette.example</span></div>
+    <p className="mt-4 text-[30px] leading-none tracking-[-.03em]">€11,752</p>
+    <p className={`mt-1 text-[12px] ${MUTED}`}>earned from machine readers this month</p>
+    <ul className="mt-5 space-y-3">{rows.map(([who, volume, paid, share]) => <li key={who}>
+      <div className="flex items-baseline justify-between text-[13px]"><span>{who} <span className={`text-[11px] ${MUTED}`}>· {volume}</span></span><span className="font-mono text-[12px]">{paid}</span></div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full" style={{width: `${share * 100}%`, background: TEAL}}/></div>
+    </li>)}</ul>
+    <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 text-[12px]">
+      <span className="flex items-center gap-1.5"><Dot color={AMBER}/>4.1M unpaid requests</span>
+      <span className="font-mono text-[10.5px]" style={{color: AMBER}}>402 · price sent</span>
+    </div>
+    <p className={`mt-2 text-[11px] ${MUTED}`}>Visits this month: 28% people, 72% agents</p>
+  </Pane>;
+}
+
+function AgentStatement() {
+  const rows: [string, string][] = [
+    ["412 article reads", "$8.24"],
+    ["38 price quotes", "$1.90"],
+    ["Map and weather lookups", "$0.64"],
+    ["Train ticket · you approved", "$16.40"],
+  ];
+  return <div className="mx-auto w-[15.5rem] rounded-[2.2rem] bg-[#050505] p-2.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8),inset_0_0_0_1px_rgba(255,255,255,.12)]">
+    <div className="relative overflow-hidden rounded-[1.75rem] bg-[#121314] px-4 pt-8 pb-5 text-[#ededed]">
+      <span className="absolute top-2.5 left-1/2 h-1.5 w-14 -translate-x-1/2 rounded-full bg-white/15"/>
+      <Eyebrow>Agent spending · March</Eyebrow>
+      <p className="mt-2 text-[26px] leading-none tracking-[-.03em]">$27.18<span className={`ml-1 text-[13px] tracking-normal ${MUTED}`}>of $40</span></p>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[.08]"><div className="h-full w-[68%] rounded-full" style={{background: TEAL}}/></div>
+      <ul className="mt-4 space-y-2 text-[12px]">{rows.map(([what, cost]) => <li key={what} className="flex justify-between gap-3"><span className="text-[#c4c7cb]">{what}</span><span className="font-mono">{cost}</span></li>)}</ul>
+      <p className={`mt-4 border-t border-white/10 pt-3 text-[10.5px] leading-snug ${MUTED}`}>Settled in a regulated dollar stablecoin. Anything over $10 asks you first.</p>
+      <span className="mt-4 block rounded-full bg-[#ededed] py-2 text-center text-[12px] text-[#0a0a0a]">See every payment</span>
+      <span className={`mt-2 block py-1 text-center text-[12px] ${MUTED}`}>Change limits</span>
+    </div>
+  </div>;
+}
+
+function ScopeAlert() {
+  const chain: [string, string, boolean][] = [
+    ["You", "gave: read calendar, book travel under €600", true],
+    ["Travel agent", "passed on: book a hotel, Lisbon, 3 nights", true],
+    ["Booking agent", "asked expense.example for: read your email", false],
+  ];
+  return <Pane className="p-5">
+    <div className="flex items-center justify-between"><Eyebrow>Security · 2 Oct 2045 · 18:40</Eyebrow><span className="flex items-center gap-1.5 text-[11px]" style={{color: RED}}><Dot color={RED}/>Blocked</span></div>
+    <p className="mt-4 text-[20px] leading-tight tracking-[-.02em]">A request went further than you allowed</p>
+    <ol className="mt-5 space-y-3 border-l border-white/10 pl-4">{chain.map(([who, what, ok]) => <li key={who} className="relative text-[13px] leading-tight">
+      <span className="absolute top-1 -left-[20px]"><Dot color={ok ? TEAL : RED}/></span>
+      {who}<span className={`block text-[11px] ${ok ? MUTED : ""}`} style={ok ? undefined : {color: RED}}>{what}</span>
+    </li>)}</ol>
+    <p className={`mt-4 text-[11px] leading-snug ${MUTED}`}>Scope widened at step 3. Each hop signs what it was given, so the request was refused before any email was read.</p>
+    <div className="mt-4 flex flex-wrap gap-2 text-[12px] whitespace-nowrap"><Button primary>Review the chain</Button><Button>Revoke travel agent</Button></div>
+  </Pane>;
+}
+
+function ProofRot() {
+  return <Pane className="overflow-hidden">
+    <div className="p-5">
+      <Eyebrow>Source 4 of 12 · cited 4 Feb 2041</Eyebrow>
+      <p className="mt-3 text-[15px] leading-snug">&ldquo;The council will fund the sea wall in full by 2043.&rdquo;</p>
+      <p className={`mt-1 font-mono text-[10.5px] ${MUTED}`}>cityhall.example/budget/2041</p>
+    </div>
+    <div className="border-t border-white/10 bg-[#f2b33d]/[.07] px-5 py-4">
+      <p className="flex items-center gap-2 text-[13px]" style={{color: AMBER}}><Dot color={AMBER}/>This page has changed since it was cited</p>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-[10.5px] leading-tight">
+        <div><dt className={`font-sans text-[10px] tracking-[.1em] uppercase ${MUTED}`}>When cited</dt><dd className="mt-0.5">sha-256 9f3a…e1</dd></div>
+        <div><dt className={`font-sans text-[10px] tracking-[.1em] uppercase ${MUTED}`}>Live today</dt><dd className="mt-0.5" style={{color: AMBER}}>sha-256 c71e…04</dd></div>
+      </dl>
+      <p className="mt-3 flex items-center gap-1.5 text-[11px]" style={{color: TEAL}}><Dot/>Archived copy matches the citation on 3 of 3 mirrors</p>
+    </div>
+    <div className="flex flex-wrap gap-2 px-5 py-4 text-[12px] whitespace-nowrap"><Button primary>Compare versions</Button><Button>Open archived copy</Button></div>
+  </Pane>;
+}
+
+function RobotUpdate() {
+  const notes = [
+    "Better grip on glasses and mugs",
+    "Climbs open-riser stairs",
+    "12% longer between charges",
+  ];
+  return <Pane className="p-5">
+    <div className="flex items-center justify-between"><Eyebrow>Pip · home robot</Eyebrow><span className={`font-mono text-[10.5px] ${MUTED}`}>14.1 → 14.2</span></div>
+    <p className="mt-4 text-[20px] leading-tight tracking-[-.02em]">An update is ready for Pip</p>
+    <p className={`mt-1 text-[12px] ${MUTED}`}>Installs tonight at 02:00 while docked</p>
+    <ul className="mt-4 space-y-2 text-[13px]">{notes.map((note) => <li key={note} className="flex items-center gap-2"><Dot/>{note}</li>)}
+      <li className="flex items-start gap-2"><span className="mt-1.5"><Dot color={AMBER}/></span><span>Moves more slowly near children<span className={`block text-[11px] ${MUTED}`}>after a review of incidents across all Pips</span></span></li>
+    </ul>
+    <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10.5px]">
+      <span style={{color: TEAL}}>signed · oriel.example</span><span className={MUTED}>roll back for 30 days</span>
+    </div>
+    <div className="mt-4 flex flex-wrap gap-2 text-[12px] whitespace-nowrap"><Button primary>Install tonight</Button><Button>Full changelog</Button></div>
+  </Pane>;
+}
+
 const glow = (a: string, b: string) => `radial-gradient(70% 60% at 15% 0%, ${a}, transparent 70%), radial-gradient(60% 60% at 100% 100%, ${b}, transparent 70%), #0b0b0c`;
+
+const DRAWINGS: Record<string, {body: ReactNode; glow: string}> = {
+  "agent-receipt": {body: <AgentReceipt/>, glow: glow(`${TEAL}33`, `${AMBER}26`)},
+  "machine-face": {body: <MachineFace/>, glow: glow("#ff3d7f2e", `${TEAL}26`)},
+  "proof-view": {body: <ProofView/>, glow: glow(`${AMBER}2e`, `${TEAL}2e`)},
+  "consent-sheet": {body: <ConsentSheet/>, glow: glow(`${TEAL}2e`, "#6f8cff26")},
+  "data-store": {body: <DataStore/>, glow: glow("#6f8cff2e", `${TEAL}26`)},
+  "crawler-bill": {body: <CrawlerBill/>, glow: glow(`${TEAL}2e`, `${AMBER}22`)},
+  "agent-statement": {body: <AgentStatement/>, glow: glow(`${AMBER}2a`, "#6f8cff26")},
+  "scope-alert": {body: <ScopeAlert/>, glow: glow(`${RED}26`, `${TEAL}1f`)},
+  "proof-rot": {body: <ProofRot/>, glow: glow(`${AMBER}2e`, "#ff3d7f22")},
+  "robot-update": {body: <RobotUpdate/>, glow: glow(`${TEAL}26`, `${AMBER}26`)},
+};
 
 export function ConceptRenders() {
   return <div className="grid gap-2 md:grid-cols-2">
-    <Render forecast="FC-2045-01" title="The page you open is the receipt" glow={glow(`${TEAL}33`, `${AMBER}26`)}
-      label="Concept render of an agent receipt: an agent renewed car insurance within a spending mandate, listing the steps it took, with buttons to replay, dispute or revoke."
-      caption="Agents do the browsing. People open pages to see what was done on their behalf, replay it, and take back the mandate.">
-      <AgentReceipt/>
-    </Render>
-    <Render forecast="FC-2035-01" title="Every site has a machine face" glow={glow("#ff3d7f2e", `${TEAL}26`)}
-      label="Concept render of a site with two faces: a visual page for people and a signed capability manifest for agents listing inputs, permissions and a per-quote price."
-      caption="The visual page and the agent contract are separate products. Agents read signed capabilities, permissions and prices instead of scraping layouts.">
-      <MachineFace/>
-    </Render>
-    <Render forecast="FC-2035-02" title="Proof outlives the server" glow={glow(`${AMBER}2e`, `${TEAL}2e`)}
-      label="Concept render of a news photo with content credentials: capture and edits verified, the publisher's site offline, and the content hash still resolving on mirrors."
-      caption="A photo's credentials still verify after the publisher's site has gone, because the proof travels with a content hash rather than a URL.">
-      <ProofView/>
-    </Render>
-    <Render forecast="FC-2030-02" title="Prove one thing, share nothing else" glow={glow(`${TEAL}2e`, "#6f8cff26")}
-      label="Concept render of a phone wallet asking to prove the holder is over 18, sharing only that claim and not name, birth date, address or ID number."
-      caption="Age and eligibility checks ask a wallet for a single signed claim instead of a photo of an ID document.">
-      <ConsentSheet/>
-    </Render>
+    {CONCEPT_RENDERS.map((render) => <Render key={render.key} forecast={render.forecast} title={render.title} caption={render.caption} label={render.label} glow={DRAWINGS[render.key].glow}>
+      {DRAWINGS[render.key].body}
+    </Render>)}
   </div>;
 }

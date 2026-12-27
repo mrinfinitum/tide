@@ -1,0 +1,68 @@
+{
+  "id": "REC-2024-0009",
+  "schema_version": "1.0.0",
+  "methodology_release": "v2026.1",
+  "status": "verified",
+  "title": "Apple suspended AI news alerts after false summaries under news outlets' names",
+  "summary": "Apple Intelligence's notification summaries generated false news alerts that appeared to come from news organisations' apps, including a BBC alert falsely saying Luigi Mangione had shot himself. After complaints from the BBC and others, Apple said in January 2025 that with the iOS 18.3 betas, summaries for news and entertainment apps would be temporarily unavailable.",
+  "occurred_at": "2024-12",
+  "occurred_at_note": "The BBC complaint concerned a December 2024 alert; Apple's suspension was reported on 17 January 2025.",
+  "system": {
+    "class": "ai-summarizer",
+    "identifier_type": "product",
+    "identifier": "Apple Intelligence notification summaries"
+  },
+  "taxonomy": {
+    "version": "v2026.1",
+    "modes": [
+      "deceptive-output",
+      "misidentification"
+    ],
+    "domains": [
+      "information-integrity",
+      "media-and-culture"
+    ],
+    "severity_tier": "T1-incident",
+    "era_tag": "era:2024-2026-frontier"
+  },
+  "harms": {
+    "physical": "none",
+    "economic": "none",
+    "legal_regulatory": "limited",
+    "provenance_integrity": "material",
+    "basis": "False headlines attributed to named outlets are rated material for integrity. Complaints but no legal action, so legal harm is limited."
+  },
+  "evidence": [
+    {
+      "type": "press",
+      "title": "Apple urged to withdraw 'out of control' AI news alerts",
+      "publisher": "BBC News",
+      "uri": "https://www.bbc.com/news/articles/cge93de21n0o",
+      "published_at": "2025-01-07",
+      "retrieved_at": "2026-12-27T05:02:21Z",
+      "content_hash": "8b9539ef9405c6687598ceb2d41a23441c7333cb5abfd75e2c4deda029731025"
+    },
+    {
+      "type": "press",
+      "title": "Apple suspends error-strewn AI generated news alerts",
+      "publisher": "BBC News",
+      "uri": "https://www.bbc.com/news/articles/cq5ggew08eyo",
+      "published_at": "2025-01-17",
+      "retrieved_at": "2026-12-27T05:02:43Z",
+      "content_hash": "072f45ff2e0dcf600cf1d8a9a31ab11f14cd927818191c497da5ad9e0e42e375"
+    }
+  ],
+  "canonicals": {
+    "primary_http": "https://frontierdrift.org/records/REC-2024-0009",
+    "doi": null,
+    "did_uri": "did:web:frontierdrift.org:records:REC-2024-0009"
+  },
+  "revisions": {
+    "version": 1,
+    "supersedes": null,
+    "canonical_concept_id": "REC-2024-0009",
+    "superseded_by": null,
+    "recorded_at": "2026-12-27T05:05:48Z",
+    "change_note": "First published in the 2024–2025 backfill."
+  }
+}
