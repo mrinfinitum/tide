@@ -12,6 +12,8 @@ import {PillarBalanceCard} from "@/components/economy/pillar-balance";
 import {GridGauge} from "@/components/energy/grid-gauge";
 import {ElectricityMix} from "@/components/energy/electricity-mix";
 import {AllEnergy} from "@/components/energy/all-energy";
+import {PowerBills} from "@/components/energy/power-bills";
+import {DataCentersAndBills} from "@/components/energy/data-centers-and-bills";
 import {primaryEnergyView} from "@/lib/energy/primary-energy";
 import {mixView} from "@/lib/energy/electricity-mix";
 import {loadEnergyHub} from "@/lib/data/dashboard/live-overlays";
@@ -27,7 +29,7 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata=pageMetadata({title:"Energy",description:"Energy is the power behind AI and future tech. What AI builders spend, what electricity costs, the fuels, the grid and what it is built from, from official public series.",path:"/energy"});
+export const metadata:Metadata=pageMetadata({title:"Energy",description:"Energy is the power behind AI and future tech. What AI builders spend, what households pay for electricity and whether data centers are raising it, the fuels, the grid and what it is built from, from official public series.",path:"/energy"});
 
 export const dynamic="force-dynamic";
 
@@ -55,6 +57,9 @@ export default async function EnergyPage(){
       visual={<GridGauge grid={hub.grid} mix={mix[1]}/>}/>
 
     <NewsDeskLink href="/news" topic="Energy" label="News desk"/>
+
+    <PowerBills now={now}/>
+    <div className="mt-2"><DataCentersAndBills/></div>
 
     <ElectricityMix views={mix}/>
     <div className="mt-2"><AllEnergy view={primaryEnergyView()}/></div>
