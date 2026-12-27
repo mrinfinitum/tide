@@ -381,6 +381,19 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .board > .tile-lifted { position: relative; z-index: 40; }
 @media (prefers-reduced-motion: reduce) { .drop-glow { transition: opacity .12s ease; } }
 .board-resizing, .board-resizing * { cursor: ew-resize !important; user-select: none; }
+/* A tile's list that shows only whole items: items flow down balanced columns (--fit-cols, default one), an item
+   that would be cut at the bottom moves to the next column, and columns past the last sit outside the box,
+   hidden. So a tile of any size never shows half a headline or a source line without its story. Space
+   between items is --fit-row; the top margin of an item that starts a column is dropped by the browser. */
+@utility fit {
+  min-height: 0;
+  overflow: hidden;
+  columns: var(--fit-cols, 1);
+  column-gap: var(--fit-gap, 2rem);
+  column-fill: balance;
+  & > * { break-inside: avoid; }
+  & > * + * { margin-top: var(--fit-row, .625rem); }
+}
 /* The flexible middle of a tile clips what does not fit and fades it out rather than cutting a line. */
 .tile-clip {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
