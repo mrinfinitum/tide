@@ -9,6 +9,7 @@ import {ThemeToggle} from "./theme-toggle";
 import {MobileNav} from "./mobile-nav";
 import {HeaderAutoHide} from "./header-auto-hide";
 import {FOOTER_GROUPS,PRIMARY_NAV} from "@/lib/frontier/nav";
+import {COPYRIGHT_LINE,LEGAL_LINKS} from "@/lib/frontier/legal";
 
 // Primary navigation: see lib/frontier/nav.ts.
 const links = PRIMARY_NAV;
@@ -65,7 +66,14 @@ export function AppShell({children, active, overlay = false}: {children: React.R
             </nav>
           ))}
         </div>
-        <p className="mt-10 flex flex-wrap items-center gap-x-4 border-t hairline pt-5 text-[12px] text-muted"><span>Analytics run only with your consent.</span><CookieSettingsButton/><Link href="/privacy" className="hover:text-ink">Privacy</Link>{ACCOUNTS_ON&&<AccountLink/>}</p>
+        {/* Bottom line: the copyright, then the legal pages (LEGAL_LINKS), the analytics choice and the account link. */}
+        <div className="mt-10 flex flex-col gap-3 border-t hairline pt-5 text-[12px] text-muted md:flex-row md:items-center md:justify-between">
+          <p>{COPYRIGHT_LINE}. All rights reserved.</p>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {LEGAL_LINKS.map((link) => <Link key={link.href} href={link.href} className="inline-block py-1 hover:text-ink">{link.label}</Link>)}
+            <CookieSettingsButton/>{ACCOUNTS_ON&&<AccountLink/>}
+          </nav>
+        </div>
       </footer>
     </div>
   );

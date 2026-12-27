@@ -36,9 +36,19 @@ function clearAnalyticsCookies() {
  * The analytics consent banner. Shown until a visitor chooses; "Cookie settings" in the footer reopens it.
  * Both choices are equally easy, and nothing loads before Accept.
  */
-export function ConsentBanner({initial, analytics}: {initial: Consent | null; analytics: boolean}) {
+export function ConsentBanner({initial, analytics, gpc: gpcHeader = false}: {initial: Consent | null; analytics: boolean; gpc?: boolean}) {
   const [choice, setChoice] = useState<Consent | null>(initial);
-  const [open, setOpen] = useState(initial === null);
+  const [open, setOpen] = useState(initial === null && !gpcHeader);
+  // Global Privacy Control, from the request header or the browser itself: analytics stay off and the banner only
+  // explains why. Nothing is written, so turning the browser setting off brings the usual choice back.
+  const [gpc, setGpc] = useState(gpcHeader);
+
+  useEffect(() => {
+    if (!gpcHeader && (navigator as Navigator & {globalPrivacyControl?: boolean}).globalPrivacyControl === true) {
+      setGpc(true); // eslint-disable-line react-hooks/set-state-in-effect -- the browser signal exists only on the client
+      setOpen(false);
+    }
+  }, [gpcHeader]);
 
   useEffect(() => {
     const reopen = () => setOpen(true);
@@ -58,6 +68,11 @@ export function ConsentBanner({initial, analytics}: {initial: Consent | null; an
   };
 
   if (!open) return null;
+  if (gpc) return <section role="region" aria-labelledby="consent-title" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-[18px] border hairline bg-[var(--surface)] p-5 shadow-2xl md:bottom-5">
+    <h2 id="consent-title" className="text-[15px] font-medium">Analytics are off</h2>
+    <p className="mt-1.5 text-[13px] leading-5 text-muted">Your browser sends Global Privacy Control, a request not to sell or share your data, so Google Analytics does not run here and no analytics cookie is set. To change this, turn the setting off in your browser. <a href="/do-not-sell" className="text-link text-ink">How we handle it</a>.</p>
+    <div className="mt-4 flex flex-wrap gap-2"><button type="button" onClick={() => setOpen(false)} className="pill pill-active cursor-pointer">Close</button></div>
+  </section>;
   return <section role="region" aria-labelledby="consent-title" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-[18px] border hairline bg-[var(--surface)] p-5 shadow-2xl md:bottom-5">
     <h2 id="consent-title" className="text-[15px] font-medium">Can we count your visit?</h2>
     <p className="mt-1.5 text-[13px] leading-5 text-muted">We use Google Analytics to see which pages are read. It sets cookies and sends your visit to Google, so it only runs if you accept. The site works the same either way.{choice ? ` Current choice: ${choice === "granted" ? "accepted" : "declined"}.` : ""}</p>
@@ -70,5 +85,33 @@ export function ConsentBanner({initial, analytics}: {initial: Consent | null; an
 
 /** Footer link that reopens the banner. */
 export function CookieSettingsButton() {
-  return <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className="inline-block cursor-pointer py-1 text-[13px] text-muted hover:text-ink">Cookie settings</button>;
+  return <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} className="inline-block cursor-pointer py-1 text-[12px] text-muted hover:text-ink">Cookie settings</button>;
+}
+
+/**
+ * The opt-out on the Do Not Sell or Share page: one press declines analytics (the only sharing the site does) and
+ * removes any analytics cookies. With Global Privacy Control on, it says so instead, because that already applies.
+ */
+export function OptOutControl({initial, gpc: gpcHeader}: {initial: Consent | null; gpc: boolean}) {
+  const [choice, setChoice] = useState<Consent | null>(initial);
+  const [gpc, setGpc] = useState(gpcHeader);
+  useEffect(() => {
+    if ((navigator as Navigator & {globalPrivacyControl?: boolean}).globalPrivacyControl === true) setGpc(true); // eslint-disable-line react-hooks/set-state-in-effect -- the browser signal exists only on the client
+  }, []);
+
+  if (gpc) return <p role="status" className="rounded-[14px] border hairline px-4 py-3 text-ink">Your browser is sending Global Privacy Control, so you are already opted out: analytics don&apos;t run for you here.</p>;
+  if (choice === "denied") return <p role="status" className="rounded-[14px] border hairline px-4 py-3 text-ink">You are opted out. Analytics don&apos;t run for you, and no analytics cookie is set in this browser.</p>;
+  const optOut = () => {
+    const wasOn = choice === "granted";
+    writeConsent("denied");
+    setChoice("denied");
+    if (wasOn) {
+      clearAnalyticsCookies();
+      window.location.reload(); // unload the analytics scripts already running on this page
+    }
+  };
+  return <div className="flex flex-wrap items-center gap-3">
+    <button type="button" onClick={optOut} className="pill pill-active cursor-pointer">Opt out of sale or sharing</button>
+    <span className="text-[13px]">{choice === "granted" ? "Right now you have accepted analytics." : "You haven't chosen yet, so analytics aren't running."}</span>
+  </div>;
 }

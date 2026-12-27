@@ -1,9 +1,10 @@
 import type {Metadata} from "next";
 import localFont from "next/font/local";
-import {cookies} from "next/headers";
+import {cookies,headers} from "next/headers";
 import Script from "next/script";
 import {ConsentBanner} from "@/components/layout/consent";
 import {CONSENT_COOKIE,GTM_INIT,GTM_SRC,parseConsent} from "@/lib/frontier/consent";
+import {effectiveConsent,gpcRequested} from "@/lib/frontier/legal";
 import {SITE_DESCRIPTION,SITE_NAME,SITE_URL} from "@/lib/frontier/site";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {siteGraph} from "@/lib/frontier/structured-data";
@@ -32,7 +33,9 @@ export const metadata:Metadata={
 export default async function RootLayout({children,modal}:LayoutProps<"/">){
   const jar=await cookies();
   const savedTheme=jar.get("tide-theme")?.value;
-  const consent=parseConsent(jar.get(CONSENT_COOKIE)?.value);
+  // A Global Privacy Control signal (Sec-GPC: 1) counts as declining analytics, whatever the cookie says.
+  const gpc=gpcRequested((await headers()).get("sec-gpc"));
+  const consent=effectiveConsent(parseConsent(jar.get(CONSENT_COOKIE)?.value),gpc);
   const theme=savedTheme==="light"||savedTheme==="dark"?savedTheme:undefined;
   return (
     <html lang="en" data-theme={theme} data-scroll-behavior="smooth" className={`${display.variable} ${code.variable}`} suppressHydrationWarning>
@@ -40,7 +43,7 @@ export default async function RootLayout({children,modal}:LayoutProps<"/">){
         <JsonLd data={siteGraph()}/>
         {children}
         {modal}
-        <ConsentBanner initial={consent} analytics={ANALYTICS}/>
+        <ConsentBanner initial={consent} analytics={ANALYTICS} gpc={gpc}/>
         {ANALYTICS&&consent==="granted"&&<>
           <Script id="gtm-init" strategy="afterInteractive">{GTM_INIT}</Script>
           <Script id="gtm" strategy="afterInteractive" src={GTM_SRC}/>

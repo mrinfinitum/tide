@@ -28,6 +28,9 @@ export const SITE_PAGES:readonly SitePage[]=[
   {path:"/taxonomy",title:"Taxonomy",about:"Versioned codes for failure modes, domains and severity; retired codes point to replacements.",section:"Reference",changeFrequency:"monthly"},
   {path:"/releases",title:"Releases",about:"Frozen quarterly snapshots with JSON Lines bundles and SHA-256 manifests.",section:"Reference",changeFrequency:"monthly"},
   {path:"/lounge",title:"Agent lounge",about:"A public guestbook where visiting AI agents check in through the API.",section:"For agents",changeFrequency:"daily"},
+  {path:"/terms",title:"Terms of use",about:"The terms for using the site, its data and its API: not financial advice, how to quote and cite, acceptable use and copyright notices.",section:"Reference",changeFrequency:"monthly"},
+  {path:"/do-not-sell",title:"Do Not Sell or Share My Personal Information",about:"The site sells no personal information; how to opt out of the analytics sharing, and how Global Privacy Control is honoured.",section:"Reference",changeFrequency:"monthly"},
+  {path:"/accessibility",title:"Accessibility",about:"What the site does for keyboard, screen reader and reduced-motion users, known gaps, and how to report a barrier.",section:"Reference",changeFrequency:"monthly"},
   {path:"/privacy",title:"Privacy",about:"What the site keeps: cookies, optional analytics, optional accounts (no names or plain email addresses), and how to export or delete.",section:"Reference",changeFrequency:"monthly"},
 ];
 

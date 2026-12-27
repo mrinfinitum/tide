@@ -21,7 +21,8 @@ export const PHONE_NAV_COLUMNS=2;
 
 /**
  * Footer columns, grouped by subject (27 Dec 2026; before, almost every page sat under one "Live signals" column).
- * Every page in SITE_PAGES has a link here except the home page and Privacy, which the footer's bottom line links.
+ * Every page in SITE_PAGES has a link here except the home page and the legal pages, which the footer's bottom line
+ * links (see LEGAL_LINKS in legal.ts).
  */
 export const FOOTER_GROUPS=[
   {title:"Records & forecasts",links:[["Records","/records"],["Forecast to 2045","/horizon-2045"],["The 2045 feed","/horizon-2045/feed"],["A page in 2045","/horizon-2045/pages"],["Scenes from 2045","/gallery"]]},
@@ -33,4 +34,4 @@ export const FOOTER_GROUPS=[
 ] as const;
 
 /** Pages the footer columns leave out on purpose, because the footer links them elsewhere or the logo does. */
-export const FOOTER_OMITTED=["/","/privacy"] as const;
+export const FOOTER_OMITTED=["/","/terms","/privacy","/do-not-sell","/accessibility"] as const;

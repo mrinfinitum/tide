@@ -1,15 +1,14 @@
 import type {Metadata} from "next";
 import Link from "next/link";
-import type {ReactNode} from "react";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
+import {ContactLine,LegalBlock as Block,LegalSiblings} from "@/components/legal/legal-parts";
+import {LEGAL_UPDATED} from "@/lib/frontier/legal";
 
 export const metadata:Metadata=pageMetadata({title:"Privacy",description:"What Frontier Drift keeps: a few first-party cookies, analytics only with consent, and optional accounts that keep email and password only as hashes.",path:"/privacy"});
-
-const UPDATED="25 December 2026";
 
 const COOKIES:[name:string,purpose:string,lifetime:string][]=[
   ["fd-board","Which cards are on your home board, in what order and width.","1 year"],
@@ -23,21 +22,13 @@ const COOKIES:[name:string,purpose:string,lifetime:string][]=[
   ["_ga, _ga_*","Google Analytics, only after you accept analytics. Removed when you withdraw consent.","Set by Google (up to 2 years)"],
 ];
 
-function Block({title,children}:{title:string;children:ReactNode}){
-  return <section className="card px-6 py-8 md:px-12 md:py-10">
-    <h2 className="display text-[clamp(1.4rem,2.2vw,1.9rem)]">{title}</h2>
-    <div className="mt-4 max-w-3xl space-y-3 text-[15px] leading-7 text-muted [&_strong]:text-ink">{children}</div>
-  </section>;
-}
-
 export default function PrivacyPage(){
-  const contact=process.env.PRIVACY_CONTACT_EMAIL;
   return <AppShell active="privacy">
     <JsonLd data={sectionGraph("/privacy","WebPage")}/>
-    <PageHero tone="blue" eyebrow={`Privacy · updated ${UPDATED}`} title="What we keep"
+    <PageHero tone="blue" eyebrow={`Privacy · updated ${LEGAL_UPDATED}`} title="What we keep"
       lede={<p>Frontier Drift is a non-commercial public reference. It shows no ads, sells nothing and shares nothing with advertisers. You can use all of it without an account.</p>}/>
 
-    <Block title="Cookies">
+    <Block title="Cookies" id="cookies">
       <p>These are all first-party cookies. The settings cookies hold short lists of card and name ids, nothing about who you are, and are needed for the site to remember your choices.</p>
       <div className="overflow-x-auto">
         <table className="mt-2 w-full min-w-[560px] text-left text-[13px] leading-6">
@@ -74,7 +65,38 @@ export default function PrivacyPage(){
 
     <Block title="Other services">
       <p>The site is hosted by <strong>Vercel</strong>, which handles every request (including your network address) to serve pages and keeps short-lived logs. Data is stored with <strong>Neon</strong> (Postgres). Agent lounge check-ins keep the name, message and browser identifier the agent sends, with a daily-changing hash instead of an address. Tracker videos from Wikimedia Commons and posts from Instagram load from those sites only after you press play or &ldquo;Load the post&rdquo;.</p>
-      {contact&&<p>Questions about your data: <a href={`mailto:${contact}`} className="text-link text-ink">{contact}</a>.</p>}
     </Block>
+
+    <Block title="Selling and sharing" id="sharing">
+      <p>We don&apos;t sell personal information, and we don&apos;t share it for advertising. Some US state laws could count Google Analytics as &ldquo;sharing&rdquo;, so you can opt out of it on the <Link href="/do-not-sell" className="text-link text-ink">Do Not Sell or Share</Link> page. A Global Privacy Control signal from your browser is treated as that opt-out automatically.</p>
+    </Block>
+
+    <Block title="Why we use your data (UK and EU)">
+      <ul className="list-disc space-y-1 pl-5">
+        <li><strong>Analytics:</strong> your consent, which you can withdraw at any time.</li>
+        <li><strong>Accounts and sign-in emails:</strong> to provide the account you asked for.</li>
+        <li><strong>Security, rate limits and server logs:</strong> our legitimate interest in keeping the site working and safe.</li>
+        <li><strong>Settings cookies:</strong> strictly necessary to remember the choices you make.</li>
+      </ul>
+    </Block>
+
+    <Block title="Your rights">
+      <p>Depending on where you live (including the UK, the EU and US states such as California), you can ask to see the personal data we hold about you, correct it, delete it, get a copy, object to or restrict how we use it, and withdraw consent. Signed in, the account page does download and delete for you; &ldquo;Cookie settings&rdquo; changes your analytics choice. For anything else, write to us and we will answer within one month. We won&apos;t treat you differently for using these rights. In the UK or EU you can also complain to your data protection authority.</p>
+    </Block>
+
+    <Block title="Where data is processed">
+      <p>Vercel, Neon, Resend and, if you accept analytics, Google may process data outside your country, including in the United States, under their own data processing terms. Server logs at our host are short-lived; the account data above stays until you delete the account, apart from the time limits given there.</p>
+    </Block>
+
+    <Block title="Children">
+      <p>The site isn&apos;t aimed at children under 13, and we don&apos;t knowingly collect their data. If you are under 16, please don&apos;t accept analytics or create an account. If you think a child has given us data, tell us and we will delete it.</p>
+    </Block>
+
+    <Block title="Changes and contact">
+      <p>When this page changes, the date at the top changes with it. The rules for using the site are in the <Link href="/terms" className="text-link text-ink">terms of use</Link>.</p>
+      <ContactLine purpose="Questions or requests about your data"/>
+    </Block>
+
+    <LegalSiblings current="/privacy"/>
   </AppShell>;
 }
