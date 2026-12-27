@@ -289,6 +289,15 @@ export type AdminAccountRow={
 
 /** The newest accounts with how each one signs in. No email address is read: only whether one is linked. */
 export async function listAccountsForAdmin(limit=200):Promise<AdminAccountRow[]>{
+  return adminAccountRows("order by a.created_at desc limit $1",[limit]);
+}
+
+/** One account as the admin list shows it, or null if there is no such account. */
+export async function adminAccount(id:string):Promise<AdminAccountRow|null>{
+  return (await adminAccountRows("where a.id = $1",[id]))[0]??null;
+}
+
+async function adminAccountRows(tail:string,params:unknown[]):Promise<AdminAccountRow[]>{
   const rows=await queryRows<{id:string;created_at:Timestamp;last_seen_at:Timestamp;email_linked:boolean;has_password:boolean;has_totp:boolean;passkeys:number;active_sessions:number;settings_saved:boolean}>(
     `select a.id, a.created_at, a.last_seen_at,
         exists (select 1 from public.account_emails e where e.account_id = a.id) as email_linked,
@@ -297,7 +306,7 @@ export async function listAccountsForAdmin(limit=200):Promise<AdminAccountRow[]>
         (select count(*)::int from public.account_passkeys k where k.account_id = a.id) as passkeys,
         (select count(*)::int from public.account_sessions s where s.account_id = a.id and s.expires_at > now()) as active_sessions,
         exists (select 1 from public.account_preferences p where p.account_id = a.id and p.data <> '{}'::jsonb) as settings_saved
-      from public.accounts a order by a.created_at desc limit $1`,[limit]);
+      from public.accounts a ${tail}`,params);
   return rows.map((r)=>({id:r.id,createdAt:iso(r.created_at)!,lastSeenAt:iso(r.last_seen_at)!,emailLinked:r.email_linked,hasPassword:r.has_password,hasTotp:r.has_totp,passkeys:Number(r.passkeys),activeSessions:Number(r.active_sessions),settingsSaved:r.settings_saved}));
 }
 
