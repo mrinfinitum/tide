@@ -14,7 +14,7 @@ export function LogoMark({size=28,className="",animated=false}:{size?:number;cla
 export function LogoLockup({size=26}:{size?:number}){
   return <span className="inline-flex items-center gap-2.5">
     <LogoMark size={size}/>
-    <span className="text-[15px] font-medium tracking-[-.03em] text-ink">Frontier Drift</span>
+    <span className="logo-word text-[15px] font-medium tracking-[-.03em] text-ink">Frontier Drift</span>
   </span>;
 }
 
