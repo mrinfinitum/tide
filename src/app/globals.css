@@ -302,6 +302,10 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .glow-violet { --glow-a: #7b63ec; --glow-b: #e24d8b; --glow-base: #120f1b; }
 .glow-blue   { --glow-a: #2f7fe0; --glow-b: #3ddbc4; --glow-base: #0c1219; }
 .glow-green  { --glow-a: #17a63a; --glow-b: #3ddbc4; --glow-base: #0c160f; }
+/* A tracked entity's header in its group's own hue (hue-1 … hue-6, set by a wrapper). The light theme's text-safe
+   hue step is too dark for this always-dark panel, so the number colour is lifted toward white. */
+.glow-hue    { --glow-a: var(--hue); --glow-b: var(--hue); --glow-base: color-mix(in srgb, var(--hue) 12%, #0d0d0e);
+               --hue-ink: color-mix(in srgb, var(--hue) 78%, white); }
 /* Page headers use a calmer version of the glow than the threat meter: one low wash from a corner. */
 .glow-soft {
   background:

@@ -71,7 +71,7 @@ export default async function EntityPage({params}:Params){
   return <AppShell active="tracker">
     <JsonLd data={entityGraph(entity,profile,image?.src)}/>
     <div className={groupHue(entity.group)}>
-    <header className="card hue-glow grid gap-10 px-6 pt-8 pb-10 md:px-12 md:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+    <header className="glow-panel glow-soft glow-hue hero-frame grid gap-10 rounded-panel px-6 pt-8 pb-10 md:px-12 md:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
       <div>
         <nav aria-label="Breadcrumb" className="eyebrow"><Link href="/tracker" className="hover:text-ink">Tracker</Link> <span aria-hidden>/</span> <Link href={`/tracker?group=${entity.group}`} className="inline-flex items-center gap-1.5 hover:text-ink"><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group?.title}</Link></nav>
         <div className="mt-6 flex items-center gap-5">
