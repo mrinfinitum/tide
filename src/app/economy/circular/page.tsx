@@ -4,7 +4,9 @@ import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {EconomyTabs} from "@/components/economy/economy-tabs";
-import {DealRing,DealSizeBars,KindLegend,LoopBars,TopCustomerBars,KIND_COLOR} from "@/components/economy/circular-charts";
+import {DealRing,DealSizeBars,KindLegend,LoopBars,TopCustomerBars,KIND_COLOR,type CompanyMarks,type NodeLogos} from "@/components/economy/circular-charts";
+import {CompanyMark} from "@/components/brand/company-mark";
+import {EntityImageCredits,entityImage} from "@/components/frontier/entity-avatar";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -18,6 +20,10 @@ const TD="py-3 pr-4 align-top";
 const name=new Map(DEAL_COMPANIES.map((company)=>[company.key,company.name]));
 const amount=(deal:Deal)=>deal.amountUsd===null?"No figure":`${deal.upTo?"Up to ":""}${usdShort(deal.amountUsd)}`;
 const shortDate=(iso:string)=>dealDate(iso);
+// Company keys are the tracker's entity slugs: logos where Wikimedia has one, monograms for the rest.
+const marks:CompanyMarks=Object.fromEntries(DEAL_COMPANIES.map((company)=>[company.key,<CompanyMark key={company.key} name={company.name} slug={company.key} size="md"/>]));
+const nodeLogos:NodeLogos=Object.fromEntries(DEAL_COMPANIES.flatMap((company)=>{const image=entityImage(company.key);return image?.kind==="logo"?[[company.key,{src:image.src,width:image.width,height:image.height}]]:[];}));
+const logoSlugs=DEAL_COMPANIES.map((company)=>company.key).filter((key)=>entityImage(key));
 
 export default function CircularDealsPage(){
   const binding=bindingDeals(DEALS);
@@ -44,7 +50,7 @@ export default function CircularDealsPage(){
       <SectionHeading index="01" eyebrow="The money loop" title="Who pays whom"/>
       <div className="card p-6 md:p-8">
         <KindLegend/>
-        <div className="mt-6"><DealRing companies={DEAL_COMPANIES.filter((company)=>ringKeys.has(company.key))} ring={RING_COMPANIES} hubs={HUB_COMPANIES} deals={ring}/></div>
+        <div className="mt-6"><DealRing companies={DEAL_COMPANIES.filter((company)=>ringKeys.has(company.key))} ring={RING_COMPANIES} hubs={HUB_COMPANIES} deals={ring} logos={nodeLogos}/></div>
         <p className="meta mt-4">Blue arrows carry money in: stakes, warrants and guarantees. Orange arrows carry money committed back: chips and cloud. Thicker means larger; the thinnest lines have no disclosed figure. The AI labs sit in the middle, the chip makers and clouds around them. Anthropic&apos;s smaller IPO buyers (Broadcom, Micron, TSMC) are in the table below.</p>
       </div>
     </section>
@@ -53,7 +59,7 @@ export default function CircularDealsPage(){
       <SectionHeading index="02" eyebrow="Round trips" title="Money in, money back"/>
       <div className="card p-6 md:p-8">
         <p className="mb-6 max-w-3xl text-sm leading-6 text-muted">Each pair where money flows both ways: what one company put in, and what the other committed to spend back with it. Some sides have no dollar figure, because the companies disclosed gigawatts or shares instead.</p>
-        <LoopBars loops={loops} companies={DEAL_COMPANIES}/>
+        <LoopBars loops={loops} companies={DEAL_COMPANIES} marks={marks}/>
       </div>
     </section>
 
@@ -93,7 +99,7 @@ export default function CircularDealsPage(){
       <div className="card p-6 md:p-8"><div className="overflow-x-auto"><table className="w-full text-sm">
         <thead className="border-b hairline"><tr><th className={TH}>Deal</th><th className={`${TH} text-right`}>Amount</th><th className={`${TH} hidden md:table-cell`}>Announced</th><th className={TH}>Status</th><th className={`${TH} hidden lg:table-cell`}>Sources</th></tr></thead>
         <tbody className="divide-y divide-[var(--line)]">{DEALS.map((deal)=><tr key={deal.id} className={deal.binding?undefined:"text-muted"}>
-          <td className={TD}><span className="inline-flex items-center gap-2 font-medium"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{background:KIND_COLOR[deal.kind]}}/>{name.get(deal.from)} → {name.get(deal.to)}</span>
+          <td className={TD}><span className="inline-flex items-center gap-2.5 font-medium"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{background:KIND_COLOR[deal.kind]}}/>{name.get(deal.from)} → {name.get(deal.to)}</span>
             <span className="mt-1 block text-muted">{deal.what}{deal.horizon?`, ${deal.horizon}`:""}</span>
             {deal.note&&<span className="mt-1 block text-[13px] leading-5 text-muted">{deal.note}</span>}
             <span className="meta mt-1 block md:hidden">{shortDate(deal.announced)}</span>
@@ -106,6 +112,8 @@ export default function CircularDealsPage(){
       </table></div>
       <p className="mt-4 text-[13px] leading-5 text-muted">{nonBinding.length} non-binding {nonBinding.length===1?"announcement is":"announcements are"} listed in grey and left out of the charts and totals. Amounts are as announced or filed; &ldquo;up to&rdquo; figures pay out only as conditions are met. Left out because they could not be confirmed: Nvidia&apos;s stake in xAI, the reported $300B value of OpenAI&apos;s Oracle contract, the value of OpenAI&apos;s Broadcom chips and of Anthropic&apos;s Google TPUs, and OpenAI&apos;s earlier CoreWeave orders.</p></div>
     </section>
+
+    <EntityImageCredits slugs={logoSlugs}/>
 
     <aside className="card px-6 py-6 text-sm leading-6 text-muted md:px-10">
       <p>Frontier Drift holds no positions in these companies and has no commercial ties to them. A record of public deals, not financial advice and not a forecast.</p>

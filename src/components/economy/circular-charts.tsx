@@ -1,6 +1,11 @@
 "use client";
 
-import {useState} from "react";
+import {useState,type ReactNode} from "react";
+
+/** Logo tiles rendered on the server (CompanyMark), keyed by company; companies without one show their name alone. */
+export type CompanyMarks=Readonly<Record<string,ReactNode>>;
+/** Logo files for the SVG network, keyed by company: drawn inside the node instead of the name. */
+export type NodeLogos=Readonly<Record<string,{src:string;width:number;height:number}>>;
 import {hubNodes,ringEdges,ringNodes,usdShort,type Deal,type DealCompany,type DealLoop,type FlowKind} from "@/lib/economy/circular-deals";
 
 /** Investment in blue, spending back in orange: the site's first two identity hues, validated as a pair. */
@@ -15,7 +20,7 @@ export function KindLegend(){
 
 /** The companies on a ring, one arrow per deal from payer to payee; line width grows with the amount. Hover or focus an
  *  arrow to read the deal. The deal table below the chart carries the same facts with sources. */
-export function DealRing({companies,ring,hubs,deals}:{companies:readonly DealCompany[];ring:readonly string[];hubs:readonly {key:string;angle:number}[];deals:readonly Deal[]}){
+export function DealRing({companies,ring,hubs,deals,logos={}}:{companies:readonly DealCompany[];ring:readonly string[];hubs:readonly {key:string;angle:number}[];deals:readonly Deal[];logos?:NodeLogos}){
   const size=560,cx=size/2,cy=size/2;
   const nodes=[...ringNodes(ring,cx,cy,size/2-70),...hubNodes(hubs,cx,cy,92)];
   const edges=ringEdges(nodes,deals,{inset:32,maxWidth:9});
@@ -33,11 +38,22 @@ export function DealRing({companies,ring,hubs,deals}:{companies:readonly DealCom
           onMouseEnter={()=>setActive(edge.deal.id)} onMouseLeave={()=>setActive(null)} onFocus={()=>setActive(edge.deal.id)} onBlur={()=>setActive(null)} className="cursor-pointer outline-none"/>
       </g>;})}
       {nodes.map((node)=>{const company=name.get(node.key)!;const right=!node.hub&&Math.cos(node.angle)>0.2,left=!node.hub&&Math.cos(node.angle)<-0.2;
+        const logo=logos[node.key];const fit=logo?Math.min(42/logo.width,28/logo.height):0;const logoW=logo?logo.width*fit:0,logoH=logo?logo.height*fit:0;
         const lx=node.hub?node.x:node.x+Math.cos(node.angle)*40,ly=node.hub?node.y+30:node.y+Math.sin(node.angle)*40;
         return <g key={node.key}>
-          <circle cx={node.x} cy={node.y} r={26} fill={node.hub?"var(--chip-active,var(--raised))":"var(--raised)"} stroke={node.hub?"var(--ink)":"var(--canvas)"} strokeWidth={node.hub?1.5:2}/>
-          <text x={node.x} y={node.y+4} textAnchor="middle" className="fill-[var(--ink)] text-[11px] font-medium">{company.name.length>9?company.name.slice(0,8)+"…":company.name}</text>
-          {!node.hub&&<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-2:4)} textAnchor={right?"start":left?"end":"middle"} className="fill-[var(--muted)] text-[10px] uppercase tracking-wider">{company.role}</text>}
+          {logo
+            // A logo node: the mark on a white disc, with the name (and, on the ring, the role) set beside it.
+            ?<><circle cx={node.x} cy={node.y} r={26} fill="#ffffff" stroke={node.hub?"var(--ink)":"var(--canvas)"} strokeWidth={node.hub?2:2}/>
+              <image href={logo.src} x={node.x-logoW/2} y={node.y-logoH/2} width={logoW} height={logoH} preserveAspectRatio="xMidYMid meet"/>
+              {node.hub
+                ?<text x={node.x} y={node.y+43} textAnchor="middle" className="fill-[var(--ink)] text-[11.5px] font-medium">{company.name}</text>
+                :<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-12:-2)} textAnchor={right?"start":left?"end":"middle"}>
+                  <tspan className="fill-[var(--ink)] text-[11.5px] font-medium">{company.name}</tspan>
+                  <tspan x={lx} dy={13} className="fill-[var(--muted)] text-[9.5px] uppercase tracking-wider">{company.role}</tspan>
+                </text>}</>
+            :<><circle cx={node.x} cy={node.y} r={26} fill={node.hub?"var(--chip-active,var(--raised))":"var(--raised)"} stroke={node.hub?"var(--ink)":"var(--canvas)"} strokeWidth={node.hub?1.5:2}/>
+              <text x={node.x} y={node.y+4} textAnchor="middle" className="fill-[var(--ink)] text-[11px] font-medium">{company.name.length>9?company.name.slice(0,8)+"…":company.name}</text>
+              {!node.hub&&<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-2:4)} textAnchor={right?"start":left?"end":"middle"} className="fill-[var(--muted)] text-[10px] uppercase tracking-wider">{company.role}</text>}</>}
         </g>;})}
     </svg>
     <figcaption className="mt-4 min-h-[3.5rem] text-center text-sm leading-6" aria-live="polite">
@@ -48,7 +64,7 @@ export function DealRing({companies,ring,hubs,deals}:{companies:readonly DealCom
 }
 
 /** Each loop as a pair of bars: what the investor put in, and what the recipient committed to spend back with it. */
-export function LoopBars({loops,companies}:{loops:readonly DealLoop[];companies:readonly DealCompany[]}){
+export function LoopBars({loops,companies,marks={}}:{loops:readonly DealLoop[];companies:readonly DealCompany[];marks?:CompanyMarks}){
   const name=new Map(companies.map((company)=>[company.key,company.name]));
   const largest=Math.max(1,...loops.flatMap((loop)=>[loop.invested,loop.spentBack]));
   const bar=(value:number,kind:FlowKind,label:string,upTo:boolean)=><div className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-3 sm:grid-cols-[12rem_1fr]">
@@ -56,7 +72,7 @@ export function LoopBars({loops,companies}:{loops:readonly DealLoop[];companies:
     <span className="flex items-center gap-2">{value>0&&<span className="h-3 rounded-r-[4px]" style={{width:`${Math.max(1.5,(value/largest)*100)}%`,background:KIND_COLOR[kind]}}/>}<span className="number shrink-0 text-[13px]">{value>0?`${upTo?"up to ":""}${usdShort(value)}`:<span className="text-muted">No dollar figure</span>}</span></span>
   </div>;
   return <ul className="space-y-6">{loops.map((loop)=><li key={`${loop.investor}-${loop.recipient}`} className="space-y-2">
-    <p className="text-[15px] font-medium">{name.get(loop.investor)} ⇄ {name.get(loop.recipient)}</p>
+    <p className="t-title flex flex-wrap items-center gap-x-3 gap-y-2"><span className="flex items-center gap-2.5">{marks[loop.investor]}{name.get(loop.investor)}</span><span aria-label="and" className="text-muted">⇄</span><span className="flex items-center gap-2.5">{marks[loop.recipient]}{name.get(loop.recipient)}</span></p>
     {bar(loop.invested,"investment",`${name.get(loop.investor)} puts in`,loop.investedUpTo)}
     {bar(loop.spentBack,"spending",`${name.get(loop.recipient)} spends back`,loop.spentBackUpTo)}
   </li>)}</ul>;
@@ -66,8 +82,8 @@ export function LoopBars({loops,companies}:{loops:readonly DealLoop[];companies:
 export function DealSizeBars({deals,companies}:{deals:readonly Deal[];companies:readonly DealCompany[]}){
   const name=new Map(companies.map((company)=>[company.key,company.name]));
   const largest=Math.max(1,...deals.map((deal)=>deal.amountUsd??0));
-  return <ol className="space-y-2.5">{deals.map((deal)=><li key={deal.id} className="grid grid-cols-1 gap-1 sm:grid-cols-[16rem_1fr] sm:items-center sm:gap-3">
-    <span className="truncate text-[13px]">{name.get(deal.from)} → {name.get(deal.to)} <span className="text-muted">· {deal.what}</span></span>
+  return <ol className="space-y-2.5">{deals.map((deal)=><li key={deal.id} className="grid grid-cols-1 gap-1 sm:grid-cols-[17rem_1fr] sm:items-center sm:gap-4">
+    <span className="truncate text-[13px]"><span className="font-medium">{name.get(deal.from)} → {name.get(deal.to)}</span> <span className="text-muted">· {deal.what}</span></span>
     <span className="flex items-center gap-2"><span className="h-3 rounded-r-[4px]" style={{width:`${Math.max(1,(deal.amountUsd!/largest)*100)}%`,background:KIND_COLOR[deal.kind]}}/><span className="number shrink-0 text-[13px]">{amount(deal)}</span></span>
   </li>)}</ol>;
 }

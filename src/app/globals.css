@@ -175,6 +175,13 @@ a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
 .eyebrow { font-size: 11.5px; font-weight: 600; line-height: 1.45; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .meta { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* Type roles inside a card, in reading order: .t-title names the thing (16px, medium, ink) > the figure (.number,
+   light, as large as the card allows) > .t-status says what the reading is doing (small caps, semibold, in its
+   tone) > body (text-sm, muted) > .t-source says who published it and when (mono, small). One weight step and
+   one size step between neighbours, so the eye lands on the name, then the number, then the state. */
+.t-title { font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: -.012em; color: var(--ink); }
+.t-status { font-size: 11.5px; line-height: 1.4; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.t-source { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; letter-spacing: .01em; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* The one section heading: large, light and tight, one step under a page title. Pair it with an .eyebrow
    or .kicker above. */
 .h-section { font-weight: 300; font-size: clamp(1.6rem, 2.6vw, 2.25rem); line-height: 1.05; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }

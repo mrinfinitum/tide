@@ -23,7 +23,7 @@ export function AiIndexPanel({view,error}:{view:AiIndexView;error:string|null}){
           <p className="eyebrow mt-2">Close · {formatDate(index.latest.observationDate)}</p>
           <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-t hairline pt-4">{index.changes.map((change)=><Change key={change.window} change={change}/>)}</dl>
         </>:<p className="mt-6 text-sm text-muted">No stored closes yet. Shown as unavailable rather than estimated.</p>}
-        <p className="eyebrow mt-auto pt-6">FRED · {index.symbol}</p>
+        <p className="t-source mt-auto pt-6">FRED · {index.symbol}</p>
       </article>)}
     </div>
     <div className="card grid gap-8 p-6 md:p-8 lg:grid-cols-[1fr_.42fr]">
