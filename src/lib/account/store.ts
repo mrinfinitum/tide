@@ -214,6 +214,25 @@ export async function savePreferences(accountId:string,preferences:StoredPrefere
   );
 }
 
+/* The account page */
+
+export type AccountOverview={
+  createdAt:string; lastSeenAt:string;
+  emailVerifiedAt:string|null; passwordChangedAt:string|null; activeSessions:number;
+};
+
+/** What the account page shows about an account, in one statement. Never reads the email hash or password hash. */
+export async function accountOverview(accountId:string):Promise<AccountOverview|null>{
+  const [row]=await queryRows<{created_at:Timestamp;last_seen_at:Timestamp;email_verified_at:Timestamp|null;password_changed_at:Timestamp|null;active_sessions:number}>(
+    `select a.created_at, a.last_seen_at, e.verified_at as email_verified_at, w.updated_at as password_changed_at,
+        (select count(*)::int from public.account_sessions s where s.account_id = a.id and s.expires_at > now()) as active_sessions
+      from public.accounts a
+      left join public.account_emails e on e.account_id = a.id
+      left join public.account_passwords w on w.account_id = a.id
+      where a.id = $1`,[accountId]);
+  return row?{createdAt:iso(row.created_at)!,lastSeenAt:iso(row.last_seen_at)!,emailVerifiedAt:iso(row.email_verified_at),passwordChangedAt:iso(row.password_changed_at),activeSessions:Number(row.active_sessions)}:null;
+}
+
 /* Export */
 
 export async function accountSummary(accountId:string):Promise<{createdAt:string;lastSeenAt:string}|null>{

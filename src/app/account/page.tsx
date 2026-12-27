@@ -1,16 +1,14 @@
 import type {Metadata} from "next";
-import Link from "next/link";
 import {notFound} from "next/navigation";
 import {currentAdmin} from "@/lib/account/admin";
 import {turnstileSiteKey} from "@/lib/account/turnstile";
 import {AccountPanel, type AccountView} from "@/components/account/account-panel";
 import {needsSetup} from "@/lib/account/fields";
 import {AppShell} from "@/components/layout/app-shell";
-import {PageHero} from "@/components/layout/page-hero";
 import {CONFIRM_MINUTES,emailSignInEnabled,passwordSignInEnabled} from "@/lib/account/config";
 import {PREFERENCE_FIELDS,PREFERENCE_LABELS} from "@/lib/account/preferences";
 import {currentSession} from "@/lib/account/session";
-import {emailHashForAccount,listPasskeys,loadPreferences,passwordHashFor} from "@/lib/account/store";
+import {accountOverview,listPasskeys,loadPreferences} from "@/lib/account/store";
 
 export const metadata:Metadata={title:"Your account",robots:{index:false,follow:false},alternates:{canonical:"/account"}};
 export const dynamic="force-dynamic";
@@ -19,14 +17,22 @@ async function loadView():Promise<{view:AccountView|null;error:boolean}>{
   try{
     const session=await currentSession();
     if(!session)return {view:null,error:false};
-    const [passkeys,email,password,{preferences}]=await Promise.all([listPasskeys(session.accountId),emailHashForAccount(session.accountId),passwordHashFor(session.accountId),loadPreferences(session.accountId)]);
+    const [overview,passkeys,{preferences},admin]=await Promise.all([accountOverview(session.accountId),listPasskeys(session.accountId),loadPreferences(session.accountId),currentAdmin().catch(()=>null)]);
+    if(!overview)return {view:null,error:false};
     const confirmedAt=session.confirmedAt?Date.parse(session.confirmedAt):0;
     return {error:false,view:{
+      ref:session.accountId.slice(0,8),
+      createdAt:overview.createdAt,
+      lastSeenAt:overview.lastSeenAt,
       passkeys:passkeys.map((key)=>({id:key.credentialId.slice(-8),createdAt:key.createdAt,lastUsedAt:key.lastUsedAt})),
-      emailLinked:email!==null,
-      hasPassword:password!==null,
-      kept:PREFERENCE_FIELDS.flatMap((field)=>{const entry=preferences[field];return entry?[{label:PREFERENCE_LABELS[field],at:entry.at}]:[];}),
+      emailLinked:overview.emailVerifiedAt!==null,
+      emailVerifiedAt:overview.emailVerifiedAt,
+      hasPassword:overview.passwordChangedAt!==null,
+      passwordChangedAt:overview.passwordChangedAt,
+      sessions:overview.activeSessions,
+      preferences:PREFERENCE_FIELDS.map((field)=>({label:PREFERENCE_LABELS[field],at:preferences[field]?.at??null})),
       confirmed:Date.now()-confirmedAt<CONFIRM_MINUTES*60_000,
+      admin:admin!==null,
     }};
   }catch{
     return {view:null,error:true};
@@ -41,11 +47,7 @@ export default async function AccountPage(){
   if(!view||needsSetup(view))return <AppShell active="account">
     <div className="px-0 py-6 md:py-14">{error?unavailable:<AccountPanel view={view} emailEnabled={emailSignInEnabled()} turnstileSiteKey={turnstileSiteKey()}/>}</div>
   </AppShell>;
-  const admin=await currentAdmin().catch(()=>null);
   return <AppShell active="account">
-    <PageHero tone="teal" eyebrow="Account" title="Your account"
-      lede={<p>Your home board, trackers, tracker page order and theme follow you to every browser you sign in to. Download or delete everything at any time.</p>}/>
-    {admin&&<p className="mb-3"><Link href="/admin" className="pill pill-sm">Admin: users and sign-ups</Link></p>}
     <AccountPanel view={view} emailEnabled={emailSignInEnabled()} turnstileSiteKey={turnstileSiteKey()}/>
   </AppShell>;
 }

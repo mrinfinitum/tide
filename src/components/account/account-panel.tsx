@@ -7,12 +7,22 @@ import {ReplacedNotice} from "./replaced-notice";
 import {TurnstileProvider, TurnstileTrouble, useTurnstile} from "./turnstile";
 
 export type AccountView = {
+  /** The first characters of the account id, for support and the admin page. */
+  ref: string;
+  createdAt: string | null;
+  lastSeenAt: string | null;
   passkeys: {id: string; createdAt: string; lastUsedAt: string | null}[];
   emailLinked: boolean;
+  emailVerifiedAt: string | null;
   hasPassword: boolean;
-  kept: {label: string; at: string}[];
+  passwordChangedAt: string | null;
+  /** Signed-in browsers, this one included. */
+  sessions: number;
+  /** Every preference the account can keep, with when it was last saved (null: not saved yet). */
+  preferences: {label: string; at: string | null}[];
   /** Signed in or confirmed in the last few minutes, so the account can be deleted or a password set now. */
   confirmed: boolean;
+  admin: boolean;
 };
 
 const subscribeNever = () => () => {};
@@ -21,12 +31,48 @@ const PRIMARY = "w-full rounded-[var(--radius-control)] bg-[var(--ink)] px-4 py-
 const SECONDARY = "w-full rounded-[var(--radius-control)] bg-[var(--raised)] px-4 py-2.5 text-[15px] shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--muted)] disabled:opacity-60";
 const PASSWORD_MIN = 10;
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+const dateTime = (iso: string) => new Date(iso).toLocaleString("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit"});
 
 function Section({title, children}: {title: string; children: ReactNode}) {
   return <section className="card px-6 py-7 md:px-10 md:py-8">
     <h2 className="display text-[clamp(1.3rem,2vw,1.7rem)]">{title}</h2>
     <div className="mt-4 text-[14px] leading-6">{children}</div>
   </section>;
+}
+
+function Avatar() {
+  return <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--raised)] text-muted shadow-[inset_0_0_0_1px_var(--line)] md:size-16">
+    <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.9-5 7-5s5.8 1.7 7 5"/></svg>
+  </span>;
+}
+
+function Badge({tone, children}: {tone: "ok" | "warn"; children: ReactNode}) {
+  const color = tone === "ok" ? "text-[var(--verified)] bg-[color-mix(in_srgb,var(--verified)_12%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--verified)_35%,transparent)]"
+    : "text-[var(--amber)] bg-[color-mix(in_srgb,var(--amber)_12%,transparent)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--amber)_35%,transparent)]";
+  return <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[12px] leading-5 ${color}`}>{children}</span>;
+}
+
+/** A settings card: a titled header, then label and value rows. */
+function Panel({id, title, note, danger = false, children}: {id: string; title: string; note?: string; danger?: boolean; children: ReactNode}) {
+  return <section id={id} aria-labelledby={`${id}-title`} className="card scroll-mt-24 overflow-hidden">
+    <div className="border-b hairline px-5 py-3.5 md:px-6">
+      <h2 id={`${id}-title`} className={`text-[15px] font-medium ${danger ? "text-[var(--rust)]" : ""}`}>{title}</h2>
+      {note && <p className="meta mt-0.5">{note}</p>}
+    </div>
+    <div className="divide-y divide-[var(--line)] text-[14px] leading-6">{children}</div>
+  </section>;
+}
+
+function Row({label, action, children}: {label: string; action?: ReactNode; children: ReactNode}) {
+  return <div className="grid gap-x-6 gap-y-1 px-5 py-3.5 sm:grid-cols-[170px_minmax(0,1fr)_auto] sm:items-start md:px-6">
+    <p className="text-muted">{label}</p>
+    <div className="min-w-0">{children}</div>
+    {action && <div className="sm:justify-self-end">{action}</div>}
+  </div>;
+}
+
+function Toggle({open, onClick, children}: {open: boolean; onClick: () => void; children: ReactNode}) {
+  return <button type="button" aria-expanded={open} onClick={onClick} className="pill pill-sm">{open ? "Cancel" : children}</button>;
 }
 
 function Message({result}: {result: ApiResult | null}) {
@@ -281,7 +327,8 @@ function AccountPanelBody({view, emailEnabled}: {view: AccountView | null; email
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<{key: string; value: ApiResult} | null>(null);
   const [replaced, setReplaced] = useState<Replaced | null>(null);
-  const [clearBrowser, setClearBrowser] = useState(false);
+  const [open, setOpen] = useState<"password" | "email" | null>(null);
+  const toggle = (key: "password" | "email") => setOpen((current) => current === key ? null : key);
   const [confirmed, setConfirmed] = useState(view?.confirmed ?? false);
   const fileInput = useRef<HTMLInputElement>(null);
   const reload = () => window.location.reload();
@@ -311,56 +358,98 @@ function AccountPanelBody({view, emailEnabled}: {view: AccountView | null; email
     await run("import", () => callAccount("import", body), reload);
   };
 
-  return <>
-    <Section title="What your account keeps">
-      {view.kept.length ? <ul className="space-y-1">{view.kept.map((item) => <li key={item.label} className="flex justify-between gap-4"><span>{item.label}</span><span className="meta">saved {date(item.at)}</span></li>)}</ul>
-        : <p className="text-muted">Nothing yet. Change your home board, trackers, tracker page order or theme and it is saved here as well as in this browser.</p>}
-      <p className="meta mt-4">Analytics consent is never saved to your account: each browser asks for itself.</p>
-    </Section>
+  const signOut = (clear: boolean) => void run("signout", () => callAccount("signout", {clearBrowser: clear}), reload);
+  const savedCount = view.preferences.filter((item) => item.at).length;
 
-    <Section title="Ways to sign in">
-      <p className="eyebrow">Email and password</p>
-      {view.emailLinked ? <>
-        <p className="mt-2 text-muted">{view.hasPassword ? "You sign in with your email address and a password." : "Your email address is linked. Add a password to sign in with it directly."} We keep the address only as a one-way hash, so we can&apos;t show it here.</p>
-        <PasswordForm hasPassword={view.hasPassword} fresh={view.confirmed}/>
-        {!view.hasPassword && !view.confirmed && <p className="meta mt-2">To add a password, sign out and sign in again first.</p>}
-      </> : emailEnabled ? <EmailForm purpose="link" label="No email address is linked. Add one so you can sign in with it." button="Send confirmation"/>
-        : <p className="mt-2 text-muted">No email address is linked to this account.</p>}
-      {view.emailLinked && emailEnabled && <EmailForm purpose="link" label="Use a different email address" button="Send confirmation"/>}
-
-      <div className="mt-6 border-t hairline pt-5">
-        <p className="eyebrow">Passkeys</p>
-        {view.passkeys.length ? <ul className="mt-2 space-y-1">{view.passkeys.map((key) => <li key={key.id} className="flex flex-wrap justify-between gap-x-4"><span className="mono text-[12px]">…{key.id}</span><span className="meta">added {date(key.createdAt)}{key.lastUsedAt ? ` · last used ${date(key.lastUsedAt)}` : ""}</span></li>)}</ul>
-          : <p className="mt-2 text-muted">No passkey yet. A passkey lets this device sign you in with Face ID, Touch ID or its screen lock.</p>}
-        {supported && <button type="button" disabled={busy !== null} onClick={() => void run("add", () => passkey("add"), reload)} className="pill mt-3 !py-1.5 text-muted hover:text-ink disabled:opacity-60">{busy === "add" ? "Waiting…" : "Add a passkey on this device"}</button>}
-        {message("add")}
+  return <div className="py-2 md:py-6">
+    <header className="card flex flex-wrap items-center gap-x-5 gap-y-4 px-6 py-6 md:px-8 md:py-7">
+      <Avatar/>
+      <div className="min-w-0 flex-1">
+        <h1 className="display text-[clamp(1.6rem,2.6vw,2.1rem)] leading-tight">Your account</h1>
+        <p className="meta mt-1">{view.createdAt ? `Member since ${date(view.createdAt)}` : "Member"} · Account <span className="mono">{view.ref}</span></p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Badge tone={view.emailLinked ? "ok" : "warn"}>{view.emailLinked ? "Email verified" : "Email not linked"}</Badge>
+          <Badge tone={view.hasPassword ? "ok" : "warn"}>{view.hasPassword ? "Password set" : "No password"}</Badge>
+          {view.passkeys.length > 0 && <Badge tone="ok">{view.passkeys.length === 1 ? "1 passkey" : `${view.passkeys.length} passkeys`}</Badge>}
+        </div>
       </div>
-    </Section>
+      <button type="button" disabled={busy !== null} onClick={() => signOut(false)} className="pill w-full justify-center !py-1.5 disabled:opacity-60 sm:w-auto">{busy === "signout" ? "Signing out…" : "Sign out"}</button>
+    </header>
 
-    <Section title="Your data">
-      <div className="flex flex-wrap gap-2">
-        <a href="/api/account/export" className="pill !py-1.5">Download my data (JSON)</a>
-        <button type="button" onClick={() => fileInput.current?.click()} className="pill !py-1.5 text-muted hover:text-ink">Restore preferences from a download</button>
-        <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }}/>
+    <div className="mt-2 grid gap-2 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <nav aria-label="Account sections" className="card self-start p-2 lg:sticky lg:top-24">
+        <ul className="flex flex-wrap gap-1 lg:flex-col">
+          {[["details", "Account details"], ["security", "Sign-in and security"], ["preferences", "Preferences"], ["data", "Your data"], ["delete", "Delete account"]].map(([id, label]) =>
+            <li key={id}><a href={`#${id}`} className="block rounded-[var(--radius-control)] px-3 py-2 text-[14px] text-muted hover:bg-[var(--raised)] hover:text-ink">{label}</a></li>)}
+          {view.admin && <li className="lg:mt-1 lg:border-t lg:hairline lg:pt-1"><a href="/admin" className="block rounded-[var(--radius-control)] px-3 py-2 text-[14px] text-muted hover:bg-[var(--raised)] hover:text-ink">Admin: users and sign-ups</a></li>}
+        </ul>
+      </nav>
+
+      <div className="min-w-0 space-y-2">
+        <Panel id="details" title="Account details">
+          <Row label="Account ID"><span className="mono text-[13px]">{view.ref}</span></Row>
+          <Row label="Member since">{view.createdAt ? date(view.createdAt) : "—"}</Row>
+          <Row label="Last active">{view.lastSeenAt ? dateTime(view.lastSeenAt) : "—"}</Row>
+          <Row label="Email address">
+            {view.emailLinked ? <><Badge tone="ok">Verified</Badge>{view.emailVerifiedAt && <span className="meta ml-2">on {date(view.emailVerifiedAt)}</span>}
+              <p className="meta mt-1">We keep it only as a one-way hash, so we can&apos;t show it here.</p></> : <span className="text-muted">Not linked</span>}
+          </Row>
+          <Row label="Plan">Free <span className="meta">· optional, never needed to use the site</span></Row>
+        </Panel>
+
+        <Panel id="security" title="Sign-in and security">
+          <Row label="Password" action={view.hasPassword || view.confirmed ? <Toggle open={open === "password"} onClick={() => toggle("password")}>{view.hasPassword ? "Change" : "Set"}</Toggle> : undefined}>
+            {view.hasPassword ? <>Set{view.passwordChangedAt && <span className="meta"> · last changed {date(view.passwordChangedAt)}</span>}</> : <span className="text-muted">Not set{!view.confirmed && ". Sign out and sign in again to add one."}</span>}
+            {open === "password" && <PasswordForm hasPassword={view.hasPassword} fresh={view.confirmed}/>}
+          </Row>
+          <Row label="Email address" action={emailEnabled ? <Toggle open={open === "email"} onClick={() => toggle("email")}>{view.emailLinked ? "Change" : "Add"}</Toggle> : undefined}>
+            {view.emailLinked ? <Badge tone="ok">Verified</Badge> : <span className="text-muted">Not linked</span>}
+            {open === "email" && <EmailForm purpose="link" label={view.emailLinked ? "Your new email address. We'll send a link to confirm it." : "Add an email address so you can sign in and recover your account."} button="Send confirmation"/>}
+          </Row>
+          <Row label="Passkeys" action={supported ? <button type="button" disabled={busy !== null} onClick={() => void run("add", () => passkey("add"), reload)} className="pill pill-sm disabled:opacity-60">{busy === "add" ? "Waiting…" : "Add"}</button> : undefined}>
+            {view.passkeys.length ? <ul className="space-y-1">{view.passkeys.map((key) => <li key={key.id} className="flex flex-wrap justify-between gap-x-4"><span className="mono text-[12px]">…{key.id}</span><span className="meta">added {date(key.createdAt)}{key.lastUsedAt ? ` · last used ${date(key.lastUsedAt)}` : ""}</span></li>)}</ul>
+              : <span className="text-muted">None. A passkey lets this device sign you in with Face ID, Touch ID or its screen lock.</span>}
+            {message("add")}
+          </Row>
+          <Row label="Signed-in browsers" action={view.sessions > 1 ? <button type="button" disabled={busy !== null} onClick={() => void run("others", () => callAccount("sessions/others"), reload)} className="pill pill-sm disabled:opacity-60">{busy === "others" ? "Signing out…" : "Sign out the others"}</button> : undefined}>
+            {view.sessions <= 1 ? "Only this browser" : `${view.sessions} browsers, including this one`}
+            {message("others")}
+          </Row>
+          <Row label="Shared computer">
+            <button type="button" disabled={busy !== null} onClick={() => signOut(true)} className="text-link text-ink disabled:opacity-60">Sign out and clear this browser&apos;s settings</button>
+            {message("signout")}
+          </Row>
+        </Panel>
+
+        <Panel id="preferences" title="Preferences" note={`${savedCount} of ${view.preferences.length} saved. Saved ones follow you to every browser you sign in to; change any other on the site and it is saved too.`}>
+          {view.preferences.map((item) => <Row key={item.label} label={item.label}>
+            {item.at ? <><Badge tone="ok">Saved</Badge><span className="meta ml-2">{date(item.at)}</span></> : <span className="text-muted">Not saved yet</span>}
+          </Row>)}
+          <Row label="Analytics consent"><span className="text-muted">Never saved to your account: each browser asks for itself.</span></Row>
+        </Panel>
+
+        <Panel id="data" title="Your data">
+          <Row label="Download" action={<a href="/api/account/export" className="pill pill-sm">Download JSON</a>}>Everything your account keeps, as one file.</Row>
+          <Row label="Restore" action={<button type="button" onClick={() => fileInput.current?.click()} className="pill pill-sm">Choose file</button>}>
+            Bring back preferences from a download.
+            <input ref={fileInput} type="file" accept="application/json,.json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importFile(file); event.target.value = ""; }}/>
+            {message("import")}
+          </Row>
+        </Panel>
+
+        <Panel id="delete" title="Delete account" danger>
+          <div className="px-5 py-4 md:px-6">
+            <p className="text-muted">Deletes your account, its password, passkeys, email hash and saved preferences straight away. This browser keeps its own settings. You can&apos;t undo it.</p>
+            {!confirmed ? <div className="mt-4">
+              <p className="meta">First, confirm it&apos;s you.</p>
+              {view.hasPassword && <ConfirmPassword busy={busy !== null} onConfirmed={() => setConfirmed(true)}/>}
+              {view.passkeys.length > 0 && supported && <button type="button" disabled={busy !== null} onClick={() => void run("confirm", () => passkey("confirm"), () => setConfirmed(true))} className="pill mt-3 !py-1.5 disabled:opacity-60">{busy === "confirm" ? "Waiting…" : "Confirm with a passkey"}</button>}
+              {emailEnabled && view.emailLinked && <EmailForm purpose="confirm" label="Or confirm by email: enter your address, then open the link in this browser and come back here." button="Send confirmation"/>}
+            </div> : <button type="button" disabled={busy !== null} onClick={() => void run("delete", () => callAccount("delete"), reload)} className="pill mt-4 !py-1.5 !bg-[var(--danger,#e5484d)] !text-white disabled:opacity-60">Delete my account now</button>}
+            {message("confirm", "delete")}
+          </div>
+        </Panel>
       </div>
-      {message("import")}
-    </Section>
-
-    <Section title="Sign out">
-      <label className="flex items-center gap-2 text-muted"><input type="checkbox" checked={clearBrowser} onChange={(event) => setClearBrowser(event.target.checked)}/> Also clear this browser&apos;s settings (for a shared computer)</label>
-      <button type="button" disabled={busy !== null} onClick={() => void run("signout", () => callAccount("signout", {clearBrowser}), reload)} className="pill mt-3 !py-1.5 disabled:opacity-60">Sign out</button>
-      {message("signout")}
-    </Section>
-
-    <Section title="Delete your account">
-      <p className="text-muted">Deletes your account, its password, passkeys, email hash and saved preferences straight away. This browser keeps its own settings. You can&apos;t undo it.</p>
-      {!confirmed ? <div className="mt-4">
-        <p className="meta">First, confirm it&apos;s you.</p>
-        {view.hasPassword && <ConfirmPassword busy={busy !== null} onConfirmed={() => setConfirmed(true)}/>}
-        {view.passkeys.length > 0 && supported && <button type="button" disabled={busy !== null} onClick={() => void run("confirm", () => passkey("confirm"), () => setConfirmed(true))} className="pill mt-3 !py-1.5 disabled:opacity-60">{busy === "confirm" ? "Waiting…" : "Confirm with a passkey"}</button>}
-        {emailEnabled && view.emailLinked && <EmailForm purpose="confirm" label="Or confirm by email: enter your address, then open the link in this browser and come back here." button="Send confirmation"/>}
-      </div> : <button type="button" disabled={busy !== null} onClick={() => void run("delete", () => callAccount("delete"), reload)} className="pill mt-4 !py-1.5 !bg-[var(--danger,#e5484d)] !text-white disabled:opacity-60">Delete my account now</button>}
-      {message("confirm", "delete")}
-    </Section>
-  </>;
+    </div>
+  </div>;
 }
