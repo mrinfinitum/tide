@@ -537,3 +537,22 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
 }
 @keyframes news-out { to { opacity: 0; transform: scale(.94); } }
 @keyframes news-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+
+/* Phones: the header sticks to the top and slides away while scrolling down, back on scrolling up (HeaderAutoHide
+   sets data-nav). On the home page it floats over the photograph, so scrolling up drops it in as a fixed bar. */
+@media (max-width: 767.98px) {
+  .shell-header { position: sticky; top: max(.5rem, env(safe-area-inset-top)); transition: transform 280ms var(--ease, ease); }
+  .shell-header[data-nav="hidden"] { transform: translateY(calc(-100% - 1.5rem)); }
+  .on-image[data-nav="pinned"] {
+    position: fixed; top: max(.5rem, env(safe-area-inset-top)); left: .75rem; right: .75rem; z-index: 40;
+    padding: .5rem .75rem 0; border-radius: 20px;
+    background: radial-gradient(90% 120% at 100% 0%, rgba(255,255,255,.06), transparent 60%), linear-gradient(180deg, #17181a, #0f1011);
+    box-shadow: 0 18px 40px -24px rgba(0,0,0,.8);
+    animation: nav-drop 260ms var(--ease, ease) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-header { transition: none; }
+  .on-image[data-nav="pinned"] { animation: none; }
+}
+@keyframes nav-drop { from { transform: translateY(calc(-100% - 1rem)); } }
