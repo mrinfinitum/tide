@@ -4,14 +4,13 @@ import {notFound} from "next/navigation";
 import {AppShell} from "@/components/layout/app-shell";
 import {entityImage} from "@/components/frontier/entity-avatar";
 import {ENTITY_GROUPS,entityBySlug,groupHue} from "@/lib/frontier/entities";
-import {newsSections,type EntityStory,type NewsDay} from "@/lib/frontier/entity-news";
+import {newsSections} from "@/lib/frontier/entity-news";
 import {loadEntityNews} from "@/lib/frontier/entity-live";
 import {entityProfile} from "@/lib/frontier/entity-profiles";
-import {splitHeadline} from "@/lib/headline";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {entityGraph} from "@/lib/frontier/structured-data";
-import {StoryLink} from "@/components/news/story-link";
+import {EntityNewsDays} from "@/components/tracker/entity-news-days";
 
 type Params={params:Promise<{slug:string}>};
 export const dynamic="force-dynamic";
@@ -27,33 +26,10 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   });
 }
 
-const dayLabel=(day:string)=>new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
-const timeLabel=(iso:string)=>iso.slice(11,16);
 const credit=(m:{artist:string;license:string})=>`${m.artist} · ${m.license}`;
 // Image and video galleries from Wikimedia Commons are hidden for now: matched by name, they too often show the wrong
 // thing. The code stays so they can come back once pictures are chosen by hand. The small header mark still shows.
 const SHOW_GALLERIES=false;
-
-function Headline({story}:{story:EntityStory}){
-  const {headline,publisher}=splitHeadline(story.title,story.sourceName);
-  return <li>
-    <StoryLink id={story.id} className="text-[16px] leading-6 hover:underline">{headline}</StoryLink>
-    <span className="meta mt-1 block">{publisher} · {timeLabel(story.publishedAt)} UTC</span>
-  </li>;
-}
-
-function NewsDays({days}:{days:readonly NewsDay<EntityStory>[]}){
-  return <div className="card divide-y divide-[var(--line)]">{days.map((d)=><div key={d.day} className="grid gap-3 p-5 md:grid-cols-[9rem_1fr] md:gap-8 md:p-7">
-    <h3 className="md:pt-0.5"><span className="block text-[15px]">{dayLabel(d.day)}</span><span className="meta">{d.shown.length+d.more.length} {d.shown.length+d.more.length===1?"headline":"headlines"}</span></h3>
-    <div className="max-w-3xl">
-      <ul className="space-y-5">{d.shown.map((story)=><Headline key={story.id} story={story}/>)}</ul>
-      {d.more.length>0&&<details className="group mt-5">
-        <summary className="pill pill-sm inline-flex cursor-pointer list-none text-muted hover:text-ink">{d.more.length} more from this day</summary>
-        <ul className="mt-5 space-y-5">{d.more.map((story)=><Headline key={story.id} story={story}/>)}</ul>
-      </details>}
-    </div>
-  </div>)}</div>;
-}
 
 export default async function EntityPage({params}:Params){
   const entity=entityBySlug((await params).slug);
@@ -65,7 +41,7 @@ export default async function EntityPage({params}:Params){
   const peak=Math.max(1,...news.series.map((b)=>b.count));
   const unit=news.bucketDays===1?"day":"week";
   const since=news.collectedFrom?new Date(news.collectedFrom).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):null;
-  const sections=newsSections(news.stories.slice(0,240));
+  const sections=newsSections(news.stories.slice(0,240),{perDay:7});
   const related=(entity.related??[]).map(entityBySlug).filter((e)=>e!==undefined);
 
   return <AppShell active="tracker">
@@ -162,10 +138,10 @@ export default async function EntityPage({params}:Params){
       {news.error?<p className="card p-6 text-rust">News is unavailable right now.</p>
         :sections.recent.length===0?<p className="card p-6 text-muted">No stored headlines name {entity.name} {since?`since collection began on ${since}`:`in the last ${news.windowDays} days`}.</p>
         :<>
-          <NewsDays days={sections.recent}/>
+          <EntityNewsDays days={sections.recent}/>
           {sections.olderCount>0&&<details className="group mt-3">
             <summary className="pill inline-flex cursor-pointer list-none text-muted hover:text-ink">Older headlines ({sections.olderCount})</summary>
-            <div className="mt-3"><NewsDays days={sections.older}/></div>
+            <div className="mt-3"><EntityNewsDays days={sections.older}/></div>
           </details>}
         </>}
     </section>

@@ -1,7 +1,8 @@
 // Pure helpers for an entity's own page: which stored headlines name it, and how many per week.
 import {matchEntities,type TrackedStory} from "./entities";
 
-export interface EntityStory extends TrackedStory {summary:string|null}
+/** imageUrl is the publisher's own picture from its feed or article page, if one was stored; most stories have none. */
+export interface EntityStory extends TrackedStory {summary:string|null;imageUrl?:string|null}
 
 /** Keeps stories that really name the entity (aliases and exclusions, as the tracker counts them),
  *  drops syndicated copies of the same headline, and sorts newest first. */
@@ -56,4 +57,12 @@ export function newsSections<T extends {publishedAt:string}>(stories:readonly T[
   const fold=(day:{day:string;stories:T[]})=>({day:day.day,shown:day.stories.slice(0,perDay),more:day.stories.slice(perDay)});
   const older=days.filter((d)=>d.day<cutoff).map(fold);
   return {recent:days.filter((d)=>d.day>=cutoff).map(fold),older,olderCount:older.reduce((n,d)=>n+d.shown.length+d.more.length,0)};
+}
+
+/** Which story leads a day: the newest one that has a picture (`pictured` says which do), else the newest of all.
+ *  The rest keep their order. A picture never pulls a story from the folded list into the lead. */
+export function leadStory<T>(stories:readonly T[],pictured:(story:T)=>boolean):{lead:T|null;rest:T[]}{
+  if(stories.length===0)return {lead:null,rest:[]};
+  const index=Math.max(0,stories.findIndex(pictured));
+  return {lead:stories[index],rest:stories.filter((_,i)=>i!==index)};
 }

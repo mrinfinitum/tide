@@ -270,7 +270,7 @@ export async function headlineUrls(ids:readonly string[]):Promise<Map<string,str
 /** Headlines whose title or summary contains any of the given ILIKE patterns, newest first. */
 export async function loadHeadlinesLike(patterns:readonly string[],sinceIso:string,asOfIso:string,limit:number):Promise<StoredNewsItem[]>{
   if(!patterns.length)return [];
-  const rows=await queryRows<Parameters<typeof mapItem>[0]>(`select id,url,source_name,source_kind,title,summary,published_at,available_at
+  const rows=await queryRows<Parameters<typeof mapItem>[0]>(`select id,url,source_name,source_kind,title,summary,published_at,available_at,image_url
     from public.news_items where published_at >= $1 and available_at <= $2 and (title ilike any($3::text[]) or summary ilike any($3::text[]))
     order by published_at desc limit $4`,[sinceIso,asOfIso,[...patterns],limit]);
   return rows.filter((row)=>!isSexualizedContent(row.title,row.summary)).map(mapItem);

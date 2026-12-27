@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {byDay,chartBuckets,countsPer,storiesNaming} from "./entity-news";
+import {byDay,chartBuckets,countsPer,leadStory,storiesNaming} from "./entity-news";
 import {entityBySlug,entityLikePatterns} from "./entities";
 
 const story=(id:string,title:string,publishedAt:string,summary:string|null=null)=>({id,url:`https://example.com/${id}`,title,sourceName:"Example",publishedAt,summary});
@@ -56,5 +56,22 @@ describe("newsSections",()=>{
     expect(sections.older.map((d)=>d.day)).toEqual(["2026-12-20","2026-12-02"]);
     expect(sections.olderCount).toBe(4);
     expect(newsSections([])).toEqual({recent:[],older:[],olderCount:0});
+  });
+});
+
+describe("leadStory",()=>{
+  const day=[{id:"a",pic:false},{id:"b",pic:true},{id:"c",pic:true}];
+  it("leads with the newest pictured story and keeps the rest in order",()=>{
+    const {lead,rest}=leadStory(day,(s)=>s.pic);
+    expect(lead?.id).toBe("b");
+    expect(rest.map((s)=>s.id)).toEqual(["a","c"]);
+  });
+  it("falls back to the newest story when none has a picture",()=>{
+    const {lead,rest}=leadStory(day.map((s)=>({...s,pic:false})),(s)=>s.pic);
+    expect(lead?.id).toBe("a");
+    expect(rest.map((s)=>s.id)).toEqual(["b","c"]);
+  });
+  it("has no lead for an empty day",()=>{
+    expect(leadStory([],()=>true)).toEqual({lead:null,rest:[]});
   });
 });

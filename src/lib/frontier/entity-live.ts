@@ -24,7 +24,7 @@ export async function loadEntityNews(entity:EntityDefinition,now=new Date()):Pro
   const since=new Date(now.getTime()-ENTITY_WINDOW_DAYS*86_400_000).toISOString();
   try{
     const [rows,run,first]=await Promise.all([cachedHeadlinesLike(entityLikePatterns(entity),dayIso(since),LIMIT),cachedLatestRun("news"),cachedFirstHeadline()]);
-    const stories=storiesNaming(entity.slug,rows.filter((row)=>row.publishedAt>=since).map(({id,url,title,sourceName,publishedAt,summary})=>({id,url,title,sourceName,publishedAt,summary})));
+    const stories=storiesNaming(entity.slug,rows.filter((row)=>row.publishedAt>=since).map(({id,url,title,sourceName,publishedAt,summary,imageUrl})=>({id,url,title,sourceName,publishedAt,summary,imageUrl})));
     const collectedFrom=first&&first>since?first:null;
     const {bucketDays,buckets}=chartBuckets(collectedFrom,asOf,ENTITY_WINDOW_DAYS);
     const lastWeek=countsPer(stories,asOf,7,1)[0].count;
