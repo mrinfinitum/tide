@@ -205,17 +205,11 @@ a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
 /* Dim words inside a bright sentence, as in the hero statement. 4.5:1+ on the canvas. */
 .dim { color: var(--dim); }
 
-.card { border-radius: var(--radius-panel); background-color: var(--surface); background-image: radial-gradient(420px circle at var(--mx, 50%) var(--my, -400px), var(--spot), transparent 70%), var(--grain); box-shadow: inset 0 0 0 1px var(--hairline); transition: --spot var(--dur) var(--ease); }
-/* Pointer light: a soft glow that follows a mouse across the card it is over (PointerLight sets --mx/--my).
-   --spot is a registered colour so it fades in and out; cards with their own background image keep theirs. */
-@property --spot { syntax: "<color>"; inherits: false; initial-value: transparent; }
-@media (hover: hover) and (pointer: fine) { .card:hover { --spot: var(--spot-tint); } }
-:root { --spot-tint: rgba(255,255,255,.085); }
-:root[data-theme="light"] { --spot-tint: rgba(255,255,255,.6); }
+.card { border-radius: var(--radius-panel); background-color: var(--surface); background-image: var(--grain); box-shadow: inset 0 0 0 1px var(--hairline); }
 /* A card nested inside a card. */
 .subcard { border-radius: var(--radius-inner); background: var(--raised); }
 /* Whole-card links answer the pointer: the hairline brightens. */
-a.card { transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease), --spot var(--dur) var(--ease); }
+a.card { transition: box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease); }
 a.card:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong); }
 /* The inset panel that holds a hero's own visual (a chart, the latest release) on a dark glow panel. */
 .hero-inset { border-radius: var(--radius-inner); background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); padding: 1.25rem; }

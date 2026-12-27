@@ -4,7 +4,6 @@ import {AccountButton} from "@/components/account/account-button";
 import {CookieSettingsButton} from "./consent";
 import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
-import {PointerLight} from "./pointer-light";
 import {ThemeToggle} from "./theme-toggle";
 import {MobileNav} from "./mobile-nav";
 import {HeaderAutoHide} from "./header-auto-hide";
@@ -24,7 +23,6 @@ export function AppShell({children, active, overlay = false}: {children: React.R
   return (
     <div className="relative mx-auto min-h-screen max-w-[2560px] px-3 pb-3 md:px-6">
       <AutoRefresh/>
-      <PointerLight/>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-canvas">Skip to content</a>
       {/* Grouped pills: the logo, the page links in one tray, and the release links with the theme toggle.
           Tablets (md to lg) show the logo mark without its name, and the release links wait for xl, so all eleven
