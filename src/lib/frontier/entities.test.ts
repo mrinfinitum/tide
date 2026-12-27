@@ -4,6 +4,9 @@ import {ENTITIES,matchEntities,trackEntities} from "./entities";
 describe("matchEntities",()=>{
   it("finds companies, people and models",()=>{
     expect(matchEntities("Musk says xAI will ship Grok 5 before SpaceX IPO")).toEqual(["elon-musk","spacex","xai","grok"]);
+    expect(matchEntities("Tesla and SpaceX will invest $16.8B to start building 'Terafab' chip factory in Texas")).toEqual(["spacex","tesla","terafab"]);
+    expect(matchEntities("Elon Musk launches TERAFAB")).toEqual(["elon-musk","terafab"]);
+    expect(matchEntities("Terawatt-scale fabs need power")).toEqual([]);
     expect(matchEntities("Bezos's Project Prometheus hires from Blue Origin")).toEqual(["jeff-bezos","blue-origin","project-prometheus"]);
     expect(matchEntities("Google demos Project Astra on Gemini")).toEqual(["google","gemini"]);
     expect(matchEntities("DeepSeek-R2 and Qwen top open-weight charts")).toEqual(["deepseek-co","deepseek","qwen"]);

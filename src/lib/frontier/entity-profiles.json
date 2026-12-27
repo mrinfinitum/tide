@@ -5810,6 +5810,32 @@
       "videos": [],
       "retrievedAt": "2026-12-26T20:39:48.268Z"
     },
+    "terafab": {
+      "slug": "terafab",
+      "wikidata": "Q138816797",
+      "description": "planned semiconductor manufacturing plant being jointly developed by Tesla, SpaceXSI and parent company SpaceX",
+      "summary": {
+        "text": "Terafab is a planned semiconductor fabrication plant being developed by Tesla and SpaceX, with participation from Intel. The venture was announced by Elon Musk on March 21, 2026, and centers on the construction of a vertically integrated large-scale facility with a long-term goal of producing one terawatt of artificial intelligence (AI) compute hardware per year. It is meant to bring lithography, chip fabrication and advanced packaging together under one roof.",
+        "title": "Terafab",
+        "url": "https://en.wikipedia.org/wiki/Terafab",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T04:26:22.248Z",
+        "sha256": "fa45a31dab10634f568053ff71b4f05a0d4891c13c2b71e889f901825f9b69f3"
+      },
+      "facts": [
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        }
+      ],
+      "website": "https://terafab.ai/",
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-27T04:26:22.248Z"
+    },
     "terrapower": {
       "slug": "terrapower",
       "wikidata": "Q4050859",

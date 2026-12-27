@@ -26,6 +26,8 @@ export interface EntityDefinition{
   exclude?:readonly string[];
   /** Related entities, shown as context (e.g. companies a person runs). */
   related?:readonly string[];
+  /** Replaces Wikidata's one-line description on the Tracker page when that description is wrong or garbled. */
+  description?:string;
   /** Sourced one-line context, for entities readers may not know. */
   context?:{text:string;source:string;publisher:string;published:string};
   /** A page of this site devoted to the entity, linked first from its Tracker page. */
@@ -55,6 +57,8 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"spacex",name:"SpaceX",group:"companies",aliases:["SpaceX","Starlink","Starship"],related:["elon-musk"],wikidata:["Q193701"]},
   {slug:"tesla",name:"Tesla",group:"companies",aliases:["Tesla"],exclude:["Nikola Tesla"],related:["elon-musk","optimus","tesla-fsd"],wikidata:["Q478214"]},
   {slug:"xai",name:"xAI",group:"companies",aliases:["xAI"],related:["elon-musk","grok"],wikidata:["Q120599684"]},
+  {slug:"terafab",name:"Terafab",group:"companies",wikidata:["Q138816797"],description:"planned chip factory being developed by SpaceX and Tesla",aliases:["Terafab","TeraFab","TERAFAB"],caseInsensitive:["tera fab"],related:["spacex","tesla","elon-musk"],
+    context:{text:"SpaceX and Tesla's chip factory in Grimes County, Texas: a vertically integrated fab whose first phase is more than $16.8 billion.",source:"https://gov.texas.gov/news/post/governor-abbott-announces-spacex-expansion-in-grimes-county",publisher:"Office of the Texas Governor",published:"2026-08-06"}},
   {slug:"meta",name:"Meta",group:"companies",aliases:["Meta","Facebook","Instagram","WhatsApp"],exclude:["Meta description","meta-analysis"],related:["mark-zuckerberg","llama"],wikidata:["Q380"]},
   {slug:"google",name:"Google",group:"companies",aliases:["Google","Alphabet","DeepMind","YouTube","Project Astra"],related:["sundar-pichai","gemini","waymo"],wikidata:["Q95"]},
   {slug:"microsoft",name:"Microsoft",group:"companies",aliases:["Microsoft","Copilot","Azure"],related:["satya-nadella","openai"],wikidata:["Q2283"]},

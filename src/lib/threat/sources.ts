@@ -81,6 +81,8 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   // Holographic, light-field and volumetric displays: tracker coverage only (scored:false). "Hologram" is paired with
   // display, screen or technology, which keeps out most ID-card security features and holiday attractions.
   {slug:"google-news-holographic",name:"Google News · Holographic displays",kind:"breaking",format:"xml",url:googleNews("(hologram OR holographic) (display OR screen OR technology) when:3d"),requiresAiMention:false,maxItems:30,scored:false},
+  // Terafab, SpaceX and Tesla's chip factory: its own small feed so Tracker coverage is not crowded out of Tech leaders.
+  {slug:"google-news-terafab",name:"Google News · Terafab",kind:"breaking",format:"xml",url:googleNews("Terafab when:3d"),requiresAiMention:false,maxItems:20,scored:false},
   // Energy: the power behind AI and future tech, for the Energy page only (scored:false). EIA's "Today in Energy" is
   // the official source; the two searches cover AI power demand and the generation technologies being contracted for it.
   {slug:"eia-today-in-energy",name:"EIA · Today in Energy",kind:"official",format:"xml",url:"https://www.eia.gov/rss/todayinenergy.xml",requiresAiMention:false,maxItems:20,scored:false},

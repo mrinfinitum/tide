@@ -22,7 +22,7 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
   const profile=entityProfile(entity.slug);
   return pageMetadata({
     title:`${entity.name} · Tracker`,
-    description:`${entity.name}${profile?.description?` (${profile.description})`:""}: every headline naming them in the last 90 days, with sources, plus a public profile and Commons media.`,
+    description:`${entity.name}${(entity.description??profile?.description)?` (${entity.description??profile?.description})`:""}: every headline naming them in the last 90 days, with sources, plus a public profile and Commons media.`,
     path:`/tracker/${entity.slug}`,
   });
 }
@@ -60,7 +60,7 @@ export default async function EntityPage({params}:Params){
               :null}
           <div className="min-w-0">
             <h1 className="display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1]">{entity.name}</h1>
-            {profile?.description&&<p className="mt-2 text-lg text-muted first-letter:uppercase">{profile.description}</p>}
+            {(entity.description??profile?.description)&&<p className="mt-2 text-lg text-muted first-letter:uppercase">{entity.description??profile?.description}</p>}
           </div>
         </div>
         {entity.context&&<p className="mt-6 max-w-xl leading-7 text-muted">{entity.context.text} <a href={entity.context.source} target="_blank" rel="noreferrer" className="text-link">{entity.context.publisher}, {entity.context.published}</a></p>}

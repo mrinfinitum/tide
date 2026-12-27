@@ -625,6 +625,19 @@
       "artist": "Tencent.",
       "retrievedAt": "2026-12-26T20:39:40.096Z"
     },
+    "terafab": {
+      "src": "/entities/terafab.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 12,
+      "wikidata": "Q138816797",
+      "file": "Terafab logo.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Terafab_logo.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Tesla, SpaceX, xAI",
+      "retrievedAt": "2026-12-27T04:26:30.208Z"
+    },
     "terrapower": {
       "src": "/entities/terrapower.png",
       "kind": "logo",
