@@ -1,4 +1,5 @@
 import Image from "next/image";
+import {ViewTransition} from "react";
 import {ShareButton} from "@/components/ui/share-button";
 import {absoluteUrl} from "@/lib/frontier/site";
 import Link from "next/link";
@@ -10,8 +11,18 @@ import {splitHeadline,summaryEchoesHeadline} from "@/lib/headline";
 import {decodeEntities} from "@/lib/columns/writers";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 
+/** The navigation type the news desk's filter and sort links carry; only it moves the cards (see CardMotion). */
+const SHUFFLE="news-shuffle";
+const onShuffle=(name:string)=>({[SHUFFLE]:name,default:"none"});
+
+/** Gives a story card a stable identity, so choosing a category or sort slides the cards still shown to their
+ *  new places, fades new ones in and old ones out. Other navigations leave the cards alone. */
+function CardMotion({id,children}:{id:string;children:React.ReactNode}){
+  return <ViewTransition name={`story-${id}`} default="none" update={onShuffle("news-move")} share={onShuffle("news-move")} enter={onShuffle("news-in")} exit={onShuffle("news-out")}>{children}</ViewTransition>;
+}
+
 function Chip({href,active,children}:{href:string;active:boolean;children:React.ReactNode}){
-  return <Link scroll={false} href={`/news${href}`} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
+  return <Link scroll={false} href={`/news${href}`} transitionTypes={[SHUFFLE]} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
 }
 
 function FilterRow({label,children}:{label:string;children:React.ReactNode}){
@@ -35,7 +46,7 @@ function TopicTags({row,className="mt-3",tone="default"}:{row:NewsDeskRow;classN
   const topics=storyTopics(row);
   if(topics.length===0)return null;
   return <ul aria-label="Categories" className={`relative z-10 flex flex-wrap gap-1.5 ${className}`}>{topics.map((topic)=><li key={topic.key}>
-    <Link href={`/news?topic=${topic.key}`} className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${tone==="inverse"?"bg-white/15 text-white/90 hover:bg-white/25":"bg-raised text-muted shadow-[inset_0_0_0_1px_var(--hairline)] hover:text-ink"}`}>{topic.label}</Link>
+    <Link href={`/news?topic=${topic.key}`} transitionTypes={[SHUFFLE]} className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${tone==="inverse"?"bg-white/15 text-white/90 hover:bg-white/25":"bg-raised text-muted shadow-[inset_0_0_0_1px_var(--hairline)] hover:text-ink"}`}>{topic.label}</Link>
   </li>)}</ul>;
 }
 
@@ -113,6 +124,10 @@ const topicOf=(row:NewsDeskRow)=>storyTopics(row)[0]?.label??"News";
 /** The newest story, full width: the publisher's photo across the page with a frosted panel over its foot holding the
  *  headline, a short summary and the source. Without a photo it is a plain text card. */
 export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
+  return <CardMotion id={row.id}><LeadBody row={row} now={now}/></CardMotion>;
+}
+
+function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
   const s=story(row);
   const photo=displayableNewsImage(row.imageUrl);
   if(!photo)return <article className="news-cover glow-panel glow-soft glow-blue group relative overflow-hidden rounded-panel p-6 md:p-10">
@@ -193,7 +208,7 @@ export function StoryGrid({children}:{children:React.ReactNode}){
 export function NewsCards({groups,now}:{groups:readonly {key:string;label:string|null;stories:NewsDeskRow[]}[];now:number}){
   return <div>{groups.map(({key,label,stories})=><section key={key} aria-labelledby={label?`group-${key}`:undefined} aria-label={label?undefined:"More stories"} className={label?"pt-8 first:pt-6":"pt-2"}>
     {label&&<div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h2 id={`group-${key}`} className="h-section">{label}</h2><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>}
-    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><StoryCard key={row.id} row={row} now={now}/>)}</ul>
+    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><CardMotion key={row.id} id={row.id}><StoryCard row={row} now={now}/></CardMotion>)}</ul>
   </section>)}</div>;
 }
 

@@ -6,6 +6,7 @@ import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
 import {PointerLight} from "./pointer-light";
 import {ThemeToggle} from "./theme-toggle";
+import {MobileNav} from "./mobile-nav";
 import {FOOTER_GROUPS,PRIMARY_NAV} from "@/lib/frontier/nav";
 
 // Primary navigation: see lib/frontier/nav.ts.
@@ -25,19 +26,19 @@ export function AppShell({children, active, overlay = false}: {children: React.R
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-canvas">Skip to content</a>
       {/* Grouped pills: the logo, the page links in one tray, and the release links with the theme toggle.
           Tablets (md to lg) show the logo mark without its name, and the release links wait for xl, so all eleven
-          page links fit on one line. Phones: logo and toggle on the first row, every page link visible below in rows of two (an odd last link spans the row), inside a
-          dark panel on every page so it matches the home page, where the header sits over the photograph. */}
+          page links fit on one line. Phones: one row with the logo, the theme toggle and a Menu button that opens the page links in rows of two
+          (see MobileNav), inside a dark panel on every page so it matches the home page's header over the photograph. */}
       <header className={overlay
         ? "on-image absolute inset-x-3 top-3 z-20 px-3 pt-2 md:inset-x-6 md:px-5 md:pt-3"
         : "shell-header z-20 md:sticky md:top-0 md:bg-canvas/70 md:backdrop-blur-xl md:backdrop-saturate-150"}>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3 md:flex-nowrap">
           <Link href="/" className="pill-group order-1 shrink-0 md:max-lg:[&_.logo-word]:hidden" aria-label="Frontier Drift, observatory home"><LogoLockup size={22}/></Link>
-          <nav className="pill-group order-3 !grid w-full grid-cols-2 md:order-2 md:!flex md:w-auto md:flex-1 md:justify-start" aria-label="Primary navigation">
+          <nav className="pill-group max-md:!hidden md:order-2 md:!flex md:flex-1 md:justify-start" aria-label="Primary navigation">
             {links.map((link) => (
-              <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined} className="py-2 text-center last:odd:col-span-2 md:py-1.5 md:max-lg:!px-[.5em] lg:max-xl:!px-[.6em]">{link.label}</Link>
+              <Link key={link.key} href={link.href} aria-current={active === link.key ? "page" : undefined} className="py-1.5 md:max-lg:!px-[.5em] lg:max-xl:!px-[.6em]">{link.label}</Link>
             ))}
           </nav>
-          <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
+          <div className="order-2 flex shrink-0 items-center gap-2 max-md:ml-auto md:order-3">
             <div className="pill-group max-xl:!hidden">
               <Link href="/releases#machine-readable">API</Link>
               <Link href="/releases">Latest release</Link>
@@ -45,6 +46,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
             {ACCOUNTS_ON&&<AccountButton/>}
             <ThemeToggle/>
           </div>
+          <MobileNav active={active}/>
         </div>
       </header>
       <main id="main" className={overlay ? "flex flex-col gap-2 pt-3" : "flex flex-col gap-2"}>{children}</main>

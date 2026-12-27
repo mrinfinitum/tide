@@ -516,3 +516,24 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
 .logo-draw path + path { animation-duration: 1.3s; animation-delay: .25s; }
 @keyframes logo-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-draw path { animation: none; stroke-dashoffset: 0; } }
+
+/* Phone menu: the panel fades in and its links rise one after another. Only when the device allows motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu { animation: menu-in 220ms var(--ease, ease-out) both; }
+  .mobile-menu-item { animation: menu-item-in 320ms var(--ease, ease-out) both; animation-delay: calc(60ms + var(--i, 0) * 22ms); }
+}
+@keyframes menu-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes menu-item-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* News desk: choosing a category or sort moves the cards still shown to their new places, fades new cards in
+   and old ones out (React <ViewTransition>, see CardMotion). Off when the device asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(.news-move) { animation-duration: 460ms; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+  ::view-transition-old(.news-out) { animation: news-out 180ms ease-in both; }
+  ::view-transition-new(.news-in) { animation: news-in 360ms cubic-bezier(.2,.8,.2,1) 120ms both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@keyframes news-out { to { opacity: 0; transform: scale(.94); } }
+@keyframes news-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
