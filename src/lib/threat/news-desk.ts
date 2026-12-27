@@ -1,11 +1,34 @@
-import {isThreatCategory,NEWS_DOMAINS,type NewsDomain,type ThreatCategory} from "./taxonomy";
+import {isThreatCategory,NEWS_DOMAINS,THREAT_CATEGORIES,type NewsDomain,type ThreatCategory} from "./taxonomy";
+import {splitHeadline} from "@/lib/headline";
 
-export type DeskView="threats"|"all";
+/**
+ * The news desk's broad categories. Each is built from the tags the classifier already gives every story: its areas
+ * (domains) and its threat types. A story belongs to every category one of its tags maps to. Nothing is guessed:
+ * a story with no tags belongs to none, and shows only under "All".
+ */
+export const NEWS_TOPICS=[
+  {key:"ai-industry",label:"AI industry",domains:["ai_industry"],threats:[]},
+  {key:"big-tech",label:"Big tech",domains:["big_tech"],threats:["power_concentration"]},
+  {key:"tech",label:"Tech",domains:["tech"],threats:[]},
+  {key:"security",label:"Security & privacy",domains:["security"],threats:["cyber_systems","surveillance_tracking"]},
+  {key:"ai-safety",label:"AI safety",domains:[],threats:["safety_control"]},
+  {key:"misinformation",label:"Deepfakes & misinformation",domains:[],threats:["misinformation"]},
+  {key:"economy",label:"Jobs & economy",domains:["finance_economy"],threats:["labor_displacement"]},
+  {key:"policy",label:"Policy",domains:["government_policy"],threats:[]},
+  {key:"arts",label:"Arts",domains:["arts_creative"],threats:["creative_ip"]},
+  {key:"health",label:"Health & harm",domains:["health"],threats:["physical_harm"]},
+] as const satisfies readonly {key:string;label:string;domains:readonly NewsDomain[];threats:readonly ThreatCategory[]}[];
+export type NewsTopic=(typeof NEWS_TOPICS)[number];
+export type NewsTopicKey=NewsTopic["key"];
+
+/** How the stories after the lead are ordered. Newest and highest risk are one list; category and publisher group it. */
+export const DESK_SORTS=["newest","risk","category","publisher"] as const;
+export type DeskSort=(typeof DESK_SORTS)[number];
+export const DESK_SORT_LABELS:Record<DeskSort,string>={newest:"Newest",risk:"Highest risk",category:"Category",publisher:"Publisher"};
 
 export interface DeskFilters {
-  view:DeskView;
-  category:ThreatCategory|null;
-  domain:NewsDomain|null;
+  topic:NewsTopicKey|null;
+  sort:DeskSort;
 }
 
 interface DeskRowLike {
@@ -13,15 +36,23 @@ interface DeskRowLike {
   classification:null|{status:string;relevant:boolean|null;domains:string[];signals:{category:string;severity:number}[]};
 }
 
+const topicByKey=new Map<string,NewsTopic>(NEWS_TOPICS.map((topic)=>[topic.key,topic]));
+const topicOfDomain=(domain:string)=>NEWS_TOPICS.find((topic)=>(topic.domains as readonly string[]).includes(domain));
+const topicOfThreat=(category:string)=>NEWS_TOPICS.find((topic)=>(topic.threats as readonly string[]).includes(category));
+
+/** Reads the filters from the URL. Older links (?category=cyber_systems, ?domain=security) open the category that holds them. */
 export function parseDeskFilters(params:Record<string,string|string[]|undefined>):DeskFilters{
   const first=(value:string|string[]|undefined)=>Array.isArray(value)?value[0]:value;
-  const view=first(params.view)==="all"?"all":"threats";
-  const category=first(params.category);
-  const domain=first(params.domain);
+  const topic=first(params.topic);
+  const legacyCategory=first(params.category);
+  const legacyDomain=first(params.domain);
+  const sort=first(params.sort);
+  const chosen=topicByKey.get(topic??"")
+    ??(isThreatCategory(legacyCategory)?topicOfThreat(legacyCategory):undefined)
+    ??((NEWS_DOMAINS as readonly string[]).includes(legacyDomain??"")?topicOfDomain(legacyDomain!):undefined);
   return {
-    view,
-    category:isThreatCategory(category)?category:null,
-    domain:domain&&(NEWS_DOMAINS as readonly string[]).includes(domain)?domain as NewsDomain:null,
+    topic:chosen?.key??null,
+    sort:(DESK_SORTS as readonly string[]).includes(sort??"")?sort as DeskSort:"newest",
   };
 }
 
@@ -29,22 +60,69 @@ export function maxSeverity(row:DeskRowLike):number{
   return Math.max(0,...(row.classification?.signals??[]).map((signal)=>signal.severity));
 }
 
+/** Every category a story belongs to, in the order of NEWS_TOPICS. Its first threat type's category comes first. */
+export function storyTopics(row:DeskRowLike):NewsTopic[]{
+  const classification=row.classification;
+  if(classification?.status!=="classified")return [];
+  const primary=classification.signals.map((signal)=>topicOfThreat(signal.category)).find(Boolean);
+  const all=new Set<NewsTopic>();
+  for(const signal of classification.signals){const topic=topicOfThreat(signal.category);if(topic)all.add(topic);}
+  for(const domain of classification.domains){const topic=topicOfDomain(domain);if(topic)all.add(topic);}
+  const ordered=NEWS_TOPICS.filter((topic)=>all.has(topic));
+  return primary?[primary,...ordered.filter((topic)=>topic!==primary)]:ordered;
+}
+
 export function filterDeskRows<Row extends DeskRowLike>(rows:readonly Row[],filters:DeskFilters):Row[]{
-  return rows.filter((row)=>{
-    const classification=row.classification;
-    if(filters.view==="threats"&&!(classification?.status==="classified"&&classification.relevant))return false;
-    if(filters.category&&!classification?.signals.some((signal)=>signal.category===filters.category))return false;
-    if(filters.domain&&!classification?.domains.includes(filters.domain))return false;
-    return true;
-  });
+  if(!filters.topic)return [...rows];
+  return rows.filter((row)=>storyTopics(row).some((topic)=>topic.key===filters.topic));
+}
+
+/** How many stories each category holds, for the counts beside the category chips. */
+export function countTopics(rows:readonly DeskRowLike[]):Record<NewsTopicKey,number>{
+  const counts=Object.fromEntries(NEWS_TOPICS.map((topic)=>[topic.key,0])) as Record<NewsTopicKey,number>;
+  for(const row of rows)for(const topic of storyTopics(row))counts[topic.key]++;
+  return counts;
 }
 
 export function deskQuery(filters:DeskFilters,change:Partial<DeskFilters>):string{
   const next={...filters,...change};
   const params=new URLSearchParams();
-  if(next.view==="all")params.set("view","all");
-  if(next.category)params.set("category",next.category);
-  if(next.domain)params.set("domain",next.domain);
+  if(next.topic)params.set("topic",next.topic);
+  if(next.sort!=="newest")params.set("sort",next.sort);
   const query=params.toString();
   return query?`?${query}`:"";
 }
+
+interface SortableRow extends DeskRowLike {title:string;sourceName:string}
+const publisherOf=(row:SortableRow)=>splitHeadline(row.title,row.sourceName).publisher;
+const newestFirst=(a:DeskRowLike,b:DeskRowLike)=>b.publishedAt.localeCompare(a.publishedAt);
+const UNSORTED=NEWS_TOPICS.length;
+const topicOrder=(row:DeskRowLike)=>{const topic=storyTopics(row)[0];return topic?NEWS_TOPICS.indexOf(topic):UNSORTED;};
+
+/** Orders stories for the chosen sort. Ties, and every story within a group, stay newest first. */
+export function sortDeskRows<Row extends SortableRow>(rows:readonly Row[],sort:DeskSort):Row[]{
+  const sorted=[...rows].sort(newestFirst);
+  if(sort==="risk")return sorted.sort((a,b)=>maxSeverity(b)-maxSeverity(a)||newestFirst(a,b));
+  if(sort==="category")return sorted.sort((a,b)=>topicOrder(a)-topicOrder(b)||newestFirst(a,b));
+  if(sort==="publisher")return sorted.sort((a,b)=>publisherOf(a).localeCompare(publisherOf(b),"en",{sensitivity:"base"})||newestFirst(a,b));
+  return sorted;
+}
+
+/**
+ * Splits sorted stories into headed groups for the category and publisher sorts; the others are one unheaded list.
+ * Grouped by category, a story sits under its first category only, so it appears once.
+ */
+export function groupDeskRows<Row extends SortableRow>(rows:readonly Row[],sort:DeskSort):Array<{key:string;label:string|null;stories:Row[]}>{
+  if(sort!=="category"&&sort!=="publisher")return rows.length?[{key:"all",label:null,stories:[...rows]}]:[];
+  const groups=new Map<string,{key:string;label:string|null;stories:Row[]}>();
+  for(const row of rows){
+    const topic=storyTopics(row)[0];
+    const {key,label}=sort==="category"?(topic?{key:topic.key,label:topic.label}:{key:"untagged",label:"Not yet tagged"}):{key:publisherOf(row).toLowerCase(),label:publisherOf(row)};
+    if(!groups.has(key))groups.set(key,{key,label,stories:[]});
+    groups.get(key)!.stories.push(row);
+  }
+  return [...groups.values()];
+}
+
+/** Every threat type and area maps to exactly one category (except "other"), so no tag is left out. Checked in tests. */
+export const TOPIC_COVERAGE={threats:THREAT_CATEGORIES,domains:NEWS_DOMAINS.filter((domain)=>domain!=="other")};

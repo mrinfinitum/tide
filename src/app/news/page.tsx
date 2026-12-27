@@ -2,15 +2,10 @@ import type {Metadata} from "next";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import Link from "next/link";
-import {NewsCards,NewsEmpty,NewsFilters,NewsLead,hasNewsImage} from "@/components/news/news-desk";
-import {byDay} from "@/lib/frontier/entity-news";
-import {arrangeStories} from "@/lib/news/arrange";
+import {NewsCards,NewsEmpty,NewsFilters,NewsLead} from "@/components/news/news-desk";
 import {NEWS_DESK_LIMIT,loadNewsDeskData} from "@/lib/threat/live";
-import {deskQuery,filterDeskRows,parseDeskFilters} from "@/lib/threat/news-desk";
+import {countTopics,deskQuery,filterDeskRows,groupDeskRows,parseDeskFilters,sortDeskRows} from "@/lib/threat/news-desk";
 import {pageMetadata} from "@/lib/frontier/seo";
-import {SpotlightPanel} from "@/components/news/spotlight-panel";
-import {AI_EXPOSURE} from "@/lib/news/spotlights";
-import {loadSpotlightNews} from "@/lib/news/spotlight-live";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
@@ -26,27 +21,29 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const filters=parseDeskFilters(params);
   const requestedPage=Number(Array.isArray(params.page)?params.page[0]:params.page);
   const now=new Date();
-  const [{rows,feeds,tagger,error},spotlight]=await Promise.all([loadNewsDeskData(now,{relevantOnly:filters.view==="threats"}),loadSpotlightNews(AI_EXPOSURE,now,6)]);
+  // Only stories the classifier tagged as threat signals: the feeds also carry shopping deals and other noise.
+  const {rows,feeds,tagger,error}=await loadNewsDeskData(now,{relevantOnly:true});
   const visible=filterDeskRows(rows,filters);
   const classified=rows.filter((row)=>row.classification?.status==="classified").length;
-  const {lead,rest}=arrangeStories(visible,hasNewsImage,{featuredCount:0,leadWindow:150});
+  // The newest story leads, full width; the rest follow in the reader's chosen order.
+  const [lead=null,...others]=sortDeskRows(visible,"newest");
+  const rest=sortDeskRows(others,filters.sort);
   const pages=Math.max(1,Math.ceil(rest.length/PAGE_SIZE));
   const page=Number.isInteger(requestedPage)&&requestedPage>=1&&requestedPage<=pages?requestedPage:1;
   const shown=rest.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
   const pageHref=(target:number)=>{const base=deskQuery(filters,{});return target===1?`/news${base}`:`/news${base}${base?"&":"?"}page=${target}`;};
   return <AppShell active="news">
     <JsonLd data={sectionGraph("/news","CollectionPage")}/>
-    <PageHero tone="blue" eyebrow={`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} ${filters.view==="threats"?"threat-relevant stories":"stories"} · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`} title="News desk"
+    <PageHero tone="blue" eyebrow={`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} threat-relevant stories · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`} title="News desk"
       lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems.</p>}
       note={feeds.stale?<span className="!text-[#ff8a9a]">Stale: the news feeds have missed a scheduled run.</span>:undefined}/>
     <section className="pt-2">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
-      {page===1&&<div className="mb-10 [&>section]:!pt-0"><SpotlightPanel spotlight={AI_EXPOSURE} rows={spotlight.rows} error={spotlight.error} now={now.getTime()}/></div>}
-      <NewsFilters filters={filters}/>
+      <NewsFilters filters={filters} counts={countTopics(rows)} total={rows.length}/>
       <p className="meta mt-6 mb-3 px-1">{visible.length} {visible.length===1?"story":"stories"} shown{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>
       {!lead?<NewsEmpty/>:<div className="space-y-2">
         {page===1&&<NewsLead row={lead} now={now.getTime()}/>}
-        <NewsCards days={byDay(shown)} now={now.getTime()}/>
+        <NewsCards groups={groupDeskRows(shown,filters.sort)} now={now.getTime()}/>
         {pages>1&&<nav aria-label="Pages" className="flex items-center justify-between gap-4 px-1 pt-6">
           {page>1?<Link href={pageHref(page-1)} className="pill">← Newer</Link>:<span/>}
           <p className="meta">Page {page} of {pages}</p>

@@ -1,33 +1,78 @@
 import {describe,expect,it} from "vitest";
-import {deskQuery,filterDeskRows,maxSeverity,parseDeskFilters} from "./news-desk";
+import {NEWS_TOPICS,TOPIC_COVERAGE,countTopics,deskQuery,filterDeskRows,groupDeskRows,maxSeverity,parseDeskFilters,sortDeskRows,storyTopics} from "./news-desk";
 
-const rows=[
-  {id:"a",publishedAt:"2026-12-22T00:00:00Z",classification:{status:"classified",relevant:true,domains:["arts_creative"],signals:[{category:"creative_ip",severity:2}]}},
-  {id:"b",publishedAt:"2026-12-22T00:00:00Z",classification:{status:"classified",relevant:false,domains:["tech"],signals:[]}},
-  {id:"c",publishedAt:"2026-12-22T00:00:00Z",classification:null},
-  {id:"d",publishedAt:"2026-12-22T00:00:00Z",classification:{status:"classified",relevant:true,domains:["security"],signals:[{category:"cyber_systems",severity:4},{category:"safety_control",severity:1}]}},
+const story=(id:string,publishedAt:string,title:string,sourceName:string,signals:{category:string;severity:number}[],domains:string[]=[],status="classified")=>
+  ({id,publishedAt,title,sourceName,classification:{status,relevant:signals.length>0,domains,signals}});
+const stories=[
+  story("old-cyber","2026-12-20T00:00:00Z","Old breach - Wired","Google News",[{category:"cyber_systems",severity:4}],["security"]),
+  story("new-arts","2026-12-25T00:00:00Z","New lawsuit","Ars Technica",[{category:"creative_ip",severity:1}],["arts_creative","government_policy"]),
+  story("mid-cyber","2026-12-23T00:00:00Z","Mid breach","Ars Technica",[{category:"cyber_systems",severity:2}]),
+  story("no-tag","2026-12-24T00:00:00Z","Chip news","Bloomberg",[],["tech"]),
 ];
+const untagged={id:"raw",publishedAt:"2026-12-26T00:00:00Z",title:"Raw",sourceName:"Reuters",classification:null};
+const ids=(rows:{id:string}[])=>rows.map((row)=>row.id);
+const base={topic:null,sort:"newest"} as const;
 
-describe("news desk filters",()=>{
-  it("parses only known filter values",()=>{
-    expect(parseDeskFilters({view:"all",category:"cyber_systems",domain:"security"})).toEqual({view:"all",category:"cyber_systems",domain:"security"});
-    expect(parseDeskFilters({category:"drop table",domain:["nope"]})).toEqual({view:"threats",category:null,domain:null});
+describe("news desk categories",()=>{
+  it("maps every threat type and area to exactly one category",()=>{
+    for(const threat of TOPIC_COVERAGE.threats)expect(NEWS_TOPICS.filter((topic)=>(topic.threats as readonly string[]).includes(threat)),threat).toHaveLength(1);
+    for(const domain of TOPIC_COVERAGE.domains)expect(NEWS_TOPICS.filter((topic)=>(topic.domains as readonly string[]).includes(domain)),domain).toHaveLength(1);
   });
-
-  it("shows only threat-relevant stories by default and everything in the all view",()=>{
-    expect(filterDeskRows(rows,{view:"threats",category:null,domain:null}).map((row)=>row.id)).toEqual(["a","d"]);
-    expect(filterDeskRows(rows,{view:"all",category:null,domain:null})).toHaveLength(4);
+  it("gives a story every category its tags map to, its first threat type's first",()=>{
+    expect(storyTopics(stories[1]).map((topic)=>topic.key)).toEqual(["arts","policy"]);
+    expect(storyTopics(stories[0]).map((topic)=>topic.key)).toEqual(["security"]);
+    expect(storyTopics(stories[3]).map((topic)=>topic.key)).toEqual(["tech"]);
   });
-
-  it("filters by category and domain",()=>{
-    expect(filterDeskRows(rows,{view:"all",category:"cyber_systems",domain:null}).map((row)=>row.id)).toEqual(["d"]);
-    expect(filterDeskRows(rows,{view:"all",category:null,domain:"arts_creative"}).map((row)=>row.id)).toEqual(["a"]);
+  it("gives untagged or refused stories no category",()=>{
+    expect(storyTopics(untagged)).toEqual([]);
+    expect(storyTopics(story("x","2026-12-26","x","x",[{category:"cyber_systems",severity:3}],[],"refused"))).toEqual([]);
   });
+  it("filters to one category and counts each",()=>{
+    expect(ids(filterDeskRows(stories,{...base,topic:"security"}))).toEqual(["old-cyber","mid-cyber"]);
+    expect(filterDeskRows([...stories,untagged],base)).toHaveLength(5);
+    const counts=countTopics([...stories,untagged]);
+    expect(counts.security).toBe(2);
+    expect(counts.policy).toBe(1);
+    expect(counts["ai-safety"]).toBe(0);
+  });
+});
 
-  it("reports the highest severity and builds stable query strings",()=>{
-    expect(maxSeverity(rows[3])).toBe(4);
-    expect(maxSeverity(rows[2])).toBe(0);
-    expect(deskQuery({view:"threats",category:null,domain:null},{category:"misinformation"})).toBe("?category=misinformation");
-    expect(deskQuery({view:"all",category:"misinformation",domain:null},{category:null,view:"threats"})).toBe("");
+describe("news desk URL",()=>{
+  it("parses only known values",()=>{
+    expect(parseDeskFilters({topic:"arts",sort:"risk"})).toEqual({topic:"arts",sort:"risk"});
+    expect(parseDeskFilters({topic:"drop table",sort:["random"]})).toEqual(base);
+  });
+  it("opens the matching category from older threat-type and area links",()=>{
+    expect(parseDeskFilters({category:"surveillance_tracking"}).topic).toBe("security");
+    expect(parseDeskFilters({domain:"finance_economy",view:"all"}).topic).toBe("economy");
+    expect(parseDeskFilters({view:"threats"})).toEqual(base);
+  });
+  it("builds stable query strings, leaving out the defaults",()=>{
+    expect(deskQuery(base,{topic:"arts"})).toBe("?topic=arts");
+    expect(deskQuery({topic:"arts",sort:"risk"},{topic:null})).toBe("?sort=risk");
+    expect(deskQuery({topic:"arts",sort:"risk"},{topic:null,sort:"newest"})).toBe("");
+  });
+});
+
+describe("news desk sorting",()=>{
+  it("puts the newest first by default, whatever order the rows arrive in",()=>{
+    expect(ids(sortDeskRows(stories,"newest"))).toEqual(["new-arts","no-tag","mid-cyber","old-cyber"]);
+  });
+  it("sorts by highest severity, newest first within a level",()=>{
+    expect(maxSeverity(stories[0])).toBe(4);
+    expect(ids(sortDeskRows(stories,"risk"))).toEqual(["old-cyber","mid-cyber","new-arts","no-tag"]);
+  });
+  it("groups by each story's first category in list order, with untagged stories last",()=>{
+    const groups=groupDeskRows(sortDeskRows([...stories,untagged],"category"),"category");
+    expect(groups.map((group)=>group.key)).toEqual(["tech","security","arts","untagged"]);
+    expect(ids(groups[1].stories)).toEqual(["mid-cyber","old-cyber"]);
+    expect(groups.flatMap((group)=>group.stories)).toHaveLength(5);
+  });
+  it("groups by the real publisher, not the aggregator that carried the story",()=>{
+    expect(groupDeskRows(sortDeskRows(stories,"publisher"),"publisher").map((group)=>group.label)).toEqual(["Ars Technica","Bloomberg","Wired"]);
+  });
+  it("keeps newest and highest risk as one unheaded list",()=>{
+    expect(groupDeskRows(stories,"risk")).toEqual([{key:"all",label:null,stories}]);
+    expect(groupDeskRows([],"newest")).toEqual([]);
   });
 });
