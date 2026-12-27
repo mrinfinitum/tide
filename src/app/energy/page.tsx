@@ -51,7 +51,7 @@ export default async function EnergyPage(){
       stats={[{value:capex?.value??"—",label:"AI builders' spending, 12 mo"},{value:price?.value??"—",label:"US home electricity"},{value:`${mix[0].lowCarbon.toFixed(0)}%`,label:`World power low-carbon, ${mix[0].year}`}]}
       actions={<Link href="/kardashev" className="pill pill-sm !text-inverse-text hover:!text-white">Humanity on the Kardashev scale: Type {formatRating(kardashev.latest.rating)} →</Link>}
       note={<span>{metrics.length} official indicators below{stale>0?<span className="!text-[#ff8a9a]">; {stale} {stale===1?"is":"are"} stale and marked</span>:""}.</span>}
-      visual={<GridGauge grid={hub.grid}/>}/>
+      visual={<GridGauge grid={hub.grid} mix={mix[1]}/>}/>
 
     {/* The energy stories first, as the news desk's cards; the chain, the indicators and the projects follow. */}
     <section aria-labelledby="energy-news" className="pt-8">

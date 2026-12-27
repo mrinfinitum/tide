@@ -37,3 +37,24 @@ export function gridUse(history:readonly SeriesPoint[]|undefined,now:Date):GridU
     source:`FRED ${GRID_SYMBOL}`,
   };
 }
+
+export interface GaugeShare{key:string;share:number}
+export interface GaugeNotch{index:number;filled:boolean;part:string|null}
+
+/** Notches for the hero gauge: the share of capacity in use fills `count` notches, and the filled notches are split
+ *  among power sources by their share of generation (largest remainder, so the split sums exactly to the filled
+ *  count). Sources keep the order given. Shares need not sum to 100; they are scaled to the filled notches. */
+export function gaugeNotches(percent:number,shares:readonly GaugeShare[],count=40):GaugeNotch[]{
+  const filled=Math.max(0,Math.min(count,Math.round((percent/100)*count)));
+  const total=shares.reduce((sum,part)=>sum+Math.max(0,part.share),0);
+  const exact=shares.map((part)=>total>0?(Math.max(0,part.share)/total)*filled:0);
+  const whole=exact.map(Math.floor);
+  let left=filled-whole.reduce((sum,n)=>sum+n,0);
+  // Hand the leftover notches to the largest fractional parts; ties go to the larger share.
+  for(const i of exact.map((value,i)=>i).sort((a,b)=>(exact[b]-whole[b])-(exact[a]-whole[a])||shares[b].share-shares[a].share)){
+    if(left<=0)break;
+    whole[i]+=1;left-=1;
+  }
+  const owners=shares.flatMap((part,i)=>Array.from({length:whole[i]},()=>part.key));
+  return Array.from({length:count},(_,index)=>({index,filled:index<filled,part:index<filled?owners[index]??null:null}));
+}

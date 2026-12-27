@@ -8,6 +8,9 @@ import {arrangeStories} from "@/lib/news/arrange";
 import {NEWS_DESK_LIMIT,loadNewsDeskData} from "@/lib/threat/live";
 import {deskQuery,filterDeskRows,parseDeskFilters} from "@/lib/threat/news-desk";
 import {pageMetadata} from "@/lib/frontier/seo";
+import {SpotlightPanel} from "@/components/news/spotlight-panel";
+import {AI_EXPOSURE} from "@/lib/news/spotlights";
+import {loadSpotlightNews} from "@/lib/news/spotlight-live";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
@@ -23,7 +26,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const filters=parseDeskFilters(params);
   const requestedPage=Number(Array.isArray(params.page)?params.page[0]:params.page);
   const now=new Date();
-  const {rows,feeds,tagger,error}=await loadNewsDeskData(now,{relevantOnly:filters.view==="threats"});
+  const [{rows,feeds,tagger,error},spotlight]=await Promise.all([loadNewsDeskData(now,{relevantOnly:filters.view==="threats"}),loadSpotlightNews(AI_EXPOSURE,now,6)]);
   const visible=filterDeskRows(rows,filters);
   const classified=rows.filter((row)=>row.classification?.status==="classified").length;
   const {lead,rest}=arrangeStories(visible,hasNewsImage,{featuredCount:0,leadWindow:150});
@@ -38,6 +41,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
       note={feeds.stale?<span className="!text-[#ff8a9a]">Stale: the news feeds have missed a scheduled run.</span>:undefined}/>
     <section className="pt-2">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
+      {page===1&&<div className="mb-10 [&>section]:!pt-0"><SpotlightPanel spotlight={AI_EXPOSURE} rows={spotlight.rows} error={spotlight.error} now={now.getTime()}/></div>}
       <NewsFilters filters={filters}/>
       <p className="meta mt-6 mb-3 px-1">{visible.length} {visible.length===1?"story":"stories"} shown{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>
       {!lead?<NewsEmpty/>:<div className="space-y-2">

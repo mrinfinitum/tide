@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {gridUse} from "./grid";
+import {gaugeNotches,gridUse} from "./grid";
 
 const months=(values:number[],from="2026-11-01")=>values.map((value,i)=>{const d=new Date(`${from}T00:00:00Z`);d.setUTCMonth(d.getUTCMonth()-i);return {observationDate:d.toISOString().slice(0,10),value};});
 
@@ -23,5 +23,24 @@ describe("grid use",()=>{
   it("returns null with no history",()=>{
     expect(gridUse(undefined,new Date())).toBeNull();
     expect(gridUse([],new Date())).toBeNull();
+  });
+});
+
+describe("gauge notches",()=>{
+  const us=[{key:"coal",share:16.31},{key:"gas",share:39.99},{key:"nuclear",share:17.36},{key:"hydro",share:5.35},{key:"wind",share:10.27},{key:"solar",share:8.6},{key:"other",share:2.11}];
+  it("fills notches for the share in use and splits them by the mix, in order",()=>{
+    const notches=gaugeNotches(66.2,us,40);
+    expect(notches).toHaveLength(40);
+    expect(notches.filter((n)=>n.filled)).toHaveLength(26);
+    const count=(key:string)=>notches.filter((n)=>n.part===key).length;
+    expect(["coal","gas","nuclear","hydro","wind","solar","other"].map(count)).toEqual([4,10,5,1,3,2,1]);
+    expect(notches.slice(26).every((n)=>!n.filled&&n.part===null)).toBe(true);
+    // Order is kept: all coal notches come before the first gas notch.
+    expect(notches.findIndex((n)=>n.part==="gas")).toBe(count("coal"));
+  });
+  it("handles the ends",()=>{
+    expect(gaugeNotches(0,us,40).some((n)=>n.filled)).toBe(false);
+    expect(gaugeNotches(120,us,40).every((n)=>n.filled)).toBe(true);
+    expect(gaugeNotches(50,[],40).filter((n)=>n.filled).every((n)=>n.part===null)).toBe(true);
   });
 });

@@ -12,7 +12,7 @@ const links = PRIMARY_NAV;
 
 const footerGroups = [
   {title: "Index", links: [["Records", "/records"], ["Taxonomy", "/taxonomy"], ["Releases", "/releases"], ["Forecast to 2045", "/horizon-2045"], ["Scenes from 2045", "/gallery"]]},
-  {title: "Live signals", links: [["Threat index", "/threat"], ["News desk", "/news"], ["Columns", "/columns"], ["Tracker", "/tracker"], ["AI capital", "/ai"], ["Energy", "/energy"], ["Kardashev scale", "/kardashev"], ["Markets", "/markets"], ["Economy", "/economy"], ["Stablecoins", "/economy/stablecoins"]]},
+  {title: "Live signals", links: [["Threat index", "/threat"], ["News desk", "/news"], ["Columns", "/columns"], ["Tracker", "/tracker"], ["AI capital", "/ai"], ["Energy", "/energy"], ["Kardashev scale", "/kardashev"], ["Markets", "/markets"], ["Economics", "/economy"], ["Circular deals", "/economy/circular"], ["Stablecoins", "/economy/stablecoins"]]},
   {title: "Machine-readable", links: [["Agent lounge", "/lounge"], ["llms.txt", "/llms.txt"], ["Latest release JSON", "/api/v1/releases/latest.json"], ["did.json", "/.well-known/did.json"], ["Sitemap", "/sitemap.xml"]]},
 ] as const;
 

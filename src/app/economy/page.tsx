@@ -19,7 +19,7 @@ import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
 import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
 import {ECONOMY_GUIDE} from "@/lib/economy/indicator-guide";
 
-export const metadata:Metadata=pageMetadata({title:"Economy",description:"Jobs, prices, rates, money and housing from official sources, and what changed this week, to see whether AI is reaching the real economy.",path:"/economy"});
+export const metadata:Metadata=pageMetadata({title:"Economics",description:"The money behind AI and whether it is reaching the real economy: jobs, prices, rates, money and housing from official sources, and what changed this week.",path:"/economy"});
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +39,8 @@ export default async function EconomyPage() {
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy","WebPage")}/>
     <EconomyTabs active="economy"/>
-    <PageHero tone="blue" eyebrow="Live signals · Macro conditions" title="Economy"
-      lede={<p>Jobs, prices, rates, money and housing from official sources, to see whether AI is reaching the real economy. Rate of change matters more than any single level. Only series with a stored observation are shown.</p>}
+    <PageHero tone="blue" eyebrow="Live signals · The money behind AI" title="Economics"
+      lede={<p>The AI industry and the companies that touch it: where its money comes from, where it goes, and whether it is reaching jobs, prices, rates and housing. Official sources only; rate of change matters more than any single level, and only series with a stored observation are shown.</p>}
       stats={[{value:metrics.length,label:"Indicators"},{value:core.length+extra.length,label:"Pillars"},{value:stale,label:"Stale"}]}
       note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
       visual={<EconomyRing pillars={pillars}/>}/>

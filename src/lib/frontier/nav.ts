@@ -9,7 +9,7 @@ export const PRIMARY_NAV=[
   {href:"/tracker",key:"tracker",label:"Tracker"},
   {href:"/threat",key:"threat",label:"Threat"},
   {href:"/news",key:"news",label:"News"},
-  {href:"/economy",key:"economy",label:"Economy"},
+  {href:"/economy",key:"economy",label:"Economics"},
   {href:"/energy",key:"energy",label:"Energy"},
   {href:"/columns",key:"columns",label:"Columns"},
   {href:"/gallery",key:"gallery",label:"2045"},
