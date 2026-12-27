@@ -8,7 +8,7 @@ export const SITEVERIFY_URL="https://challenges.cloudflare.com/turnstile/v0/site
 const SERVER_SIDE_ERRORS=new Set(["internal-error","missing-input-secret","invalid-input-secret"]);
 
 /** The action names each form sends, so a token made for one form can't be replayed on another. */
-export const TURNSTILE_ACTIONS={signup:"signup",signin:"signin",email:"email"} as const;
+export const TURNSTILE_ACTIONS={signup:"signup",signin:"signin",email:"email",newsletter:"newsletter"} as const;
 export type TurnstileAction=(typeof TURNSTILE_ACTIONS)[keyof typeof TURNSTILE_ACTIONS];
 
 type Env=Record<string,string|undefined>;

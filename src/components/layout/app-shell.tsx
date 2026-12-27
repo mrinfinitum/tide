@@ -9,6 +9,8 @@ import {MobileNav} from "./mobile-nav";
 import {HeaderAutoHide} from "./header-auto-hide";
 import {FOOTER_GROUPS,PRIMARY_NAV} from "@/lib/frontier/nav";
 import {COPYRIGHT_LINE,LEGAL_LINKS} from "@/lib/frontier/legal";
+import {turnstileSiteKey} from "@/lib/account/turnstile";
+import {NewsletterSignup} from "@/components/newsletter/newsletter-signup";
 
 // Primary navigation: see lib/frontier/nav.ts.
 const links = PRIMARY_NAV;
@@ -18,6 +20,9 @@ const links = PRIMARY_NAV;
 // sitting above it, and is not sticky.
 // Server-rendered pages read the server flag; the client-only error page simply leaves the account link out.
 const ACCOUNTS_ON = process.env.ACCOUNTS_ENABLED === "1";
+// The newsletter box shows once NEWSLETTER_ENABLED=1 (see src/lib/newsletter/config.ts). On the client-only error
+// page these read as unset, so the box and the bot check are simply left out there.
+const NEWSLETTER_ON = process.env.NEWSLETTER_ENABLED === "1";
 
 export function AppShell({children, active, overlay = false}: {children: React.ReactNode; active: string; overlay?: boolean}) {
   return (
@@ -52,6 +57,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
       </header>
       <main id="main" className={overlay ? "flex flex-col gap-2 pt-3" : "flex flex-col gap-2"}>{children}</main>
       <footer className="card mt-3 p-6 text-sm md:p-10">
+        {NEWSLETTER_ON && <div className="mb-10"><NewsletterSignup turnstileSiteKey={turnstileSiteKey()}/></div>}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:grid-cols-[1.4fr_repeat(6,minmax(0,1fr))]">
           <div className="col-span-2 md:col-span-3 xl:col-span-1">
             <LogoLockup size={22}/>

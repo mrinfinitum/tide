@@ -48,7 +48,7 @@ export type TurnstileState = {
   widget: ReactNode;
 };
 
-export function useTurnstile(action: "signup" | "signin" | "email", enabled = true): TurnstileState {
+export function useTurnstile(action: "signup" | "signin" | "email" | "newsletter", enabled = true): TurnstileState {
   const contextKey = useContext(SiteKey);
   const siteKey = enabled ? contextKey : null;
   const box = useRef<HTMLDivElement>(null);

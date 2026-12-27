@@ -37,7 +37,8 @@ export async function sendSignInEmail(to:string,purpose:EmailedLink,link:string)
   return deliver(to,subject,text);
 }
 
-async function deliver(to:string,subject:string,text:string):Promise<{ok:true}|{ok:false;error:string}>{
+/** Sends one plain-text email through Resend. Shared with the newsletter's confirmation email. */
+export async function deliver(to:string,subject:string,text:string):Promise<{ok:true}|{ok:false;error:string}>{
   try{
     const response=await fetch("https://api.resend.com/emails",{
       method:"POST",

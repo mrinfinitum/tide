@@ -6,6 +6,7 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 import {ContactLine,LegalBlock as Block,LegalSiblings} from "@/components/legal/legal-parts";
+import {newsletterEnabled} from "@/lib/newsletter/config";
 import {LEGAL_UPDATED} from "@/lib/frontier/legal";
 
 export const metadata:Metadata=pageMetadata({title:"Privacy",description:"What Frontier Drift keeps: a few first-party cookies, analytics only with consent, and optional accounts that keep email and password only as hashes.",path:"/privacy"});
@@ -25,6 +26,8 @@ const COOKIES:[name:string,purpose:string,lifetime:string][]=[
 ];
 
 export default function PrivacyPage(){
+  // The newsletter sections appear only once the list is open, so the page never describes a list that isn't running.
+  const NEWSLETTER_ON=newsletterEnabled();
   return <AppShell active="privacy">
     <JsonLd data={sectionGraph("/privacy","WebPage")}/>
     <PageHero tone="blue" eyebrow={`Privacy · updated ${LEGAL_UPDATED}`} title="What we keep"
@@ -63,6 +66,17 @@ export default function PrivacyPage(){
       <p>To keep bots from creating accounts or guessing passwords, the forms that create an account, sign in with a password or send a sign-in email run <strong>Cloudflare Turnstile</strong>. Cloudflare reads signals such as your IP address, browser user agent and connection fingerprint, solely to tell people from bots, and tells us only whether the check passed. For this check Cloudflare processes the data on our behalf; see its <a href="https://www.cloudflare.com/turnstile-privacy-policy/" className="text-link">Turnstile privacy addendum</a>. Passkey sign-in and the rest of the site don&apos;t use it.</p>
     </Block>
 
+    {NEWSLETTER_ON&&<Block title="Newsletter (optional)" id="newsletter">
+      <p>The newsletter is separate from accounts. You join it only by typing your address in the box at the foot of a page and then pressing the link in the confirmation email we send. Until you press it, you aren&apos;t on the list, and an unconfirmed sign-up is deleted about a week after its link expires.</p>
+      <p>For each subscriber we keep:</p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>your email address, encrypted (AES-256-GCM) with a server-only key, so it can&apos;t be read from the database. Only the server opens it, to send you the newsletter;</li>
+        <li>a one-way keyed hash of the address, to find your entry and avoid duplicates;</li>
+        <li>the exact wording beside the box when you signed up, when you signed up and when you confirmed, as the record of your consent.</li>
+      </ul>
+      <p>Each newsletter is sent through <strong>Resend</strong> and has a one-click unsubscribe link. When you unsubscribe we delete your address and keep only the hash, so we never email you again unless you sign up again. We don&apos;t share or sell the list, and we don&apos;t track opens or clicks. The sign-up box runs the same Cloudflare Turnstile bot check described above, and only once you start typing.</p>
+    </Block>}
+
     <Block title="Support payments">
       <p>If you choose to make a voluntary <Link href="/supporters" className="text-link text-ink">payment as a supporter</Link>, you pay on <strong>Stripe</strong>&apos;s checkout page, and your card details go to Stripe, never to us. Stripe shares the amount, the date and the name and email you gave at checkout with us; we use them only to answer you, refund a payment or cancel a monthly one, and never for marketing. Stripe keeps payment records under its own <a href="https://stripe.com/privacy" className="text-link">privacy policy</a>, including records the law requires it to keep.</p>
     </Block>
@@ -83,6 +97,7 @@ export default function PrivacyPage(){
       <ul className="list-disc space-y-1 pl-5">
         <li><strong>Analytics:</strong> your consent, which you can withdraw at any time.</li>
         <li><strong>Accounts and sign-in emails:</strong> to provide the account you asked for.</li>
+        {NEWSLETTER_ON&&<li><strong>Newsletter:</strong> your consent, which you can withdraw at any time with the unsubscribe link.</li>}
         <li><strong>Support payments:</strong> to process the payment you asked to make, and to meet record-keeping duties.</li>
         <li><strong>Security, rate limits and server logs:</strong> our legitimate interest in keeping the site working and safe.</li>
         <li><strong>Settings cookies:</strong> strictly necessary to remember the choices you make.</li>

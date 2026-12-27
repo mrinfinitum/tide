@@ -4,6 +4,8 @@ import {cleanupAccounts} from "@/lib/account/store";
 import {countUnclassifiedSince,insertThreatSnapshot,loadClassifiedStories} from "@/lib/data/repositories/news";
 import {isAuthorizedJob} from "@/lib/jobs/auth";
 import {computeThreatIndex,THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
+import {newsletterEnabled} from "@/lib/newsletter/config";
+import {cleanupNewsletter} from "@/lib/newsletter/store";
 import {activeTagger} from "@/lib/threat/tagger-config";
 
 export const maxDuration=60;
@@ -28,7 +30,8 @@ async function score(request:Request){
   const inserted=await insertThreatSnapshot(result,{computedAt:computedAt.toISOString(),promptVersion:tagger.version});
   // Daily account housekeeping rides on this job so Hobby needs no extra cron. It never affects the score.
   const accounts=accountsEnabled()?await cleanupAccounts().catch(()=>({error:"Account cleanup failed"})):null;
-  return NextResponse.json({asOf,inserted,tagger:tagger.kind,status:result.status,score:result.score,level:result.level,confidence:result.confidence,counts:result.counts,accounts});
+  const newsletter=newsletterEnabled()?await cleanupNewsletter().catch(()=>({error:"Newsletter cleanup failed"})):null;
+  return NextResponse.json({asOf,inserted,tagger:tagger.kind,status:result.status,score:result.score,level:result.level,confidence:result.confidence,counts:result.counts,accounts,newsletter});
 }
 
 export const GET=score;export const POST=score;
