@@ -1,7 +1,8 @@
 import "server-only";
 import type {MetricDatum} from "@/lib/types/domain";
 import {bitcoinMetrics} from "@/lib/mock/pages";
-import {getIndicatorHistories,type StoredFredObservation} from "@/lib/data/repositories/fred-observations";
+import {getFredHistoriesCached} from "@/lib/data/cached-reads";
+import type {StoredFredObservation} from "@/lib/data/repositories/fred-observations";
 import {databaseTimestampString,queryRows} from "@/lib/db/server";
 import {absoluteChange,movingAverage,percentageChange,realizedPriceFromMvrv} from "@/lib/scoring/calculations";
 import {calculateLiveScores} from "@/lib/scoring/live-scores";
@@ -23,7 +24,7 @@ export async function getLatestBtcSpot(){try{const rows=await queryRows<{close:n
 
 export async function loadBitcoinPageData():Promise<{metrics:MetricDatum[];opportunityScore:CalculatedScore|null;spotQuote:BtcSpotQuote|null;spotQuoteLive:boolean}>{
   const metrics=bitcoinMetrics.map((item)=>({...item}));const symbols=["BTC_PRICE_USD_CM","BTC_MVRV","BTC_HASH_RATE","BTC_SUPPLY","BTC_EXCHANGE_SUPPLY","CORE_STABLECOIN_MCAP","M2SL","DFII10","DTWEXBGS"];
-  const [{histories},storedSpot,liveTicker]=await Promise.all([getIndicatorHistories(symbols,"2024-01-01"),getLatestBtcSpot(),new CoinbaseExchangeProvider().fetchBtcUsdTicker().catch(()=>null)]);
+  const [{histories},storedSpot,liveTicker]=await Promise.all([getFredHistoriesCached(symbols,"2024-01-01"),getLatestBtcSpot(),new CoinbaseExchangeProvider().fetchBtcUsdTicker().catch(()=>null)]);
   const spot=liveTicker?{price:liveTicker.price,priceDate:liveTicker.time,availableAt:liveTicker.fetchedAt,volume:liveTicker.volume}:storedSpot;
   const spotQuote:BtcSpotQuote|null=liveTicker?{symbol:"BTC-USD",price:liveTicker.price,bid:liveTicker.bid,ask:liveTicker.ask,volume24h:liveTicker.volume,marketTime:liveTicker.time,fetchedAt:liveTicker.fetchedAt,source:"Coinbase Exchange"}:storedSpot?{symbol:"BTC-USD",price:storedSpot.price,bid:null,ask:null,volume24h:storedSpot.volume,marketTime:storedSpot.priceDate,fetchedAt:storedSpot.availableAt,source:"Coinbase Exchange"}:null;
   const price=latest(histories,"BTC_PRICE_USD_CM"),price3m=pct(histories,"BTC_PRICE_USD_CM",90);

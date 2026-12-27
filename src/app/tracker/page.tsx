@@ -23,11 +23,12 @@ const groupOf=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key);
 
 /** Horizontal bars of headline mentions, longest first. Each bar carries its group's hue and the name beside it.
  * inverse: for the dark page header, where secondary text needs the inverse ink. */
-function MentionBars({items,max,showGroup=false,inverse=false}:{items:readonly EntityActivity[];max:number;showGroup?:boolean;inverse?:boolean}){
-  return <ol className="space-y-2.5">{items.map(({entity,count})=><li key={entity.slug} className={groupHue(entity.group)}>
+/** columns: on md+ the list runs down two columns (1-3 left, 4-6 right), so each bar stays a readable length. */
+function MentionBars({items,max,showGroup=false,inverse=false,columns=false}:{items:readonly EntityActivity[];max:number;showGroup?:boolean;inverse?:boolean;columns?:boolean}){
+  return <ol className={columns?"grid gap-x-12 gap-y-3 md:grid-flow-col md:grid-rows-3":"space-y-2.5"}>{items.map(({entity,count})=><li key={entity.slug} className={groupHue(entity.group)}>
     <Link href={`/tracker/${entity.slug}`} className={`group grid items-center gap-3 text-[13px] ${inverse?"grid-cols-[minmax(0,7.5rem)_1fr_2.5rem] @md:grid-cols-[minmax(0,9rem)_1fr_3rem]":"grid-cols-[minmax(0,9.5rem)_1fr_2.5rem] sm:grid-cols-[minmax(0,12rem)_1fr_3rem]"}`}>
       <span className="truncate group-hover:underline">{entity.name}{showGroup&&<span className={`meta block truncate${inverse?" !text-inverse-muted":""}`}>{groupOf(entity.group)?.title}</span>}</span>
-      <span aria-hidden className={`h-2.5 overflow-hidden rounded-full ${inverse?"bg-white/10":"bg-[color-mix(in_srgb,var(--line)_70%,transparent)]"}`}><span className="hue-dot block h-full rounded-full" style={{width:`${max?Math.max(3,(count/max)*100):0}%`}}/></span>
+      <span aria-hidden className={`${columns?"h-1.5":"h-2.5"} overflow-hidden rounded-full ${inverse?"bg-white/10":"bg-[color-mix(in_srgb,var(--line)_70%,transparent)]"}`}><span className="hue-dot block h-full rounded-full" style={{width:`${max?Math.max(3,(count/max)*100):0}%`}}/></span>
       <span className="mono text-right text-ink">{count}</span>
     </Link>
   </li>)}</ol>;
@@ -65,12 +66,12 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
       visual={showChart?<div className="max-lg:hidden">{ring}</div>:undefined}/>
 
     {/* The names behind the ring: a count shows how often a name appears, not whether the coverage is good or bad. */}
-    {showChart&&<section aria-labelledby="most-mentioned" className="card mt-2 px-5 py-6 md:px-10 md:py-8">
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    {showChart&&<section aria-labelledby="most-mentioned" className="card mt-2 px-5 py-5 md:px-8 md:py-6">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="most-mentioned" className="eyebrow kicker">Most mentioned</h2>
         <p className="meta">Headlines, last {windowDays} days{feeds.lastRun?.completedAt?` · feeds updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:""}. Counts, not sentiment.</p>
       </div>
-      <MentionBars items={leaders} max={max} showGroup/>
+      <MentionBars items={leaders} max={max} showGroup columns/>
     </section>}
 
     <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">

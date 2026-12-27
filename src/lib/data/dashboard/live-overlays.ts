@@ -6,7 +6,8 @@ import { economyGroups, snapshot } from "@/lib/mock/shared";
 import { housingMetrics, liquidityMetrics, marketMetrics } from "@/lib/mock/pages";
 import { absoluteChange, annualizedPercentageChange, percentageChange } from "@/lib/scoring/calculations";
 import { interpretInflation, interpretLabor, interpretLiquidity } from "@/lib/scoring/interpretation";
-import { getFredHistories, type StoredFredObservation } from "@/lib/data/repositories/fred-observations";
+import {getFredHistoriesCached} from "@/lib/data/cached-reads";
+import type {StoredFredObservation} from "@/lib/data/repositories/fred-observations";
 import { calculateLiveScores } from "@/lib/scoring/live-scores";
 import { sourcedGroups, sourcedOnly } from "@/lib/data/dashboard/sourced";
 import type { CalculatedScore } from "@/lib/scoring/engine";
@@ -54,7 +55,7 @@ function inflationView(history: StoredFredObservation[] | undefined) {
 }
 
 export async function loadTodayDashboard(): Promise<{ dashboard: TodayDashboard; rows: SnapshotRow[]; btcOpportunity:CalculatedScore|null; capitalFlows:Record<Timeframe,FlowDatum[]>; capitalFlowMeanings:Record<Timeframe,CapitalFlowMeaning> }> {
-  const [{histories,error},btcSpot]=await Promise.all([getFredHistories(TODAY_SYMBOLS,"2024-01-01"),getLatestBtcSpot()]);
+  const [{histories,error},btcSpot]=await Promise.all([getFredHistoriesCached(TODAY_SYMBOLS,"2024-01-01"),getLatestBtcSpot()]);
   const dashboard: TodayDashboard = { ...todayDashboard, regime:{...todayDashboard.regime}, tides:todayDashboard.tides.map((tide) => ({...tide})) };
   const rows = snapshot.map((row) => ({ ...row }));
   const live = [...histories.values()].flatMap((history) => history[0] ? [history[0]] : []);
@@ -109,7 +110,7 @@ function buildEconomyGroups(histories:Histories,now:Date):Record<string,MetricDa
 }
 
 export async function loadEconomyGroups(): Promise<Record<string, MetricDatum[]>> {
-  const {histories}=await getFredHistories(ECONOMY_CORE_SYMBOLS,"2024-01-01");
+  const {histories}=await getFredHistoriesCached(ECONOMY_CORE_SYMBOLS,"2024-01-01");
   return buildEconomyGroups(histories,new Date());
 }
 
@@ -135,7 +136,7 @@ export async function loadEconomyHub(now=new Date()):Promise<EconomyHub>{
   const extra=[...AI_ECONOMY_SPECS,...MONEY_SPECS,...HOUSING_SPECS].map((spec)=>spec.symbol);
   const moverSymbols=[...MOVER_SPECS,...MOVER_YOY_SPECS].map((spec)=>spec.symbol);
   const symbols=[...new Set([...ECONOMY_CORE_SYMBOLS,...extra,...moverSymbols,STABLECOIN_SUPPLY_SYMBOL])];
-  const {histories,error}=await getFredHistories(symbols,"2024-01-01");
+  const {histories,error}=await getFredHistoriesCached(symbols,"2024-01-01");
   const movers=weeklyMovers([
     ...MOVER_SPECS.map((spec)=>({spec,history:histories.get(spec.symbol)})),
     ...MOVER_YOY_SPECS.map((spec)=>({spec,history:yoyHistory(histories.get(spec.symbol),spec.frequency)})),
@@ -153,14 +154,14 @@ export async function loadEconomyHub(now=new Date()):Promise<EconomyHub>{
 
 /** Cards from official series only; a series with no stored observation is left off. */
 async function specMetrics(specs:readonly (SeriesSpec&{symbol:string})[],since:string):Promise<MetricDatum[]>{
-  const {histories}=await getFredHistories(specs.map((spec)=>spec.symbol),since);
+  const {histories}=await getFredHistoriesCached(specs.map((spec)=>spec.symbol),since);
   const now=new Date();
   return specs.flatMap((spec)=>{const metric=seriesMetric(spec,histories.get(spec.symbol),now);return metric?[metric]:[];});
 }
 
 export async function loadAiEconomy():Promise<{capex:MetricDatum[];industry:MetricDatum[]}>{
   const symbols=CAPEX_COMPANIES.map((company)=>capexSymbol(company.ticker));
-  const [{histories},industry]=await Promise.all([getFredHistories(symbols,"2023-01-01"),specMetrics(AI_SPECS,"2024-01-01")]);
+  const [{histories},industry]=await Promise.all([getFredHistoriesCached(symbols,"2023-01-01"),specMetrics(AI_SPECS,"2024-01-01")]);
   const now=new Date();
   const perCompany=CAPEX_COMPANIES.map((company)=>histories.get(capexSymbol(company.ticker)));
   const companies=CAPEX_COMPANIES.flatMap((company,i)=>{const metric=capexCompanyMetric(company,perCompany[i],now);return metric?[metric]:[];});
@@ -171,14 +172,14 @@ export async function loadAiEconomy():Promise<{capex:MetricDatum[];industry:Metr
 export const loadPowerMetrics=()=>specMetrics(POWER_SPECS,"2024-01-01");
 
 export async function loadHousingPageData(): Promise<{ metrics:MetricDatum[]; score:CalculatedScore|null }> {
-  const metrics=housingMetrics.map((item)=>({...item}));const {histories}=await getFredHistories(["MORTGAGE30US","HOUST","PERMIT"],"2024-01-01");
+  const metrics=housingMetrics.map((item)=>({...item}));const {histories}=await getFredHistoriesCached(["MORTGAGE30US","HOUST","PERMIT"],"2024-01-01");
   const mortgage=latest(histories,"MORTGAGE30US");const mortgage3m=absAt(histories,"MORTGAGE30US",13);if(mortgage)updateMetric(metrics,"mortgage30",{value:formatLevelPercent(mortgage.value),change:`${formatBp(mortgage3m)} 3M`,trend:(mortgage3m??0)<0?"Improving":"Tight",...trendFromChange(mortgage3m,false),...source(mortgage)});
   for(const [id,symbol] of [["starts","HOUST"],["permits","PERMIT"]]){const obs=latest(histories,symbol);const change=pctAt(histories,symbol,3);if(obs)updateMetric(metrics,id,{value:`${formatNumber(obs.value/1000,2)}M`,change:`${formatPercent(change)} 3M`,trend:(change??0)>0?"Improving":"Softening",...trendFromChange(change,true),...source(obs)});}
   return {metrics,score:calculateLiveScores(histories).housing??null};
 }
 
 export async function loadLiquidityPageData(): Promise<{ metrics:MetricDatum[]; score:CalculatedScore|null }> {
-  const metrics=liquidityMetrics.map((item)=>({...item}));const {histories}=await getFredHistories(["M2SL","WALCL","WTREGEN","RRPONTSYD","EFFR"],"2024-01-01");
+  const metrics=liquidityMetrics.map((item)=>({...item}));const {histories}=await getFredHistoriesCached(["M2SL","WALCL","WTREGEN","RRPONTSYD","EFFR"],"2024-01-01");
   const m2=latest(histories,"M2SL");const m2Yoy=yoyAt(histories.get("M2SL"));const m2Roc=pctAt(histories,"M2SL",3);if(m2){updateMetric(metrics,"m2",{value:`$${formatNumber(m2.value/1000,2)}T`,change:`${formatPercent(m2Yoy)} YoY`,trend:interpretLiquidity(m2Yoy,m2Roc),...trendFromChange(m2Yoy,true),...source(m2)});updateMetric(metrics,"m2-momentum",{value:formatPercent(m2Roc),change:"3M rate of change",trend:(m2Roc??0)>0?"Accelerating":"Contracting",...trendFromChange(m2Roc,true),...source(m2)});}
   const walcl=latest(histories,"WALCL");const walcl3m=pctAt(histories,"WALCL",13);if(walcl)updateMetric(metrics,"walcl",{value:`$${formatNumber(walcl.value/1_000_000,2)}T`,change:`${formatPercent(walcl3m)} 3M`,trend:(walcl3m??0)>0?"Expanding":"Contracting",...trendFromChange(walcl3m,true),...source(walcl)});
   const tga=latest(histories,"WTREGEN");const tga1m=absAt(histories,"WTREGEN",4);if(tga)updateMetric(metrics,"tga",{value:`$${Math.round(tga.value/1000)}B`,change:`${tga1m!==null&&tga1m>=0?"+":""}$${Math.round((tga1m??0)/1000)}B 1M`,trend:(tga1m??0)>0?"Draining liquidity":"Adding liquidity",...trendFromChange(tga1m,false),...source(tga)});
@@ -188,12 +189,12 @@ export async function loadLiquidityPageData(): Promise<{ metrics:MetricDatum[]; 
 }
 
 export async function loadInternationalLiquidityData():Promise<MetricDatum[]> {
-  const {histories}=await getFredHistories(INTERNATIONAL_LIQUIDITY_SYMBOLS,"2025-01-01");
+  const {histories}=await getFredHistoriesCached(INTERNATIONAL_LIQUIDITY_SYMBOLS,"2025-01-01");
   return calculateInternationalLiquidityMetrics(histories);
 }
 
 export async function loadMarketPageData(): Promise<{metrics:MetricDatum[];riskScore:CalculatedScore|null;financialScore:CalculatedScore|null}> {
-  const metrics=marketMetrics.map((item)=>({...item}));const {histories}=await getFredHistories(["VIXCLS","DGS2","DGS10","DFII10","SP500","NASDAQCOM","DTWEXBGS","BAMLH0A0HYM2","DCOILWTICO","PCOPPUSDM"],"2024-01-01");
+  const metrics=marketMetrics.map((item)=>({...item}));const {histories}=await getFredHistoriesCached(["VIXCLS","DGS2","DGS10","DFII10","SP500","NASDAQCOM","DTWEXBGS","BAMLH0A0HYM2","DCOILWTICO","PCOPPUSDM"],"2024-01-01");
   const vix=latest(histories,"VIXCLS");const vix3m=absAt(histories,"VIXCLS",66);if(vix)updateMetric(metrics,"vix",{value:formatNumber(vix.value,1),change:`${vix3m!==null&&vix3m>=0?"+":""}${formatNumber(vix3m??0,1)} 3M`,trend:(vix3m??0)<0?"Easing":"Rising",...trendFromChange(vix3m,false),...source(vix)});
   for(const [id,symbol] of [["dgs2","DGS2"],["dgs10","DGS10"],["real-yield","DFII10"]]){const obs=latest(histories,symbol);const change=absAt(histories,symbol,66);if(obs)updateMetric(metrics,id,{value:formatLevelPercent(obs.value),change:`${formatBp(change)} 3M`,trend:(change??0)<0?"Easing":"Rising",...trendFromChange(change,false),...source(obs)});}
   for(const [id,symbol] of [["spx","SP500"],["ndx","NASDAQCOM"]]){const obs=latest(histories,symbol);const change=pctAt(histories,symbol,66);if(obs)updateMetric(metrics,id,{value:Math.round(obs.value).toLocaleString("en-US"),change:`${formatPercent(change)} 3M`,trend:(change??0)>0?"Improving":"Weakening",...trendFromChange(change,true),...source(obs)});}

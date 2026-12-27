@@ -1,7 +1,8 @@
 import "server-only";
 import {after} from "next/server";
-import {countFeedItems,FEED_PROVIDER,listFeedItems,type StoredFeedItem} from "@/lib/data/repositories/future-feed";
-import {latestIngestionRun,type IngestionStatus} from "@/lib/data/repositories/news";
+import {FEED_PROVIDER,type StoredFeedItem} from "@/lib/data/repositories/future-feed";
+import type {IngestionStatus} from "@/lib/data/repositories/news";
+import {bucketIso,cachedFeedCounts,cachedFeedItems,cachedLatestRun} from "@/lib/data/cached-reads";
 import {refreshFutureFeed} from "./refresh";
 import type {FeedSource,FeedTopic} from "./sources";
 
@@ -27,9 +28,9 @@ export async function loadFutureFeed(input:{limit:number;source?:FeedSource;topi
   after(async()=>{try{await refreshFutureFeed();}catch{/* logged by the run row when it got that far */}});
   try{
     const [items,counts,lastRun]=await Promise.all([
-      listFeedItems({asOfIso:asOf,limit:input.limit,source:input.source,topic:input.topic}),
-      countFeedItems(),
-      latestIngestionRun(FEED_PROVIDER),
+      cachedFeedItems({asOfIso:bucketIso(asOf),limit:input.limit,source:input.source,topic:input.topic}),
+      cachedFeedCounts(),
+      cachedLatestRun(FEED_PROVIDER),
     ]);
     const minutes=lastRun?.completedAt?(now.getTime()-Date.parse(lastRun.completedAt))/60_000:null;
     return {asOf,items,counts,lastRun,stale:minutes===null||minutes>FEED_STALE_AFTER_MINUTES,error:null};

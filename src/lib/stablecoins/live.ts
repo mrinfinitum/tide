@@ -1,6 +1,7 @@
 import "server-only";
-import {getFredHistories} from "@/lib/data/repositories/fred-observations";
-import {listRegulatoryDocuments,type StoredRegulatoryDocument} from "@/lib/data/repositories/regulatory-documents";
+import {getFredHistoriesCached} from "@/lib/data/cached-reads";
+import type {StoredRegulatoryDocument} from "@/lib/data/repositories/regulatory-documents";
+import {cachedRegulatoryDocuments} from "@/lib/data/cached-reads";
 import {FEDERAL_REGISTER_SOURCE} from "@/lib/data/providers/federal-register";
 import {entityBySlug} from "@/lib/frontier/entities";
 import {loadEntityNews,type EntityNews} from "@/lib/frontier/entity-live";
@@ -12,13 +13,13 @@ const NO_ROWS="Configured indicator observations were not found";
 const since=(now:Date,days:number)=>new Date(now.getTime()-days*86_400_000).toISOString().slice(0,10);
 
 async function loadView(now:Date,days:number):Promise<{view:StablecoinView;error:string|null}>{
-  const {histories,error}=await getFredHistories(VIEW_SYMBOLS,since(now,days));
+  const {histories,error}=await getFredHistoriesCached(VIEW_SYMBOLS,since(now,days));
   // No stored rows is "no data yet", shown as such; only a failed query is an error.
   return {view:buildStablecoinView(histories,now),error:histories.size||error===NO_ROWS?null:error};
 }
 
 async function loadRules(limit:number):Promise<{rules:StoredRegulatoryDocument[];error:string|null}>{
-  try{return {rules:await listRegulatoryDocuments(FEDERAL_REGISTER_SOURCE.slug,limit),error:null};}
+  try{return {rules:await cachedRegulatoryDocuments(FEDERAL_REGISTER_SOURCE.slug,limit),error:null};}
   catch(error){
     // Before the migration that creates the table, say the rules are not stored yet rather than failing the page.
     const missing=(error as {code?:string})?.code==="42P01"||/regulatory_documents/.test(String((error as Error)?.message));

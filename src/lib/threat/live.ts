@@ -1,6 +1,7 @@
 import "server-only";
-import {getFredHistories} from "@/lib/data/repositories/fred-observations";
-import {countUnclassifiedSince,latestIngestionRun,listThreatSnapshots,loadClassifiedStories,loadNewsDesk,loadNewsStories,loadNewsStory,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
+import {getFredHistoriesCached} from "@/lib/data/cached-reads";
+import {bucketIso,cachedClassifiedStories,cachedLatestRun,cachedNewsDesk,cachedNewsStories,cachedNewsStory,cachedUnclassifiedCount} from "@/lib/data/cached-reads";
+import {listThreatSnapshots,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
 import {buildExposureMetric,EXPOSURE_METRICS,type ExposureMetric} from "./economic-exposure";
 import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./engine";
 import {activeTagger,type ActiveTagger} from "./tagger-config";
@@ -37,14 +38,14 @@ export async function loadThreatDashboard(now=new Date()):Promise<ThreatDashboar
   const tagger=activeTagger();
   const asOf=now.toISOString();
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
-  const exposurePromise=getFredHistories(EXPOSURE_METRICS.map((metric)=>metric.symbol),new Date(now.getTime()-400*DAY_MS).toISOString().slice(0,10))
+  const exposurePromise=getFredHistoriesCached(EXPOSURE_METRICS.map((metric)=>metric.symbol),new Date(now.getTime()-400*DAY_MS).toISOString().slice(0,10))
     .then((result)=>EXPOSURE_METRICS.map((definition)=>buildExposureMetric(definition,result.histories.get(definition.symbol),now)));
   try{
     const [stories,unclassified,history,run,exposure]=await Promise.all([
-      loadClassifiedStories(tagger.version,since),
-      countUnclassifiedSince(tagger.version,since,asOf),
+      cachedClassifiedStories(tagger.version,bucketIso(since)),
+      cachedUnclassifiedCount(tagger.version,bucketIso(since),bucketIso(asOf)),
       listThreatSnapshots(THREAT_INDEX_CONFIG.version,tagger.version,new Date(now.getTime()-30*DAY_MS).toISOString()),
-      latestIngestionRun("news"),
+      cachedLatestRun("news"),
       exposurePromise,
     ]);
     return {index:computeThreatIndex(stories,{asOf,unclassifiedInWindow:unclassified}),history,feeds:freshness(run,now),exposure,tagger,error:null};
@@ -67,9 +68,9 @@ export async function loadThreatPosture(now=new Date()):Promise<ThreatPosture>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
     const [stories,unclassified,run]=await Promise.all([
-      loadClassifiedStories(tagger.version,since),
-      countUnclassifiedSince(tagger.version,since,asOf),
-      latestIngestionRun("news"),
+      cachedClassifiedStories(tagger.version,bucketIso(since)),
+      cachedUnclassifiedCount(tagger.version,bucketIso(since),bucketIso(asOf)),
+      cachedLatestRun("news"),
     ]);
     return {index:computeThreatIndex(stories,{asOf,unclassifiedInWindow:unclassified}),feeds:freshness(run,now),error:null};
   }catch(error){
@@ -88,7 +89,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
   const tagger=activeTagger();
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([loadNewsDesk(tagger.version,since,NEWS_DESK_LIMIT,relevantOnly),latestIngestionRun("news")]);
+    const [rows,run]=await Promise.all([cachedNewsDesk(tagger.version,bucketIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news")]);
     return {rows,feeds:freshness(run,now),tagger,error:null};
   }catch(error){
     return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};
@@ -99,7 +100,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
 export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:NewsDeskRow[];feeds:ReturnType<typeof freshness>;error:string|null}>{
   const since=new Date(now.getTime()-3*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([loadNewsDesk(activeTagger().version,since,limit,false),latestIngestionRun("news")]);
+    const [rows,run]=await Promise.all([cachedNewsDesk(activeTagger().version,bucketIso(since),limit,false),cachedLatestRun("news")]);
     return {rows,feeds:freshness(run,now),error:null};
   }catch(error){ return {rows:[],feeds:freshness(null,now),error:error instanceof Error?error.message:"News data is unavailable"}; }
 }
@@ -107,18 +108,18 @@ export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:News
 /** The newest threat-relevant headlines for the home widget: a short list, or an honest error. */
 export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
-  try{ return {rows:await loadNewsDesk(activeTagger().version,since,limit,true),error:null}; }
+  try{ return {rows:await cachedNewsDesk(activeTagger().version,bucketIso(since),limit,true),error:null}; }
   catch(error){ return {rows:[],error:error instanceof Error?error.message:"News data is unavailable"}; }
 }
 
 /** One story for its own page, with its classification under the active tagger. */
 /** The stories behind index contributions, by id, for the Threat page's cards. Missing stories are left out. */
 export async function loadStoriesById(ids:readonly string[]):Promise<NewsDeskRow[]>{
-  try{ return await loadNewsStories(activeTagger().version,ids); }catch{ return []; }
+  try{ return await cachedNewsStories(activeTagger().version,[...ids].sort()); }catch{ return []; }
 }
 
 export async function loadStory(id:string):Promise<{row:NewsDeskRow|null;tagger:ActiveTagger;error:string|null}>{
   const tagger=activeTagger();
-  try{return {row:await loadNewsStory(tagger.version,id),tagger,error:null};}
+  try{return {row:await cachedNewsStory(tagger.version,id),tagger,error:null};}
   catch{return {row:null,tagger,error:"This story could not be loaded right now."};}
 }

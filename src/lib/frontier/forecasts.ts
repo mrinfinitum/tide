@@ -6,11 +6,11 @@ import {hueClass} from "./palette";
 export const FORECAST_HORIZONS = [2030, 2035, 2045] as const;
 export type ForecastHorizon = (typeof FORECAST_HORIZONS)[number];
 
-export const FORECAST_TOPICS = ["internet", "ai", "agents", "crypto", "transactions", "identity", "security"] as const;
+export const FORECAST_TOPICS = ["internet", "ai", "agents", "crypto", "transactions", "identity", "security", "physical"] as const;
 export type ForecastTopic = (typeof FORECAST_TOPICS)[number];
 
 export const TOPIC_LABELS: Record<ForecastTopic, string> = {
-  internet: "Internet", ai: "AI", agents: "Agents", crypto: "Crypto", transactions: "Transactions", identity: "Identity", security: "Security",
+  internet: "Internet", ai: "AI", agents: "Agents", crypto: "Crypto", transactions: "Transactions", identity: "Identity", security: "Security", physical: "Physical AI",
 };
 
 export interface Signal {
@@ -19,7 +19,7 @@ export interface Signal {
   publisher: string;
   uri: string;
   published: string;
-  kind: "standard" | "protocol" | "law" | "product" | "research";
+  kind: "standard" | "protocol" | "law" | "product" | "research" | "thesis";
   /** What this signal shows today, in one sentence. */
   shows: string;
   retrieved_at: string;
@@ -42,9 +42,15 @@ export const SIGNALS: readonly Signal[] = [
   {key: "pqc", title: "NIST Releases First 3 Finalized Post-Quantum Encryption Standards", publisher: "NIST", uri: "https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards", published: "2024-08", kind: "standard", shows: "The migration away from signatures and key exchange that quantum computers could break has formally begun.", retrieved_at: "2026-12-24T04:44:13Z", content_hash: "1fbae71dc9e622f6b6ac0b306e6d7ac8aa8063832e9af210cb3e38614bc39290"},
   {key: "nistdeepfake", title: "NIST Initiates Effort to Help Distinguish Deepfakes From Real Evidence", publisher: "NIST", uri: "https://www.nist.gov/news-events/news/2026/12/nist-initiates-effort-help-distinguish-deepfakes-real-evidence", published: "2026-12", kind: "research", shows: "Forensic examiners need new methods because real and synthetic evidence are becoming hard to tell apart.", retrieved_at: "2026-12-24T04:40:39Z", content_hash: "ac61ca1915bbd6f74d9b9f052393273ca032b6c77fce6e899fd95a820e8d8131"},
   {key: "genie", title: "Genie 3: A new frontier for world models", publisher: "Google DeepMind", uri: "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/", published: "2025-08", kind: "research", shows: "General-purpose world models can already generate interactive environments in real time.", retrieved_at: "2026-12-24T04:44:14Z", content_hash: "66f64b90839849d53859325ba9cc530eef9fd1968b13841169a0e80bbc2d375d"},
+  // Investor theses from a16z's American Dynamism team. Arguments about where things are heading, from a firm that
+  // invests in the outcome: cited as a view to test, not as evidence that it has happened.
+  {key: "a16z-eis", title: "The Electro-Industrial Stack Will Move the World", publisher: "a16z (Ryan McEntush)", uri: "https://a16z.com/the-electro-industrial-stack-will-move-the-world/", published: "2025-08", kind: "thesis", shows: "Argues that machines become programmable like software once they are built on one electric stack: minerals and metals, batteries, power electronics, motors and actuators, and compute.", retrieved_at: "2026-12-27T00:17:11Z", content_hash: "023f6c01d2d939c17b9a56b74e543288fd19b717fad0edcacc931e565fba39af"},
+  {key: "a16z-everything", title: "Everything is Computer", publisher: "a16z (Ryan McEntush)", uri: "https://a16z.com/everything-is-computer/", published: "2026-01", kind: "thesis", shows: "Argues that EVs, drones and robots share one recipe of batteries, sensors, motors and compute, and that whoever makes the validated subsystems in the middle (inverters, motors, packs) decides who can build machines.", retrieved_at: "2026-12-27T00:17:11Z", content_hash: "5cb3ca628468e39288f7b0f93ddd9da6a2a7b84d2979df6c8e7ae4dc4b1b3232"},
+  {key: "a16z-frontier", title: "Frontier Systems for the Physical World", publisher: "a16z (Oliver Hsu)", uri: "https://a16z.com/frontier-systems-for-the-physical-world/", published: "2026-04", kind: "thesis", shows: "Argues that AI moves into robotics, autonomous science and new interfaces on five shared foundations, including learned physical dynamics, simulation and richer sensing, each feeding physical data back to the others.", retrieved_at: "2026-12-27T00:17:12Z", content_hash: "0a38e69e056356cd847da86e22dc9b631d0f424ff8a97feeff346c5042315ecd"},
+  {key: "a16z-autonomy", title: "A Software-Driven Autonomy Stack Is Taking Shape", publisher: "a16z (Erin Price-Wright)", uri: "https://a16z.com/a-software-driven-autonomy-stack-is-taking-shape/", published: "2024-09", kind: "thesis", shows: "Describes the same four layers recurring across autonomous machines in factories, energy, mining and defence: perception, location and mapping, planning and coordination, and controls.", retrieved_at: "2026-12-27T00:17:12Z", content_hash: "8455a603f967eea18e3cb63690f81e6272123dad39771584c2f72ef0e202cab6"},
 ];
 
-export type SignalMaturity = "established" | "law" | "community" | "proposal" | "vendor" | "research";
+export type SignalMaturity = "established" | "law" | "community" | "proposal" | "vendor" | "research" | "thesis";
 
 export const MATURITY_LABELS: Record<SignalMaturity, string> = {
   established: "Established standard",
@@ -53,6 +59,7 @@ export const MATURITY_LABELS: Record<SignalMaturity, string> = {
   proposal: "Proposed convention",
   vendor: "Single-vendor product or protocol",
   research: "Research or early initiative",
+  thesis: "Investor or analyst thesis",
 };
 
 /** How settled each signal is. W3C Recommendations and NIST FIPS are established; the rest are not. */
@@ -63,6 +70,7 @@ export const SIGNAL_MATURITY: Record<string, SignalMaturity> = {
   llmstxt: "proposal",
   x402: "vendor", paypercrawl: "vendor",
   nistdeepfake: "research", genie: "research",
+  "a16z-eis": "thesis", "a16z-everything": "thesis", "a16z-frontier": "thesis", "a16z-autonomy": "thesis",
 };
 
 /** What each level of settledness means, in plain words, for the heading of its group. */
@@ -73,11 +81,12 @@ export const MATURITY_NOTES: Record<SignalMaturity, string> = {
   proposal: "Suggested by one person or group. Some sites follow it; nothing requires it.",
   vendor: "Made and run by one company. Real and in use, but it can change or stop.",
   research: "Research, demos and early work. A sign of direction, not a settled fact.",
+  thesis: "An argument about where things are heading, often from a firm that invests in that outcome. A view to test, not evidence that it has happened.",
 };
 
 /** Signals grouped by how settled they are, most settled first. Groups with no signals are left out. */
 export function signalsByMaturity(): {maturity: SignalMaturity; label: string; note: string; signals: Signal[]}[] {
-  const order: SignalMaturity[] = ["established", "law", "community", "proposal", "vendor", "research"];
+  const order: SignalMaturity[] = ["established", "law", "community", "proposal", "vendor", "research", "thesis"];
   return order
     .map((maturity) => ({maturity, label: MATURITY_LABELS[maturity], note: MATURITY_NOTES[maturity], signals: SIGNALS.filter((signal) => (SIGNAL_MATURITY[signal.key] ?? "research") === maturity)}))
     .filter((group) => group.signals.length > 0);
@@ -88,6 +97,7 @@ export const FORECAST_THEMES = [
   {key: "identity", number: "02", title: "Identity, storage and canonical resolution", summary: "DNS and HTTPS keep routing traffic, but long-lived proof moves to content hashes, decentralised identifiers and credentials people hold themselves."},
   {key: "infrastructure", number: "03", title: "Infrastructure, economics and fragmentation", summary: "Machine traffic ends the free open crawl. Access is metered and paid for, and regional rules split one web into several verifiable views."},
   {key: "breakage", number: "04", title: "What breaks first", summary: "The failures that arrive before the benefits: proof rot, permission laundering between agents, and models learning from their own unanchored output."},
+  {key: "physical", number: "05", title: "Machines become software", summary: "The same electric parts list (batteries, power electronics, motors, sensors and compute) sits under cars, drones and robots. Machines get updated like phones, sensing becomes a layer anyone can buy, and whoever makes the parts decides who can build."},
 ] as const;
 export type ForecastTheme = (typeof FORECAST_THEMES)[number]["key"];
 /** Each chapter's identity hue (hue-1 … hue-4), in chapter order. */
@@ -191,6 +201,32 @@ export const FORECASTS: readonly Forecast[] = [
     signals: ["nistdeepfake", "REC-2045-0005"],
     watch: ["Training-data disclosures that distinguish primary from synthetic sources", "Research showing model errors repeated across generations", "Archives labelling machine-generated derivatives"],
     wrongIf: "By 2045 models trained largely on synthetic data show no loss of factual grounding."},
+  // 05 · Machines become software. Built on a16z's American Dynamism theses (investor views, labelled as such)
+  // and DeepMind's world-model research; the predictions and their tests are Frontier Drift's own.
+  {id: "FC-2030-05", theme: "physical", horizon: 2030, topics: ["physical", "security"], confidence: "medium",
+    claim: "Batteries, magnets and power chips become export-controlled like AI chips",
+    story: "Every drone, robot and electric vehicle needs the same few parts, and a handful of countries make most of them. Governments start treating motors, battery cells and power electronics the way they treat advanced chips: licensed, stockpiled and fought over.",
+    signals: ["a16z-eis", "a16z-everything"],
+    watch: ["Export licences or bans covering rare-earth magnets, battery cells or silicon-carbide and gallium-nitride power devices", "Robot and drone makers citing parts supply, not demand, as their limit", "Public funding for domestic motor, cell and power-electronics plants"],
+    wrongIf: "By 2030 batteries, magnets and power electronics trade freely, and no export rule has held back a major robot or drone maker."},
+  {id: "FC-2035-06", theme: "physical", horizon: 2035, topics: ["physical", "ai"], confidence: "medium",
+    claim: "Most new machines that move are updated over the air like phones",
+    story: "Vehicles, drones, warehouse robots and industrial tools share one electric parts list, so what a machine does is set by its software. New capabilities arrive as updates after sale, and the maker's software, not the metal, is what customers compare.",
+    signals: ["a16z-eis", "a16z-everything"],
+    watch: ["Industrial and farm equipment sold with software subscriptions and remote updates", "Robots gaining new tasks after purchase through updates", "Rules on who may update a machine once it is sold (right to repair, security patches)"],
+    wrongIf: "By 2035 most new industrial machines still ship as fixed-function hardware that cannot be reprogrammed after sale."},
+  {id: "FC-2035-07", theme: "physical", horizon: 2035, topics: ["physical", "ai"], confidence: "medium",
+    claim: "Machine perception becomes a layer you buy, not build",
+    story: "Seeing, mapping and calibrating sensors stop being written from scratch for every robot. Like payments or maps on the web, perception is licensed from a few providers and shared across machines made by different companies.",
+    signals: ["a16z-autonomy", "a16z-frontier"],
+    watch: ["One perception and mapping stack shipping on robots from several unrelated makers", "Sensor-calibration and mapping sold as products with published interfaces", "Safety regulators certifying a perception component once for many machines"],
+    wrongIf: "Autonomous machines in 2035 still each ship with perception software written for that one product."},
+  {id: "FC-2045-05", theme: "physical", horizon: 2045, topics: ["physical", "ai"], confidence: "low",
+    claim: "Machines, not people, produce most of AI's new training data",
+    story: "Robots, automated labs, vehicles and wearables record the physical world continuously. That stream, together with simulated worlds, outgrows human writing and media as the main thing new models learn from.",
+    signals: ["a16z-frontier", "genie"],
+    watch: ["Model developers disclosing the share of training data from sensors, robots and simulation", "Fleets of robots or labs sold partly for the data they collect", "Simulators trained on real sensor data used to train robots before deployment"],
+    wrongIf: "By 2045 most new training data for frontier models still comes from human-written text and human-made media."},
 ];
 
 export function signalFor(key: string): Signal | undefined {
