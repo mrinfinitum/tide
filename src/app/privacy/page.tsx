@@ -19,6 +19,7 @@ const COOKIES:[name:string,purpose:string,lifetime:string][]=[
   ["__Host-fd-session","Only if you sign in: keeps you signed in. HttpOnly, so page scripts (including analytics) can't read it. We store only a one-way hash of it.","90 days, or until you sign out"],
   ["fd-account","Only if you sign in: tells the page to show \u201cYour account\u201d and to save setting changes to your account. Holds no secret.","90 days, or until you sign out"],
   ["fd-challenge","Only while you use a passkey: ties the passkey step to this browser.","5 minutes"],
+  ["fd-two-step","Only between your password (or emailed link) and the second sign-in step: ties that step to this browser. HttpOnly; we store only a one-way hash of it.","15 minutes"],
   ["_ga, _ga_*","Google Analytics, only after you accept analytics. Removed when you withdraw consent.","Set by Google (up to 2 years)"],
 ];
 
@@ -48,20 +49,21 @@ export default function PrivacyPage(){
         <li>a random account id, and when it was created and last used;</li>
         <li>for each passkey: its public key, a usage counter, the kinds of connection your device reported, and when it was added and last used. Passkeys never send us your fingerprint, face or device PIN;</li>
         <li>your email address only as a one-way keyed hash, so we can recognise it when you type it to sign in. We can&apos;t read the address back or write to you unprompted;</li>
-        <li>if you set a password: only a salted scrypt hash of it, never the password itself. Changing your password signs out your other browsers;</li>
-        <li>one-way hashes of your sign-in sessions and of any emailed link, which expire after 90 days and 15 minutes;</li>
+        <li>if you set a password: only a salted scrypt hash of it, never the password itself. Changing your password signs out your other browsers. Signing in with it always takes a second step: a code from an authenticator app, a code we email you, or a passkey;</li>
+        <li>if you add an authenticator app: its shared secret, encrypted (AES-256-GCM) with a server-only key, and the time step of the last code you used, so a code can&apos;t be used twice. We send the secret to your browser once, as the QR code you scan;</li>
+        <li>one-way hashes of your sign-in sessions and of any emailed link or code, which expire after 90 days and 15 minutes;</li>
         <li>your saved settings, each with the time it was saved.</li>
       </ul>
       <p>To stop abuse, sign-in attempts are counted against a hash of your network address that changes every day. The address itself is never stored, and the counts are deleted after a day. Accounts with no password that never save a setting are deleted after 30 days.</p>
     </Block>
 
     <Block title="Email links">
-      <p>If you create an account or ask for a sign-in link, your address goes to <strong>Resend</strong>, our email provider, to deliver that one message. We don&apos;t keep the address; Resend keeps delivery records under its own privacy policy. The emails are plain text with no tracking.</p>
+      <p>If you create an account, ask for a sign-in link or ask for a sign-in code, your address goes to <strong>Resend</strong>, our email provider, to deliver that one message. We don&apos;t keep the address; Resend keeps delivery records under its own privacy policy. The emails are plain text with no tracking.</p>
       <p>To keep bots from creating accounts or guessing passwords, the forms that create an account, sign in with a password or send a sign-in email run <strong>Cloudflare Turnstile</strong>. Cloudflare reads signals such as your IP address, browser user agent and connection fingerprint, solely to tell people from bots, and tells us only whether the check passed. For this check Cloudflare processes the data on our behalf; see its <a href="https://www.cloudflare.com/turnstile-privacy-policy/" className="text-link">Turnstile privacy addendum</a>. Passkey sign-in and the rest of the site don&apos;t use it.</p>
     </Block>
 
     <Block title="Download or delete">
-      <p>Signed in, the <Link href="/account" className="text-link text-ink">account page</Link> lets you download everything we keep as JSON, and delete the account. Deleting removes the account, its password hash, its passkeys, its email hash, its sessions and its saved settings from our database at once. Copies can remain in our database provider&apos;s short-term restore history until that window passes. The settings cookies in your own browser stay until you clear them; signing out can clear them too.</p>
+      <p>Signed in, the <Link href="/account" className="text-link text-ink">account page</Link> lets you download everything we keep as JSON, and delete the account. Deleting removes the account, its password hash, its authenticator secret, its passkeys, its email hash, its sessions and its saved settings from our database at once. Copies can remain in our database provider&apos;s short-term restore history until that window passes. The settings cookies in your own browser stay until you clear them; signing out can clear them too.</p>
     </Block>
 
     <Block title="Other services">

@@ -4,7 +4,8 @@ import {emailSignInEnabled} from "@/lib/account/config";
 import {TOO_MANY,failure,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
 import {currentSession} from "@/lib/account/session";
 import {completeSignIn} from "@/lib/account/sign-in";
-import {accountForEmail,createAccountWithEmail,linkEmail,markSessionConfirmed,takeLoginToken} from "@/lib/account/store";
+import {accountForEmail,createAccountWithEmail,linkEmail,markSessionConfirmed,takeLoginToken,totpFor} from "@/lib/account/store";
+import {startTwoStep} from "@/lib/account/two-step";
 import {sha256Hex} from "@/lib/account/tokens";
 
 export const runtime="nodejs";
@@ -25,7 +26,13 @@ export async function POST(request:Request){
     const session=await currentSession();
 
     if(link.purpose==="sign-in"){
-      const accountId=(await accountForEmail(link.emailHash))??await createAccountWithEmail(randomUUID(),link.emailHash);
+      const existing=await accountForEmail(link.emailHash);
+      // An emailed link is one factor: an account with an authenticator app also needs its code (or a passkey).
+      if(existing&&await totpFor(existing)){
+        const step=await startTwoStep(existing,link.emailHash,"email");
+        return reply({ok:true,purpose:"two-step",methods:step.methods},200,step.cookies);
+      }
+      const accountId=existing??await createAccountWithEmail(randomUUID(),link.emailHash);
       const signedIn=await completeSignIn(accountId,session);
       return reply({ok:true,purpose:"sign-in",replaced:signedIn.replaced},200,signedIn.cookies);
     }

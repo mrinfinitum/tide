@@ -2,8 +2,7 @@ import {z} from "zod";
 import {emailKey,passwordSignInEnabled} from "@/lib/account/config";
 import {TOO_MANY,failure,humanCheck,limitAddress,readJsonRequest,reply} from "@/lib/account/http";
 import {hashPassword,needsRehash,verifyDecoy,verifyPassword} from "@/lib/account/password";
-import {currentSession} from "@/lib/account/session";
-import {completeSignIn} from "@/lib/account/sign-in";
+import {startTwoStep} from "@/lib/account/two-step";
 import {accountForEmail,hitRateLimit,passwordHashFor,setPassword} from "@/lib/account/store";
 import {emailHash,normalizeEmail} from "@/lib/account/tokens";
 
@@ -13,7 +12,7 @@ const bodySchema=z.object({email:z.string().max(320),password:z.string().max(102
 const WRONG="That email and password don't match an account.";
 
 /**
- * POST {email, password}: signs this browser in. A wrong address and a wrong password get the same reply and
+ * POST {email, password}: the first step of signing in; a code or a passkey finishes it. A wrong address and a wrong password get the same reply and
  * take the same time, so the form can't be used to find out who has an account.
  */
 export async function POST(request:Request){
@@ -33,8 +32,9 @@ export async function POST(request:Request){
     const ok=stored?await verifyPassword(parsed.data.password,stored):await verifyDecoy(parsed.data.password);
     if(!accountId||!stored||!ok)return failure(401,WRONG);
     if(needsRehash(stored))await setPassword(accountId,await hashPassword(parsed.data.password));
-    const signedIn=await completeSignIn(accountId,await currentSession());
-    return reply({ok:true,purpose:"sign-in",replaced:signedIn.replaced},200,signedIn.cookies);
+    // The password is only the first step: the browser finishes with a code or a passkey (see two-step.ts).
+    const step=await startTwoStep(accountId,hash,"password");
+    return reply({ok:true,purpose:"two-step",methods:step.methods},200,step.cookies);
   }catch{
     return failure(503,"Accounts are unavailable right now. Please try again later.");
   }

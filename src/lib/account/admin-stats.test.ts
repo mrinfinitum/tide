@@ -27,6 +27,7 @@ describe("account labels",()=>{
     expect(signInMethods({hasPassword:true,passkeys:2,emailLinked:true})).toEqual(["Password","2 passkeys","Email code"]);
     expect(signInMethods({hasPassword:false,passkeys:1,emailLinked:false})).toEqual(["Passkey"]);
     expect(signInMethods({hasPassword:false,passkeys:0,emailLinked:false})).toEqual([]);
+    expect(signInMethods({hasPassword:true,hasTotp:true,passkeys:0,emailLinked:true})).toEqual(["Password","Authenticator app","Email code"]);
   });
 });
 

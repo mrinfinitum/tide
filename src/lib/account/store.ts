@@ -182,7 +182,7 @@ export async function createAccountWithPassword(id:string,emailHash:string,passw
 
 /* Emailed links: single use, fifteen minutes. */
 
-export type LinkPurpose="sign-in"|"link"|"confirm";
+export type LinkPurpose="sign-in"|"link"|"confirm"|"two-step-password"|"two-step-email"|"two-step-code";
 
 export async function saveLoginToken(tokenHash:string,emailHash:string,purpose:LinkPurpose,accountId:string|null):Promise<void>{
   await queryRows(
@@ -197,6 +197,45 @@ export async function takeLoginToken(tokenHash:string):Promise<{emailHash:string
     [tokenHash],
   );
   return row?.live?{emailHash:row.email_hash,purpose:row.purpose,accountId:row.account_id}:null;
+}
+
+/** A live token without using it up (the pending second step stays until it succeeds or expires). */
+export async function peekLoginToken(tokenHash:string):Promise<{emailHash:string;purpose:LinkPurpose;accountId:string|null}|null>{
+  const [row]=await queryRows<{email_hash:string;purpose:LinkPurpose;account_id:string|null}>(
+    "select email_hash, purpose, account_id from public.account_login_tokens where token_hash = $1 and expires_at > now()",[tokenHash]);
+  return row?{emailHash:row.email_hash,purpose:row.purpose,accountId:row.account_id}:null;
+}
+
+export async function deleteLoginToken(tokenHash:string):Promise<void>{
+  await queryRows("delete from public.account_login_tokens where token_hash = $1",[tokenHash]);
+}
+
+/* Authenticator app (the secret only ever sealed; see totp.ts) */
+
+export async function totpFor(accountId:string):Promise<{sealed:string;lastStep:number|null;createdAt:string}|null>{
+  const [row]=await queryRows<{secret_sealed:string;last_step:string|number|null;created_at:Timestamp}>(
+    "select secret_sealed, last_step, created_at from public.account_totp where account_id = $1",[accountId]);
+  return row?{sealed:row.secret_sealed,lastStep:row.last_step===null?null:Number(row.last_step),createdAt:iso(row.created_at)!}:null;
+}
+
+/** Turns the app on (or replaces its secret), counting the step of the code that proved it as used. */
+export async function saveTotp(accountId:string,sealed:string,step:number):Promise<void>{
+  await queryRows(
+    `insert into public.account_totp (account_id, secret_sealed, last_step, created_at) values ($1, $2, $3, now())
+     on conflict (account_id) do update set secret_sealed = excluded.secret_sealed, last_step = excluded.last_step, created_at = now()`,
+    [accountId,sealed,step],
+  );
+}
+
+/** Marks a code's step as used. False if that step (or a later one) was already used: the code is refused. */
+export async function claimTotpStep(accountId:string,step:number):Promise<boolean>{
+  const rows=await queryRows(
+    "update public.account_totp set last_step = $2 where account_id = $1 and (last_step is null or last_step < $2) returning 1",[accountId,step]);
+  return rows.length>0;
+}
+
+export async function deleteTotp(accountId:string):Promise<void>{
+  await queryRows("delete from public.account_totp where account_id = $1",[accountId]);
 }
 
 /* Preferences */
@@ -218,19 +257,20 @@ export async function savePreferences(accountId:string,preferences:StoredPrefere
 
 export type AccountOverview={
   createdAt:string; lastSeenAt:string;
-  emailVerifiedAt:string|null; passwordChangedAt:string|null; activeSessions:number;
+  emailVerifiedAt:string|null; passwordChangedAt:string|null; activeSessions:number; totpSince:string|null;
 };
 
 /** What the account page shows about an account, in one statement. Never reads the email hash or password hash. */
 export async function accountOverview(accountId:string):Promise<AccountOverview|null>{
-  const [row]=await queryRows<{created_at:Timestamp;last_seen_at:Timestamp;email_verified_at:Timestamp|null;password_changed_at:Timestamp|null;active_sessions:number}>(
-    `select a.created_at, a.last_seen_at, e.verified_at as email_verified_at, w.updated_at as password_changed_at,
+  const [row]=await queryRows<{created_at:Timestamp;last_seen_at:Timestamp;email_verified_at:Timestamp|null;password_changed_at:Timestamp|null;active_sessions:number;totp_since:Timestamp|null}>(
+    `select a.created_at, a.last_seen_at, e.verified_at as email_verified_at, w.updated_at as password_changed_at, t.created_at as totp_since,
         (select count(*)::int from public.account_sessions s where s.account_id = a.id and s.expires_at > now()) as active_sessions
       from public.accounts a
       left join public.account_emails e on e.account_id = a.id
       left join public.account_passwords w on w.account_id = a.id
+      left join public.account_totp t on t.account_id = a.id
       where a.id = $1`,[accountId]);
-  return row?{createdAt:iso(row.created_at)!,lastSeenAt:iso(row.last_seen_at)!,emailVerifiedAt:iso(row.email_verified_at),passwordChangedAt:iso(row.password_changed_at),activeSessions:Number(row.active_sessions)}:null;
+  return row?{createdAt:iso(row.created_at)!,lastSeenAt:iso(row.last_seen_at)!,emailVerifiedAt:iso(row.email_verified_at),passwordChangedAt:iso(row.password_changed_at),activeSessions:Number(row.active_sessions),totpSince:iso(row.totp_since)}:null;
 }
 
 /* Export */
@@ -244,20 +284,21 @@ export async function accountSummary(accountId:string):Promise<{createdAt:string
 
 export type AdminAccountRow={
   id:string; createdAt:string; lastSeenAt:string;
-  emailLinked:boolean; hasPassword:boolean; passkeys:number; activeSessions:number; settingsSaved:boolean;
+  emailLinked:boolean; hasPassword:boolean; hasTotp:boolean; passkeys:number; activeSessions:number; settingsSaved:boolean;
 };
 
 /** The newest accounts with how each one signs in. No email address is read: only whether one is linked. */
 export async function listAccountsForAdmin(limit=200):Promise<AdminAccountRow[]>{
-  const rows=await queryRows<{id:string;created_at:Timestamp;last_seen_at:Timestamp;email_linked:boolean;has_password:boolean;passkeys:number;active_sessions:number;settings_saved:boolean}>(
+  const rows=await queryRows<{id:string;created_at:Timestamp;last_seen_at:Timestamp;email_linked:boolean;has_password:boolean;has_totp:boolean;passkeys:number;active_sessions:number;settings_saved:boolean}>(
     `select a.id, a.created_at, a.last_seen_at,
         exists (select 1 from public.account_emails e where e.account_id = a.id) as email_linked,
         exists (select 1 from public.account_passwords w where w.account_id = a.id) as has_password,
+        exists (select 1 from public.account_totp t where t.account_id = a.id) as has_totp,
         (select count(*)::int from public.account_passkeys k where k.account_id = a.id) as passkeys,
         (select count(*)::int from public.account_sessions s where s.account_id = a.id and s.expires_at > now()) as active_sessions,
         exists (select 1 from public.account_preferences p where p.account_id = a.id and p.data <> '{}'::jsonb) as settings_saved
       from public.accounts a order by a.created_at desc limit $1`,[limit]);
-  return rows.map((r)=>({id:r.id,createdAt:iso(r.created_at)!,lastSeenAt:iso(r.last_seen_at)!,emailLinked:r.email_linked,hasPassword:r.has_password,passkeys:Number(r.passkeys),activeSessions:Number(r.active_sessions),settingsSaved:r.settings_saved}));
+  return rows.map((r)=>({id:r.id,createdAt:iso(r.created_at)!,lastSeenAt:iso(r.last_seen_at)!,emailLinked:r.email_linked,hasPassword:r.has_password,hasTotp:r.has_totp,passkeys:Number(r.passkeys),activeSessions:Number(r.active_sessions),settingsSaved:r.settings_saved}));
 }
 
 export async function countAccounts():Promise<number>{

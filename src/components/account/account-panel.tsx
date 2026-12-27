@@ -5,6 +5,7 @@ import {needsSetup} from "@/lib/account/fields";
 import {callAccount, passkey, passkeysSupported, type ApiResult, type Replaced} from "./account-api";
 import {ReplacedNotice} from "./replaced-notice";
 import {TurnstileProvider, TurnstileTrouble, useTurnstile} from "./turnstile";
+import type {TwoStepMethods} from "@/lib/account/two-step";
 
 export type AccountView = {
   /** The first characters of the account id, for support and the admin page. */
@@ -16,6 +17,8 @@ export type AccountView = {
   emailVerifiedAt: string | null;
   hasPassword: boolean;
   passwordChangedAt: string | null;
+  /** When the authenticator app was added; null if there is none. */
+  totpSince: string | null;
   /** Signed-in browsers, this one included. */
   sessions: number;
   /** Every preference the account can keep, with when it was last saved (null: not saved yet). */
@@ -31,6 +34,8 @@ const PRIMARY = "w-full rounded-[var(--radius-control)] bg-[var(--ink)] px-4 py-
 const SECONDARY = "w-full rounded-[var(--radius-control)] bg-[var(--raised)] px-4 py-2.5 text-[15px] shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--muted)] disabled:opacity-60";
 const PASSWORD_MIN = 10;
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+/** "a", "a or b", "a, b or c". */
+const orList = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
 const dateTime = (iso: string) => new Date(iso).toLocaleString("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit"});
 
 function Section({title, children}: {title: string; children: ReactNode}) {
@@ -126,7 +131,7 @@ function EmailForm({purpose, label, button}: {purpose: "sign-in" | "link" | "con
 }
 
 /** The signed-out page: a classic create-account / sign-in card. */
-function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn: (done: ApiResult) => void}) {
+function AuthCard({emailEnabled, twoStep, onSignedIn}: {emailEnabled: boolean; twoStep: TwoStepMethods | null; onSignedIn: (done: ApiResult) => void}) {
   const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
   const id = useId();
   const [mode, setMode] = useState<"create" | "sign-in" | "forgot">("create");
@@ -135,7 +140,8 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResult | null>(null);
   const [verifying, setVerifying] = useState(false);
-  const human = useTurnstile(mode === "create" ? "signup" : mode === "sign-in" ? "signin" : "email", !verifying);
+  const [step, setStep] = useState<TwoStepMethods | null>(twoStep);
+  const human = useTurnstile(mode === "create" ? "signup" : mode === "sign-in" ? "signin" : "email", !verifying && !step);
 
   const go = (next: typeof mode) => { setMode(next); setResult(null); };
   const run = async (key: string, action: () => Promise<ApiResult>, after?: (done: ApiResult) => void) => {
@@ -152,9 +158,13 @@ function AuthCard({emailEnabled, onSignedIn}: {emailEnabled: boolean; onSignedIn
     const check = human.fields();
     if (mode === "forgot") void run("forgot", () => callAccount("email/start", {email, purpose: "sign-in", ...check}));
     else if (mode === "create") void run("create", () => callAccount("signup/start", {email, password, ...check}), () => setVerifying(true));
-    else void run("sign-in", () => callAccount("password/signin", {email, password, ...check}), onSignedIn);
+    else void run("sign-in", () => callAccount("password/signin", {email, password, ...check}), (done) => {
+      const methods = done.ok && done.purpose === "two-step" ? (done as unknown as {methods: TwoStepMethods}).methods : null;
+      if (methods) { setPassword(""); setStep(methods); } else onSignedIn(done);
+    });
   };
 
+  if (step) return <TwoStepCard methods={step} email={email} onSignedIn={onSignedIn} onBack={() => { setStep(null); setMode("sign-in"); setResult(null); }}/>;
   if (verifying) return <VerifyStep email={email} password={password} onBack={() => { setVerifying(false); setResult(null); }} onSignedIn={onSignedIn}/>;
 
   const title = mode === "create" ? "Create your account" : mode === "sign-in" ? "Welcome back" : "Reset your password";
@@ -272,6 +282,108 @@ function SetupGate({view, emailEnabled}: {view: AccountView; emailEnabled: boole
   </section>;
 }
 
+/** The second step of a sign-in: an authenticator code, an emailed code or a passkey. */
+function TwoStepCard({methods, email: knownEmail, onSignedIn, onBack}: {methods: TwoStepMethods; email: string; onSignedIn: (done: ApiResult) => void; onBack: () => void}) {
+  const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
+  const id = useId();
+  const [method, setMethod] = useState<"app" | "email">(methods.app ? "app" : "email");
+  const [email, setEmail] = useState(knownEmail);
+  const [code, setCode] = useState("");
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [result, setResult] = useState<ApiResult | null>(null);
+  const run = async (key: string, action: () => Promise<ApiResult>, after: (done: ApiResult) => void) => {
+    setBusy(key); setResult(null);
+    const done = await action();
+    setBusy(null);
+    if (!done.ok) { setResult(done); return; }
+    after(done);
+  };
+  const pick = (next: "app" | "email") => { setMethod(next); setCode(""); setResult(null); };
+  const verify = (event: FormEvent) => {
+    event.preventDefault();
+    void run("verify", () => callAccount("two-step", {method, code}), onSignedIn);
+  };
+  const send = (event?: FormEvent) => {
+    event?.preventDefault();
+    void run("send", () => callAccount("two-step", {method: "email-send", email}), (done) => { setSent(true); setCode(""); setResult(done); });
+  };
+  const codeField = (label: string) => <Field label={label} htmlFor={`${id}-code`}>
+    <input id={`${id}-code`} name="one-time-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 \-]*" maxLength={9} required value={code} onChange={(event) => setCode(event.target.value)} placeholder="123456" className={`${INPUT} mono tracking-[0.2em]`} autoFocus/>
+  </Field>;
+
+  return <section className="card mx-auto w-full max-w-[460px] px-6 py-8 md:px-9 md:py-9">
+    <h2 className="display text-[clamp(1.5rem,2.4vw,1.9rem)]">Confirm it&apos;s you</h2>
+    <p className="meta mt-2">{methods.email ? "Your password was right. Finish signing in with a second step." : "Your email link worked. Finish signing in with your authenticator app."}</p>
+    {methods.app && methods.email && <div role="tablist" aria-label="Second step" className="pill-group mt-6 !grid w-full grid-cols-2 text-center">
+      <button type="button" role="tab" aria-selected={method === "app"} aria-current={method === "app" ? "page" : undefined} onClick={() => pick("app")}>Authenticator app</button>
+      <button type="button" role="tab" aria-selected={method === "email"} aria-current={method === "email" ? "page" : undefined} onClick={() => pick("email")}>Email a code</button>
+    </div>}
+
+    {method === "app" ? <form onSubmit={verify} className="mt-6 space-y-4">
+      {codeField("Code from your authenticator app")}
+      <button type="submit" disabled={busy !== null} className={PRIMARY}>{busy === "verify" ? "Checking…" : "Verify and sign in"}</button>
+    </form> : !sent ? <form onSubmit={send} className="mt-6 space-y-4">
+      {knownEmail ? <p className="text-[14px] text-muted">We&apos;ll email a 6-digit code to <span className="text-ink">{knownEmail}</span>.</p>
+        : <Field label="The email address you signed in with" htmlFor={`${id}-email`}><input id={`${id}-email`} name="email" type="email" required autoComplete="username" maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} className={INPUT}/></Field>}
+      <button type="submit" disabled={busy !== null} className={PRIMARY}>{busy === "send" ? "Sending…" : "Email me a code"}</button>
+    </form> : <form onSubmit={verify} className="mt-6 space-y-4">
+      {codeField("Code from the email")}
+      <button type="submit" disabled={busy !== null} className={PRIMARY}>{busy === "verify" ? "Checking…" : "Verify and sign in"}</button>
+      <p className="text-[13px] text-muted">No email? Check spam, or <button type="button" disabled={busy !== null} onClick={() => send()} className="text-link text-ink">send a new code</button>.</p>
+    </form>}
+    <div className="mt-3"><Message result={result}/></div>
+
+    {methods.passkey && supported && <>
+      <div className="my-6 flex items-center gap-3 text-[12px] text-muted"><span className="h-px flex-1 bg-[var(--line)]"/>or<span className="h-px flex-1 bg-[var(--line)]"/></div>
+      <button type="button" disabled={busy !== null} onClick={() => void run("passkey", () => passkey("sign-in"), onSignedIn)} className={SECONDARY}>{busy === "passkey" ? "Waiting for your passkey…" : "Use a passkey instead"}</button>
+    </>}
+    <p className="meta mt-7 !text-[12px]"><button type="button" onClick={onBack} className="text-link text-ink">Start over</button></p>
+  </section>;
+}
+
+/** The authenticator-app row on the account page: set it up with a QR code, or remove it. */
+function AuthenticatorRow({since, fresh}: {since: string | null; fresh: boolean}) {
+  const id = useId();
+  const [setup, setSetup] = useState<{secret: string; qr: string} | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ApiResult | null>(null);
+  const call = async (body: unknown, after: (done: ApiResult) => void) => {
+    setBusy(true); setResult(null);
+    const done = await callAccount("totp", body);
+    setBusy(false);
+    if (!done.ok) { setResult(done); return; }
+    after(done);
+  };
+  const begin = () => void call({action: "start"}, (done) => setSetup(done as unknown as {secret: string; qr: string}));
+  const cancel = () => { setSetup(null); setRemoving(false); setCode(""); setResult(null); };
+  const confirm = (event: FormEvent) => { event.preventDefault(); void call({action: "confirm", secret: setup?.secret, code}, () => window.location.reload()); };
+  const remove = (event?: FormEvent) => { event?.preventDefault(); void call({action: "remove", code: code || undefined}, () => window.location.reload()); };
+  const open = setup !== null || removing;
+  const action = open ? <button type="button" onClick={cancel} className="pill pill-sm">Cancel</button>
+    : since ? <button type="button" disabled={busy} onClick={() => fresh ? remove() : setRemoving(true)} className="pill pill-sm disabled:opacity-60">Remove</button>
+    : <button type="button" disabled={busy} onClick={begin} className="pill pill-sm disabled:opacity-60">{busy ? "Loading…" : "Set up"}</button>;
+
+  return <Row label="Authenticator app" action={action}>
+    {since ? <><Badge tone="ok">On</Badge><span className="meta ml-2">added {date(since)}</span></> : <span className="text-muted">Not set up. Use any authenticator app, such as 1Password, Google Authenticator or your phone&apos;s password manager.</span>}
+    {setup && <form onSubmit={confirm} className="mt-4 max-w-[420px] space-y-4">
+      <ol className="list-decimal space-y-1 pl-5 text-[14px] text-muted"><li>Scan this QR code with your authenticator app.</li><li>Enter the 6-digit code it shows.</li></ol>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from our own server, no optimisation needed */}
+      <img src={setup.qr} alt="QR code for your authenticator app" width={176} height={176} className="rounded-lg bg-white p-2"/>
+      <p className="text-[13px] text-muted">Can&apos;t scan it? Enter this key instead: <span className="mono select-all break-all text-ink">{setup.secret.match(/.{1,4}/g)?.join(" ")}</span></p>
+      <Field label="Code from the app" htmlFor={`${id}-code`}><input id={`${id}-code`} inputMode="numeric" autoComplete="one-time-code" maxLength={9} required value={code} onChange={(event) => setCode(event.target.value)} placeholder="123456" className={`${INPUT} mono tracking-[0.2em]`}/></Field>
+      <button type="submit" disabled={busy} className="pill pill-active !py-2 disabled:opacity-60">{busy ? "Checking…" : "Turn on"}</button>
+    </form>}
+    {removing && <form onSubmit={remove} className="mt-4 max-w-[420px] space-y-3">
+      <Field label="Enter a code from the app to remove it" htmlFor={`${id}-remove`} hint="Lost your phone? Sign out, sign in again with an emailed code, then remove it here."><input id={`${id}-remove`} inputMode="numeric" autoComplete="one-time-code" maxLength={9} required value={code} onChange={(event) => setCode(event.target.value)} placeholder="123456" className={`${INPUT} mono tracking-[0.2em]`}/></Field>
+      <button type="submit" disabled={busy} className="pill !py-2 disabled:opacity-60">{busy ? "Removing…" : "Remove authenticator app"}</button>
+    </form>}
+    <Message result={result}/>
+  </Row>;
+}
+
 /** Set or change the account's password. */
 function PasswordForm({hasPassword, fresh, onDone}: {hasPassword: boolean; fresh: boolean; onDone?: () => void}) {
   const id = useId();
@@ -318,11 +430,11 @@ function ConfirmPassword({busy, onConfirmed}: {busy: boolean; onConfirmed: () =>
 
 /** The account page: sign in or create an account when signed out; manage it when signed in. */
 /** The account card or page, with the Turnstile site key (null when the bot check is off) for its forms. */
-export function AccountPanel({view, emailEnabled, turnstileSiteKey = null}: {view: AccountView | null; emailEnabled: boolean; turnstileSiteKey?: string | null}) {
-  return <TurnstileProvider siteKey={turnstileSiteKey}><AccountPanelBody view={view} emailEnabled={emailEnabled}/></TurnstileProvider>;
+export function AccountPanel({view, emailEnabled, turnstileSiteKey = null, twoStep = null}: {view: AccountView | null; emailEnabled: boolean; turnstileSiteKey?: string | null; twoStep?: TwoStepMethods | null}) {
+  return <TurnstileProvider siteKey={turnstileSiteKey}><AccountPanelBody view={view} emailEnabled={emailEnabled} twoStep={twoStep}/></TurnstileProvider>;
 }
 
-function AccountPanelBody({view, emailEnabled}: {view: AccountView | null; emailEnabled: boolean}) {
+function AccountPanelBody({view, emailEnabled, twoStep}: {view: AccountView | null; emailEnabled: boolean; twoStep: TwoStepMethods | null}) {
   const supported = useSyncExternalStore(subscribeNever, passkeysSupported, () => false);
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<{key: string; value: ApiResult} | null>(null);
@@ -349,7 +461,7 @@ function AccountPanelBody({view, emailEnabled}: {view: AccountView | null; email
 
   if (replaced) return <Section title="You're signed in"><ReplacedNotice replaced={replaced} onDone={reload}/></Section>;
 
-  if (!view) return <AuthCard emailEnabled={emailEnabled} onSignedIn={signedIn}/>;
+  if (!view) return <AuthCard emailEnabled={emailEnabled} twoStep={twoStep} onSignedIn={signedIn}/>;
   if (needsSetup(view)) return <SetupGate view={view} emailEnabled={emailEnabled}/>;
 
   const importFile = async (file: File) => {
@@ -370,6 +482,7 @@ function AccountPanelBody({view, emailEnabled}: {view: AccountView | null; email
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Badge tone={view.emailLinked ? "ok" : "warn"}>{view.emailLinked ? "Email verified" : "Email not linked"}</Badge>
           <Badge tone={view.hasPassword ? "ok" : "warn"}>{view.hasPassword ? "Password set" : "No password"}</Badge>
+          <Badge tone={view.totpSince || view.passkeys.length ? "ok" : "warn"}>{view.totpSince ? "Authenticator app on" : "Two-step: email code"}</Badge>
           {view.passkeys.length > 0 && <Badge tone="ok">{view.passkeys.length === 1 ? "1 passkey" : `${view.passkeys.length} passkeys`}</Badge>}
         </div>
       </div>
@@ -397,11 +510,12 @@ function AccountPanelBody({view, emailEnabled}: {view: AccountView | null; email
           <Row label="Plan">Free <span className="meta">· optional, never needed to use the site</span></Row>
         </Panel>
 
-        <Panel id="security" title="Sign-in and security">
+        <Panel id="security" title="Sign-in and security" note={view.hasPassword ? `Signing in with your password always takes a second step: ${orList([...(view.totpSince ? ["a code from your authenticator app"] : []), "an emailed code", ...(view.passkeys.length ? ["a passkey"] : [])])}. A passkey on its own counts as both.` : undefined}>
           <Row label="Password" action={view.hasPassword || view.confirmed ? <Toggle open={open === "password"} onClick={() => toggle("password")}>{view.hasPassword ? "Change" : "Set"}</Toggle> : undefined}>
             {view.hasPassword ? <>Set{view.passwordChangedAt && <span className="meta"> · last changed {date(view.passwordChangedAt)}</span>}</> : <span className="text-muted">Not set{!view.confirmed && ". Sign out and sign in again to add one."}</span>}
             {open === "password" && <PasswordForm hasPassword={view.hasPassword} fresh={view.confirmed}/>}
           </Row>
+          <AuthenticatorRow since={view.totpSince} fresh={view.confirmed}/>
           <Row label="Email address" action={emailEnabled ? <Toggle open={open === "email"} onClick={() => toggle("email")}>{view.emailLinked ? "Change" : "Add"}</Toggle> : undefined}>
             {view.emailLinked ? <Badge tone="ok">Verified</Badge> : <span className="text-muted">Not linked</span>}
             {open === "email" && <EmailForm purpose="link" label={view.emailLinked ? "Your new email address. We'll send a link to confirm it." : "Add an email address so you can sign in and recover your account."} button="Send confirmation"/>}

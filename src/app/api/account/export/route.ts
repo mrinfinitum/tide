@@ -1,7 +1,7 @@
 import {accountsEnabled} from "@/lib/account/config";
 import {failure} from "@/lib/account/http";
 import {currentSession} from "@/lib/account/session";
-import {accountSummary,emailHashForAccount,listPasskeys,loadPreferences} from "@/lib/account/store";
+import {accountSummary,emailHashForAccount,listPasskeys,loadPreferences,totpFor} from "@/lib/account/store";
 
 export const runtime="nodejs";
 
@@ -11,13 +11,14 @@ export async function GET(){
   try{
     const session=await currentSession();
     if(!session)return failure(401,"Not signed in.");
-    const [summary,passkeys,email,{preferences,updatedAt}]=await Promise.all([
-      accountSummary(session.accountId),listPasskeys(session.accountId),emailHashForAccount(session.accountId),loadPreferences(session.accountId),
+    const [summary,passkeys,email,{preferences,updatedAt},totp]=await Promise.all([
+      accountSummary(session.accountId),listPasskeys(session.accountId),emailHashForAccount(session.accountId),loadPreferences(session.accountId),totpFor(session.accountId),
     ]);
     const body={
       format:"frontier-drift-account-export",version:1,exportedAt:new Date().toISOString(),
       account:{id:session.accountId,...summary},
       email:email?{linked:true,note:"Only a one-way keyed hash of your address is stored, so the address itself can't be exported."}:{linked:false},
+      authenticatorApp:totp?{on:true,addedAt:totp.createdAt,note:"The app's secret is stored encrypted and is not exported: anyone holding it could make your codes."}:{on:false},
       passkeys:passkeys.map((key)=>({credentialId:key.credentialId,createdAt:key.createdAt,lastUsedAt:key.lastUsedAt,transports:key.transports})),
       preferences,preferencesUpdatedAt:updatedAt,
     };

@@ -36,8 +36,9 @@ export function ConfirmLink() {
     setBusy(false);
     if (done.ok) token.current = null;
     if (done.ok && done.replaced && Object.keys(done.replaced).length) { setReplaced(done.replaced); return; }
-    // A full load after signing in, so the page picks up the account's settings (theme included).
-    if (done.ok && done.purpose === "sign-in") { window.location.replace(`${window.location.origin}/account`); return; }
+    // A full load after signing in, so the page picks up the account's settings (theme included). For an account
+    // with an authenticator app, the account page then asks for its code.
+    if (done.ok && (done.purpose === "sign-in" || done.purpose === "two-step")) { window.location.replace(`${window.location.origin}/account`); return; }
     setResult(done);
   };
 

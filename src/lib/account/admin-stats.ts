@@ -3,7 +3,7 @@
 
 export type AdminAccount={
   id:string; createdAt:string; lastSeenAt:string;
-  emailLinked:boolean; hasPassword:boolean; passkeys:number; activeSessions:number; settingsSaved:boolean;
+  emailLinked:boolean; hasPassword:boolean; hasTotp?:boolean; passkeys:number; activeSessions:number; settingsSaved:boolean;
 };
 
 const DAY_MS=86_400_000;
@@ -27,10 +27,11 @@ export function dailySignups(accounts:readonly Pick<AdminAccount,"createdAt">[],
 export const isSetUp=(account:Pick<AdminAccount,"emailLinked"|"hasPassword">)=>account.emailLinked&&account.hasPassword;
 
 /** How an account can sign in, in a fixed order, for display. */
-export function signInMethods(account:Pick<AdminAccount,"emailLinked"|"hasPassword"|"passkeys">):string[]{
+export function signInMethods(account:Pick<AdminAccount,"emailLinked"|"hasPassword"|"hasTotp"|"passkeys">):string[]{
   const methods:string[]=[];
   if(account.hasPassword)methods.push("Password");
   if(account.passkeys>0)methods.push(account.passkeys===1?"Passkey":`${account.passkeys} passkeys`);
+  if(account.hasTotp)methods.push("Authenticator app");
   if(account.emailLinked)methods.push("Email code");
   return methods;
 }
