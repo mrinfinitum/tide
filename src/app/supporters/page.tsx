@@ -16,8 +16,9 @@ import {sectionGraph} from "@/lib/frontier/structured-data";
 
 export const metadata: Metadata = pageMetadata({title: "Become a supporter", description: "Help keep Frontier Drift, the free and independent technology risk reference, free for everyone: voluntary one-time or monthly payments through Stripe, what they pay for, refunds and cancelling.", path: "/supporters"});
 
-/** The brand gradient behind dark text: the page's highlight colour, readable in light and dark themes. */
-const HIGHLIGHT = "bg-[linear-gradient(90deg,var(--accent-from),var(--accent-to))] text-[#1a0c07]";
+/** The page's highlight: a soft tint of the site's teal behind ink text, readable in light and dark themes. Teal, not
+ *  the brand gradient, because the figures here are verified counts (see the palette notes in globals.css). */
+const HIGHLIGHT = "bg-[color-mix(in_srgb,var(--verified)_17%,transparent)] text-[var(--ink)]";
 
 /** Diagonal strokes for the corners of a panel. Decoration only. */
 function Strokes({className}: {className: string}) {
@@ -26,15 +27,16 @@ function Strokes({className}: {className: string}) {
 
 /** A small round badge with a bolt, before each point in the cards. */
 function Bolt() {
-  return <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full ${HIGHLIGHT}`}>
+  return <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full ${HIGHLIGHT} !text-[var(--verified)]`}>
     <svg viewBox="0 0 16 16" width="13" height="13"><path d="M9.2 1.5 3.5 9h4l-1 5.5L12.5 7h-4z" fill="currentColor"/></svg>
   </span>;
 }
 
-function GoButton({href, children, dark = true}: {href: string; children: ReactNode; dark?: boolean}) {
-  return <a href={href} className={`inline-flex items-center gap-2 rounded-full py-2 pl-4 pr-2 text-[14px] font-medium transition-opacity hover:opacity-90 ${dark ? "bg-[var(--ink)] text-[var(--canvas)]" : "bg-[#1a0c07] text-white"}`}>
+/** inverse: for the ink banner, where the button flips to the page colour. */
+function GoButton({href, children, inverse = false}: {href: string; children: ReactNode; inverse?: boolean}) {
+  return <a href={href} className={`inline-flex items-center gap-2 rounded-full py-2 pl-4 pr-2 text-[14px] font-medium transition-opacity hover:opacity-90 ${inverse ? "bg-[var(--canvas)] text-[var(--ink)]" : "bg-[var(--ink)] text-[var(--canvas)]"}`}>
     {children}
-    <span aria-hidden className={`grid size-7 place-items-center rounded-full ${dark ? "bg-[var(--canvas)] text-[var(--ink)]" : "bg-white text-[#1a0c07]"}`}>
+    <span aria-hidden className={`grid size-7 place-items-center rounded-full ${inverse ? "bg-[var(--ink)] text-[var(--canvas)]" : "bg-[var(--canvas)] text-[var(--ink)]"}`}>
       <svg viewBox="0 0 16 16" width="12" height="12"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
     </span>
   </a>;
@@ -85,10 +87,10 @@ export default function SupportersPage() {
     <div className="space-y-6">
 
       <header className="card relative overflow-hidden px-6 py-10 md:px-12 md:py-14">
-        <Strokes className="-left-6 -top-14 text-[var(--accent-from)] md:-top-8"/>
+        <Strokes className="-left-6 -top-14 text-[color-mix(in_srgb,var(--verified)_55%,transparent)] md:-top-8"/>
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
           <div>
-            <p className="eyebrow kicker [--kicker:var(--accent-from)]">Supporters · updated {LEGAL_UPDATED}</p>
+            <p className="eyebrow kicker [--kicker:var(--verified)]">Supporters · updated {LEGAL_UPDATED}</p>
             <h1 className="display mt-5 text-[clamp(2.2rem,4.4vw,3.6rem)] leading-[1.15]">
               Help keep Frontier Drift <span className={`box-decoration-clone rounded-[10px] px-2 ${HIGHLIGHT}`}>free for everyone.</span>
             </h1>
@@ -110,9 +112,10 @@ export default function SupportersPage() {
           <div className="mt-6"><GoButton href="#join">Become a supporter</GoButton></div>
         </div>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-8 rounded-[var(--radius-inner)] bg-[var(--raised)] p-6 shadow-[inset_0_0_0_1px_var(--hairline)] md:p-8">
-          {stats.map((stat) => <div key={stat.label} className="flex flex-col-reverse justify-end gap-3">
+          {/* The figure in ink, as everywhere on the site, under a short teal rule: these are counts of the verified record. */}
+          {stats.map((stat) => <div key={stat.label} className="flex flex-col-reverse justify-end gap-2.5 border-t-2 border-[var(--verified)] pt-4">
             <dt className="text-[13px] leading-5 text-muted">{stat.label}</dt>
-            <dd className={`number self-start rounded-[10px] px-3 py-1 text-[clamp(1.7rem,3vw,2.3rem)] leading-tight ${HIGHLIGHT}`}>{stat.value}</dd>
+            <dd className="number text-[clamp(2.2rem,4vw,3.2rem)] leading-none">{stat.value}</dd>
           </div>)}
         </dl>
       </section>
@@ -156,13 +159,14 @@ export default function SupportersPage() {
         </div>
       </section>
 
-      <section className={`relative overflow-hidden rounded-[var(--radius-panel)] px-6 py-14 text-center md:px-12 ${HIGHLIGHT}`}>
-        <Strokes className="-bottom-6 -left-8 text-white/40"/>
-        <Strokes className="-right-8 -top-6 text-white/40"/>
+      {/* Ink panel with a faint teal glow from one corner: the page colour flips, so it reads as the closing call in either theme. */}
+      <section className="relative overflow-hidden rounded-[var(--radius-panel)] [background:radial-gradient(110%_130%_at_100%_0%,color-mix(in_srgb,var(--verified)_30%,transparent),transparent_55%)_var(--ink)] px-6 py-14 text-center text-[var(--canvas)] md:px-12">
+        <Strokes className="-bottom-6 -left-8 text-[color-mix(in_srgb,var(--verified)_45%,transparent)]"/>
+        <Strokes className="-right-8 -top-6 text-[color-mix(in_srgb,var(--canvas)_22%,transparent)]"/>
         <div className="relative mx-auto max-w-2xl">
           <h2 className="display text-[clamp(1.8rem,3.4vw,2.6rem)]">Keep the record open</h2>
-          <p className="mt-3 text-[15px] leading-7 text-[#1a0c07]/80">Supporters pay for the hosting, data and daily checks behind every record and forecast, so they stay free to read, use and cite.</p>
-          <div className="mt-7"><GoButton href="#join" dark={false}>Become a supporter</GoButton></div>
+          <p className="mt-3 text-[15px] leading-7 text-[color-mix(in_srgb,var(--canvas)_74%,transparent)]">Supporters pay for the hosting, data and daily checks behind every record and forecast, so they stay free to read, use and cite.</p>
+          <div className="mt-7"><GoButton href="#join" inverse>Become a supporter</GoButton></div>
         </div>
       </section>
 
