@@ -84,3 +84,51 @@ describe("optimiseBoard", () => {
     expect(serializeBoard(optimiseBoard(parseBoard("records:1,stablecoins:2,release:1")))).toBe("stablecoins:2,records:1,release:1");
   });
 });
+
+/** Empty cells a CSS grid leaves when it places the tiles in order (grid-auto-flow: row), including the last row. */
+function blankCells(items: readonly {span: number}[], cols: number): number {
+  let blank = 0, left = cols;
+  for (const item of items) {
+    const width = Math.min(item.span, cols);
+    if (width > left) { blank += left; left = cols; }
+    left -= width;
+    if (left === 0) left = cols;
+  }
+  return blank + (left === cols ? 0 : left);
+}
+
+describe("optimiseBoard fills every row", () => {
+  const boards = [
+    "release:2,records:1,t-mine:3,agents:1,news:2,scenes:1,threat:1,t-all:1",
+    "news:3,threat:3,records:3,forecast:1",
+    "news:4,threat:1,records:1",
+    "threat:1",
+    "threat:2,news:2,records:2,agents:2,scenes:2",
+    "records:1,forecast:1,threat:1,stablecoins:1,kardashev:1,story:1,road:1,news:1,scenes:1,latest:1,search:1,agents:1,t-all:1,t-mine:1",
+  ];
+  it.each([2, 3, 4, 5])("leaves no blank cells on a %i-column grid", (cols) => {
+    for (const raw of boards) {
+      const board = parseBoard(raw);
+      const optimised = optimiseBoard(board, cols);
+      if (board.length === 1 && cols > 4) continue; // one tile can be at most four squares wide
+      expect(blankCells(optimised, cols), `${raw} on ${cols}`).toBe(0);
+      expect(optimised.map((item) => item.id).sort()).toEqual(board.map((item) => item.id).sort());
+    }
+  });
+  it("breaks rows so the widths change as little as possible", () => {
+    // threat on its own row (+1) beats threat and news together (-1) and records alone (+2).
+    expect(serializeBoard(optimiseBoard(parseBoard("threat:2,news:2,records:1"), 3))).toBe("threat:3,news:2,records:1");
+    // An already gap-free board keeps every width.
+    expect(serializeBoard(optimiseBoard(parseBoard("threat:2,news:1,records:3"), 3))).toBe("threat:2,news:1,records:3");
+  });
+  it("widens the highest-priority tile and narrows the lowest-priority one", () => {
+    expect(serializeBoard(optimiseBoard(parseBoard("threat:1,records:1"), 3))).toBe("threat:2,records:1");
+    expect(serializeBoard(optimiseBoard(parseBoard("threat:2,news:2,records:2"), 5))).toBe("threat:2,news:2,records:1");
+  });
+  it("keeps widths, and only reorders, on a one-column phone grid", () => {
+    expect(serializeBoard(optimiseBoard(parseBoard("records:3,threat:2"), 1))).toBe("threat:2,records:3");
+  });
+  it("puts three tiles on one five-column row rather than leaving one alone", () => {
+    expect(serializeBoard(optimiseBoard(parseBoard("threat:4,news:1,records:1"), 5))).toBe("threat:3,news:1,records:1");
+  });
+});

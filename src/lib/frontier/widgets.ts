@@ -117,11 +117,48 @@ export const WIDGET_PRIORITY: Record<WidgetId, 0 | 1 | 2 | 3> = {
 };
 export const tilePriority = (id: TileId): number => (isTrackerTile(id) ? 0 : WIDGET_PRIORITY[id]);
 
-/** Optimise: live tiles first and reference last. Tiles of equal priority keep their order; widths are unchanged. */
-export function optimiseBoard(items: readonly BoardItem[]): BoardItem[] {
-  return items.map((item, index) => ({item, index}))
-    .sort((a, b) => tilePriority(a.item.id) - tilePriority(b.item.id) || a.index - b.index)
-    .map(({item}) => item);
+/** Optimise's order: live tiles first and reference last. Tiles of equal priority keep their order. */
+const byPriority = (items: readonly BoardItem[]) => items.map((item, index) => ({item, index}))
+  .sort((a, b) => tilePriority(a.item.id) - tilePriority(b.item.id) || a.index - b.index)
+  .map(({item}) => item);
+
+/**
+ * Optimise: live tiles first, reference last, and every row of a `cols`-column grid filled, with no blank squares.
+ * The tiles stay in priority order; the row breaks are chosen so that the widths change as little as possible in
+ * total. In a row that is too narrow the highest-priority tiles widen first; in one that is too wide the
+ * lowest-priority tiles narrow first. A tile whose width does not change keeps the width it had, even one wider
+ * than this grid (it shows at the full width, as the board always does). With one column (phones) nothing can
+ * leave a gap, so only the order changes. One tile alone on a grid wider than four columns cannot fill its row.
+ */
+export function optimiseBoard(items: readonly BoardItem[], cols = 1): BoardItem[] {
+  const ordered = byPriority(items);
+  const columns = Math.max(1, Math.floor(cols));
+  if (columns === 1 || ordered.length === 0) return ordered;
+  const max = Math.min(MAX_SPAN, columns);
+  const shown = ordered.map((item) => Math.min(item.span, columns));
+  const n = ordered.length;
+  // best[i]: the least total width change that lays out the first i tiles in full rows; from[i]: where its last row starts.
+  const best = Array<number>(n + 1).fill(Infinity), from = Array<number>(n + 1).fill(-1);
+  best[0] = 0;
+  for (let end = 1; end <= n; end++) {
+    for (let start = end - 1, width = 0; start >= 0 && end - start <= columns; start--) {
+      width += shown[start];
+      const count = end - start;
+      if (count * max < columns || best[start] === Infinity) continue; // too few tiles to span the row
+      const cost = best[start] + Math.abs(width - columns);
+      if (cost < best[end]) { best[end] = cost; from[end] = start; }
+    }
+  }
+  if (best[n] === Infinity) return ordered; // a lone tile on a wide grid: nothing can fill the row
+  const breaks: [number, number][] = [];
+  for (let end = n; end > 0; end = from[end]) breaks.unshift([from[end], end]);
+  const widths = [...shown];
+  for (const [start, end] of breaks) {
+    let change = columns - widths.slice(start, end).reduce((sum, width) => sum + width, 0);
+    for (let i = start; i < end && change > 0; i++) { const grow = Math.min(change, max - widths[i]); widths[i] += grow; change -= grow; }
+    for (let i = end - 1; i >= start && change < 0; i--) { const shrink = Math.min(-change, widths[i] - 1); widths[i] -= shrink; change += shrink; }
+  }
+  return ordered.map((item, i) => (widths[i] === shown[i] ? item : {...item, span: clampSpan(widths[i])}));
 }
 
 export const availableWidgets = (items: readonly BoardItem[]) => WIDGETS.filter((widget) => !items.some((item) => item.id === widget.id));
