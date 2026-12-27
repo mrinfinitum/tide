@@ -7,10 +7,18 @@ import {ENTITY_GROUPS,entityBySlug,groupHue} from "@/lib/frontier/entities";
 import {newsSections} from "@/lib/frontier/entity-news";
 import {loadEntityNews} from "@/lib/frontier/entity-live";
 import {entityProfile} from "@/lib/frontier/entity-profiles";
+import {CURATED_GALLERY} from "@/lib/frontier/curated-gallery";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {entityGraph} from "@/lib/frontier/structured-data";
 import {EntityNewsDays} from "@/components/tracker/entity-news-days";
+import {CompanyFinancials} from "@/components/tracker/company-financials";
+import {SharePrice} from "@/components/tracker/share-price";
+import {loadShareQuote} from "@/lib/data/providers/finnhub";
+import {CryptoPrice} from "@/components/tracker/crypto-price";
+import {loadPriceHistory} from "@/lib/data/providers/coinmetrics-prices";
+import {CRYPTO_ASSETS,listingFor} from "@/lib/frontier/entity-markets";
+import {FINANCIALS_RETRIEVED_AT,financialsFor} from "@/lib/frontier/entity-financials";
 
 type Params={params:Promise<{slug:string}>};
 export const dynamic="force-dynamic";
@@ -27,9 +35,10 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
 }
 
 const credit=(m:{artist:string;license:string})=>`${m.artist} · ${m.license}`;
-// Image and video galleries from Wikimedia Commons are hidden for now: matched by name, they too often show the wrong
-// thing. The code stays so they can come back once pictures are chosen by hand. The small header mark still shows.
-const SHOW_GALLERIES=false;
+// Images show only when chosen by hand (src/lib/frontier/curated-gallery.ts): matched by name, they too often
+// show the wrong thing.
+/** Videos are gathered by name like the images were, and have not been checked by hand: off until they are. */
+const SHOW_VIDEOS=false;
 
 export default async function EntityPage({params}:Params){
   const entity=entityBySlug((await params).slug);
@@ -43,6 +52,13 @@ export default async function EntityPage({params}:Params){
   const since=news.collectedFrom?new Date(news.collectedFrom).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):null;
   const sections=newsSections(news.stories.slice(0,240),{perDay:7});
   const related=(entity.related??[]).map(entityBySlug).filter((e)=>e!==undefined);
+  const listing=listingFor(entity.slug);
+  const financials=listing?financialsFor(listing.listing.ticker):null;
+  const quote=listing?await loadShareQuote(listing.listing.ticker):null;
+  const crypto=CRYPTO_ASSETS[entity.slug];
+  const cryptoHistory=crypto?await loadPriceHistory(crypto.asset):null;
+  const now=new Date();
+  const gallery=(CURATED_GALLERY[entity.slug]??[]).flatMap((file)=>profile?.images.filter((img)=>img.src.endsWith(`/${file}`))??[]);
 
   return <AppShell active="tracker">
     <JsonLd data={entityGraph(entity,profile,image?.src)}/>
@@ -106,21 +122,23 @@ export default async function EntityPage({params}:Params){
       </div>}
     </section>}
 
-    {SHOW_GALLERIES&&<>
-    <section aria-labelledby="images" className="pt-12">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2>{profile?.images.length?<p className="meta">From Wikimedia Commons. Select an image for its source and licence.</p>:null}</div>
-      {!profile?.images.length?<p className="card p-6 text-muted">{profile?"Wikimedia Commons has no freely licensed photographs matched to this name yet.":`${entity.name} is a topic rather than a single person or company, with no linked Wikidata item, so there is no gallery.`}</p>
-      :<ul className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">{profile.images.map((img)=><li key={img.src}>
+    {crypto&&cryptoHistory&&<div className="mt-2"><CryptoPrice history={cryptoHistory} name={crypto.name} now={now}/></div>}
+    {listing&&quote&&<div className="mt-2"><SharePrice quote={quote} link={listing} entityName={entity.name} now={now}/></div>}
+    {listing&&financials&&<div className="mt-2"><CompanyFinancials company={financials} link={listing} entityName={entity.name} retrievedAt={FINANCIALS_RETRIEVED_AT} now={now} introAbove={Boolean(quote)}/></div>}
+
+    {gallery.length>0&&<section aria-labelledby="images" className="pt-12">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2><p className="meta">Chosen by hand from Wikimedia Commons. Select an image for its source and licence.</p></div>
+      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">{gallery.map((img)=><li key={img.src}>
         {/* Every photo fills the same 4:3 frame, cropped from just above centre so faces stay in view; never stretched. */}
         <a href={img.sourcePage} target="_blank" rel="noreferrer" className="no-ext group flex h-full flex-col overflow-hidden rounded-inner bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element -- self-hosted, pre-sized WebP */}
           <span className="block aspect-[4/3] overflow-hidden bg-raised"><img src={img.src} alt={img.caption} width={img.width} height={img.height} loading="lazy" className="block size-full object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-[1.03]"/></span>
           <span className="block px-3.5 py-3"><span className="line-clamp-2 min-h-10 text-[13px] leading-5">{img.caption}</span><span className="meta mt-1 block truncate">{credit(img)}<span aria-hidden className="ext-icon"/></span></span>
         </a>
-      </li>)}</ul>}
-    </section>
+      </li>)}</ul>
+    </section>}
 
-    <section aria-labelledby="videos" className="pt-12">
+    {SHOW_VIDEOS&&<section aria-labelledby="videos" className="pt-12">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="videos" className="h-section">Videos</h2>{profile?.videos.length?<p className="meta">Streamed from Wikimedia Commons only when you press play.</p>:null}</div>
       {!profile?.videos.length?<p className="card p-6 text-muted">No freely licensed videos of {entity.name} are on Wikimedia Commons yet.</p>
       :<ul className="grid gap-2 md:grid-cols-2">{profile.videos.map((video)=><li key={video.url} className="card overflow-hidden">
@@ -130,8 +148,7 @@ export default async function EntityPage({params}:Params){
         </video>
         <div className="p-4"><p className="line-clamp-2 text-[14px] leading-6">{video.caption}</p><p className="meta mt-1"><a href={video.sourcePage} target="_blank" rel="noreferrer" className="text-link">{credit(video)}</a></p></div>
       </li>)}</ul>}
-    </section>
-    </>}
+    </section>}
 
     <section aria-labelledby="news" className="pt-12">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="news" className="h-section">In the news</h2><p className="meta">{news.error||!news.stories.length?"":`${news.stories.length} headlines naming ${entity.name}, ${since?`stored since ${since}`:`last ${news.windowDays} days`}${news.stories.length>240?" · newest 240 shown":""}${news.truncated?" · the busiest names may be cut short":""}`}</p></div>
@@ -151,11 +168,11 @@ export default async function EntityPage({params}:Params){
       <ul className="flex flex-wrap gap-2">{related.map((other)=><li key={other.slug}><Link href={`/tracker/${other.slug}`} className={`pill ${groupHue(other.group)} inline-flex items-center gap-2`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{other.name}</Link></li>)}</ul>
     </section>}
 
-    {((SHOW_GALLERIES&&profile?.images.length)||image)&&<details className="group mt-12 card p-5 md:p-6">
-      <summary className="meta cursor-pointer list-none hover:text-ink"><span aria-hidden className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>{SHOW_GALLERIES?"Image and video credits":"Image credit"}</summary>
+    {(gallery.length>0||image)&&<details className="group mt-12 card p-5 md:p-6">
+      <summary className="meta cursor-pointer list-none hover:text-ink"><span aria-hidden className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>{gallery.length?"Image credits":"Image credit"}</summary>
       <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-[13px] text-muted sm:grid-cols-2">
         {image&&<li><a className="text-link hover:text-ink" href={image.sourcePage} target="_blank" rel="noreferrer">{image.file}</a> · {image.artist} · {image.license} · retrieved {image.retrievedAt.slice(0,10)}</li>}
-        {(SHOW_GALLERIES?[...(profile?.images??[]),...(profile?.videos??[])]:[]).map((m)=><li key={m.sourcePage}><a className="text-link hover:text-ink" href={m.sourcePage} target="_blank" rel="noreferrer">{m.file}</a> · {m.artist} · {m.licenseUrl?<a className="text-link hover:text-ink" href={m.licenseUrl} target="_blank" rel="noreferrer">{m.license}</a>:m.license} · retrieved {m.retrievedAt.slice(0,10)}</li>)}
+        {gallery.map((m)=><li key={m.sourcePage}><a className="text-link hover:text-ink" href={m.sourcePage} target="_blank" rel="noreferrer">{m.file}</a> · {m.artist} · {m.licenseUrl?<a className="text-link hover:text-ink" href={m.licenseUrl} target="_blank" rel="noreferrer">{m.license}</a>:m.license} · retrieved {m.retrievedAt.slice(0,10)}</li>)}
       </ul>
       <p className="meta mt-3">Logos are trademarks of their owners, shown only to identify them. Nothing here implies endorsement.</p>
     </details>}
