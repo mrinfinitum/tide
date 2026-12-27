@@ -96,7 +96,7 @@ export default async function EntityPage({params}:Params){
           {profile?.commonsCategory&&<a href={`https://commons.wikimedia.org/wiki/Category:${encodeURIComponent(profile.commonsCategory.replace(/ /g,"_"))}`} target="_blank" rel="noreferrer" className="pill pill-sm">Commons</a>}
         </nav>
       </div>
-      <figure className="self-end">
+      <figure className="self-start lg:pt-[3.25rem]">
         <div className="flex items-end gap-8">
           <p><span className="number hue-text block text-[clamp(3rem,6vw,5rem)] leading-none">{news.error?"—":news.stories.length}</span><span className="mt-2 block text-sm text-muted">{since?"headlines stored so far":`headlines, last ${news.windowDays} days`}</span></p>
           <p><span className="number block text-[clamp(2rem,3.5vw,3rem)] leading-none">{news.error?"—":news.lastWeek}</span><span className="mt-2 block text-sm text-muted">this week</span></p>
@@ -110,17 +110,20 @@ export default async function EntityPage({params}:Params){
       </figure>
     </header>
 
-    {profile&&(profile.summary||profile.facts.length>0)&&<section aria-labelledby="profile" className="mt-2 card grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
+    {profile&&(profile.summary||profile.facts.length>0)&&<section aria-labelledby="profile" className="mt-2 card grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14">
       <div>
         <p className="eyebrow kicker">Public profile</p>
         <h2 id="profile" className="h-section mt-3">About {entity.name}</h2>
         {profile.summary?<>
-          <p className="mt-4 max-w-2xl text-[17px] leading-8">{profile.summary.text}</p>
+          <p className="mt-4 max-w-2xl text-[16px] leading-7">{profile.summary.text}</p>
           <p className="meta mt-4">From <a href={profile.summary.url} target="_blank" rel="noreferrer" className="text-link">Wikipedia, “{profile.summary.title}”</a>, <a href={profile.summary.licenseUrl} target="_blank" rel="noreferrer" className="text-link">{profile.summary.license}</a> · retrieved {profile.summary.retrievedAt.slice(0,10)} · <span className="mono" title={profile.summary.sha256}>sha256 {profile.summary.sha256.slice(0,10)}…</span></p>
         </>:<p className="mt-4 text-muted">No English Wikipedia article is linked from Wikidata.</p>}
       </div>
       {profile.facts.length>0&&<div>
-        <dl className="divide-y divide-[var(--line)] border-y hairline text-[15px]">{profile.facts.map((fact)=><div key={fact.label} className="flex justify-between gap-6 py-3">
+        {/* Its own heading lines the facts up with the summary beside it, instead of floating above it. */}
+        <p className="eyebrow kicker">Key facts</p>
+        <div className="h-section invisible mt-3 hidden lg:block" aria-hidden>About</div>
+        <dl className="mt-4 divide-y divide-[var(--line)] border-y hairline text-[15px]">{profile.facts.map((fact)=><div key={fact.label} className="flex justify-between gap-6 py-2">
           <dt className="text-muted">{fact.label}</dt><dd className="text-right">{fact.value}</dd>
         </div>)}</dl>
         <p className="meta mt-3">Facts from <a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="text-link">Wikidata {profile.wikidata}</a> (CC0) · retrieved {profile.retrievedAt.slice(0,10)}</p>
