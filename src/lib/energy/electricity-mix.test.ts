@@ -13,10 +13,12 @@ describe("electricity mix",()=>{
   it("reads the world's newest mix and the year's changes",()=>{
     const world=mixView("world");
     expect(world.year).toBe(2025);
-    expect(world.parts.map((p)=>p.key)).toEqual(["coal","gas","nuclear","hydro","wind","solar","other"]);
+    expect(world.parts.map((p)=>p.key)).toEqual(["coal","gas","oil","nuclear","hydro","wind","solar","other"]);
     expect(world.parts.find((p)=>p.key==="coal")!.share).toBeCloseTo(32.96,10);
     expect(world.parts.find((p)=>p.key==="solar")!.change).toBeCloseTo(8.75-6.93,10);
-    expect(world.parts.find((p)=>p.key==="other")!.share).toBeCloseTo(2.65+2.24+0.28,10);
+    expect(world.parts.find((p)=>p.key==="oil")!.share).toBeCloseTo(2.65,10);
+    expect(world.parts.find((p)=>p.key==="other")!.share).toBeCloseTo(2.24+0.28,10);
+    expect(world.parts.find((p)=>p.key==="gas")!.label).toBe("Natural gas");
     expect(world.fastest?.key).toBe("solar");
     expect(world.lowCarbon+world.fossil).toBeCloseTo(100,0);
     expect(world.lowCarbon).toBeCloseTo(8.85+13.96+8.54+8.75+2.24+0.28,10);
