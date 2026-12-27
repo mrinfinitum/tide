@@ -18,3 +18,19 @@ export const PRIMARY_NAV=[
 
 /** Columns of the phone nav grid: every item visible; an odd last item spans the whole row. */
 export const PHONE_NAV_COLUMNS=2;
+
+/**
+ * Footer columns, grouped by subject (27 Dec 2026; before, almost every page sat under one "Live signals" column).
+ * Every page in SITE_PAGES has a link here except the home page and Privacy, which the footer's bottom line links.
+ */
+export const FOOTER_GROUPS=[
+  {title:"Records & forecasts",links:[["Records","/records"],["Forecast to 2045","/horizon-2045"],["The 2045 feed","/horizon-2045/feed"],["A page in 2045","/horizon-2045/pages"],["Scenes from 2045","/gallery"]]},
+  {title:"AI & tech",links:[["Threat index","/threat"],["News desk","/news"],["Tracker","/tracker"],["AI capital","/ai"]]},
+  {title:"Economy & energy",links:[["Economics","/economy"],["Markets","/markets"],["Circular deals","/economy/circular"],["Stablecoins","/economy/stablecoins"],["Energy","/energy"],["Kardashev scale","/kardashev"]]},
+  {title:"Culture & columns",links:[["Columns","/columns"],["Arts","/arts"]]},
+  {title:"Reference",links:[["Taxonomy","/taxonomy"],["Releases","/releases"],["Links","/links"]]},
+  {title:"Machine-readable",links:[["Agent lounge","/lounge"],["llms.txt","/llms.txt"],["Latest release JSON","/api/v1/releases/latest.json"],["did.json","/.well-known/did.json"],["Sitemap","/sitemap.xml"]]},
+] as const;
+
+/** Pages the footer columns leave out on purpose, because the footer links them elsewhere or the logo does. */
+export const FOOTER_OMITTED=["/","/privacy"] as const;

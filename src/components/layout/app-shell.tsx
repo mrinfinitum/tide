@@ -6,16 +6,11 @@ import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
 import {PointerLight} from "./pointer-light";
 import {ThemeToggle} from "./theme-toggle";
-import {PRIMARY_NAV} from "@/lib/frontier/nav";
+import {FOOTER_GROUPS,PRIMARY_NAV} from "@/lib/frontier/nav";
 
 // Primary navigation: see lib/frontier/nav.ts.
 const links = PRIMARY_NAV;
 
-const footerGroups = [
-  {title: "Index", links: [["Records", "/records"], ["Taxonomy", "/taxonomy"], ["Releases", "/releases"], ["Forecast to 2045", "/horizon-2045"], ["Scenes from 2045", "/gallery"]]},
-  {title: "Live signals", links: [["Threat index", "/threat"], ["News desk", "/news"], ["Columns", "/columns"], ["Tracker", "/tracker"], ["AI capital", "/ai"], ["Energy", "/energy"], ["Arts", "/arts"], ["Kardashev scale", "/kardashev"], ["Markets", "/markets"], ["Economics", "/economy"], ["Circular deals", "/economy/circular"], ["Stablecoins", "/economy/stablecoins"]]},
-  {title: "Machine-readable", links: [["Agent lounge", "/lounge"], ["llms.txt", "/llms.txt"], ["Latest release JSON", "/api/v1/releases/latest.json"], ["did.json", "/.well-known/did.json"], ["Sitemap", "/sitemap.xml"]]},
-] as const;
 
 // overlay: the navigation floats over the page's first section (the home page photograph) instead of
 // sitting above it, and is not sticky.
@@ -54,12 +49,12 @@ export function AppShell({children, active, overlay = false}: {children: React.R
       </header>
       <main id="main" className={overlay ? "flex flex-col gap-2 pt-3" : "flex flex-col gap-2"}>{children}</main>
       <footer className="card mt-3 p-6 text-sm md:p-10">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.3fr_repeat(3,1fr)]">
-          <div className="col-span-2 md:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:grid-cols-[1.4fr_repeat(6,minmax(0,1fr))]">
+          <div className="col-span-2 md:col-span-3 xl:col-span-1">
             <LogoLockup size={22}/>
             <p className="mt-4 max-w-sm text-[13px] leading-6 text-muted">A non-commercial public reference. Verified records cite their sources with retrieval times and hashes; 2045 entries are scenarios and forecasts, never observations. Not financial advice.</p>
           </div>
-          {footerGroups.map((group) => (
+          {FOOTER_GROUPS.map((group) => (
             <nav key={group.title} aria-label={group.title}>
               <p className="eyebrow">{group.title}</p>
               <ul className="mt-3 space-y-1">{group.links.map(([label, href]) => <li key={href}><Link href={href} className="inline-block py-1 text-[13px] text-muted hover:text-ink">{label}</Link></li>)}</ul>

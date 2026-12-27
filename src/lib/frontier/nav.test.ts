@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {PHONE_NAV_COLUMNS,PRIMARY_NAV} from "./nav";
+import {FOOTER_GROUPS,FOOTER_OMITTED,PHONE_NAV_COLUMNS,PRIMARY_NAV} from "./nav";
 import {SITE_PAGES} from "./site-pages";
 
 describe("primary navigation",()=>{
@@ -21,3 +21,19 @@ describe("primary navigation",()=>{
     for(const item of PRIMARY_NAV)expect(listed.has(item.href)).toBe(true);
   });
 });
+
+describe("footer",()=>{
+  const hrefs=FOOTER_GROUPS.flatMap((group)=>group.links.map(([,href])=>href as string));
+  it("links every listed page once, except the ones it links elsewhere",()=>{
+    for(const page of SITE_PAGES)if(!(FOOTER_OMITTED as readonly string[]).includes(page.path))expect(hrefs,page.path).toContain(page.path);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+  it("links only listed pages or machine-readable files",()=>{
+    const pages=new Set(SITE_PAGES.map((page)=>page.path));
+    for(const href of hrefs)expect(pages.has(href)||/\.(txt|json|xml)$/.test(href),href).toBe(true);
+  });
+  it("keeps every column short enough to scan",()=>{
+    for(const group of FOOTER_GROUPS)expect(group.links.length,group.title).toBeLessThanOrEqual(6);
+  });
+});
+
