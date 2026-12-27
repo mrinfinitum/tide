@@ -223,8 +223,7 @@ export function NewsStory({row,now,compact=false}:{row:NewsDeskRow;now:number;co
     <div className={`mx-auto max-w-3xl px-6 md:px-10 ${compact?"py-7 md:py-9":"py-8 md:py-12"}`}>
       <Byline publisher={s.publisher} row={row} now={now} domains={s.domains}/>
       <h1 className="display mt-4 text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.06]">{s.headline}</h1>
-      {s.summary?<p className="mt-5 text-[18px] leading-8 text-muted">{s.summary}</p>
-        :<p className="mt-5 text-muted">{s.viaAggregator?`No summary: Google News passes on only the headline, so the story itself is at ${s.publisher}.`:`No summary: ${s.publisher}'s feed gave only the headline.`}</p>}
+      {s.summary&&<p className="mt-5 text-[18px] leading-8 text-muted">{s.summary}</p>}
       <div className="mt-7 flex flex-wrap items-center gap-3"><a href={row.url} target="_blank" rel="noreferrer" className="pill pill-active inline-flex">Read it at {s.publisher}</a><ShareButton url={absoluteUrl(storyHref(row))} title={s.headline}/></div>
       <div className="mt-10 border-t hairline pt-6">
         <h2 className="eyebrow">How it was tagged</h2>
