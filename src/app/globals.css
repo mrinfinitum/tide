@@ -508,6 +508,25 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
   }
 }
 @keyframes card-rise { from { opacity: 0; translate: 0 16px; } }
+/* Progress bars (the supporters page's time-to-horizon bars) fill from the left as they scroll into view, under
+   the same rules as the cards: screens only, never with reduced motion, full width wherever this is unsupported. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .grow-bar { animation: bar-grow linear backwards; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+  }
+}
+@keyframes bar-grow { from { scale: 0 1; } }
+
+/* Large type with a photograph showing through the letters (the supporters headline). On the dark theme a pale
+   teal-grey veil sits over the picture, so the words read on a dark card and keep the photograph's texture.
+   (A veil layer, not background-blend-mode: Chrome drops blending inside text-clipped backgrounds.) */
+.clip-photo {
+  background: var(--clip-photo) 50% 70% / cover; color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+}
+:root:not([data-theme="light"]) .clip-photo {
+  background-image: linear-gradient(rgba(214,230,227,.62), rgba(214,230,227,.5)), var(--clip-photo);
+}
 
 /* Desktop bar: frosted glass, with an edge and a soft shadow that appear once the page scrolls under it. */
 @supports (animation-timeline: scroll()) {

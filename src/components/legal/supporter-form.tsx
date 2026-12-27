@@ -10,8 +10,8 @@ type Choice = number | "other";
 
 /** A radio button drawn as a chip. A real radio input underneath gives arrow-key movement and screen-reader state. */
 function Chip({name, checked, onChange, children}: {name: string; checked: boolean; onChange: () => void; children: React.ReactNode}) {
-  return <label className={`flex cursor-pointer items-center justify-center rounded-[var(--radius-control)] px-3 py-2.5 text-[15px] tabular-nums transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink)] ${checked
-    ? "bg-[var(--ink)] font-medium text-[var(--canvas)]"
+  return <label className={`flex cursor-pointer items-center justify-center rounded-[var(--radius-control)] px-3 py-3 text-[16px] tabular-nums transition-[background-color,box-shadow,color,translate] duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink)] ${checked
+    ? "-translate-y-px bg-[var(--ink)] font-medium text-[var(--canvas)] shadow-[0_10px_22px_-14px_rgba(0,0,0,.55)]"
     : "bg-[var(--surface)] text-[var(--ink)] shadow-[inset_0_0_0_1px_var(--line)] hover:shadow-[inset_0_0_0_1px_var(--muted)]"}`}>
     <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only"/>
     {children}
@@ -33,7 +33,7 @@ export function SupporterForm({plans}: {plans: SupportPlan[]}) {
   const href = picked === "other" ? plan.other : plan.amounts.find((amount) => amount.dollars === picked)?.href ?? plan.amounts[0]?.href;
   const summary = picked === "other" ? "Choose your amount on Stripe" : `$${picked}${monthly ? " a month" : " once"}`;
 
-  return <div className="space-y-7">
+  return <div className="space-y-6">
     <fieldset>
       <legend className="eyebrow mb-3">How often</legend>
       <div className="grid grid-cols-2 gap-2">
@@ -54,10 +54,16 @@ export function SupporterForm({plans}: {plans: SupportPlan[]}) {
         : `Other lets you enter any amount from $${SUPPORT_OTHER_MINIMUM} on Stripe's page.`}</p>
     </fieldset>
 
-    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6">
-      <p className="text-[15px]"><span className="meta block">You&apos;ve chosen</span>{summary}</p>
+    {/* One button that names the choice, so the last step reads as exactly what will happen. */}
+    <div className="border-t border-[var(--hairline)] pt-6">
       {href && <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Continue to Stripe: ${summary} (opens in a new tab)`}
-        className="pill pill-active !px-5 !py-2.5 text-[15px] font-medium !no-underline">Continue to Stripe</a>}
+        className="no-ext flex w-full items-center justify-between gap-3 rounded-full bg-[var(--ink)] py-2 pl-6 pr-2 text-[16px] font-medium text-[var(--canvas)] !no-underline transition-opacity hover:opacity-90">
+        <span>Continue<span className="text-[color-mix(in_srgb,var(--canvas)_65%,transparent)]"> · {summary}</span></span>
+        <span aria-hidden className="grid size-10 place-items-center rounded-full bg-[var(--canvas)] text-[var(--ink)]">
+          <svg viewBox="0 0 16 16" width="13" height="13"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </span>
+      </a>}
+      <p className="meta mt-3 text-center">Secure checkout on Stripe, in a new tab. Nothing is charged until you confirm there.</p>
     </div>
   </div>;
 }
