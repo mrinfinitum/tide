@@ -3,7 +3,8 @@
 import {useRouter} from "next/navigation";
 import {useEffect, useRef, useState, useTransition, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode} from "react";
 import {useDragReorder} from "@/components/dnd/use-drag-reorder";
-import {syncPreference} from "@/lib/account/sync-client";
+import {signedInHint, syncPreference} from "@/lib/account/sync-client";
+import {SIGN_IN_TIP_COOKIE, SIGN_IN_TIP_MAX_AGE, shouldShowSignInTip, signInTipDismissed} from "@/lib/account/sign-in-tip";
 import {TrackerEditor, saveTrackers, type TrackerGroupOption, type TrackerOption} from "@/components/home/tracker-editor";
 import {MAX_TRACKERS, trackerTileId, type Tracker, type TrackerView} from "@/lib/frontier/trackers-cookie";
 import {
@@ -27,12 +28,18 @@ const gridCols = (grid: HTMLElement | null) => (grid ? Number(getComputedStyle(g
 // did not drag still opens the tile. The corner grip widens or narrows a tile (drag it, or use the arrow keys);
 // the top grip moves it with the arrow keys. Add or remove changes which widgets are on the board. Every change
 // is saved to a first-party cookie.
+// Adding a tile the server has not drawn yet refreshes the page, and the board is rebuilt (its key is its tile
+// list). These live outside it so the rebuild keeps the editor open and the sign-in tip remembers what the board
+// was when editing began and whether it has already shown on this page.
+const kept = {editing: false, editStart: "", tipShown: false};
+
 export type TrackerSetup = {trackers: Tracker[]; groups: TrackerGroupOption[]; options: TrackerOption[]};
 
 export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[]; nodes: Partial<Record<string, ReactNode>>; trackerSetup: TrackerSetup}) {
   const router = useRouter();
   const [items, setItems] = useState(initial);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditingState] = useState(() => kept.editing);
+  const setEditing = (on: boolean) => { kept.editing = on; setEditingState(on); };
   const [resizing, setResizing] = useState<TileId | null>(null);
   const [menu, setMenu] = useState<{id: TileId; x: number | null; y: number | null} | null>(null);
   const [cols, setCols] = useState(3);
@@ -40,6 +47,8 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
   // Optimise keeps the board it replaced, so Undo can put it back until the board changes again.
   const [undo, setUndo] = useState<{before: BoardItem[]; after: string} | null>(null);
   const [refreshing, startRefresh] = useTransition();
+  // After a change, a signed-out visitor is told once that signing in carries the board to their other devices.
+  const [tip, setTip] = useState(false);
   const saved = useRef(serializeBoard(initial));
   const latest = useRef(items); // the board as of the last render, for handlers that outlive it
   // Nothing moves while a tile is dragged: a glowing bar marks the gap it will land in, and the board changes on release.
@@ -200,12 +209,28 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
     window.addEventListener("pointercancel", end);
   };
 
+  const offerTip = (before: string, after: string) => {
+    if (!shouldShowSignInTip({signedIn: signedInHint(), before, after, shown: kept.tipShown, dismissed: signInTipDismissed(document.cookie)})) return;
+    kept.tipShown = true;
+    setTip(true);
+  };
+  const dismissTip = () => {
+    document.cookie = `${SIGN_IN_TIP_COOKIE}=later; Path=/; Max-Age=${SIGN_IN_TIP_MAX_AGE}; SameSite=Lax${window.location.protocol === "https:" ? "; Secure" : ""}`;
+    setTip(false);
+  };
+  const toggleEditing = () => {
+    if (!editing) { kept.editStart = serializeBoard(items); setTip(false); setEditing(true); return; }
+    setEditing(false);
+    offerTip(kept.editStart, serializeBoard(items));
+  };
+
   const optimise = () => {
     // Packs for the columns on screen now, so every row is full at this width.
     const next = optimiseBoard(items, gridCols(grid.current));
     if (serializeBoard(next) === serializeBoard(items)) { setStatus("Your board is already in order: live tiles first, every row full."); return; }
     setUndo({before: items, after: serializeBoard(next)});
     setItems(next);
+    offerTip(serializeBoard(items), serializeBoard(next));
     setStatus("Board optimised: live tiles first, every row full at this width. Undo puts it back.");
   };
   const canUndo = undo !== null && undo.after === serializeBoard(items);
@@ -224,11 +249,19 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
           : <button type="button" onClick={optimise} title="Live tiles (your trackers, threat, news, markets) first and reference tiles such as the latest release last, with every row filled at this screen width. Tiles may widen or narrow to close gaps; nothing is removed. Undo puts it back." className="pill cursor-pointer">
               <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current"><path d="M2 3h12v2H2zM2 7h8v2H2zM2 11h4v2H2z"/></svg>Optimise
             </button>)}
-        <button type="button" onClick={() => setEditing((on) => !on)} aria-pressed={editing} className={`pill cursor-pointer ${editing ? "pill-active" : ""}`}>
+        <button type="button" onClick={toggleEditing} aria-pressed={editing} className={`pill cursor-pointer ${editing ? "pill-active" : ""}`}>
           {editing ? "Done" : <><svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg>Add or remove</>}
         </button>
       </div>
     </div>
+
+    {tip && !editing && <div role="status" className="card flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4">
+      <p className="text-[14px] leading-6"><span className="font-medium">Board saved on this browser.</span> <span className="text-muted">Sign in to keep it on your other devices. It stays free, and you can keep using the site without an account.</span></p>
+      <div className="flex shrink-0 items-center gap-2">
+        <a href="/account" className="pill pill-active">Sign in</a>
+        <button type="button" onClick={dismissTip} className="pill cursor-pointer text-muted">Not now</button>
+      </div>
+    </div>}
 
     {editing && <section aria-labelledby="board-help" className="card grid gap-4 p-5 md:grid-cols-[1fr_2fr] md:p-6">
       <div>

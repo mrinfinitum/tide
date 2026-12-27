@@ -16,6 +16,7 @@ const COOKIES:[name:string,purpose:string,lifetime:string][]=[
   ["fd-tracker","Your order for tracker cards.","1 year"],
   ["tide-theme","Light or dark theme.","1 year"],
   ["fd-consent","Whether you accepted or declined analytics.","6 months"],
+  ["fd-signin-tip","Only if you choose \u201cNot now\u201d on the home board\u2019s sign-in note: stops it showing again.","90 days"],
   ["__Host-fd-session","Only if you sign in: keeps you signed in. HttpOnly, so page scripts (including analytics) can't read it. We store only a one-way hash of it.","90 days, or until you sign out"],
   ["fd-account","Only if you sign in: tells the page to show \u201cYour account\u201d and to save setting changes to your account. Holds no secret.","90 days, or until you sign out"],
   ["fd-challenge","Only while you use a passkey: ties the passkey step to this browser.","5 minutes"],
