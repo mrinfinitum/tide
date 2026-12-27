@@ -2,7 +2,7 @@ import {ELECTRICITY_MIX_SOURCE,type MixView} from "@/lib/energy/electricity-mix"
 
 // Where the power comes from: one stacked bar per region, built from lib/energy/electricity-mix.ts. Every share is
 // written out in the list under its bar, so colour is never the only way to tell the parts apart.
-const points=(change:number|null)=>change===null?null:`${change>0?"+":change<0?"−":"±"}${Math.abs(change).toFixed(1)} pts`;
+const points=(change:number|null)=>change===null?null:Math.abs(change)<0.05?"no change":`${change>0?"+":"−"}${Math.abs(change).toFixed(1)} pts`;
 
 function MixBar({view}:{view:MixView}){
   return <div>
@@ -16,7 +16,7 @@ function MixBar({view}:{view:MixView}){
     <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4 lg:grid-cols-8">{view.parts.map((part)=><li key={part.key} className={part.hue??""}>
       <p className="flex items-center gap-2 text-[13px]"><span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{background:part.hue?"var(--hue)":"var(--ink)",opacity:part.hue?1:part.shade??.35}}/>{part.label}</p>
       <p className="number mt-0.5 text-[20px] leading-7">{part.share.toFixed(1)}%</p>
-      {points(part.change)&&<p className="mono text-[11px] text-muted">{points(part.change)} on {view.year-1}</p>}
+      {points(part.change)&&<p className="mono text-[11px] text-muted">{points(part.change)}{part.change!==null&&Math.abs(part.change)<0.05?"":` on ${view.year-1}`}</p>}
     </li>)}</ul>
   </div>;
 }

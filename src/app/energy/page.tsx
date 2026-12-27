@@ -11,6 +11,8 @@ import {StoryCard,StoryGrid} from "@/components/news/news-desk";
 import {PillarBalanceCard} from "@/components/economy/pillar-balance";
 import {GridGauge} from "@/components/energy/grid-gauge";
 import {ElectricityMix} from "@/components/energy/electricity-mix";
+import {AllEnergy} from "@/components/energy/all-energy";
+import {primaryEnergyView} from "@/lib/energy/primary-energy";
 import {mixView} from "@/lib/energy/electricity-mix";
 import {loadEnergyHub} from "@/lib/data/dashboard/live-overlays";
 import {loadEnergyNews,ENERGY_NEWS_DAYS} from "@/lib/energy/live";
@@ -63,6 +65,7 @@ export default async function EnergyPage(){
     </section>
 
     <ElectricityMix views={mix}/>
+    <div className="mt-2"><AllEnergy view={primaryEnergyView()}/></div>
 
     <EnergyChain links={chain}/>
 
