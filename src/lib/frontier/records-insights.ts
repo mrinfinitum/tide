@@ -75,14 +75,70 @@ export function timelineX(year:number,fromYear:number,toYear:number,split?:Timel
 export interface TimelineSplit{year:number;share:number}
 
 export function recordTimeline(items:readonly CompiledRecord[],fromYear:number,toYear:number,minGap=.03,split?:TimelineSplit):TimelineMark[]{
+  return placeMarks(items,(year)=>timelineX(year,fromYear,toYear,split),minGap);
+}
+
+/** Verified records placed by toX(decimal year), out-of-range ones dropped, and nudged at least minGap apart. */
+function placeMarks(items:readonly CompiledRecord[],toX:(year:number)=>number,minGap:number):TimelineMark[]{
   const marks=items.filter(({record})=>record.status!=="scenario-2045")
-    .map(({record})=>({id:record.id,title:record.title,tier:record.taxonomy.severity_tier,date:record.occurred_at,x:timelineX(decimalOf(record.occurred_at),fromYear,toYear,split)}))
+    .map(({record})=>({id:record.id,title:record.title,tier:record.taxonomy.severity_tier,date:record.occurred_at,x:toX(decimalOf(record.occurred_at))}))
     .filter((mark)=>mark.x>=0&&mark.x<=1)
     .sort((a,b)=>a.x-b.x||a.id.localeCompare(b.id));
   for(let i=1;i<marks.length;i++)if(marks[i].x-marks[i-1].x<minGap)marks[i].x=marks[i-1].x+minGap;
   // If nudging pushed the last marks past the end, pull them back from the right.
   if(marks.length&&marks[marks.length-1].x>1){marks[marks.length-1].x=1;for(let i=marks.length-2;i>=0;i--)if(marks[i+1].x-marks[i].x<minGap)marks[i].x=marks[i+1].x-minGap;}
   return marks.map((mark)=>({...mark,x:Number(mark.x.toFixed(4))}));
+}
+
+/** Decimal year of a moment, in UTC. */
+export function decimalOfDate(date:Date):number{
+  return date.getUTCFullYear()+(date.getUTCMonth()+(date.getUTCDate()-1)/31)/12;
+}
+
+/** A labelled position on a timeline axis, 0 to 1. phoneHidden labels are left off on phones; dashed marks a split. */
+export interface TimelineTick{x:number;label:string;phoneHidden?:boolean;dashed?:boolean}
+/** narrower: on a split axis, how many times narrower each early year is drawn than each later one. */
+export interface TimelineView{key:string;label:string;count:number;marks:TimelineMark[];ticks:TimelineTick[];split?:TimelineSplit;narrower?:number}
+
+/** The zoom windows offered over the timeline, ending today. "All" (the whole record range) comes after them. */
+export const TIMELINE_WINDOWS=[{key:"6m",label:"6 mo",months:6},{key:"1y",label:"1 yr",months:12},{key:"2y",label:"2 yrs",months:24}] as const;
+/** The view phones start on: the shortest window with enough incidents to read as a pattern (see the records page). */
+export const PHONE_TIMELINE_VIEW="2y";
+
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+/**
+ * The incidents of the last `months` months up to `now` on a straight axis, with a tick at the start of every
+ * month (6 months), every other month (12) or every quarter (24). January ticks are labelled with the year; on phones
+ * the 24-month view labels only January and July.
+ */
+export function windowView(items:readonly CompiledRecord[],months:number,now:Date,minGap=.02):Pick<TimelineView,"marks"|"ticks">{
+  const to=decimalOfDate(now),from=to-months/12;
+  const x=(year:number)=>(year-from)/(to-from);
+  const step=months<=6?1:months<=12?2:3;
+  const ticks:TimelineTick[]=[];
+  for(let index=Math.ceil(from*12-1e-9);index/12<=to;index++){
+    const month=((index%12)+12)%12;
+    if(month%step!==0)continue;
+    const year=Math.floor(index/12);
+    // Two years of quarters is too many labels for a phone: there only January and July keep theirs.
+    ticks.push({x:Number(x(index/12).toFixed(4)),label:month===0?String(year):MONTHS[month],phoneHidden:months>12&&month%6!==0});
+  }
+  return {marks:placeMarks(items,x,minGap),ticks};
+}
+
+/** Every zoom view of the timeline, shortest first, then the whole range on its split axis. */
+export function timelineViews(items:readonly CompiledRecord[],now:Date,range:{fromYear:number;toYear:number;split?:TimelineSplit;minGap?:number}):TimelineView[]{
+  const {fromYear,toYear,split,minGap=.014}=range;
+  const windows=TIMELINE_WINDOWS.map(({key,label,months})=>{const view=windowView(items,months,now);return {key,label,count:view.marks.length,...view};});
+  const years=Array.from({length:toYear-fromYear+1},(_,i)=>fromYear+i);
+  // Before a split the years are narrow: every other one is labelled, and on phones every fourth.
+  const early=(year:number)=>Boolean(split)&&year<split!.year;
+  const ticks:TimelineTick[]=years.filter((year)=>!early(year)||(year-fromYear)%2===0)
+    .map((year)=>({x:Number(timelineX(year,fromYear,toYear,split).toFixed(4)),label:String(year),phoneHidden:early(year)&&(year-fromYear)%4!==0,dashed:split?.year===year}));
+  const marks=recordTimeline(items,fromYear,toYear,minGap,split);
+  const narrower=split?Math.round(((1-split.share)/(toYear+1-split.year))/(split.share/(split.year-fromYear))):undefined;
+  return [...windows,{key:"all",label:"All",count:marks.length,marks,ticks,split,narrower}];
 }
 
 /** Splits records into year groups, newest first, with 2045 scenarios last. Keeps the incoming order within a group. */

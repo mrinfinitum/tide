@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {latestRecords} from "./records";
 import type {CompiledRecord} from "@/lib/schema";
-import {countTags,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown,timelineX} from "./records-insights";
+import {PHONE_TIMELINE_VIEW,TIMELINE_WINDOWS,countTags,decimalOfDate,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown,timelineViews,timelineX,windowView} from "./records-insights";
 
 const items=latestRecords();
 
@@ -64,5 +64,43 @@ describe("groupByYear",()=>{
     expect(groups.at(-1)!.scenario).toBe(true);
     const years=groups.filter((group)=>!group.scenario).map((group)=>group.key);
     expect(years).toEqual([...years].sort().reverse());
+  });
+});
+
+describe("timeline zoom",()=>{
+  const fake=(id:string,occurred_at:string,status="verified")=>({record:{id,title:id,status,occurred_at,taxonomy:{severity_tier:"T1-incident"}}}) as unknown as CompiledRecord;
+  const now=new Date("2026-12-27T12:00:00Z");
+  const set=[fake("old","2023-05"),fake("y25","2025-07-01"),fake("mar","2026-03-01"),fake("dec","2026-12-01"),fake("s","2045","scenario-2045")];
+
+  it("keeps only the incidents inside each window, never scenarios",()=>{
+    expect(windowView(set,6,now).marks.map((mark)=>mark.id)).toEqual(["dec"]);
+    expect(windowView(set,12,now).marks.map((mark)=>mark.id)).toEqual(["mar","dec"]);
+    expect(windowView(set,24,now).marks.map((mark)=>mark.id)).toEqual(["y25","mar","dec"]);
+  });
+
+  it("places a date by its share of the window, with today at the right edge",()=>{
+    const [dec]=windowView([fake("dec","2026-12-01")],12,now).marks;
+    expect(dec.x).toBeCloseTo(1-(decimalOfDate(now)-(2026+11/12))/1,3);
+    expect(decimalOfDate(now)).toBeCloseTo(2026+(11+26/31)/12,9);
+  });
+
+  it("ticks every month for 6 months, every other month for 12 and every quarter for 24, years on January",()=>{
+    expect(windowView([],6,now).ticks.map((tick)=>tick.label)).toEqual(["Jul","Aug","Sep","Oct","Nov","Dec"]);
+    expect(windowView([],12,now).ticks.map((tick)=>tick.label)).toEqual(["Jan","Mar","May","Jul","Sep","Nov"].map((m)=>m==="Jan"?"2026":m));
+    expect(windowView([],24,now).ticks.map((tick)=>tick.label)).toEqual(["2025","Apr","Jul","Oct","2026","Apr","Jul","Oct"]);
+    for(const tick of windowView([],24,now).ticks){expect(tick.x).toBeGreaterThanOrEqual(0);expect(tick.x).toBeLessThanOrEqual(1);}
+    expect(windowView([],24,now).ticks.filter((tick)=>!tick.phoneHidden).map((tick)=>tick.label)).toEqual(["2025","Jul","2026","Jul"]);
+    expect(windowView([],12,now).ticks.some((tick)=>tick.phoneHidden)).toBe(false);
+  });
+
+  it("offers every window, then all, with counts that match their marks",()=>{
+    const views=timelineViews(set,now,{fromYear:2016,toYear:2026,split:{year:2024,share:.35}});
+    expect(views.map((view)=>view.key)).toEqual([...TIMELINE_WINDOWS.map((window)=>window.key),"all"]);
+    expect(views.map((view)=>view.count)).toEqual([1,2,3,4]);
+    for(const view of views)expect(view.count).toBe(view.marks.length);
+    expect(views.some((view)=>view.key===PHONE_TIMELINE_VIEW)).toBe(true);
+    expect(views.at(-1)!.ticks.find((tick)=>tick.dashed)?.label).toBe("2024");
+    // 2016-2023 share 35% of the width (8 years), 2024-2026 the other 65% (3 years): about 5 times narrower.
+    expect(views.at(-1)!.narrower).toBe(5);
   });
 });

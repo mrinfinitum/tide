@@ -5,7 +5,7 @@ import {RecordRow} from "@/components/frontier/record-row";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {taxonomyLabel} from "@/lib/frontier/presentation";
-import {HARM_DIMENSIONS,HARM_WEIGHT,countTags,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown} from "@/lib/frontier/records-insights";
+import {HARM_DIMENSIONS,HARM_WEIGHT,countTags,evidenceTotals,groupByYear,harmGrid,tierBreakdown,timelineViews} from "@/lib/frontier/records-insights";
 import {HARM_FILL,HARM_WORD} from "@/components/frontier/harm-strip";
 import {RecordTimeline} from "@/components/frontier/record-timeline";
 import {filterDefinition,filterLabel,recordsQuery} from "@/lib/frontier/filters";
@@ -59,7 +59,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <input id="q" name="q" type="search" defaultValue={filters.q??""} placeholder="Search by ID, system, mode…" className="min-w-0 flex-1 rounded-full bg-white/[.07] px-4 py-2.5 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/50 focus:ring-white/60"/>
         <button type="submit" className="pill pill-active cursor-pointer">Search</button>
       </form>}
-      visual={<RecordTimeline marks={recordTimeline(all,RECORD_YEARS.from,RECORD_YEARS.to,.014,RECORD_TIMELINE_SPLIT)} version={version} fromYear={RECORD_YEARS.from} toYear={RECORD_YEARS.to} split={RECORD_TIMELINE_SPLIT}/>}/>
+      visual={<RecordTimeline views={timelineViews(all,new Date(),{fromYear:RECORD_YEARS.from,toYear:RECORD_YEARS.to,split:RECORD_TIMELINE_SPLIT})} version={version}/>}/>
 
     <section aria-labelledby="glance" className="pt-8">
       <h2 id="glance" className="sr-only">The records at a glance</h2>

@@ -560,3 +560,7 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
   .on-image[data-nav="pinned"] { animation: none; }
 }
 @keyframes nav-drop { from { transform: translateY(-100%); } }
+
+/* Timeline zoom (TimelineZoom): before the reader picks, the default view's button is lit for the screen size. */
+@media (max-width: 39.99rem) { .zoom-pill[data-default~="phone"] { background: #fff; color: #000; } }
+@media (min-width: 40rem) { .zoom-pill[data-default~="wide"] { background: #fff; color: #000; } }
