@@ -7,7 +7,7 @@ import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {MetricGrid} from "@/components/indicators/metric-grid";
-import {StoryCard,StoryGrid} from "@/components/news/news-desk";
+import {NewsDeskLink} from "@/components/news/news-desk-link";
 import {PillarBalanceCard} from "@/components/economy/pillar-balance";
 import {GridGauge} from "@/components/energy/grid-gauge";
 import {ElectricityMix} from "@/components/energy/electricity-mix";
@@ -15,7 +15,6 @@ import {AllEnergy} from "@/components/energy/all-energy";
 import {primaryEnergyView} from "@/lib/energy/primary-energy";
 import {mixView} from "@/lib/energy/electricity-mix";
 import {loadEnergyHub} from "@/lib/data/dashboard/live-overlays";
-import {loadEnergyNews,ENERGY_NEWS_DAYS} from "@/lib/energy/live";
 import {energyChain} from "@/lib/energy/chain";
 import {formatRating,humanityKardashev} from "@/lib/kardashev/scale";
 import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
@@ -28,13 +27,13 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata=pageMetadata({title:"Energy",description:"Energy is the power behind AI and future tech. What AI builders spend, what electricity costs, the fuels, the grid and what it is built from, from official public series, with the week's energy news.",path:"/energy"});
+export const metadata:Metadata=pageMetadata({title:"Energy",description:"Energy is the power behind AI and future tech. What AI builders spend, what electricity costs, the fuels, the grid and what it is built from, from official public series.",path:"/energy"});
 
 export const dynamic="force-dynamic";
 
 export default async function EnergyPage(){
   const now=new Date();
-  const [hub,news]=await Promise.all([loadEnergyHub(now),loadEnergyNews(now,6)]);
+  const hub=await loadEnergyHub(now);
   const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);
   const brief=buildEnergyBrief(insight);
   const pillars=hub.pillars.filter((pillar)=>pillar.metrics.length>0);
@@ -55,14 +54,7 @@ export default async function EnergyPage(){
       note={<span>{metrics.length} official indicators below{stale>0?<span className="!text-[#ff8a9a]">; {stale} {stale===1?"is":"are"} stale and marked</span>:""}.</span>}
       visual={<GridGauge grid={hub.grid} mix={mix[1]}/>}/>
 
-    {/* The energy stories first, as the news desk's cards; the chain, the indicators and the projects follow. */}
-    <section aria-labelledby="energy-news" className="pt-8">
-      <SectionHeading eyebrow="From the news desk" title="Energy headlines" aside={<Link href="/news" className="pill pill-sm shrink-0 text-muted hover:text-ink">News desk →</Link>}/>
-      {news.error?<p className="card p-6 text-sm text-muted">News could not be loaded right now.</p>
-        :news.rows.length===0?<p className="card p-6 text-sm text-muted">No energy story in the last {ENERGY_NEWS_DAYS} days.</p>
-        :<StoryGrid>{news.rows.map((row)=><StoryCard key={row.id} row={row} now={now.getTime()}/>)}</StoryGrid>}
-      {news.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
-    </section>
+    <NewsDeskLink href="/news" topic="Energy" label="News desk"/>
 
     <ElectricityMix views={mix}/>
     <div className="mt-2"><AllEnergy view={primaryEnergyView()}/></div>
@@ -99,6 +91,6 @@ export default async function EnergyPage(){
     <section className="page-section"><SectionHeading index={`0${pillars.length+1}`} eyebrow="Capacity buildout" title="Power projects supporting AI"/><EnergyPipeline projects={energyInfrastructureProjects}/><p className="meta mt-4 px-1">Commercial terms are shown only when publicly disclosed. Capacity figures can describe portfolios or potential programs and should not be summed as operating generation.</p></section>
     <section className="page-section"><SectionHeading index={`0${pillars.length+2}`} eyebrow="What this means" title="Economy and crypto"/><EnergyImpact insight={insight}/></section>
 
-    <p className="meta px-1 pt-2">Sources: FRED (Federal Reserve Bank of St. Louis), republishing the Bureau of Labor Statistics, the Energy Information Administration, the Census Bureau, the Federal Reserve and the IMF; company capital spending from SEC filings; news from EIA&apos;s Today in Energy and the feeds on the news desk. Not financial advice.</p>
+    <p className="meta px-1 pt-2">Sources: FRED (Federal Reserve Bank of St. Louis), republishing the Bureau of Labor Statistics, the Energy Information Administration, the Census Bureau, the Federal Reserve and the IMF; company capital spending from SEC filings. Not financial advice.</p>
   </AppShell>;
 }

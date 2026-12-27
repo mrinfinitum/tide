@@ -11,10 +11,8 @@ import {buildEconomyBrief} from "@/lib/guidance/beginner";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
-import {loadNewsDeskData} from "@/lib/threat/live";
-import {economyHeadlines} from "@/lib/economy/headlines";
 import {MOVER_WINDOW_DAYS} from "@/lib/economy/movers";
-import {StoryCard,StoryGrid} from "@/components/news/news-desk";
+import {NewsDeskLink} from "@/components/news/news-desk-link";
 import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
 import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
 import {ECONOMY_GUIDE} from "@/lib/economy/indicator-guide";
@@ -25,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EconomyPage() {
   const now=new Date();
-  const [hub,desk]=await Promise.all([loadEconomyHub(now),loadNewsDeskData(now,{relevantOnly:true})]);
+  const hub=await loadEconomyHub(now);
   const brief=buildEconomyBrief(hub.core);
   const core=Object.entries(hub.core);
   const money=hub.stablecoinShare?[...hub.money,hub.stablecoinShare]:hub.money;
@@ -33,7 +31,6 @@ export default async function EconomyPage() {
   const extra=([["AI in the economy",hub.aiEconomy,"What these would show if AI were reaching jobs, output and prices; none of them claims it is."],["Money and liquidity",money,null],["Housing",hub.housing,null]] as const).filter(([,list])=>list.length>0);
   const metrics=[...core.flatMap(([,list])=>list),...extra.flatMap(([,list])=>list)];
   const stale=metrics.filter((metric)=>metric.freshness==="stale").length;
-  const headlines=economyHeadlines(desk.rows,6);
   const pillars=pillarBalance([...core,...extra.map(([group,list])=>[group,list] as const)]);
   // The header describes the page; the current reading is the brief's, computed from the indicators below.
   return <AppShell active="economy">
@@ -45,14 +42,7 @@ export default async function EconomyPage() {
       note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
       visual={<EconomyRing pillars={pillars}/>}/>
 
-    {/* The week's economy stories first, as the news desk's cards; the indicators and brief follow. */}
-    <section aria-labelledby="economy-news" className="pt-8">
-      <SectionHeading eyebrow="From the news desk" title="Economy headlines" aside={<Link href="/news?view=threats" className="pill pill-sm shrink-0 text-muted hover:text-ink">News desk →</Link>}/>
-      {desk.error?<p className="card p-6 text-sm text-muted">News could not be loaded right now.</p>
-        :headlines.length===0?<p className="card p-6 text-sm text-muted">No story in the last week was tagged &ldquo;Jobs &amp; economic disruption&rdquo;.</p>
-        :<StoryGrid>{headlines.map((row)=><StoryCard key={row.id} row={row} now={now.getTime()}/>)}</StoryGrid>}
-      {desk.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
-    </section>
+    <NewsDeskLink href="/news?topic=economy" topic="Economy" label="Jobs & economy news"/>
 
     <PillarBalanceCard pillars={pillars}/>
 
