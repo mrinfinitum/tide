@@ -16,7 +16,8 @@ export function WriterAvatars({writer,size="h-10 w-10"}:{writer:ColumnWriter;siz
 
 /** Text-led column cards: writer, headline, a short excerpt and a link to the writer's own site. */
 export function ColumnCards({items,asOfMs}:{items:readonly StoredColumn[];asOfMs:number}){
-  return <ul className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{items.map((item)=>{
+  // One height for every card in the grid; headline and excerpt are held to a few lines.
+  return <ul className="grid auto-rows-fr gap-2 md:grid-cols-2 xl:grid-cols-3">{items.map((item)=>{
     const writer=columnWriter(item.writer);
     if(!writer)return null;
     return <li key={item.id} data-column-id={item.id} className="card flex flex-col p-5 md:p-6">
@@ -27,8 +28,8 @@ export function ColumnCards({items,asOfMs}:{items:readonly StoredColumn[];asOfMs
           <p className="truncate text-muted">{writer.publication}</p>
         </div>
       </div>
-      <a href={item.url} target="_blank" rel="noopener" className="mt-4 text-[18px] leading-snug tracking-[-.01em] hover:underline">{item.title}</a>
-      {item.excerpt&&<p className="mt-2 text-[15px] leading-7 text-muted">{item.excerpt}</p>}
+      <a href={item.url} target="_blank" rel="noopener" className="mt-4 line-clamp-3 text-[18px] leading-snug tracking-[-.01em] hover:underline">{item.title}</a>
+      {item.excerpt&&<p className="mt-2 line-clamp-4 text-[15px] leading-7 text-muted">{item.excerpt}</p>}
       <div className="mt-auto pt-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
           <span className="rounded-full border border-[var(--line)] px-2 py-0.5 text-[10.5px] uppercase tracking-[.08em]">Opinion</span>

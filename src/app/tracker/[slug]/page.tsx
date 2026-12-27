@@ -106,11 +106,12 @@ export default async function EntityPage({params}:Params){
     <section aria-labelledby="images" className="pt-12">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2>{profile?.images.length?<p className="meta">From Wikimedia Commons. Select an image for its source and licence.</p>:null}</div>
       {!profile?.images.length?<p className="card p-6 text-muted">{profile?"Wikimedia Commons has no freely licensed photographs matched to this name yet.":`${entity.name} is a topic rather than a single person or company, with no linked Wikidata item, so there is no gallery.`}</p>
-      :<ul className="columns-2 gap-2 md:columns-3 xl:columns-4">{profile.images.map((img)=><li key={img.src} className="mb-2 break-inside-avoid">
-        <a href={img.sourcePage} target="_blank" rel="noreferrer" className="no-ext group block overflow-hidden rounded-inner bg-surface">
+      :<ul className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">{profile.images.map((img)=><li key={img.src}>
+        {/* Every photo fills the same 4:3 frame, cropped from just above centre so faces stay in view; never stretched. */}
+        <a href={img.sourcePage} target="_blank" rel="noreferrer" className="no-ext group flex h-full flex-col overflow-hidden rounded-inner bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element -- self-hosted, pre-sized WebP */}
-          <img src={img.src} alt={img.caption} width={img.width} height={img.height} loading="lazy" className="block h-auto w-full transition-transform duration-500 group-hover:scale-[1.03]"/>
-          <span className="block px-3.5 py-3"><span className="line-clamp-2 text-[13px] leading-5">{img.caption}</span><span className="meta mt-1 block truncate">{credit(img)}<span aria-hidden className="ext-icon"/></span></span>
+          <span className="block aspect-[4/3] overflow-hidden bg-raised"><img src={img.src} alt={img.caption} width={img.width} height={img.height} loading="lazy" className="block size-full object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-[1.03]"/></span>
+          <span className="block px-3.5 py-3"><span className="line-clamp-2 min-h-10 text-[13px] leading-5">{img.caption}</span><span className="meta mt-1 block truncate">{credit(img)}<span aria-hidden className="ext-icon"/></span></span>
         </a>
       </li>)}</ul>}
     </section>

@@ -11,7 +11,7 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata=pageMetadata({title:"Columns",description:"Essays and newsletters about AI from writers across the argument, from skeptics to builders, each linked to the writer's own site.",path:"/columns"});
+export const metadata:Metadata=pageMetadata({title:"Articles",description:"Essays and newsletters about AI from writers across the argument, from skeptics to builders, each linked to the writer's own site.",path:"/articles"});
 
 // Page views may refresh the columns after the response is sent (see lib/columns/live.ts).
 export const maxDuration=60;
@@ -28,23 +28,23 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
   const chosen=writer?columnWriter(writer):undefined;
   const pill=(href:string,active:boolean,label:string)=><Link scroll={false} key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</Link>;
 
-  return <AppShell active="columns">
-    <JsonLd data={sectionGraph("/columns","CollectionPage")}/>
-    <PageHero tone="violet" eyebrow={`Columns · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Columns"
-      lede={<p>What people who write about AI for a living are arguing this week, from skeptics to builders. Each card is a short excerpt; the column itself is on the writer&apos;s own site.</p>}
+  return <AppShell active="articles">
+    <JsonLd data={sectionGraph("/articles","CollectionPage")}/>
+    <PageHero tone="violet" eyebrow={`Articles · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Articles"
+      lede={<p>What people who write about AI for a living are arguing this week, from skeptics to builders. Each card is a short excerpt; the article itself is on the writer&apos;s own site.</p>}
       note={<span className="meta block">{page.stale?<span className="!text-rust">Stale: </span>:null}{page.lastRun?.completedAt?`Feeds checked ${feedAge(page.lastRun.completedAt,asOfMs)}`:"Feeds not checked yet"}</span>}/>
 
-    <nav aria-label="Filter columns" className="card mt-2 flex flex-col gap-2 px-4 py-3 md:px-6">
+    <nav aria-label="Filter articles" className="card mt-2 flex flex-col gap-2 px-4 py-3 md:px-6">
       <div className="flex flex-wrap gap-1.5">
-        {pill("/columns",!stance&&!writer,"Every view")}
-        {COLUMN_STANCES.map((key)=>pill(`/columns?stance=${key}`,stance===key,STANCE_LABELS[key]))}
+        {pill("/articles",!stance&&!writer,"Every view")}
+        {COLUMN_STANCES.map((key)=>pill(`/articles?stance=${key}`,stance===key,STANCE_LABELS[key]))}
       </div>
-      {(stance||chosen)&&<p className="text-[13px] leading-6 text-muted">{chosen?<>Columns by {chosen.name}, from <a href={chosen.site} target="_blank" rel="noopener" className="text-link">{chosen.publication}</a>. <Link href="/columns" className="hover:text-ink">Show everyone ×</Link></>:STANCE_NOTES[stance as ColumnStance]}</p>}
+      {(stance||chosen)&&<p className="text-[13px] leading-6 text-muted">{chosen?<>Articles by {chosen.name}, from <a href={chosen.site} target="_blank" rel="noopener" className="text-link">{chosen.publication}</a>. <Link href="/articles" className="hover:text-ink">Show everyone ×</Link></>:STANCE_NOTES[stance as ColumnStance]}</p>}
     </nav>
 
-    <section className="pt-8" aria-label="Columns">
+    <section className="pt-8" aria-label="Articles">
       {page.error?<p className="card p-6 text-muted">{page.error}</p>
-        :page.items.length===0?<p className="card p-6 text-muted">The first columns are being gathered. They appear here within a few minutes.</p>
+        :page.items.length===0?<p className="card p-6 text-muted">The first articles are being gathered. They appear here within a few minutes.</p>
         :<ColumnCards items={page.items} asOfMs={asOfMs}/>}
     </section>
 
@@ -54,11 +54,11 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
       <div className="mt-6 grid gap-6 px-1 md:grid-cols-2 xl:grid-cols-4">{COLUMN_STANCES.map((key)=><div key={key}>
         <h3 className="eyebrow text-ink">{STANCE_LABELS[key]}</h3>
         <p className="mt-1 text-[13px] leading-5 text-muted">{STANCE_NOTES[key]}</p>
-        <ul className="mt-3 space-y-2.5 text-[14px]">{COLUMN_WRITERS.filter((w)=>w.stance===key).map((w)=><li key={w.key} className="flex items-center gap-3"><WriterAvatars writer={w} size="h-9 w-9"/><span className="min-w-0"><Link href={`/columns?writer=${w.key}`} className="hover:underline">{w.name}</Link> <span className="text-muted">· {w.publication}</span></span></li>)}</ul>
+        <ul className="mt-3 space-y-2.5 text-[14px]">{COLUMN_WRITERS.filter((w)=>w.stance===key).map((w)=><li key={w.key} className="flex items-center gap-3"><WriterAvatars writer={w} size="h-9 w-9"/><span className="min-w-0"><Link href={`/articles?writer=${w.key}`} className="hover:underline">{w.name}</Link> <span className="text-muted">· {w.publication}</span></span></li>)}</ul>
       </div>)}</div>
     </section>
 
-    <p className="meta mt-12 max-w-3xl px-1 leading-6">How this works: columns come from each writer&apos;s public RSS feed, checked through the day. The site shows the headline, the date and at most {EXCERPT_WORDS} words of the writer&apos;s own summary, then links to the full column. It never copies the rest, and nothing from behind a paywall. Columns are opinion and are kept apart from the verified records and the news desk. Writers can ask to be removed.</p>
+    <p className="meta mt-12 max-w-3xl px-1 leading-6">How this works: articles come from each writer&apos;s public RSS feed, checked through the day. The site shows the headline, the date and at most {EXCERPT_WORDS} words of the writer&apos;s own summary, then links to the full article. It never copies the rest, and nothing from behind a paywall. Columns are opinion and are kept apart from the verified records and the news desk. Writers can ask to be removed.</p>
     <p className="meta mt-4 max-w-3xl px-1 leading-6">Photos from Wikimedia Commons: {photoCredits(COLUMN_WRITERS).map((photo,index)=><span key={photo.wikidata}>{index>0?"; ":""}{photo.name} by {photo.artist} (<a href={photo.sourcePage} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">{photo.license}</a>)</span>)}. Writers without an openly licensed photo are shown by initial.</p>
   </AppShell>;
 }

@@ -12,7 +12,7 @@ export const PRIMARY_NAV=[
   {href:"/economy",key:"economy",label:"Economics"},
   {href:"/energy",key:"energy",label:"Energy"},
   {href:"/arts",key:"arts",label:"Arts"},
-  {href:"/columns",key:"columns",label:"Columns"},
+  {href:"/articles",key:"articles",label:"Articles"},
   {href:"/gallery",key:"gallery",label:"2045"},
 ] as const;
 
@@ -28,7 +28,7 @@ export const FOOTER_GROUPS=[
   {title:"Records & forecasts",links:[["Records","/records"],["Forecast to 2045","/horizon-2045"],["The 2045 feed","/horizon-2045/feed"],["A page in 2045","/horizon-2045/pages"],["Scenes from 2045","/gallery"]]},
   {title:"AI & tech",links:[["Threat index","/threat"],["News desk","/news"],["Tracker","/tracker"],["AI capital","/ai"]]},
   {title:"Economy & energy",links:[["Economics","/economy"],["Markets","/markets"],["Circular deals","/economy/circular"],["Stablecoins","/economy/stablecoins"],["Energy","/energy"],["Kardashev scale","/kardashev"]]},
-  {title:"Culture & columns",links:[["Columns","/columns"],["Arts","/arts"]]},
+  {title:"Culture & articles",links:[["Articles","/articles"],["Arts","/arts"]]},
   {title:"Reference",links:[["Taxonomy","/taxonomy"],["Releases","/releases"],["Links","/links"],["Supporters","/supporters"]]},
   {title:"Machine-readable",links:[["Agent lounge","/lounge"],["llms.txt","/llms.txt"],["Latest release JSON","/api/v1/releases/latest.json"],["did.json","/.well-known/did.json"],["Sitemap","/sitemap.xml"]]},
 ] as const;
