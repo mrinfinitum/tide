@@ -63,7 +63,7 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Support payments">
-      <p>If you choose to make a voluntary <Link href="/support" className="text-link text-ink">support payment</Link>, you pay on <strong>Stripe</strong>&apos;s checkout page, and your card details go to Stripe, never to us. Stripe shares the amount, the date and the name and email you gave at checkout with us; we use them only to answer you, refund a payment or cancel a monthly one, and never for marketing. Stripe keeps payment records under its own <a href="https://stripe.com/privacy" className="text-link">privacy policy</a>, including records the law requires it to keep.</p>
+      <p>If you choose to make a voluntary <Link href="/supporters" className="text-link text-ink">payment as a supporter</Link>, you pay on <strong>Stripe</strong>&apos;s checkout page, and your card details go to Stripe, never to us. Stripe shares the amount, the date and the name and email you gave at checkout with us; we use them only to answer you, refund a payment or cancel a monthly one, and never for marketing. Stripe keeps payment records under its own <a href="https://stripe.com/privacy" className="text-link">privacy policy</a>, including records the law requires it to keep.</p>
     </Block>
 
     <Block title="Download or delete">
@@ -93,7 +93,7 @@ export default function PrivacyPage(){
     </Block>
 
     <Block title="Where data is processed">
-      <p>Vercel, Neon, Resend, Cloudflare, Stripe (if you make a support payment) and, if you accept analytics, Google may process data outside your country, including in the United States, under their own data processing terms. Server logs at our host are short-lived; the account data above stays until you delete the account, apart from the time limits given there.</p>
+      <p>Vercel, Neon, Resend, Cloudflare, Stripe (if you become a supporter) and, if you accept analytics, Google may process data outside your country, including in the United States, under their own data processing terms. Server logs at our host are short-lived; the account data above stays until you delete the account, apart from the time limits given there.</p>
     </Block>
 
     <Block title="Children">

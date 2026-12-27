@@ -38,9 +38,10 @@ const nextConfig:NextConfig={
     minimumCacheTTL:604800,
     qualities:[75],
   },
-  // The Stablecoins page lives in the Economy hub; the short path points there.
+  // The Stablecoins page lives in the Economy hub; the short path points there. /support became /supporters, so links
+  // already shared keep working.
   async redirects(){
-    return [{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true}];
+    return [{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true},{source:"/support",destination:"/supporters",permanent:true}];
   },
   async headers(){
     return [

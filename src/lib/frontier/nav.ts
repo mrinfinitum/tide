@@ -29,7 +29,7 @@ export const FOOTER_GROUPS=[
   {title:"AI & tech",links:[["Threat index","/threat"],["News desk","/news"],["Tracker","/tracker"],["AI capital","/ai"]]},
   {title:"Economy & energy",links:[["Economics","/economy"],["Markets","/markets"],["Circular deals","/economy/circular"],["Stablecoins","/economy/stablecoins"],["Energy","/energy"],["Kardashev scale","/kardashev"]]},
   {title:"Culture & columns",links:[["Columns","/columns"],["Arts","/arts"]]},
-  {title:"Reference",links:[["Taxonomy","/taxonomy"],["Releases","/releases"],["Links","/links"],["Support","/support"]]},
+  {title:"Reference",links:[["Taxonomy","/taxonomy"],["Releases","/releases"],["Links","/links"],["Supporters","/supporters"]]},
   {title:"Machine-readable",links:[["Agent lounge","/lounge"],["llms.txt","/llms.txt"],["Latest release JSON","/api/v1/releases/latest.json"],["did.json","/.well-known/did.json"],["Sitemap","/sitemap.xml"]]},
 ] as const;
 
