@@ -7,7 +7,7 @@ import {taxonomyLabel} from "@/lib/frontier/presentation";
 import {HARM_DIMENSIONS,HARM_WEIGHT,countTags,evidenceTotals,groupByYear,harmGrid,recordTimeline,tierBreakdown} from "@/lib/frontier/records-insights";
 import {HARM_FILL,HARM_WORD} from "@/components/frontier/harm-strip";
 import {RecordTimeline} from "@/components/frontier/record-timeline";
-import {filterLabel,recordsQuery} from "@/lib/frontier/filters";
+import {filterDefinition,filterLabel,recordsQuery} from "@/lib/frontier/filters";
 import {FILTER_KEYS,facet,filterRecords,latestRecords,parseRecordFilters} from "@/lib/frontier/records";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
@@ -84,8 +84,21 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         </div>
         <div className="card p-6">
           <p className="eyebrow">Failure modes</p>
-          <ul className="mt-5 flex flex-wrap gap-1.5">{modes.map((m)=><li key={m.value}><Link scroll={false} href={recordsQuery(filters,{mode:m.value})} className="pill !py-1.5 !text-[13px] hover:text-ink">{filterLabel("mode",m.value)} <span className="mono text-[11px] text-muted">{m.count}</span></Link></li>)}</ul>
-          <p className="meta mt-5">The most common modes across all {all.length} records. Select one to filter the list.</p>
+          <ul className="mt-5 flex flex-wrap gap-1.5">{modes.map((m)=>{
+            const on=filters.mode===m.value;
+            const definition=filterDefinition("mode",m.value);
+            const tip=`mode-tip-${m.value}`;
+            // Selecting a chip filters the list further down without scrolling, so the chip turns solid and a line
+            // below says what the list now shows. Selecting it again clears the filter. The definition shows on
+            // hover and keyboard focus, and screen readers hear it as the chip's description.
+            return <li key={m.value} className="group relative">
+              <Link scroll={false} href={recordsQuery(filters,{mode:on?null:m.value})} aria-current={on?"true":undefined} aria-describedby={definition?tip:undefined} className={`pill !py-1.5 !text-[13px] ${on?"pill-active":"hover:text-ink"}`}>{filterLabel("mode",m.value)} <span className={`mono text-[11px] ${on?"opacity-70":"text-muted"}`}>{m.count}</span></Link>
+              {definition&&<span id={tip} role="tooltip" className="pointer-events-none invisible absolute top-full left-0 z-20 mt-2 w-64 rounded-xl bg-ink px-3 py-2 text-[12.5px] leading-5 text-canvas opacity-0 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">{definition}</span>}
+            </li>;
+          })}</ul>
+          {filters.mode
+            ?<p className="meta mt-5">Showing {results.length} {results.length===1?"record":"records"} with {filterLabel("mode",filters.mode)} in the <a href="#results" className="underline underline-offset-2 hover:text-ink">list below</a>. <Link scroll={false} href={recordsQuery(filters,{mode:null})} className="underline underline-offset-2 hover:text-ink">Clear</Link></p>
+            :<p className="meta mt-5">The most common modes across all {all.length} records. Hover over one for its definition; select it to filter the list.</p>}
         </div>
       </div>
     </section>

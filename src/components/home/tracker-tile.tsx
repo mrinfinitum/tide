@@ -7,6 +7,7 @@ import {focusRing,focusedActivity,followsEverything} from "@/lib/frontier/tracke
 import type {TrackerData} from "@/lib/frontier/tracker-live";
 import type {Tracker} from "@/lib/frontier/trackers-cookie";
 import {splitHeadline} from "@/lib/headline";
+import {StoryLink} from "@/components/news/story-link";
 
 // One tracker on the home board, as a share ring (the glow panel, like the Threat tile) or as a list of names
 // with their newest headline. Every number comes from the tracker data; nothing is estimated.
@@ -60,7 +61,7 @@ export function TrackerTile({tracker,data,setup,starter=false}:{tracker:Tracker;
             <div className="min-w-0 flex-1"><Link href={`/tracker/${item.entity.slug}`} className="block truncate text-[14px] hover:underline">{item.entity.name}</Link><p className="mono truncate text-[11px] text-muted">{groupTitle(item.entity.group)}</p></div>
             <span className="text-right"><span className="number hue-text block text-[22px] leading-none">{item.count}</span><span className="mono text-[10px] text-muted">{item.count===1?"story":"stories"}</span></span>
           </div>
-          {story?<a href={story.url} target="_blank" rel="noreferrer" className="mt-2 hidden text-[12.5px] leading-snug text-muted hover:text-ink hover:underline wide:line-clamp-2">{splitHeadline(story.title,story.sourceName).headline}</a>
+          {story?<StoryLink id={story.id} className="mt-2 hidden text-[12.5px] leading-snug text-muted hover:text-ink hover:underline wide:line-clamp-2">{splitHeadline(story.title,story.sourceName).headline}</StoryLink>
             :<p className="mt-2 hidden text-[12.5px] text-muted wide:block">No headlines this week.</p>}
         </li>;})}</ul>}
       <div className="order-last mt-3 flex shrink-0 items-center justify-between gap-3">
@@ -86,10 +87,10 @@ export function TrackerTile({tracker,data,setup,starter=false}:{tracker:Tracker;
             <div className="min-w-0 flex-1 @lg/row:max-w-[44%]">
               <div className="flex items-baseline justify-between gap-3 text-[13px] @md/tile:text-[14px]"><span className="truncate"><Link href={`/tracker/${item.entity.slug}`} className="hover:underline">{item.entity.name}</Link> <span className="text-muted">· {groupTitle(item.entity.group)}</span></span><span className="mono shrink-0 text-[11px] text-muted">{item.count} {item.count===1?"story":"stories"}</span></div>
               <div aria-hidden className={`mt-1 h-1.5 rounded-full bg-[var(--line)] @md/tile:mt-1.5 @md/tile:h-2 ${groupHue(item.entity.group)}`}><div className="hue-dot h-full rounded-full" style={{width:`${Math.max(4,100*item.count/ranked[0].count)}%`}}/></div>
-              {ranked.length<=3&&stories[0]&&<span className="hidden roomy:block"><a href={stories[0].url} target="_blank" rel="noreferrer" className="mt-1.5 block truncate text-[12.5px] leading-[18px] text-muted hover:text-ink hover:underline @lg/row:hidden">{splitHeadline(stories[0].title,stories[0].sourceName).headline}</a></span>}
+              {ranked.length<=3&&stories[0]&&<span className="hidden roomy:block"><StoryLink id={stories[0].id} className="mt-1.5 block truncate text-[12.5px] leading-[18px] text-muted hover:text-ink hover:underline @lg/row:hidden">{splitHeadline(stories[0].title,stories[0].sourceName).headline}</StoryLink></span>}
             </div>
             {stories.length>0&&<ul className="hidden min-w-0 flex-1 gap-0.5 @lg/row:grid">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className={`text-[12.5px] leading-[18px] ${stories.length>1?"truncate":"line-clamp-2"}`}>
-              <a href={story.url} target="_blank" rel="noreferrer" className="text-muted hover:text-ink hover:underline">{headline}</a> <span className="mono text-[11px] text-muted">· {publisher}</span>
+              <StoryLink id={story.id} className="text-muted hover:text-ink hover:underline">{headline}</StoryLink> <span className="mono text-[11px] text-muted">· {publisher}</span>
             </li>;})}</ul>}
           </div>
         </li>;})}</ol>}

@@ -105,6 +105,30 @@ function clampSeverity(value:number){
   return Math.min(4,Math.max(0,Math.round(value)));
 }
 
+/** Stories packed for caching: scoring stories whole, every other story as its [published, available, classified] times. */
+export interface IndexPack {scoring:ClassifiedStory[];others:[string,string,string][]}
+
+/**
+ * computeThreatIndex reads every field of a story that can score (relevant, with signals) but only the three
+ * timestamps of the rest, which it counts and checks against asOf. Packing keeps exactly that, so the list fits in
+ * Next's data cache; unpackForIndex(packForIndex(stories)) gives the same index as the stories themselves.
+ */
+export function packForIndex(stories:readonly ClassifiedStory[]):IndexPack{
+  const scoring:ClassifiedStory[]=[],others:[string,string,string][]=[];
+  for(const story of stories){
+    if(story.relevant&&story.signals.length>0)scoring.push(story);
+    else others.push([story.publishedAt,story.availableAt,story.classifiedAt]);
+  }
+  return {scoring,others};
+}
+
+export function unpackForIndex(pack:IndexPack):ClassifiedStory[]{
+  return [...pack.scoring,...pack.others.map(([publishedAt,availableAt,classifiedAt]):ClassifiedStory=>({
+    newsItemId:"",classificationId:"",title:"",url:"",sourceName:"",sourceKind:"press",publishedAt,availableAt,classifiedAt,
+    model:"",promptVersion:0,relevant:false,stage:"speculative",signals:[],
+  }))];
+}
+
 export function computeThreatIndex(stories:readonly ClassifiedStory[],options:{asOf:string;unclassifiedInWindow?:number}):ThreatIndexResult{
   const config=THREAT_INDEX_CONFIG;
   const asOfMs=new Date(options.asOf).getTime();

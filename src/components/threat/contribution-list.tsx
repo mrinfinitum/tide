@@ -3,6 +3,7 @@ import type {StoryTotal} from "@/lib/threat/story-contributions";
 import {CATEGORY_DEFINITIONS,SEVERITY_LABELS,STAGE_LABELS} from "@/lib/threat/taxonomy";
 import {StoryCard,StoryGrid} from "@/components/news/news-desk";
 import {severityClass} from "./format";
+import {StoryLink} from "@/components/news/story-link";
 
 /** How much one story adds to the index and why: its total, then each category's share with the engine's own
  *  weights, so every point on the dial traces to a story. */
@@ -27,7 +28,7 @@ export function ContributionList({stories,rows,now}:{stories:readonly StoryTotal
     if(row)return <StoryCard key={story.newsItemId} row={row} now={now} extra={extra}/>;
     return <li key={story.newsItemId} className="card flex flex-col p-5 md:p-6">
       <p className="eyebrow">{story.sourceName}</p>
-      <h3 className="mt-2 text-[17px] leading-snug font-semibold tracking-[-.015em]"><a href={story.url} target="_blank" rel="noreferrer" className="hover:underline">{story.title}</a></h3>
+      <h3 className="mt-2 text-[17px] leading-snug font-semibold tracking-[-.015em]"><StoryLink id={story.newsItemId} className="hover:underline">{story.title}</StoryLink></h3>
       {extra}
     </li>;
   })}</StoryGrid>;

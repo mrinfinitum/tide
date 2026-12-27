@@ -118,7 +118,7 @@ export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
   const photo=displayableNewsImage(row.imageUrl);
   if(!photo)return <article className="news-cover glow-panel glow-soft glow-blue group relative overflow-hidden rounded-panel p-6 md:p-10">
     <p className="relative flex items-center justify-between gap-3"><span className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">Lead story · {topicOf(row)}</span><span className="mono text-[10px] tracking-[.08em] text-inverse-muted uppercase">No photo</span></p>
-    <h2 className="display relative mt-10 max-w-4xl text-[clamp(1.7rem,3.2vw,2.75rem)] leading-[1.06] text-white md:mt-16"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+    <h2 className="display relative mt-10 max-w-4xl text-[clamp(1.7rem,3.2vw,2.75rem)] leading-[1.06] text-white md:mt-16"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
     {s.summary&&<p className="relative mt-4 line-clamp-2 max-w-3xl text-[16px] leading-7 text-inverse-muted">{s.summary}</p>}
     <div className="relative mt-6 flex flex-wrap items-center gap-x-2 text-[13px] text-inverse-muted">
       <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
@@ -131,7 +131,7 @@ export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
     <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"/>
     <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:inset-x-7 md:bottom-7 md:p-8">
       <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Lead story{s.domains[0]?` · ${s.domains[0]}`:""}</p>
-      <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.9vw,2.6rem)] leading-[1.08] text-white"><Link href={storyHref(row)} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+      <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.9vw,2.6rem)] leading-[1.08] text-white"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
       {s.summary&&<p className="mt-3 line-clamp-2 max-w-3xl text-[14px] leading-6 text-white/80 md:text-[15px]">{s.summary}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-white/80">
         <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
@@ -161,7 +161,7 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
 /** extra: page-specific lines under the description (the Threat page puts each story's index contribution here). */
 export function StoryCard({row,now,extra}:{row:NewsDeskRow;now:number;extra?:React.ReactNode}){
   const s=story(row);
-  const link=<Link href={storyHref(row)} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link>;
+  const link=<Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link>;
   return <li className="card group relative flex flex-col overflow-hidden">
     {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
       :<div className={`news-cover news-cover-${coverVariant(row.id)} glow-panel glow-soft glow-blue relative flex aspect-[16/10] grow flex-col gap-4 p-5 md:p-6`}>
@@ -203,12 +203,13 @@ export function NewsCards({days,now}:{days:readonly {day:string;stories:NewsDesk
 }
 
 /** The full story: picture, headline, summary, threat tags and why, and the link to the publisher. */
-export function NewsStory({row,now}:{row:NewsDeskRow;now:number}){
+export function NewsStory({row,now,compact=false}:{row:NewsDeskRow;now:number;compact?:boolean}){
   const s=story(row);
   const photo=displayableNewsImage(row.imageUrl);
+  // In the pop-up (compact) the picture is a short band, so the headline and summary are visible without scrolling.
   return <article className="card overflow-hidden">
-    {photo&&<StoryPicture src={photo} sizes="(min-width: 1024px) 960px, 100vw" eager className="aspect-[16/8]"/>}
-    <div className="mx-auto max-w-3xl px-6 py-8 md:px-10 md:py-12">
+    {photo&&<StoryPicture src={photo} sizes="(min-width: 1024px) 960px, 100vw" eager className={compact?"aspect-[16/7] max-h-[38dvh] w-full":"aspect-[16/8]"}/>}
+    <div className={`mx-auto max-w-3xl px-6 md:px-10 ${compact?"py-7 md:py-9":"py-8 md:py-12"}`}>
       <Byline publisher={s.publisher} row={row} now={now} domains={s.domains}/>
       <h1 className="display mt-4 text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.06]">{s.headline}</h1>
       {s.summary?<p className="mt-5 text-[18px] leading-8 text-muted">{s.summary}</p>:<p className="mt-5 text-muted">The feed carried no summary for this story.</p>}

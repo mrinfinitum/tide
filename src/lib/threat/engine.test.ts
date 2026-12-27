@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {computeThreatIndex,saturate,threatLevel,THREAT_INDEX_CONFIG,type ClassifiedStory} from "./engine";
+import {computeThreatIndex,saturate,threatLevel,packForIndex,unpackForIndex,THREAT_INDEX_CONFIG,type ClassifiedStory} from "./engine";
 
 const AS_OF="2026-12-22T12:00:00.000Z";
 const hoursAgo=(hours:number)=>new Date(new Date(AS_OF).getTime()-hours*3_600_000).toISOString();
@@ -119,5 +119,26 @@ describe("computeThreatIndex",()=>{
 
   it("rejects an invalid asOf",()=>{
     expect(()=>computeThreatIndex([],{asOf:"not a date"})).toThrow();
+  });
+});
+
+describe("packForIndex",()=>{
+  const stories=[
+    story({newsItemId:"a",classificationId:"ca"}),
+    story({newsItemId:"b",classificationId:"cb",relevant:false,title:"Unrelated",signals:[{category:"cyber_systems",severity:2,rationale:"x"}]}),
+    story({newsItemId:"c",classificationId:"cc",signals:[]}),
+    story({newsItemId:"d",classificationId:"cd",publishedAt:hoursAgo(30),sourceKind:"official",signals:[{category:"cyber_systems",severity:5,rationale:"Grid attack"}]}),
+    story({newsItemId:"e",classificationId:"ce",availableAt:hoursAgo(-2),relevant:false}),
+    story({newsItemId:"f",classificationId:"cf",publishedAt:hoursAgo(24*40),relevant:false}),
+    story({newsItemId:"g",classificationId:"cg",classifiedAt:hoursAgo(-1)}),
+  ];
+  it("gives exactly the threat index computed from the full stories",()=>{
+    const packed=unpackForIndex(JSON.parse(JSON.stringify(packForIndex(stories))));
+    expect(computeThreatIndex(packed,{asOf:AS_OF,unclassifiedInWindow:3})).toEqual(computeThreatIndex(stories,{asOf:AS_OF,unclassifiedInWindow:3}));
+  });
+  it("keeps scoring stories whole and only the times of the rest",()=>{
+    const pack=packForIndex(stories);
+    expect(pack.scoring.map((s)=>s.newsItemId)).toEqual(["a","d","g"]);
+    expect(pack.others).toEqual([stories[1],stories[2],stories[4],stories[5]].map((s)=>[s.publishedAt,s.availableAt,s.classifiedAt]));
   });
 });

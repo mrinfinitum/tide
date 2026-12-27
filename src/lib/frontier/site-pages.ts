@@ -41,4 +41,5 @@ export const UNLISTED_PAGES:Readonly<Record<string,string>>={
   "/today":"Retired TIDE page.",
   "/account":"Personal account page for optional sign-in; not for search engines or agents.",
   "/account/confirm":"Landing page for emailed sign-in links; not for search engines or agents.",
+  "/account/suggestions":"Private editors' review of forecast suggestions; a 404 for everyone else.",
 };

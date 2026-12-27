@@ -11,6 +11,7 @@ import {splitHeadline} from "@/lib/headline";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {entityGraph} from "@/lib/frontier/structured-data";
+import {StoryLink} from "@/components/news/story-link";
 
 type Params={params:Promise<{slug:string}>};
 export const dynamic="force-dynamic";
@@ -132,7 +133,7 @@ export default async function EntityPage({params}:Params){
         :<div className="card divide-y divide-[var(--line)]">{days.map(({day,stories})=><div key={day} className="grid gap-2 p-5 md:grid-cols-[10rem_1fr] md:gap-8 md:p-6">
           <h3 className="mono text-[12px] text-muted md:pt-1">{dayLabel(day)}</h3>
           <ul className="space-y-3">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="leading-snug">
-            <a href={story.url} target="_blank" rel="noreferrer" className="text-[15px] hover:underline">{headline}</a>
+            <StoryLink id={story.id} className="text-[15px] hover:underline">{headline}</StoryLink>
             <span className="meta mt-0.5 block">{publisher} · {timeLabel(story.publishedAt)} UTC</span>
           </li>;})}</ul>
         </div>)}</div>}

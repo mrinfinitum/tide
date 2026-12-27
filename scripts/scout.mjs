@@ -3,6 +3,7 @@
 //   node scripts/scout.mjs dismiss name "Serena Williams" "<reason>"
 //   node scripts/scout.mjs dismiss feed "Fello AI" "<reason>"
 //   node scripts/scout.mjs undismiss name "Serena Williams"
+//   node scripts/scout.mjs approved                  forecast suggestions approved on /account/suggestions, waiting to be added
 import nextEnv from "@next/env";
 import {neon} from "@neondatabase/serverless";
 
@@ -13,7 +14,7 @@ const sql=neon(connectionString);
 const [command,kind,label,...reason]=process.argv.slice(2);
 // Same keys as src/lib/frontier/scout.ts (nameKey, feedKey).
 const keyFor=(k,text)=>k==="name"?text.toLowerCase():text.toLowerCase().replace(/^the\s+/,"").replace(/[^a-z0-9]+/g,"");
-const usage=()=>{console.error('Usage: node scripts/scout.mjs list | dismiss <name|feed> "<label>" "<reason>" | undismiss <name|feed> "<label>"');process.exit(1);};
+const usage=()=>{console.error('Usage: node scripts/scout.mjs list | approved | dismiss <name|feed> "<label>" "<reason>" | undismiss <name|feed> "<label>"');process.exit(1);};
 
 if(command==="list"){
   const rows=await sql.query(`select run_date,kind,label,details from public.scout_proposals
@@ -25,9 +26,14 @@ if(command==="list"){
   for(const row of rows){
     const d=row.details;
     if(row.kind==="name")console.log(`\nNAME ${row.label}: ${d.stories} stories, ${d.publishers} publishers, ${d.days} days · group guess ${d.group} (${d.groupWhy})${d.alongside?` · usually named with ${d.alongside.slug}, may be an alias`:""}`);
+    else if(row.kind==="signal"){console.log(`\nSIGNAL [${d.topicLabel}/${d.kind}] ${d.title} · ${d.publisher} · ${d.publishedAt.slice(0,10)}\n   ${d.url}`);continue;}
     else console.log(`\nFEED ${row.label}: ${d.stories} headlines on ${d.days} days · ${Math.round(d.trackedShare*100)}% name a tracked entity`);
     for(const e of d.evidence)console.log(`   ${e.publishedAt.slice(0,10)} ${e.publisher}: ${e.title}\n      ${e.url}`);
   }
+}else if(command==="approved"){
+  const rows=await sql.query("select label,url,topic,approved_at from public.scout_approvals where kind='signal' order by approved_at");
+  if(!rows.length)console.log("No approved forecast suggestions.");
+  for(const row of rows)console.log(`${new Date(row.approved_at).toISOString().slice(0,10)} [${row.topic}] ${row.label}\n   ${row.url}`);
 }else if(command==="dismiss"){
   if(!["name","feed"].includes(kind)||!label||!reason.length)usage();
   await sql.query(`insert into public.scout_dismissals (kind,key,label,reason) values ($1,$2,$3,$4)

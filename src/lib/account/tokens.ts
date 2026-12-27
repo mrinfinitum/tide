@@ -49,6 +49,12 @@ export function emailHash(normalizedEmail:string,key:string):string{
   return createHmac("sha256",key).update(`email|${normalizedEmail}`).digest("hex");
 }
 
+/** Hashes of a comma-separated list of addresses (such as ADMIN_EMAILS), under the same key as account emails. */
+export function emailHashSet(list:string|undefined,key:string|null):Set<string>{
+  if(!list||!key)return new Set();
+  return new Set(list.split(",").map(normalizeEmail).filter((email):email is string=>email!==null).map((email)=>emailHash(email,key)));
+}
+
 /** A rate-limit key for a client address that changes every UTC day, so no address is ever stored. */
 export function addressKey(address:string,key:string,nowMs:number):string{
   if(!key)throw new Error("A server key is required to hash client addresses.");

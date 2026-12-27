@@ -103,6 +103,9 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"tesla-fsd",profileWikidata:"Q27150149",name:"Tesla FSD and robotaxi",group:"physical",aliases:["FSD","Cybercab"],caseInsensitive:["full self-driving","tesla robotaxi"],related:["tesla"],wikidata:["Q478214"]},
   {slug:"waymo",name:"Waymo",group:"physical",aliases:["Waymo"],related:["google"],wikidata:["Q15330"]},
   {slug:"figure",name:"Figure",group:"physical",aliases:["Figure AI","Figure 0\\d"],wikidata:["Q124989007"]},
+  // 1X Technologies (formerly Halodi Robotics), maker of the NEO home humanoid (https://www.1x.tech/neo). "NEO" and "1X"
+  // alone would match unrelated stories, so only the company name or the robot's named versions count.
+  {slug:"1x",profileWikidata:"Q63790046",name:"1X",group:"physical",aliases:["1X Technologies","Halodi Robotics","1X(?:'s)? NEO","1X(?:'s)? (?:home )?(?:robots?|humanoids?)","NEO (?:Gamma|Beta)","NEO (?:home )?(?:robots?|humanoids?)"],related:["humanoids"],wikidata:["Q63790046"]},
   {slug:"boston-dynamics",profileWikidata:"Q2298325",name:"Boston Dynamics",group:"physical",aliases:["Boston Dynamics","Atlas robot"],wikidata:["Q57334737"]},
   {slug:"unitree",name:"Unitree",group:"physical",aliases:["Unitree"],wikidata:["Q106369174"]},
   {slug:"humanoids",profileWikidata:"Q584529",name:"Humanoid robots",group:"physical",aliases:[],caseInsensitive:["humanoids?","humanoid robots?"]},

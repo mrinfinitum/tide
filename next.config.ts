@@ -39,7 +39,7 @@ const nextConfig:NextConfig={
   },
   // The Stablecoins page lives in the Economy hub; the short path points there.
   async redirects(){
-    return [{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true}];
+    return [{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true}];
   },
   async headers(){
     return [

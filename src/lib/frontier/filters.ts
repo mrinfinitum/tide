@@ -18,3 +18,10 @@ export function filterLabel(key:string,value:string):string{
   const slug=key==="era"?eraSlug(value):value;
   return CURRENT_TAXONOMY.entries.find((entry)=>entry.slug===slug)?.label??value;
 }
+
+/** One-line definition of a filter value from the current taxonomy, or null where it has none (status, unknown slugs). */
+export function filterDefinition(key:string,value:string):string|null{
+  if(key==="status")return null;
+  const slug=key==="era"?eraSlug(value):value;
+  return CURRENT_TAXONOMY.entries.find((entry)=>entry.slug===slug)?.definition??null;
+}

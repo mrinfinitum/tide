@@ -29,7 +29,7 @@ export const metadata:Metadata={
   alternates:{types:{"text/plain":"/llms.txt","text/markdown":"/llms-full.txt","application/json":"/api/v1/releases/latest.json"}},
 };
 
-export default async function RootLayout({children}:Readonly<{children:React.ReactNode}>){
+export default async function RootLayout({children,modal}:LayoutProps<"/">){
   const jar=await cookies();
   const savedTheme=jar.get("tide-theme")?.value;
   const consent=parseConsent(jar.get(CONSENT_COOKIE)?.value);
@@ -39,6 +39,7 @@ export default async function RootLayout({children}:Readonly<{children:React.Rea
       <body>
         <JsonLd data={siteGraph()}/>
         {children}
+        {modal}
         <ConsentBanner initial={consent} analytics={ANALYTICS}/>
         {ANALYTICS&&consent==="granted"&&<>
           <Script id="gtm-init" strategy="afterInteractive">{GTM_INIT}</Script>

@@ -17,6 +17,7 @@ import {CHAIN_ONLY_KEYS,PEG_BAND,signedPercent,usdCompact} from "@/lib/stablecoi
 import {ATTESTATIONS,ATTESTATIONS_LEFT_OUT,RULES_ELSEWHERE} from "@/lib/stablecoins/reference";
 import {byDay} from "@/lib/frontier/entity-news";
 import {splitHeadline} from "@/lib/headline";
+import {StoryLink} from "@/components/news/story-link";
 
 export const metadata:Metadata=pageMetadata({title:"Stablecoins",description:"Stablecoin supply by coin and chain, peg watch, issuers' attestation pages, the rules being written for them, and the news, from public sources.",path:"/economy/stablecoins"});
 export const dynamic="force-dynamic";
@@ -147,7 +148,7 @@ export default async function StablecoinsPage(){
       <SectionHeading index="06" eyebrow="Agents and payments" title="Money meets software agents"/>
       {agents.length===0?<p className="card p-6 text-sm text-muted">No stored headline in the last 90 days is about stablecoins in agent payments or payment networks.</p>
         :<ul className="card divide-y divide-[var(--line)] px-6 md:px-8">{agents.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="py-4">
-          <a href={story.url} target="_blank" rel="noreferrer" className="text-[15px] leading-6 hover:underline">{headline}</a>
+          <StoryLink id={story.id} className="text-[15px] leading-6 hover:underline">{headline}</StoryLink>
           <p className="meta mt-1">{publisher??story.sourceName} · {dayLabel(story.publishedAt)}</p>
         </li>;})}</ul>}
       <p className="meta mt-3 px-1">Headlines naming stablecoins or Coinbase, filtered for x402, AI agents, Stripe and Bridge, Visa, Mastercard, PayPal and payments.</p>
@@ -159,7 +160,7 @@ export default async function StablecoinsPage(){
         :days.length===0?<p className="card p-6 text-sm text-muted">No stored headline names stablecoins in the last 90 days.</p>
         :<div className="card px-6 py-2 md:px-8">{days.slice(0,7).map(({day,stories})=><div key={day} className="border-b hairline py-4 last:border-0">
           <p className="eyebrow">{dayLabel(day)}</p>
-          <ul className="mt-2 space-y-2">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="text-[15px] leading-6"><a href={story.url} target="_blank" rel="noreferrer" className="hover:underline">{headline}</a> <span className="meta">{publisher??story.sourceName}</span></li>;})}</ul>
+          <ul className="mt-2 space-y-2">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="text-[15px] leading-6"><StoryLink id={story.id} className="hover:underline">{headline}</StoryLink> <span className="meta">{publisher??story.sourceName}</span></li>;})}</ul>
         </div>)}</div>}
       {news.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
     </section>

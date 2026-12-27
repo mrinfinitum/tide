@@ -16,6 +16,7 @@ import {countUnclassifiedSince,latestIngestionRun,loadClassifiedStories,loadHead
 // that was not yet available at the real time, so it cannot introduce look-ahead.
 
 import {READ_TTL_SECONDS} from "@/lib/data/time-bucket";
+import {packForIndex,unpackForIndex} from "@/lib/threat/engine";
 export {bucketIso,READ_TTL_SECONDS} from "@/lib/data/time-bucket";
 
 /** A cached copy of a read. Results must be plain JSON (strings, numbers, arrays, objects); failures are not cached. */
@@ -23,7 +24,9 @@ function cachedRead<A extends unknown[],R>(name:string,read:(...args:A)=>Promise
   return unstable_cache(read,[`db-read:${name}`],{revalidate:ttl,tags:["db-read",`db-read:${name}`]});
 }
 
-export const cachedClassifiedStories=cachedRead("classified-stories",(promptVersion:number,sinceIso:string)=>loadClassifiedStories(promptVersion,sinceIso));
+// Packed to what the threat index reads: the full list passed Next's 2 MB cache limit, so it was never cached.
+const cachedIndexPack=cachedRead("classified-stories-pack",(promptVersion:number,sinceIso:string)=>loadClassifiedStories(promptVersion,sinceIso).then(packForIndex));
+export const cachedClassifiedStories=async(promptVersion:number,sinceIso:string)=>unpackForIndex(await cachedIndexPack(promptVersion,sinceIso));
 export const cachedUnclassifiedCount=cachedRead("unclassified-count",(promptVersion:number,sinceIso:string,asOfIso:string)=>countUnclassifiedSince(promptVersion,sinceIso,asOfIso));
 export const cachedLatestRun=cachedRead("latest-run",(provider:string)=>latestIngestionRun(provider));
 export const cachedNewsDesk=cachedRead("news-desk",(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean)=>loadNewsDesk(promptVersion,sinceIso,limit,relevantOnly));

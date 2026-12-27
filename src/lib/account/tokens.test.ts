@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {addressKey,cleanCode,codeHash,emailHash,isSameOrigin,newCode,newToken,normalizeEmail,safeEqual,sha256Hex} from "./tokens";
+import {addressKey,emailHashSet,cleanCode,codeHash,emailHash,isSameOrigin,newCode,newToken,normalizeEmail,safeEqual,sha256Hex} from "./tokens";
 
 describe("tokens",()=>{
   it("makes distinct URL-safe tokens and stores only a 64-character hash",()=>{
@@ -61,5 +61,16 @@ describe("sign-up codes",()=>{
     expect(codeHash("a".repeat(64),"123456","k2")).not.toBe(a);
     expect(codeHash("a".repeat(64),"123457","k1")).not.toBe(a);
     expect(()=>codeHash("a".repeat(64),"123456","")).toThrow();
+  });
+});
+
+describe("emailHashSet",()=>{
+  it("hashes each listed address the way account emails are hashed, ignoring case, spaces and bad entries",()=>{
+    const set=emailHashSet(" Ada@Example.com, not-an-email ,grace@example.com","key-one");
+    expect(set).toEqual(new Set([emailHash("ada@example.com","key-one"),emailHash("grace@example.com","key-one")]));
+  });
+  it("is empty without a list or a key",()=>{
+    expect(emailHashSet(undefined,"key-one").size).toBe(0);
+    expect(emailHashSet("ada@example.com",null).size).toBe(0);
   });
 });
