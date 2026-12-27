@@ -64,7 +64,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
       <h2 id="glance" className="sr-only">The records at a glance</h2>
       <div className="grid gap-2 md:grid-cols-3">
         <div className="card p-6">
-          <p className="eyebrow">Severity tier</p>
+          <h3 className="t-title">Severity tier</h3>
           <ul className="mt-5 space-y-4">{tiers.map((t)=><li key={t.tier}>
             <Link scroll={false} href={recordsQuery(filters,{tier:t.tier})} className="group block">
               <div className="flex items-baseline justify-between gap-3 text-[14px] group-hover:underline"><span>{taxonomyLabel(version,t.tier)}</span><span className="mono text-[12px] text-muted">{t.verified}</span></div>
@@ -74,7 +74,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
           <p className="meta mt-5">How far each incident spread, from a single incident to a cascade across systems. Select one to filter the list.</p>
         </div>
         <div className="card p-6">
-          <p className="eyebrow">Domains most affected</p>
+          <h3 className="t-title">Domains most affected</h3>
           <ul className="mt-5 space-y-3">{domains.map((d,i)=><li key={d.value}>
             <Link scroll={false} href={recordsQuery(filters,{domain:d.value})} className="group block">
               <div className="flex items-baseline justify-between gap-3 text-[14px] group-hover:underline"><span>{filterLabel("domain",d.value)}</span><span className="mono text-[12px] text-muted">{d.count}</span></div>
@@ -83,7 +83,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
           </li>)}</ul>
         </div>
         <div className="card p-6">
-          <p className="eyebrow">Failure modes</p>
+          <h3 className="t-title">Failure modes</h3>
           <ul className="mt-5 flex flex-wrap gap-1.5">{modes.map((m)=>{
             const on=filters.mode===m.value;
             const definition=filterDefinition("mode",m.value);

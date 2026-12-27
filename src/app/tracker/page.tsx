@@ -70,7 +70,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
     {showChart&&<section aria-labelledby="most-mentioned" className="card mt-2 px-5 py-5 md:px-8 md:py-6">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="most-mentioned" className="eyebrow kicker">Most mentioned</h2>
-        <p className="meta">Headlines, last {windowDays} days{feeds.lastRun?.completedAt?` · feeds updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:""}. Counts, not sentiment.</p>
+        <p className="t-source">Headlines, last {windowDays} days{feeds.lastRun?.completedAt?` · feeds updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:""}. Counts, not sentiment.</p>
       </div>
       <MentionBars items={leaders} max={max} showGroup columns/>
     </section>}
@@ -111,7 +111,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
           {entity.context&&<p className="mt-3 text-[13px] leading-5 text-muted">{entity.context.text} <a href={entity.context.source} target="_blank" rel="noreferrer" className="text-link">{entity.context.publisher}, {entity.context.published}</a></p>}
           {stories.length?<ul className="mt-4 flex-1 divide-y divide-[var(--line)] border-t hairline">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="py-3 text-[15px] leading-snug">
             <StoryLink id={story.id} className="hover:underline">{headline}</StoryLink>
-            <span className="meta mt-1 block">{publisher} · {timeAgo(story.publishedAt,now)}</span>
+            <span className="t-source mt-1 block">{publisher} · {timeAgo(story.publishedAt,now)}</span>
           </li>;})}</ul>:<p className="mt-4 flex-1 border-t hairline pt-3 text-sm text-muted">No stories in the last {windowDays} days.</p>}
           <Link href={`/tracker/${entity.slug}`} data-no-drag="" className="group mt-4 inline-flex items-center gap-2 self-start rounded-full bg-[var(--raised)] px-3.5 py-1.5 text-[13px] hover:bg-[var(--chip-active)]">Learn more<span aria-hidden className="hue-text transition-transform group-hover:translate-x-0.5">→</span><span className="sr-only"> about {entity.name}: profile, photos, videos and all headlines</span></Link>
           {entity.related?.length?<p className="meta mt-3 border-t hairline pt-3">Related: {entity.related.map((slug,i)=><span key={slug}>{i?", ":""}<Link className="hover:text-ink" href={`/tracker/${slug}`}>{entityBySlug(slug)?.name??slug}</Link></span>)}</p>:null}
