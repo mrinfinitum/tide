@@ -16,6 +16,7 @@ export const WIDGETS = [
   {id: "forecast", title: "Forecast to 2045", description: "The three forecast horizons on a timeline from now.", defaultOn: true},
   {id: "threat", title: "Threat index", description: "This week's AI threat score and its strongest pressures.", defaultOn: true},
   {id: "stablecoins", title: "Stablecoins", description: "Total stablecoin supply, its 30-day change, the largest coins and the newest headline.", defaultOn: true},
+  {id: "kardashev", title: "Kardashev scale", description: "Humanity's energy rating on Carl Sagan's scale, from measured world energy use.", defaultOn: true},
   {id: "story", title: "At a glance", description: "Records, the latest frozen release and the first trend crossing.", defaultOn: true},
   {id: "road", title: "The road to 2045", description: "Now, the forecast horizons and trend crossings on one line.", defaultOn: true},
   {id: "news", title: "Latest news", description: "The newest stories, led by the publishers' own images.", defaultOn: true},
@@ -106,7 +107,7 @@ export function resizeItem(items: readonly BoardItem[], id: TileId, span: number
  */
 export const WIDGET_PRIORITY: Record<WidgetId, 0 | 1 | 2 | 3> = {
   threat: 0, stablecoins: 0, news: 0, headlines: 0, markets: 0,
-  records: 1, latest: 1, story: 1, forecast: 1, road: 1, trend: 1,
+  records: 1, latest: 1, story: 1, forecast: 1, road: 1, trend: 1, kardashev: 1,
   scenes: 2, search: 2, lounge: 2,
   release: 3, agents: 3,
 };

@@ -65,6 +65,7 @@ export default async function EntityPage({params}:Params){
         </div>
         {entity.context&&<p className="mt-6 max-w-xl leading-7 text-muted">{entity.context.text} <a href={entity.context.source} target="_blank" rel="noreferrer" className="text-link">{entity.context.publisher}, {entity.context.published}</a></p>}
         <nav aria-label="Elsewhere" className="mt-6 flex flex-wrap gap-1.5">
+          {entity.page&&<Link href={entity.page.href} className="pill pill-sm pill-active">{entity.page.label}</Link>}
           {profile?.summary&&<a href={profile.summary.url} target="_blank" rel="noreferrer" className="pill pill-sm">Wikipedia</a>}
           {profile?.website&&<a href={profile.website} target="_blank" rel="noreferrer" className="pill pill-sm">Official site</a>}
           {profile&&<a href={`https://www.wikidata.org/wiki/${profile.wikidata}`} target="_blank" rel="noreferrer" className="pill pill-sm">Wikidata</a>}

@@ -64,6 +64,7 @@
   --hue-3: #9887ef; --hue-3-ink: #a898f2;
   --hue-4: #0aac23; --hue-4-ink: #2fc049;
   --hue-5: #e24d8b; --hue-5-ink: #ec6fa2;
+  --hue-6: #c29200; --hue-6-ink: #d6a52a;
 }
 
 /* Shape and motion: one short radius scale, nested concentrically (a child never rounder than its parent).
@@ -111,6 +112,7 @@
   --hue-3: #6a4ce2; --hue-3-ink: #5a3dcc;
   --hue-4: #008a17; --hue-4-ink: #007514;
   --hue-5: #ee7fac; --hue-5-ink: #a24a6f;
+  --hue-6: #a87d00; --hue-6-ink: #7a5b00;
   --sea-contrast: #ffffff;
   --inverse: #ffffff;
   --inverse-text: #0b0b0b;
@@ -253,6 +255,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .hue-3 { --hue: var(--hue-3); --hue-ink: var(--hue-3-ink); }
 .hue-4 { --hue: var(--hue-4); --hue-ink: var(--hue-4-ink); }
 .hue-5 { --hue: var(--hue-5); --hue-ink: var(--hue-5-ink); }
+.hue-6 { --hue: var(--hue-6); --hue-ink: var(--hue-6-ink); }
 .hue-text { color: var(--hue-ink); }
 .hue-dot { background: var(--hue); }
 .hue-wash { background-color: color-mix(in srgb, var(--hue) 10%, var(--surface)); }

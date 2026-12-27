@@ -1,5 +1,5 @@
 import "server-only";
-import {canonicalUrl,parseArmageddonBriefing,parseGdeltArticles,parseXmlFeed,type ParsedFeedItem} from "@/lib/news/feeds";
+import {canonicalUrl,decodeFeed,parseArmageddonBriefing,parseGdeltArticles,parseXmlFeed,type ParsedFeedItem} from "@/lib/news/feeds";
 import {mentionsAi} from "@/lib/threat/relevance";
 import {NEWS_SOURCES,type NewsSourceDefinition} from "@/lib/threat/sources";
 import type {NewsItemWrite} from "@/lib/data/repositories/news";
@@ -31,7 +31,7 @@ async function fetchSource(source:NewsSourceDefinition):Promise<ParsedFeedItem[]
     if(items.length===0)throw new Error("No dated briefing stories found (page layout changed or access was blocked)");
     return items;
   }
-  return parseXmlFeed(await response.text());
+  return parseXmlFeed(decodeFeed(await response.arrayBuffer(),response.headers.get("content-type")));
 }
 
 export interface SourceFetchResult {

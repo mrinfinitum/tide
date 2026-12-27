@@ -4,7 +4,6 @@ export const ECONOMY_TABS=[
   {key:"economy",href:"/economy",label:"Economy"},
   {key:"stablecoins",href:"/economy/stablecoins",label:"Stablecoins"},
   {key:"markets",href:"/markets",label:"Markets"},
-  {key:"energy",href:"/energy",label:"Energy"},
   {key:"ai",href:"/ai",label:"AI capital"},
 ] as const;
 export type EconomyTab=(typeof ECONOMY_TABS)[number]["key"];

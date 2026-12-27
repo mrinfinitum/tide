@@ -129,6 +129,14 @@ function atomLink(value:unknown):string{
   return "";
 }
 
+/** A feed's text from its bytes, decoded with the charset its Content-Type or XML declaration names (EIA's feeds
+ *  are ISO-8859-1). Latin-1 is decoded as windows-1252, its superset, as browsers do; anything else is UTF-8. */
+export function decodeFeed(bytes:ArrayBuffer,contentType:string|null):string{
+  const head=new TextDecoder("latin1").decode(bytes.slice(0,200));
+  const named=(/charset=([\w-]+)/i.exec(contentType??"")?.[1]??/<\?xml[^>]*encoding=["']([\w-]+)["']/i.exec(head)?.[1]??"utf-8").toLowerCase();
+  return new TextDecoder(/^(?:iso-8859-1|latin-?1|us-ascii|windows-1252)$/.test(named)?"windows-1252":"utf-8").decode(bytes);
+}
+
 export function parseXmlFeed(xml:string):ParsedFeedItem[]{
   let raw:unknown;
   try{raw=parser.parse(xml);}catch{return[];}

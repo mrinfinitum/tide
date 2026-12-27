@@ -35,6 +35,40 @@ export const POWER_SPECS:Spec[]=[
   {symbol:"IPG2211S",id:"power-output",label:"Power generation and delivery",source:fred("IPG2211S"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (2022 = 100)`,upIsGood:null,words:["Growing","Shrinking"],context:"Output of US electric utilities."},
 ];
 
+/** The Energy page's pillars: what electricity costs, the fuels that make it, the grid that carries it, what the grid
+ *  is built from, and the AI demand pulling on all of it. Each card is one official series, read as stored. */
+const dollars=(digits:number)=>(v:number)=>`$${v.toLocaleString("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits})}`;
+export const ENERGY_PRICE_SPECS:Spec[]=[
+  POWER_SPECS.find((spec)=>spec.id==="power-price")!,
+  {...POWER_SPECS.find((spec)=>spec.id==="power-cpi")!,label:"Household electricity in the CPI",context:"The electricity part of the consumer price index: what households pay, compared with a year ago."},
+  {symbol:"WPU0542",id:"power-commercial",label:"Commercial electricity prices",source:fred("WPU0542"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (1982 = 100)`,upIsGood:false,words:["Rising","Falling"],context:"Producer prices for power sold to businesses, the rate many data centres and offices pay."},
+  {symbol:"WPU0543",id:"power-industrial",label:"Industrial electricity prices",source:fred("WPU0543"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (1982 = 100)`,upIsGood:false,words:["Rising","Falling"],context:"Producer prices for power sold to industry, where the largest users buy."},
+  {symbol:"PCU221122221122",id:"power-distribution",label:"Power delivery prices",source:fred("PCU221122221122"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (Dec 2003 = 100)`,upIsGood:false,words:["Rising","Falling"],context:"Producer prices of electric power distribution: the cost of getting power from the grid to the customer."},
+];
+export const ENERGY_FUEL_SPECS:Spec[]=[
+  POWER_SPECS.find((spec)=>spec.id==="natural-gas")!,
+  {symbol:"PNGASEUUSDM",id:"gas-eu",label:"European natural gas",source:fred("PNGASEUUSDM"),frequency:"monthly",kind:"level",format:dollars(2),change:{periods:12,unit:"pct",label:"1Y"},upIsGood:null,words:["Rising","Falling"],context:"Benchmark price per million BTU in Europe, a guide to power costs for data centres there."},
+  {symbol:"DCOILWTICO",id:"oil-wti",label:"Crude oil (WTI)",source:fred("DCOILWTICO"),frequency:"daily",kind:"level",format:dollars(2),change:{periods:21,unit:"pct",label:"1M"},upIsGood:null,words:["Rising","Falling"],context:"Price per barrel at Cushing, Oklahoma."},
+  {symbol:"PCOALAUUSDM",id:"coal",label:"Coal",source:fred("PCOALAUUSDM"),frequency:"monthly",kind:"level",format:dollars(0),change:{periods:12,unit:"pct",label:"1Y"},upIsGood:null,words:["Rising","Falling"],context:"Australian thermal coal per metric ton, the global benchmark for coal-fired power."},
+  {symbol:"PURANUSDM",id:"uranium",label:"Uranium",source:fred("PURANUSDM"),frequency:"monthly",kind:"level",format:dollars(2),change:{periods:12,unit:"pct",label:"1Y"},upIsGood:null,words:["Rising","Falling"],context:"Price per pound of uranium oxide, the fuel for nuclear plants, including the ones tech companies are contracting."},
+];
+export const ENERGY_GRID_SPECS:Spec[]=[
+  POWER_SPECS.find((spec)=>spec.id==="power-output")!,
+  {symbol:"CAPUTLG2211S",id:"power-capacity",label:"Grid capacity in use",source:fred("CAPUTLG2211S"),frequency:"monthly",kind:"level",format:percentLevel,change:{periods:12,unit:"pp",label:"1Y"},upIsGood:null,words:["Rising","Falling"],context:"Share of US power generation and delivery capacity in use. The higher it is, the less spare capacity there is for new demand."},
+  {symbol:"TLPWRCONS",id:"power-construction",label:"Power construction spending",source:fred("TLPWRCONS"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${usd(v/1000)} a year`,upIsGood:true,words:["Growing","Shrinking"],context:"Spending on building power plants and grid, public and private, at an annual rate."},
+  {symbol:"PRPWRCONS",id:"power-construction-private",label:"Private power construction",source:fred("PRPWRCONS"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${usd(v/1000)} a year`,upIsGood:true,words:["Growing","Shrinking"],context:"The private part of power construction, where utilities and developers build for new demand."},
+  {symbol:"CES4422000001",id:"utility-jobs",label:"Utility jobs",source:fred("CES4422000001"),frequency:"monthly",kind:"level",format:thousandsLevel,change:{periods:12,unit:"pct",label:"1Y"},upIsGood:true,words:["Hiring","Shedding jobs"],context:"People employed by US electric, gas and water utilities."},
+];
+export const ENERGY_MATERIAL_SPECS:Spec[]=[
+  {symbol:"PCU335311335311",id:"transformers",label:"Transformer prices",source:fred("PCU335311335311"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (Jun 1981 = 100)`,upIsGood:false,words:["Rising","Falling"],context:"Producer prices of power and distribution transformers, which every new data centre and grid connection needs."},
+  {symbol:"PCU3353133531",id:"electrical-equipment",label:"Electrical equipment prices",source:fred("PCU3353133531"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (Dec 2003 = 100)`,upIsGood:false,words:["Rising","Falling"],context:"Producer prices of switchgear, motors, generators and other electrical equipment."},
+  {symbol:"PCOPPUSDM",id:"copper",label:"Copper",source:fred("PCOPPUSDM"),frequency:"monthly",kind:"level",format:dollars(0),change:{periods:12,unit:"pct",label:"1Y"},upIsGood:null,words:["Rising","Falling"],context:"Price per metric ton. Copper carries power in cables, transformers and data centres."},
+  {symbol:"PALUMUSDM",id:"aluminium",label:"Aluminium",source:fred("PALUMUSDM"),frequency:"monthly",kind:"level",format:dollars(0),change:{periods:12,unit:"pct",label:"1Y"},upIsGood:null,words:["Rising","Falling"],context:"Price per metric ton, used in power lines and data-centre buildings."},
+  {symbol:"WPU1017",id:"steel",label:"Steel mill prices",source:fred("WPU1017"),frequency:"monthly",kind:"growth",levelFormat:(v)=>`${one(v)} (1982 = 100)`,upIsGood:false,words:["Rising","Falling"],context:"Producer prices of steel mill products, used in towers, turbines and plant construction."},
+];
+/** The demand side: AI's spending and build-out, from AI_SPECS. Big Tech capital spending joins it on the page. */
+export const ENERGY_DEMAND_SPECS:Spec[]=["hosting-jobs","hosting-prices","chip-output"].map((id)=>AI_SPECS.find((spec)=>spec.id===id)!);
+
 /** Economy pillar 07, "Money and liquidity": the Fed's balance sheet and the money supply (formerly /liquidity). */
 export const MONEY_SPECS:Spec[]=[
   {symbol:"M2SL",id:"m2",label:"M2 money supply",source:fred("M2SL"),frequency:"monthly",kind:"growth",levelFormat:usd,upIsGood:null,words:["Growing","Shrinking"],context:"Cash, checking and savings deposits and money-market funds held by the public."},

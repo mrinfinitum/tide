@@ -81,6 +81,11 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   // Holographic, light-field and volumetric displays: tracker coverage only (scored:false). "Hologram" is paired with
   // display, screen or technology, which keeps out most ID-card security features and holiday attractions.
   {slug:"google-news-holographic",name:"Google News · Holographic displays",kind:"breaking",format:"xml",url:googleNews("(hologram OR holographic) (display OR screen OR technology) when:3d"),requiresAiMention:false,maxItems:30,scored:false},
+  // Energy: the power behind AI and future tech, for the Energy page only (scored:false). EIA's "Today in Energy" is
+  // the official source; the two searches cover AI power demand and the generation technologies being contracted for it.
+  {slug:"eia-today-in-energy",name:"EIA · Today in Energy",kind:"official",format:"xml",url:"https://www.eia.gov/rss/todayinenergy.xml",requiresAiMention:false,maxItems:20,scored:false},
+  {slug:"google-news-ai-power",name:"Google News · AI power demand",kind:"breaking",format:"xml",url:googleNews("(\"data center\" OR \"data centre\" OR AI OR hyperscaler) (electricity OR \"power grid\" OR gigawatt OR \"power demand\" OR utility OR \"power purchase agreement\") when:2d"),requiresAiMention:false,maxItems:50,scored:false},
+  {slug:"google-news-energy-tech",name:"Google News · Nuclear, fusion & grid",kind:"breaking",format:"xml",url:googleNews("(\"small modular reactor\" OR \"nuclear power\" OR \"fusion energy\" OR geothermal OR \"battery storage\" OR \"grid transformer\" OR uranium) when:3d"),requiresAiMention:false,maxItems:40,scored:false},
 ];
 
 /** Feeds kept out of classification and the Threat index (see scored). */

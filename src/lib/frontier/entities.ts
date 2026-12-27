@@ -1,5 +1,6 @@
 // Free, deterministic entity tagging for the tracker: which companies, people, models, crypto assets
 // and physical-AI programmes a story names. Pure functions over title and summary text; no model calls.
+import type {HueClass} from "./palette";
 
 export const ENTITY_GROUPS=[
   {key:"leaders",title:"People",summary:"The founders and chief executives whose decisions move the field."},
@@ -7,11 +8,12 @@ export const ENTITY_GROUPS=[
   {key:"models",title:"Models",summary:"Frontier and open-weight model families, US and Chinese, and the image, video and music models."},
   {key:"crypto",title:"Crypto and payments",summary:"Networks, stablecoins and exchanges where money meets software agents."},
   {key:"physical",title:"Physical AI",summary:"Companies taking AI into the physical world: robots, self-driving vehicles, factories, industry and 3D displays."},
+  {key:"energy",title:"Energy",summary:"The power behind AI and future tech: the Kardashev scale, and the nuclear, fusion and geothermal companies signing deals to power data centres."},
 ] as const;
 export type EntityGroup=(typeof ENTITY_GROUPS)[number]["key"];
-/** Each group's identity hue (hue-1 … hue-5), in group order. */
+/** Each group's identity hue (hue-1 … hue-6), in group order. */
 // Kept free of imports: build scripts load this file directly with Node. Five groups, five hues (see palette.ts).
-export const groupHue=(group:EntityGroup)=>`hue-${ENTITY_GROUPS.findIndex((g)=>g.key===group)+1}` as "hue-1"|"hue-2"|"hue-3"|"hue-4"|"hue-5";
+export const groupHue=(group:EntityGroup)=>`hue-${ENTITY_GROUPS.findIndex((g)=>g.key===group)+1}` as HueClass;
 
 export interface EntityDefinition{
   slug:string;
@@ -26,6 +28,8 @@ export interface EntityDefinition{
   related?:readonly string[];
   /** Sourced one-line context, for entities readers may not know. */
   context?:{text:string;source:string;publisher:string;published:string};
+  /** A page of this site devoted to the entity, linked first from its Tracker page. */
+  page?:{href:string;label:string};
   /** Wikidata items whose portrait (P18) or logo (P154) represents this entity, first match wins.
    *  Read only by scripts/fetch-entity-images.ts; the page uses the self-hosted result. */
   wikidata?:readonly string[];
@@ -112,6 +116,15 @@ export const ENTITIES:readonly EntityDefinition[]=[
   // Displays that draw images in 3D space: holographic, light-field and volumetric. "Looking Glass" alone would match the
   // phrase, so only the company's full name counts.
   {slug:"holographic-displays",profileWikidata:"Q3557228",name:"Holographic displays",group:"physical",aliases:["Looking Glass Factory","Light Field Lab","Proto Hologram"],caseInsensitive:["holographic displays?","holograms?","holographic","light[- ]field displays?","volumetric displays?"],exclude:["holographic foil","hologram sticker"],wikidata:["Q3557228"],galleryCategories:["Volumetric display","Holograms","Holography"]},
+  // Energy: the power behind AI. The Kardashev scale rates a civilisation by the power it uses; its page is /kardashev.
+  {slug:"kardashev-scale",profileWikidata:"Q647332",name:"Kardashev scale",group:"energy",page:{href:"/kardashev",label:"Humanity's rating →"},aliases:["Kardashev"],caseInsensitive:["kardashev scale","type (?:I|1|one) civili[sz]ation","type (?:II|2|two) civili[sz]ation","dyson spheres?","dyson swarms?"],related:["oklo","helion","commonwealth-fusion"],wikidata:["Q647332"]},
+  {slug:"oklo",name:"Oklo",group:"energy",aliases:["Oklo"],exclude:["Oklo reactor","Oklo natural","natural reactor"],related:["kardashev-scale"],wikidata:["Q110706493"]},
+  {slug:"helion",name:"Helion",group:"energy",aliases:["Helion Energy","Helion(?:'s)? (?:fusion|Polaris|power plant)"],related:["microsoft","kardashev-scale"],wikidata:["Q18125525"]},
+  {slug:"commonwealth-fusion",name:"Commonwealth Fusion Systems",group:"energy",aliases:["Commonwealth Fusion(?: Systems)?","CFS fusion"],related:["google","kardashev-scale"],wikidata:["Q55316454"]},
+  {slug:"terrapower",name:"TerraPower",group:"energy",aliases:["TerraPower"],related:["kardashev-scale"],wikidata:["Q4050859"]},
+  {slug:"nuscale",name:"NuScale",group:"energy",aliases:["NuScale(?: Power)?"],related:["kardashev-scale"],wikidata:["Q7067710"]},
+  {slug:"kairos-power",name:"Kairos Power",group:"energy",aliases:["Kairos Power"],related:["google","kardashev-scale"],wikidata:["Q119857284"]},
+  {slug:"fervo",name:"Fervo Energy",group:"energy",aliases:["Fervo Energy","Fervo"],related:["google","kardashev-scale"],wikidata:["Q125447441"]},
 ];
 
 const escapeFree=(pattern:string)=>pattern.replace(/ /g,"\\s+");

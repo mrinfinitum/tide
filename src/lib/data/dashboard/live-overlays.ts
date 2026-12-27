@@ -16,7 +16,8 @@ import {calculateCapitalFlowDatasets} from "@/lib/flows/live";
 import type {CapitalFlowMeaning,FlowDatum,Timeframe} from "@/lib/types/domain";
 import {calculateInternationalLiquidityMetrics,INTERNATIONAL_LIQUIDITY_SYMBOLS} from "@/lib/liquidity/international";
 import {seriesMetric,type SeriesSpec} from "@/lib/data/dashboard/series-metrics";
-import {AI_ECONOMY_SPECS,AI_SPECS,ECONOMY_SPECS,HOUSING_SPECS,MONEY_SPECS,POWER_SPECS} from "@/lib/data/dashboard/series-catalog";
+import {AI_ECONOMY_SPECS,AI_SPECS,ECONOMY_SPECS,ENERGY_DEMAND_SPECS,ENERGY_FUEL_SPECS,ENERGY_GRID_SPECS,ENERGY_MATERIAL_SPECS,ENERGY_PRICE_SPECS,HOUSING_SPECS,MONEY_SPECS,POWER_SPECS} from "@/lib/data/dashboard/series-catalog";
+import {ENERGY_MOVER_SPECS,ENERGY_MOVER_YOY_SPECS} from "@/lib/energy/mover-catalog";
 import {changeSpark,levelSpark,seriesSpark,spreadSpark,yoySpark} from "@/lib/data/dashboard/sparklines";
 import {weeklyMovers,yoyHistory,type Mover} from "@/lib/economy/movers";
 import {MOVER_SPECS,MOVER_YOY_SPECS} from "@/lib/economy/mover-catalog";
@@ -170,6 +171,40 @@ export async function loadAiEconomy():Promise<{capex:MetricDatum[];industry:Metr
 }
 
 export const loadPowerMetrics=()=>specMetrics(POWER_SPECS,"2024-01-01");
+
+export interface EnergyHub{
+  /** The page's pillars in order, each with its cards; an empty pillar is left out by the page. */
+  pillars:{group:string;lede:string;metrics:MetricDatum[]}[];
+  movers:Mover[];
+  error:string|null;
+}
+
+/** Everything the Energy page shows from stored series, in one query: the AI demand pulling on power (Big Tech
+ *  capital spending from SEC filings, hosting and chips), electricity prices, fuels, the grid, and what it is built from. */
+export async function loadEnergyHub(now=new Date()):Promise<EnergyHub>{
+  const capexSymbols=CAPEX_COMPANIES.map((company)=>capexSymbol(company.ticker));
+  const specs=[...ENERGY_DEMAND_SPECS,...ENERGY_PRICE_SPECS,...ENERGY_FUEL_SPECS,...ENERGY_GRID_SPECS,...ENERGY_MATERIAL_SPECS];
+  const moverSymbols=[...ENERGY_MOVER_SPECS,...ENERGY_MOVER_YOY_SPECS].map((spec)=>spec.symbol);
+  const symbols=[...new Set([...capexSymbols,...specs.map((spec)=>spec.symbol),...moverSymbols])];
+  const {histories,error}=await getFredHistoriesCached(symbols,"2023-01-01");
+  const capex=capexTotalMetric(CAPEX_COMPANIES.map((company)=>histories.get(capexSymbol(company.ticker))),now);
+  const demand=[...(capex?[{...capex,label:"Big Tech AI capital spending",context:`${capex.context} Microsoft, Alphabet, Amazon, Meta and Oracle: the money building data centres that run on electricity.`}]:[]),...specCards(ENERGY_DEMAND_SPECS,histories,now)];
+  const movers=weeklyMovers([
+    ...ENERGY_MOVER_SPECS.map((spec)=>({spec,history:histories.get(spec.symbol)})),
+    ...ENERGY_MOVER_YOY_SPECS.map((spec)=>({spec,history:yoyHistory(histories.get(spec.symbol),spec.frequency)})),
+  ],now,6);
+  return {
+    pillars:[
+      {group:"AI demand",lede:"The money pulling on the grid: what the largest AI builders spend on data centres, and the hosting and chip industries those buildings hold.",metrics:demand},
+      {group:"Electricity prices",lede:"What power costs for households, businesses and industry, and what delivering it costs.",metrics:specCards(ENERGY_PRICE_SPECS,histories,now)},
+      {group:"Fuels",lede:"The prices of what power plants burn or split: gas, oil, coal and uranium.",metrics:specCards(ENERGY_FUEL_SPECS,histories,now)},
+      {group:"Grid and build-out",lede:"How hard the grid is working, how much is being built, and who builds it.",metrics:specCards(ENERGY_GRID_SPECS,histories,now)},
+      {group:"Equipment and metals",lede:"What new power plants, lines and data centres are built from. Transformer prices are the bottleneck most often named.",metrics:specCards(ENERGY_MATERIAL_SPECS,histories,now)},
+    ],
+    movers,
+    error:histories.size?null:error,
+  };
+}
 
 export async function loadHousingPageData(): Promise<{ metrics:MetricDatum[]; score:CalculatedScore|null }> {
   const metrics=housingMetrics.map((item)=>({...item}));const {histories}=await getFredHistoriesCached(["MORTGAGE30US","HOUST","PERMIT"],"2024-01-01");

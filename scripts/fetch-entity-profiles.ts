@@ -39,6 +39,8 @@ const LEFT_OUT=new Set([
   "Hologram Earth (14676390490).jpg","Hologram Mars (14863401192).jpg","Hologram Moon (14677101899).jpg",
   // Real holograms, but anti-forgery features on cards and banknotes rather than displays.
   "Visa Dove Hologram Rainbow.jpg","£20 Holograms - Flickr - austinevan.jpg",
+  // Kardashev scale: artist's renderings (an asteroid impact, a quasar), not photographs or data.
+  "Impact event.jpg","Gb1508 illustration.jpg",
 ]);
 
 interface Media{

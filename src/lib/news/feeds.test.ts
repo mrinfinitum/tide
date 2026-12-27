@@ -76,3 +76,12 @@ describe("canonicalUrl",()=>{
     expect(canonicalUrl("https://example.com/a?id=4&utm_source=x&fbclid=y#top")).toBe("https://example.com/a?id=4");
   });
 });
+
+describe("decodeFeed",()=>{
+  it("decodes a Latin-1 feed by its XML declaration and UTF-8 otherwise",async()=>{
+    const {decodeFeed}=await import("./feeds");
+    const latin=new Uint8Array([...new TextEncoder().encode('<?xml version="1.0" encoding="ISO-8859-1"?><t>caf'),0xe9,...new TextEncoder().encode("</t>")]).buffer;
+    expect(decodeFeed(latin,"text/xml")).toContain("café");
+    expect(decodeFeed(new TextEncoder().encode("<t>café</t>").buffer as ArrayBuffer,"application/rss+xml; charset=utf-8")).toContain("café");
+  });
+});

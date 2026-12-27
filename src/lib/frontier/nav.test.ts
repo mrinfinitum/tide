@@ -3,10 +3,11 @@ import {PHONE_NAV_COLUMNS,PRIMARY_NAV} from "./nav";
 import {SITE_PAGES} from "./site-pages";
 
 describe("primary navigation",()=>{
-  it("has nine items with Economy right after News, Columns of its own and the lounge left to the footer",()=>{
-    expect(PRIMARY_NAV).toHaveLength(9);
+  it("has ten items with Economy right after News, Energy right after Economy, Columns of its own and the lounge left to the footer",()=>{
+    expect(PRIMARY_NAV).toHaveLength(10);
     const keys=PRIMARY_NAV.map((item)=>item.key);
     expect(keys.indexOf("economy")).toBe(keys.indexOf("news")+1);
+    expect(keys.indexOf("energy")).toBe(keys.indexOf("economy")+1);
     expect(keys).toContain("columns");
     expect(keys).not.toContain("lounge");
   });

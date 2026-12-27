@@ -1,13 +1,20 @@
 import type {Metadata} from "next";
-import {EconomyTabs} from "@/components/economy/economy-tabs";
-import {MilestoneProgress} from "@/components/ai/milestone-progress";
+import Link from "next/link";
 import {EnergyImpact} from "@/components/energy/energy-impact";
 import {EnergyPipeline} from "@/components/energy/energy-pipeline";
+import {EnergyChain} from "@/components/energy/energy-chain";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {MetricGrid} from "@/components/indicators/metric-grid";
-import {loadPowerMetrics} from "@/lib/data/dashboard/live-overlays";
+import {StoryCard,StoryGrid} from "@/components/news/news-desk";
+import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
+import {loadEnergyHub} from "@/lib/data/dashboard/live-overlays";
+import {loadEnergyNews,ENERGY_NEWS_DAYS} from "@/lib/energy/live";
+import {energyChain} from "@/lib/energy/chain";
+import {formatRating,humanityKardashev} from "@/lib/kardashev/scale";
+import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
+import {MOVER_WINDOW_DAYS} from "@/lib/economy/movers";
 import {aiCapitalProjects,energyInfrastructureProjects} from "@/lib/research/ai-capital-data";
 import {interpretAiCapital} from "@/lib/research/ai-capital-insights";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
@@ -16,32 +23,71 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata=pageMetadata({title:"Energy",description:"Power demand and prices behind the AI buildout, from official public series.",path:"/energy"});
+export const metadata:Metadata=pageMetadata({title:"Energy",description:"Energy is the power behind AI and future tech. What AI builders spend, what electricity costs, the fuels, the grid and what it is built from, from official public series, with the week's energy news.",path:"/energy"});
 
 export const dynamic="force-dynamic";
 
 export default async function EnergyPage(){
-  const power=await loadPowerMetrics();
+  const now=new Date();
+  const [hub,news]=await Promise.all([loadEnergyHub(now),loadEnergyNews(now,6)]);
   const insight=interpretAiCapital(aiCapitalProjects,energyInfrastructureProjects);
   const brief=buildEnergyBrief(insight);
-  return <AppShell active="economy">
+  const pillars=hub.pillars.filter((pillar)=>pillar.metrics.length>0);
+  const metrics=pillars.flatMap((pillar)=>pillar.metrics);
+  const stale=metrics.filter((metric)=>metric.freshness==="stale").length;
+  const balance=pillarBalance(pillars.map((pillar)=>[pillar.group,pillar.metrics] as const));
+  const chain=energyChain(pillars);
+  const kardashev=humanityKardashev();
+  return <AppShell active="energy">
     <JsonLd data={sectionGraph("/energy","WebPage")}/>
-    <EconomyTabs active="energy"/>
-    <PageHero tone="blue" eyebrow="Live signals · Power and infrastructure" title="Energy"
-      lede={<p>Track the power generation, grid capacity, commercial agreements, and construction milestones supporting the AI buildout.</p>}
-      stats={[{value:insight.trackedEnergyProjects,label:"Sourced programs"},{value:insight.energyCommitted,label:"Committed"},{value:insight.energyUnderway,label:"In construction"}]}
-      visual={<div className="hero-inset">
-        <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--accent-from)]">Energy tide</p>
-        <p className="mt-3 text-[15px] leading-7 text-inverse-muted">AI demand is pulling electricity, generation, grid connections, transformers, and long-duration power contracts into the center of the capital cycle.</p>
-        <div className="mt-6"><MilestoneProgress stage="agreements" inverse/></div>
-        <p className="meta mt-3 !text-inverse-muted">The stage key describes disclosed milestones, not a fabricated completion percentage.</p>
-      </div>}/>
-    <BeginnerBrief brief={brief}/>
-    <section className="page-section" id="full-dashboard"><SectionHeading index="01" eyebrow="Capacity buildout" title="Power projects supporting AI"/><EnergyPipeline projects={energyInfrastructureProjects}/><p className="meta mt-4 px-1">Commercial terms are shown only when publicly disclosed. Capacity figures can describe portfolios or potential programs and should not be summed as operating generation.</p></section>
-    <section className="page-section"><SectionHeading index="02" eyebrow="Official statistics" title="Power prices and output"/>
-      {power.length?<MetricGrid metrics={power}/>:<p className="card p-6 text-sm text-muted">These series are not stored yet. They arrive with the daily FRED fetch.</p>}
-      <p className="meta mt-4 px-1">Bureau of Labor Statistics, Energy Information Administration and Federal Reserve series, through FRED. Each card shows the series and the period of its newest observation.</p>
+    <PageHero tone="blue" eyebrow="Live signals · The power behind AI" title="Energy"
+      lede={<p>Energy is the power behind AI and future tech, and where its money ends up. Follow it from what AI builders spend, through the grid and the fuels that feed it, to the electricity bill. Official series only; a series with no stored reading is left out.</p>}
+      stats={[{value:metrics.length,label:"Indicators"},{value:insight.trackedEnergyProjects,label:"Power programs"},{value:stale,label:"Stale"}]}
+      actions={<Link href="/kardashev" className="pill pill-sm !text-inverse-text hover:!text-white">Humanity on the Kardashev scale: Type {formatRating(kardashev.latest.rating)} →</Link>}
+      note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
+      visual={<EconomyRing pillars={balance}/>}/>
+
+    {/* The energy stories first, as the news desk's cards; the chain, the indicators and the projects follow. */}
+    <section aria-labelledby="energy-news" className="pt-8">
+      <SectionHeading eyebrow="From the news desk" title="Energy headlines" aside={<Link href="/news" className="pill pill-sm shrink-0 text-muted hover:text-ink">News desk →</Link>}/>
+      {news.error?<p className="card p-6 text-sm text-muted">News could not be loaded right now.</p>
+        :news.rows.length===0?<p className="card p-6 text-sm text-muted">No energy story in the last {ENERGY_NEWS_DAYS} days.</p>
+        :<StoryGrid>{news.rows.map((row)=><StoryCard key={row.id} row={row} now={now.getTime()}/>)}</StoryGrid>}
+      {news.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
     </section>
-    <section className="page-section"><SectionHeading index="03" eyebrow="What this means" title="Economy and crypto"/><EnergyImpact insight={insight}/></section>
+
+    <EnergyChain links={chain}/>
+
+    <PillarBalanceCard pillars={balance}/>
+
+    <BeginnerBrief brief={brief}/>
+
+    <section aria-labelledby="energy-changed" className="card px-6 py-7 md:px-10 md:py-9">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h2 id="energy-changed" className="h-section">What changed this week</h2>
+        <p className="meta max-w-md">Energy series with a new reading in the last {MOVER_WINDOW_DAYS} days, ranked by how large the latest move is against the series&apos; average move over the past year.</p>
+      </div>
+      {hub.movers.length>0
+        ?<ol className="mt-6 grid gap-2 md:grid-cols-2 xl:grid-cols-3">{hub.movers.map((mover)=><li key={mover.id} className="subcard flex flex-col p-5">
+          <p className="text-[15px] leading-6">{mover.sentence}</p>
+          <p className="eyebrow mt-auto pt-3">{mover.source} · {mover.observedAt} · {mover.ratio.toFixed(1)}× its usual move</p>
+        </li>)}</ol>
+        :<p className="mt-5 text-sm text-muted">{hub.error?"Energy series could not be loaded, so nothing is ranked.":"No tracked energy series has a new reading with enough history to rank this week."}</p>}
+    </section>
+
+    {pillars.length===0&&<p className="card p-6 text-muted">No energy series have a stored observation right now, so nothing is shown in their place.</p>}
+    <div id="full-dashboard" className="scroll-mt-24">
+      {pillars.map((pillar,index)=><section key={pillar.group} id={pillarAnchor(pillar.group)} className="page-section scroll-mt-24">
+        <SectionHeading index={`0${index+1}`} eyebrow="Energy pillar" title={pillar.group}
+          aside={pillar.group==="AI demand"?<Link href="/ai" className="pill pill-sm shrink-0 text-muted hover:text-ink">AI capital →</Link>:undefined}/>
+        <p className="-mt-2 mb-5 max-w-2xl text-sm leading-6 text-muted">{pillar.lede}</p>
+        <MetricGrid metrics={pillar.metrics} columns={gridColumns(pillar.metrics.length)}/>
+      </section>)}
+    </div>
+
+    <section className="page-section"><SectionHeading index={`0${pillars.length+1}`} eyebrow="Capacity buildout" title="Power projects supporting AI"/><EnergyPipeline projects={energyInfrastructureProjects}/><p className="meta mt-4 px-1">Commercial terms are shown only when publicly disclosed. Capacity figures can describe portfolios or potential programs and should not be summed as operating generation.</p></section>
+    <section className="page-section"><SectionHeading index={`0${pillars.length+2}`} eyebrow="What this means" title="Economy and crypto"/><EnergyImpact insight={insight}/></section>
+
+    <p className="meta px-1 pt-2">Sources: FRED (Federal Reserve Bank of St. Louis), republishing the Bureau of Labor Statistics, the Energy Information Administration, the Census Bureau, the Federal Reserve and the IMF; company capital spending from SEC filings; news from EIA&apos;s Today in Energy and the feeds on the news desk. Not financial advice.</p>
   </AppShell>;
 }

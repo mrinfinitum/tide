@@ -36,6 +36,7 @@ import {trendSeries} from "@/lib/frontier/trend-data";
 import {trendFreshness} from "@/lib/frontier/trend-freshness";
 import {loadAiIndexView} from "@/lib/markets/ai-index-data";
 import {BOARD_COOKIE,isTrackerTile,parseBoard,type TileId} from "@/lib/frontier/widgets";
+import {formatRating,formatWatts,humanityKardashev} from "@/lib/kardashev/scale";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {loadStablecoinSummary} from "@/lib/stablecoins/live";
 import {recentHistory,signedPercent,usdCompact} from "@/lib/stablecoins/view";
@@ -436,6 +437,23 @@ export default async function Observatory(){
           {rule&&<p className="mt-3 hidden shrink-0 truncate text-[12px] text-muted wider:block"><span className="text-ink">{agencyLabel(rule.agencies)}</span> · {ruleStage(rule,new Date(nowMs).toISOString().slice(0,10)).toLowerCase()} rule, {new Date(`${rule.publicationDate}T00:00:00Z`).toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"})}</p>}
         </div>
       </section>;})():undefined,
+      kardashev:(()=>{const k=humanityKardashev();return <section aria-labelledby="w-kardashev" className={`${TILE} hue-6`}>
+        <h2 id="w-kardashev" className={TITLE}>Kardashev scale</h2>
+        <p className={DESC}>Humanity&apos;s energy rating on Carl Sagan&apos;s scale, from measured world energy use.</p>
+        <div className={`${CLIP} mt-4 flex flex-col justify-center`}>
+          <p className="eyebrow">Humanity, {k.latest.year}</p>
+          <p className="number mt-1 text-[2.25rem] leading-none wide:text-[clamp(2.25rem,min(7cqi,16cqh),4rem)]">Type {formatRating(k.latest.rating)}</p>
+          <div className="mt-4" aria-hidden>
+            <div className="h-2 overflow-hidden rounded-full bg-[var(--line)]"><div className="h-full rounded-full bg-[var(--hue)]" style={{width:`${(k.progressToTypeI*100).toFixed(1)}%`}}/></div>
+            <div className="mono mt-1 flex justify-between text-[11px] text-muted"><span>Type 0</span><span>Type I</span></div>
+          </div>
+          <p className="mt-3 line-clamp-2 text-[13px] leading-5 text-muted">{formatWatts(k.latest.watts)} on average. Type I needs {Math.round(k.timesToTypeI)}× more.</p>
+        </div>
+        <div className="mt-3 flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
+          <Link href="/kardashev" className="group inline-flex items-center gap-3 text-muted hover:text-ink">Kardashev scale <Arrow/></Link>
+          <span className="mono text-[11px] text-muted">Energy Institute via <a href={k.source.url} target="_blank" rel="noreferrer" className="hover:text-ink">OWID</a></span>
+        </div>
+      </section>;})(),
       markets:markets?<section aria-labelledby="w-markets" className={TILE}>
         <h2 id="w-markets" className={TITLE}>AI capital</h2>
         <p className={DESC}>AI-heavy stocks against the broad market. Daily closes from FRED.</p>

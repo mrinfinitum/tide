@@ -65,7 +65,7 @@ export function sectionGraph(path:string,kind:PageKind="CollectionPage"):Node{
   return pageGraph({path,name:page.title,description:page.about,kind});
 }
 
-const ENTITY_TYPE:Record<EntityDefinition["group"],string>={leaders:"Person",companies:"Organization",models:"SoftwareApplication",crypto:"Thing",physical:"Thing"};
+const ENTITY_TYPE:Record<EntityDefinition["group"],string>={leaders:"Person",companies:"Organization",models:"SoftwareApplication",crypto:"Thing",physical:"Thing",energy:"Thing"};
 
 /** A tracker page: a profile of one person, company, model or programme, linked to Wikidata when known. */
 export function entityGraph(entity:EntityDefinition,profile:EntityProfile|undefined,image?:string):Node{

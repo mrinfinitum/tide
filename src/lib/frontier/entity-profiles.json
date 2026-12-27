@@ -1631,6 +1631,72 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:56.812Z"
     },
+    "commonwealth-fusion": {
+      "slug": "commonwealth-fusion",
+      "wikidata": "Q55316454",
+      "description": "American company aiming to build a compact fusion power plant",
+      "summary": {
+        "text": "Commonwealth Fusion Systems (CFS) is an American fusion power company founded in 2018 in Cambridge, Massachusetts, after a spin-off from the Massachusetts Institute of Technology (MIT). Its high field tokamak approach is as an evolution of concepts initiated by Bruno Coppi and Ron Parker at MIT, particularly MIT's high field Alcator program.",
+        "title": "Commonwealth Fusion Systems",
+        "url": "https://en.wikipedia.org/wiki/Commonwealth_Fusion_Systems",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:15:32.308Z",
+        "sha256": "d8d6b706e80fc98e6d56cf36d53915b3de7c9f915978cdda8134aaed23f7e0f0"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2018",
+          "property": "P571"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Devens",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "energy industry",
+          "property": "P452"
+        }
+      ],
+      "website": "https://cfs.energy/",
+      "commonsCategory": "Commonwealth Fusion Systems",
+      "images": [
+        {
+          "file": "Commonwealth Fusion Systems headquarters, Devens, MA July 2026 1.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Commonwealth_Fusion_Systems_headquarters,_Devens,_MA_July_2026_1.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "4300streetcar",
+          "caption": "The headquarters and facilities of Commonwealth Fusion Systems in Devens, Massachusetts",
+          "retrievedAt": "2026-12-27T01:15:36.802Z",
+          "src": "/entities/gallery/commonwealth-fusion-fccaa267bd.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Commonwealth Fusion Systems Fxnyz2PXsAE2AeB.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Commonwealth_Fusion_Systems_Fxnyz2PXsAE2AeB.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Office of U.S. Senator Elizabeth Warren",
+          "caption": "\"Congrats to @CFS_energy on receiving a federal grant from @ENERGY for their work to advance fusion power plants! When I visited one of their facilities in February, I saw the innovative work being do",
+          "retrievedAt": "2026-12-27T01:15:47.257Z",
+          "src": "/entities/gallery/commonwealth-fusion-c9fec3ab6e.webp",
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:15:32.308Z"
+    },
     "dario-amodei": {
       "slug": "dario-amodei",
       "wikidata": "Q103335665",
@@ -2226,6 +2292,63 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:48.170Z"
     },
+    "fervo": {
+      "slug": "fervo",
+      "wikidata": "Q125447441",
+      "description": "geothermal energy company",
+      "summary": {
+        "text": "Fervo Energy is a geothermal company based in Houston, Texas, that generates electricity through enhanced geothermal systems (EGS). Fervo Energy was co-founded in 2017 by CEO Tim Latimer, a mechanical engineer who worked as a drilling engineer at BHP until 2015, and CTO Jack Norbeck.",
+        "title": "Fervo Energy",
+        "url": "https://en.wikipedia.org/wiki/Fervo_Energy",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:16:01.547Z",
+        "sha256": "ac49d04a228bca6634f061949be926ae284b8574d333ca58848a67c1d080baa5"
+      },
+      "facts": [],
+      "website": null,
+      "commonsCategory": "Fervo Energy",
+      "images": [
+        {
+          "file": "Project Blanford.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Project_Blanford.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Stefan.chamorro",
+          "caption": "Appraisal Rig at Project Blanford",
+          "retrievedAt": "2026-12-27T01:16:04.183Z",
+          "src": "/entities/gallery/fervo-6bf2a7d78a.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Fervo - Milford Wind.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Fervo_-_Milford_Wind.jpg",
+          "license": "CC0",
+          "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "artist": "Braddah n8",
+          "caption": "An H&P FlexRig at Fervo's Cape Station among turbines at the MIlford Wind Energy Facility",
+          "retrievedAt": "2026-12-27T01:16:04.902Z",
+          "src": "/entities/gallery/fervo-593ddba925.webp",
+          "width": 480,
+          "height": 361
+        },
+        {
+          "file": "Fervo Cape Station.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Fervo_Cape_Station.jpg",
+          "license": "CC0",
+          "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "artist": "Braddah n8",
+          "caption": "Cape Station Phase 1 construction.",
+          "retrievedAt": "2026-12-27T01:16:05.283Z",
+          "src": "/entities/gallery/fervo-b8eb97d0cb.webp",
+          "width": 480,
+          "height": 361
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:16:01.547Z"
+    },
     "figure": {
       "slug": "figure",
       "wikidata": "Q124989007",
@@ -2608,6 +2731,60 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:01.178Z"
+    },
+    "helion": {
+      "slug": "helion",
+      "wikidata": "Q18125525",
+      "description": "American fusion research company",
+      "summary": {
+        "text": "Helion Energy, Inc. is an American fusion energy research company in Everett, Washington. It is developing a magneto-inertial fusion technology based on field-reversed configuration (FRC) to produce fusion power by combining deuterium with helium-3 via aneutronic fusion. The company has attracted significant investment, but many experts are skeptical about its chances of success, saying that \"promises are outrunning what the technology has proved\", and citing a \"string of missed deadlines\".",
+        "title": "Helion Energy",
+        "url": "https://en.wikipedia.org/wiki/Helion_Energy",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:15:29.161Z",
+        "sha256": "6d3eb904a5aad8a25ad223818581aa62a1cbed57ccdc24e8b6961782bbdf09af"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2013",
+          "property": "P571"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Redmond",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "energy industry",
+          "property": "P452"
+        }
+      ],
+      "website": "https://www.helionenergy.com/",
+      "commonsCategory": null,
+      "images": [
+        {
+          "file": "Helion Everett office 2026.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Helion_Everett_office_2026.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Bri",
+          "caption": "Helion Energy office in Everett, Washington",
+          "retrievedAt": "2026-12-27T01:15:31.452Z",
+          "src": "/entities/gallery/helion-6a6c3c182c.webp",
+          "width": 480,
+          "height": 362
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:15:29.161Z"
     },
     "holographic-displays": {
       "slug": "holographic-displays",
@@ -3041,6 +3218,135 @@
         }
       ],
       "retrievedAt": "2026-12-26T23:40:14.574Z"
+    },
+    "kairos-power": {
+      "slug": "kairos-power",
+      "wikidata": "Q119857284",
+      "description": "company in Oakland, United States",
+      "summary": {
+        "text": "Kairos Power LLC is an American nuclear energy company founded in 2016 that is developing fluoride salt-cooled high-temperature reactors (FHRs), a type of molten-salt reactor, in a small modular reactor (SMR) form factor.",
+        "title": "Kairos Power",
+        "url": "https://en.wikipedia.org/wiki/Kairos_Power",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:15:58.321Z",
+        "sha256": "1dab78f0252e3619d0462e38c750aade8fee211c7a54bc30eb602988a763ea16"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2016",
+          "property": "P571"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Alameda",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "energy industry",
+          "property": "P452"
+        }
+      ],
+      "website": "https://kairospower.com",
+      "commonsCategory": null,
+      "images": [
+        {
+          "file": "Kairos-reactor-lg.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Kairos-reactor-lg.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Unknown authorUnknown author",
+          "caption": "Kairos Power's design for a fluoride salt-cooled high temperature reactor (FHR) using Triso-coated particle fuel in a pebble bed configuration",
+          "retrievedAt": "2026-12-27T01:16:00.657Z",
+          "src": "/entities/gallery/kairos-power-1ec34a5359.webp",
+          "width": 480,
+          "height": 342
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:15:58.321Z"
+    },
+    "kardashev-scale": {
+      "slug": "kardashev-scale",
+      "wikidata": "Q647332",
+      "description": "Proposed scale by which the scope of a civilisation might be measured",
+      "summary": {
+        "text": "The Kardashev scale is a method of measuring a civilization's level of technological advance based on the amount of energy it is capable of harnessing and using. As both a proposed method of tracking civilizational progress and a way to evaluate potential alien civilizations, it occupies an intersection between futures studies and xenology. The measure was proposed by Soviet astronomer Nikolai Kardashev in 1964, forming the basis for a series of papers proposing ways to detect super civilizations and direct the search for extraterrestrial intelligence.",
+        "title": "Kardashev scale",
+        "url": "https://en.wikipedia.org/wiki/Kardashev_scale",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:16:29.767Z",
+        "sha256": "deb945e3bdc71cd4c21a31fabcd95597c5c426112944b87a76eecc77f4a570bf"
+      },
+      "facts": [
+        {
+          "label": "First released",
+          "value": "1964",
+          "property": "P577"
+        }
+      ],
+      "website": null,
+      "commonsCategory": null,
+      "images": [
+        {
+          "file": "CMB Timeline75.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:CMB_Timeline75.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "NASA/WMAP Science Team",
+          "caption": "According to the standard model describing the expansion of the Universe since the Big Bang, there may be planets older than the Earth, capable of harboring supercivilizations.",
+          "retrievedAt": "2026-12-27T01:16:31.488Z",
+          "src": "/entities/gallery/kardashev-scale-96635069bd.webp",
+          "width": 480,
+          "height": 307
+        },
+        {
+          "file": "SETI@home (version 8.19).png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:SETI@home_(version_8.19).png",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "FRLDEL",
+          "caption": "A screenshot of the SETI@home computer program",
+          "retrievedAt": "2026-12-27T01:16:31.865Z",
+          "src": "/entities/gallery/kardashev-scale-dff1766545.webp",
+          "width": 480,
+          "height": 251
+        },
+        {
+          "file": "Messier 87 Hubble WikiSky.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Messier_87_Hubble_WikiSky.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "en:NASA, en:STScI, en:WikiSky",
+          "caption": "Galaxy M87 has an active galactic nucleus, providing a strong source of radiation in all wavelengths. This type of radiation was considered by Kardashev to be one of the possible signals of an advance",
+          "retrievedAt": "2026-12-27T01:16:32.198Z",
+          "src": "/entities/gallery/kardashev-scale-008b4fd37a.webp",
+          "width": 480,
+          "height": 480
+        },
+        {
+          "file": "Quasar 3C 273.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Quasar_3C_273.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "NASA, A. Martel (JHU), H. Ford (JHU), M. Clampin (STScI), G. Hartig (STScI), G. Illingworth (UCO/Lick Observatory), the ACS Science Team and ESA",
+          "caption": "Quasar 3C 273, the brightest ever observed",
+          "retrievedAt": "2026-12-27T01:16:32.950Z",
+          "src": "/entities/gallery/kardashev-scale-0e98ece683.webp",
+          "width": 480,
+          "height": 601
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:16:29.767Z"
     },
     "kimi": {
       "slug": "kimi",
@@ -3825,6 +4131,96 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:08:57.735Z"
     },
+    "nuscale": {
+      "slug": "nuscale",
+      "wikidata": "Q7067710",
+      "description": "Private company that designs and markets small modular reactors (SMRs)",
+      "summary": {
+        "text": "NuScale Power Corporation is a publicly traded American company that markets its proposed designs for small modular reactors (SMRs). It is headquartered in Tigard, Oregon.",
+        "title": "NuScale Power",
+        "url": "https://en.wikipedia.org/wiki/NuScale_Power",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:15:53.054Z",
+        "sha256": "f5c9225d884cb43bd50ab6a1727559c3e4f9ae2267a1520eb412cedd171d77ed"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2007",
+          "property": "P571"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Corvallis",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "energy industry",
+          "property": "P452"
+        }
+      ],
+      "website": "http://www.nuscalepower.com",
+      "commonsCategory": "NuScale Power",
+      "images": [
+        {
+          "file": "Nuscale-portland-office.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Nuscale-portland-office.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "NuScale",
+          "caption": "NuScale's headquarters in Portland",
+          "retrievedAt": "2026-12-27T01:15:55.620Z",
+          "src": "/entities/gallery/nuscale-76910234ca.webp",
+          "width": 480,
+          "height": 359
+        },
+        {
+          "file": "NuScale-Upper-One-Third-Mockup.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:NuScale-Upper-One-Third-Mockup.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "Oregon State University",
+          "caption": "Full-scale mockup of the upper one-third of the NuScale Power Module",
+          "retrievedAt": "2026-12-27T01:15:56.412Z",
+          "src": "/entities/gallery/nuscale-dde6610200.webp",
+          "width": 480,
+          "height": 720
+        },
+        {
+          "file": "Diagram of a NuScale reactor.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Diagram_of_a_NuScale_reactor.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "NuScale",
+          "caption": "A diagram depicting a NuScale reactor",
+          "retrievedAt": "2026-12-27T01:15:56.862Z",
+          "src": "/entities/gallery/nuscale-dfbceb134b.webp",
+          "width": 480,
+          "height": 638
+        },
+        {
+          "file": "NuScale Design Certification Application (32122872232).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:NuScale_Design_Certification_Application_(32122872232).jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Nuclear Regulatory Commission from US",
+          "caption": "Michael Johnson, NRC Deputy Executive Director for Operations (right), and Vonna Ordaz, Acting Director of the NRC Office of New Reactors (second from right) receive NuScale's application to certify t",
+          "retrievedAt": "2026-12-27T01:15:57.289Z",
+          "src": "/entities/gallery/nuscale-d8dc532555.webp",
+          "width": 480,
+          "height": 379
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:15:53.054Z"
+    },
     "nvidia": {
       "slug": "nvidia",
       "wikidata": "Q182477",
@@ -4004,6 +4400,55 @@
         }
       ],
       "retrievedAt": "2026-12-25T18:08:27.849Z"
+    },
+    "oklo": {
+      "slug": "oklo",
+      "wikidata": "Q110706493",
+      "description": "American nuclear startup company",
+      "summary": {
+        "text": "Oklo Inc. is a publicly traded American nuclear power company based in Santa Clara, California. The company develops a small modular nuclear reactor, the Aurora Powerhouse, and intends to sell both electricity and radioisotopes produced by their Aurora reactors. The company's name is derived from Oklo, a region in the country of Gabon, Africa, where self-sustaining nuclear fission reactions occurred approximately 1.7 billion years ago.",
+        "title": "Oklo Inc.",
+        "url": "https://en.wikipedia.org/wiki/Oklo_Inc.",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:15:26.052Z",
+        "sha256": "0353651b081ab0d7df390b18474dcf25fd7c6907044bd80de7e0bf158fe2d5e1"
+      },
+      "facts": [
+        {
+          "label": "Headquarters",
+          "value": "Sunnyvale",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "nuclear industry",
+          "property": "P452"
+        }
+      ],
+      "website": "https://oklo.com/",
+      "commonsCategory": null,
+      "images": [
+        {
+          "file": "CES 2026 - Jacob DeWitte, JoeBen Bevirt, JP Nauseef 01.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:CES_2026_-_Jacob_DeWitte,_JoeBen_Bevirt,_JP_Nauseef_01.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Xuthoria",
+          "caption": "Jacob DeWitte, JoeBen Bevirt, J.P. Nauseef at CES 2026",
+          "retrievedAt": "2026-12-27T01:15:28.254Z",
+          "src": "/entities/gallery/oklo-a516f35182.webp",
+          "width": 480,
+          "height": 270
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:15:26.052Z"
     },
     "openai": {
       "slug": "openai",
@@ -5364,6 +5809,77 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-26T20:39:48.268Z"
+    },
+    "terrapower": {
+      "slug": "terrapower",
+      "wikidata": "Q4050859",
+      "description": "nuclear reactor design company",
+      "summary": {
+        "text": "TerraPower, LLC is an American nuclear reactor design and development engineering company headquartered in Bellevue, Washington.",
+        "title": "TerraPower",
+        "url": "https://en.wikipedia.org/wiki/TerraPower",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T01:15:48.301Z",
+        "sha256": "3c320b3ea1050aa42b010663f6ed9ac3ec44a033c27bf7a2495a010cf3e37460"
+      },
+      "facts": [
+        {
+          "label": "Founded",
+          "value": "2008",
+          "property": "P571"
+        },
+        {
+          "label": "Founded by",
+          "value": "Bill Gates",
+          "property": "P112"
+        },
+        {
+          "label": "Headquarters",
+          "value": "Bellevue",
+          "property": "P159"
+        },
+        {
+          "label": "Country",
+          "value": "United States",
+          "property": "P17"
+        },
+        {
+          "label": "Industry",
+          "value": "energy industry",
+          "property": "P452"
+        }
+      ],
+      "website": "https://www.terrapower.com/",
+      "commonsCategory": "TerraPower",
+      "images": [
+        {
+          "file": "Bill Gates at the European Commission - 2025 - P067383-605791 (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Bill_Gates_at_the_European_Commission_-_2025_-_P067383-605791_(cropped).jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Bogdan Hoyaux / European Union",
+          "caption": "On 25 June 2025, Ursula von der Leyen, President of the European Commission, receives Bill Gates, Co-Chair of the Gates Foundation, Founder of Gates Ventures, and Chairman of Breakthrough Energy, ahea",
+          "retrievedAt": "2026-12-27T01:15:51.149Z",
+          "src": "/entities/gallery/terrapower-3a1d5e5686.webp",
+          "width": 480,
+          "height": 722
+        },
+        {
+          "file": "NRC Commissioners Wright and Crowell Visit TerraPower (53121174593).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:NRC_Commissioners_Wright_and_Crowell_Visit_TerraPower_(53121174593).jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Nuclear Regulatory Commission from US",
+          "caption": "Commissioners David Wright and Bradley Crowell visit the advanced reactor vendor TerraPower, where they get a practical introduction into the physical properties of sodium, which would cool a TerraPow",
+          "retrievedAt": "2026-12-27T01:15:52.149Z",
+          "src": "/entities/gallery/terrapower-7e3326ed25.webp",
+          "width": 480,
+          "height": 360
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T01:15:48.301Z"
     },
     "tesla": {
       "slug": "tesla",
