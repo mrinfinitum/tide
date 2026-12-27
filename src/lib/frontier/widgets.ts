@@ -29,6 +29,10 @@ export const WIDGETS = [
   {id: "trend", title: "Agent task trend", description: "How long a task AI agents can finish, with the fitted trend to 2045.", defaultOn: false},
   {id: "release", title: "Latest release", description: "The newest frozen quarterly release and its manifest.", defaultOn: false},
   {id: "markets", title: "AI capital", description: "The Nasdaq-100 against the S&P 500, from FRED daily closes.", defaultOn: false},
+  {id: "arts", title: "Arts and generative AI", description: "The newest stories on image, video and music generators and AI in the arts.", defaultOn: false},
+  {id: "power", title: "Power mix", description: "What share of US and world electricity comes from each source, from official data.", defaultOn: false},
+  {id: "circular", title: "Circular deals", description: "The largest binding AI deals where money flows back to the investor, with totals.", defaultOn: false},
+  {id: "buildout", title: "AI build-out", description: "The largest disclosed AI capital programs, their budgets and where each stands.", defaultOn: false},
 ] as const satisfies readonly {id: string; title: string; description: string; defaultOn: boolean}[];
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];
@@ -106,8 +110,8 @@ export function resizeItem(items: readonly BoardItem[], id: TileId, span: number
  * news, markets), 1 summarises the verified record and the forecast, 2 is for exploring, 3 is reference.
  */
 export const WIDGET_PRIORITY: Record<WidgetId, 0 | 1 | 2 | 3> = {
-  threat: 0, stablecoins: 0, news: 0, headlines: 0, markets: 0,
-  records: 1, latest: 1, story: 1, forecast: 1, road: 1, trend: 1, kardashev: 1,
+  threat: 0, stablecoins: 0, news: 0, headlines: 0, markets: 0, arts: 0,
+  power: 1, circular: 1, buildout: 1, records: 1, latest: 1, story: 1, forecast: 1, road: 1, trend: 1, kardashev: 1,
   scenes: 2, search: 2, lounge: 2,
   release: 3, agents: 3,
 };

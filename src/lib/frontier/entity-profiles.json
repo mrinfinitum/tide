@@ -32,6 +32,45 @@
       "videos": [],
       "retrievedAt": "2026-12-27T00:42:12.649Z"
     },
+    "adobe-firefly": {
+      "slug": "adobe-firefly",
+      "wikidata": "Q120487902",
+      "description": "image-generating machine learning model",
+      "summary": {
+        "text": "Adobe Firefly is a web app and set of generative artificial intelligence models for creative production offered by Adobe Inc.. Its capabilities include text-to-image and text-to-video, image-to-video, generate speech, generate soundtrack and, generate sound effects and alter speech.",
+        "title": "Adobe Firefly",
+        "url": "https://en.wikipedia.org/wiki/Adobe_Firefly",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-27T05:01:10.531Z",
+        "sha256": "aed4ade61dae0c17c76f976dbe6659878a06f9afce500615ce1832beb66681ec"
+      },
+      "facts": [
+        {
+          "label": "Developer",
+          "value": "Adobe",
+          "property": "P178"
+        }
+      ],
+      "website": "https://firefly.adobe.com/?media=featured",
+      "commonsCategory": "Adobe Firefly",
+      "images": [
+        {
+          "file": "Adobe Firefly generated landscape photography.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Adobe_Firefly_generated_landscape_photography.jpg",
+          "license": "Public domain",
+          "licenseUrl": null,
+          "artist": "Adobe Firefly Image 3, prompted by Jiří Vedral",
+          "caption": "Prompt: \"„Paradise looking, but believable mountain landscape from drone perspective, sun is shining right over the edge of the highest mountain with snow on top“\"",
+          "retrievedAt": "2026-12-27T05:01:13.302Z",
+          "src": "/entities/gallery/adobe-firefly-5f92a60f36.webp",
+          "width": 480,
+          "height": 480
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-27T05:01:10.531Z"
+    },
     "alibaba": {
       "slug": "alibaba",
       "wikidata": "Q1359568",

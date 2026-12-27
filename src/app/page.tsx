@@ -45,6 +45,12 @@ import {STABLECOIN_COINS,STABLECOIN_SOURCE} from "@/lib/data/providers/stablecoi
 import {Sparkline} from "@/components/indicators/sparkline";
 import {ShareBar} from "@/components/economy/stablecoin-charts";
 import {StoryLink} from "@/components/news/story-link";
+import {loadArtsNews} from "@/lib/arts/live";
+import {ARTS_TOOLS} from "@/lib/arts/tools";
+import {mixView,type MixView} from "@/lib/energy/electricity-mix";
+import {DEALS,DEAL_COMPANIES} from "@/lib/economy/circular-deals-data";
+import {bindingDeals,dealsBySize,totalsByKind,usdShort} from "@/lib/economy/circular-deals";
+import {PROJECT_STAGES,aiCapitalProjects} from "@/lib/research/ai-capital-data";
 
 export const metadata:Metadata={
   ...pageMetadata({title:SITE_NAME,description:"Non-commercial public index of AI and technology risk, 2026 to 2045: sourced incident records, a daily threat index, versioned taxonomy and labelled forecasts.",path:"/"}),
@@ -78,6 +84,13 @@ const FOOT="order-last mt-3 inline-flex shrink-0 items-center gap-3 text-[13px] 
 const WIDE="wide:grid wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-x-8";
 const SIDE="contents wide:flex wide:min-h-0 wide:flex-col";
 const Arrow=()=><span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span>;
+// One region's electricity mix as a single stacked bar, in the Energy page's colours (neutral parts in ink).
+const MixBar=({view}:{view:MixView})=><div>
+  <div className="flex items-baseline justify-between gap-3 text-[13px]"><span>{view.name}, {view.year}</span><span className="mono text-[11px] text-muted">{view.lowCarbon.toFixed(0)}% low-carbon</span></div>
+  <div aria-hidden className="mt-1.5 flex h-3 gap-[2px] overflow-hidden rounded-full">{view.parts.filter((part)=>part.share>0).map((part)=><span key={part.key} title={`${part.label}: ${part.share.toFixed(1)}%`} className={`h-full ${part.hue??""}`} style={{flex:part.share,background:part.hue?"var(--hue)":"var(--ink)",opacity:part.hue?1:part.shade??.35}}/>)}</div>
+</div>;
+const STAGE_LABEL=new Map(PROJECT_STAGES.map((stage)=>[stage.id,stage.label]));
+const COMPANY_NAME=new Map(DEAL_COMPANIES.map((company)=>[company.key,company.name]));
 
 export default async function Observatory(){
   const records=latestRecords();
@@ -91,7 +104,7 @@ export default async function Observatory(){
   const board=parseBoard(jar.get(BOARD_COOKIE)?.value).filter((item)=>!isTrackerTile(item.id)||trackers.some((t)=>trackerTileId(t.id)===item.id));
   const on=(id:TileId)=>board.some((item)=>item.id===id);
   const nowMs=currentTimeMs();
-  const [{index,feeds,error},headlines,lounge,tracker,markets,news,stablecoins]=await Promise.all([
+  const [{index,feeds,error},headlines,lounge,tracker,markets,news,stablecoins,arts]=await Promise.all([
     loadThreatPosture(),
     on("headlines")?loadThreatHeadlines(5,new Date(nowMs)):null,
     on("lounge")?listLoungeCheckIns(2).catch(()=>null):null,
@@ -99,6 +112,7 @@ export default async function Observatory(){
     on("markets")?loadAiIndexView(new Date(nowMs)):null,
     on("news")?loadLatestNews(40,new Date(nowMs)):null,
     on("stablecoins")?loadStablecoinSummary(new Date(nowMs)):null,
+    on("arts")?loadArtsNews(new Date(nowMs),6):null,
   ]);
   const live=index?.status==="live"&&index.score!==null?index:null;
   const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
@@ -455,6 +469,59 @@ export default async function Observatory(){
           <span className="mono text-[11px] text-muted">Energy Institute via <a href={k.source.url} target="_blank" rel="noreferrer" className="hover:text-ink">OWID</a></span>
         </div>
       </section>;})(),
+      arts:arts?<section aria-labelledby="w-arts" className={TILE}>
+        <div className="flex shrink-0 items-baseline justify-between gap-3"><h2 id="w-arts" className={TITLE}>Arts and generative AI</h2>{arts.feeds.stale&&<span className="mono text-[11px] text-rust">Stale</span>}</div>
+        <p className={DESC}>Image, video, music and voice generators, and what artists and studios say. {ARTS_TOOLS.filter((tool)=>!tool.discontinued).length} tools tracked.</p>
+        {arts.error?<p className="mt-4 text-[13px] text-rust">Arts news is unavailable right now.</p>
+          :arts.rows.length===0?<p className="mt-4 text-[13px] text-muted">No arts story in the last two weeks.</p>
+          :<ol className={`${CLIP} mt-4 grid content-start gap-2.5 wide:grid-cols-2 wide:gap-x-8 wider:grid-cols-3`}>{arts.rows.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id} className="border-b border-dashed hairline pb-2.5 last:border-0 last:pb-0">
+            <p className="mono truncate text-[11px] text-muted">{publisher??row.sourceName} · {ago(row.publishedAt,nowMs)}</p>
+            <StoryLink id={row.id} className="mt-0.5 line-clamp-2 text-[13px] leading-5 hover:underline">{headline}</StoryLink>
+          </li>;})}</ol>}
+        <Link href="/arts" className={`${FOOT} group hover:text-ink`}>Arts and the tools <Arrow/></Link>
+      </section>:undefined,
+      power:on("power")?(()=>{const us=mixView("us"),world=mixView("world");const top=us.parts.toSorted((a,b)=>b.share-a.share).slice(0,4);return <section aria-labelledby="w-power" className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
+          <h2 id="w-power" className={TITLE}>Power mix</h2>
+          <p className={DESC}>Where electricity comes from. {us.fossil.toFixed(0)}% of US power was fossil in {us.year}.</p>
+          <div className="mt-4 grid shrink-0 gap-3"><MixBar view={us}/><MixBar view={world}/></div>
+          <span className="sr-only">{[us,world].map((view)=>`${view.name}, ${view.year}: ${view.parts.map((part)=>`${part.label} ${part.share.toFixed(1)}%`).join(", ")}.`).join(" ")}</span>
+          <Link href="/energy" className={`${FOOT} group hover:text-ink wide:mt-auto`}>Energy <Arrow/></Link>
+        </div>
+        <div className={SIDE}>
+          <ul className={`${CLIP} mt-4 grid content-start gap-2 text-[13px] wide:mt-0 wide:content-center`}>{top.map((part)=><li key={part.key} className="flex items-center justify-between gap-3 border-b border-dashed hairline pb-2 last:border-0">
+            <span className="flex items-center gap-2"><span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${part.hue??""}`} style={{background:part.hue?"var(--hue)":"var(--ink)",opacity:part.hue?1:part.shade??.35}}/>{part.label}</span>
+            <span className="number">{part.share.toFixed(1)}%<span className="mono ml-2 text-[11px] text-muted">US</span></span>
+          </li>)}</ul>
+        </div>
+      </section>;})():undefined,
+      circular:on("circular")?(()=>{const binding=bindingDeals(DEALS);const totals=totalsByKind(binding);const biggest=dealsBySize(binding).slice(0,6);const name=(key:string)=>COMPANY_NAME.get(key)??key;return <section aria-labelledby="w-circular" className={`${TILE} ${WIDE}`}>
+        <div className={SIDE}>
+          <h2 id="w-circular" className={TITLE}>Circular deals</h2>
+          <p className={DESC}>Chipmakers and clouds invest in AI labs that commit to spend the money back with them.</p>
+          <dl className="mt-4 grid shrink-0 grid-cols-2 gap-3">
+            <div><dd className="number text-[clamp(1.4rem,8cqi,2rem)] leading-none wide:text-[clamp(1.6rem,min(5cqi,14cqh),3rem)]">{usdShort(totals.investment)}</dd><dt className="mt-1.5 text-[11px] text-muted">Invested, guaranteed or pledged</dt></div>
+            <div><dd className="number text-[clamp(1.4rem,8cqi,2rem)] leading-none wide:text-[clamp(1.6rem,min(5cqi,14cqh),3rem)]">{usdShort(totals.spending)}</dd><dt className="mt-1.5 text-[11px] text-muted">Committed back on chips and cloud</dt></div>
+          </dl>
+          <p className="mt-3 shrink-0 text-[11px] leading-4 text-muted">{binding.length} binding deals, every one sourced. &ldquo;Up to&rdquo; figures pay out only as conditions are met.</p>
+          <Link href="/economy/circular" className={`${FOOT} group hover:text-ink wide:mt-auto`}>All the deals <Arrow/></Link>
+        </div>
+        <div className={SIDE}>
+          <ul className={`${CLIP} mt-4 grid content-start gap-1.5 wide:mt-0`}>{biggest.map((deal)=><li key={deal.id} className="subcard flex min-w-0 items-baseline justify-between gap-3 !rounded-[10px] !bg-surface px-3 py-2 text-[13px]">
+            <span className="min-w-0 truncate">{name(deal.from)} <span className="text-muted">→</span> {name(deal.to)}<span className="text-muted"> · {deal.what}</span></span>
+            <span className="number shrink-0">{deal.upTo?"≤ ":""}{usdShort(deal.amountUsd!)}</span>
+          </li>)}</ul>
+        </div>
+      </section>;})():undefined,
+      buildout:on("buildout")?<section aria-labelledby="w-buildout" className={TILE}>
+        <h2 id="w-buildout" className={TITLE}>AI build-out</h2>
+        <p className={DESC}>The largest disclosed AI capital programs, from company and government sources.</p>
+        <ul className={`${CLIP} mt-4 grid content-start gap-1.5 wide:grid-cols-2 wider:grid-cols-3`}>{aiCapitalProjects.map((project)=><li key={project.id} className="subcard min-w-0 !rounded-[10px] !bg-surface px-3 py-2">
+          <span className="flex items-baseline justify-between gap-3"><span className="truncate text-[13px]">{project.name}</span><span className="number shrink-0 text-[13px]">{project.spendAmount}</span></span>
+          <span className="mono mt-0.5 block truncate text-[11px] text-muted">{STAGE_LABEL.get(project.stage)} · {project.location}</span>
+        </li>)}</ul>
+        <Link href="/ai" className={`${FOOT} group hover:text-ink`}>AI capital <Arrow/></Link>
+      </section>:undefined,
       markets:markets?<section aria-labelledby="w-markets" className={TILE}>
         <h2 id="w-markets" className={TITLE}>AI capital</h2>
         <p className={DESC}>AI-heavy stocks against the broad market. Daily closes from FRED.</p>

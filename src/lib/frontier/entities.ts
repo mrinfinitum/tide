@@ -101,6 +101,7 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"suno",name:"Suno",group:"models",aliases:["Suno"],wikidata:["Q124313865"]},
   {slug:"udio",name:"Udio",group:"models",aliases:["Udio"],wikidata:["Q125475915"]},
   {slug:"elevenlabs",name:"ElevenLabs",group:"models",aliases:["ElevenLabs","Eleven Labs"],wikidata:["Q116798355"]},
+  {slug:"adobe-firefly",name:"Adobe Firefly",group:"models",aliases:["Adobe Firefly","Firefly Image \\d","Firefly Video","Adobe's Firefly"],related:["midjourney","black-forest-labs"],wikidata:["Q120487902"]},
   // Crypto
   {slug:"bitcoin",name:"Bitcoin",group:"crypto",aliases:["BTC"],caseInsensitive:["bitcoin"],wikidata:["Q131723"]},
   {slug:"ethereum",name:"Ethereum",group:"crypto",aliases:["ETH"],caseInsensitive:["ethereum","ether"],wikidata:["Q16783523"]},
