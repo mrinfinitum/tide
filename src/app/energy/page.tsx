@@ -8,7 +8,10 @@ import {PageHero} from "@/components/layout/page-hero";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {MetricGrid} from "@/components/indicators/metric-grid";
 import {StoryCard,StoryGrid} from "@/components/news/news-desk";
-import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
+import {PillarBalanceCard} from "@/components/economy/pillar-balance";
+import {GridGauge} from "@/components/energy/grid-gauge";
+import {ElectricityMix} from "@/components/energy/electricity-mix";
+import {mixView} from "@/lib/energy/electricity-mix";
 import {loadEnergyHub} from "@/lib/data/dashboard/live-overlays";
 import {loadEnergyNews,ENERGY_NEWS_DAYS} from "@/lib/energy/live";
 import {energyChain} from "@/lib/energy/chain";
@@ -38,14 +41,17 @@ export default async function EnergyPage(){
   const balance=pillarBalance(pillars.map((pillar)=>[pillar.group,pillar.metrics] as const));
   const chain=energyChain(pillars);
   const kardashev=humanityKardashev();
+  const mix=[mixView("world"),mixView("us")];
+  const card=(id:string)=>metrics.find((metric)=>metric.id===id);
+  const capex=card("capex-total"),price=card("power-price");
   return <AppShell active="energy">
     <JsonLd data={sectionGraph("/energy","WebPage")}/>
     <PageHero tone="blue" eyebrow="Live signals · The power behind AI" title="Energy"
       lede={<p>Energy is the power behind AI and future tech, and where its money ends up. Follow it from what AI builders spend, through the grid and the fuels that feed it, to the electricity bill. Official series only; a series with no stored reading is left out.</p>}
-      stats={[{value:metrics.length,label:"Indicators"},{value:insight.trackedEnergyProjects,label:"Power programs"},{value:stale,label:"Stale"}]}
+      stats={[{value:capex?.value??"—",label:"AI builders' spending, 12 mo"},{value:price?.value??"—",label:"US home electricity"},{value:`${mix[0].lowCarbon.toFixed(0)}%`,label:`World power low-carbon, ${mix[0].year}`}]}
       actions={<Link href="/kardashev" className="pill pill-sm !text-inverse-text hover:!text-white">Humanity on the Kardashev scale: Type {formatRating(kardashev.latest.rating)} →</Link>}
-      note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
-      visual={<EconomyRing pillars={balance}/>}/>
+      note={<span>{metrics.length} official indicators below{stale>0?<span className="!text-[#ff8a9a]">; {stale} {stale===1?"is":"are"} stale and marked</span>:""}.</span>}
+      visual={<GridGauge grid={hub.grid}/>}/>
 
     {/* The energy stories first, as the news desk's cards; the chain, the indicators and the projects follow. */}
     <section aria-labelledby="energy-news" className="pt-8">
@@ -55,6 +61,8 @@ export default async function EnergyPage(){
         :<StoryGrid>{news.rows.map((row)=><StoryCard key={row.id} row={row} now={now.getTime()}/>)}</StoryGrid>}
       {news.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
     </section>
+
+    <ElectricityMix views={mix}/>
 
     <EnergyChain links={chain}/>
 

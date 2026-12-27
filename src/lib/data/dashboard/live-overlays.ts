@@ -18,6 +18,7 @@ import {calculateInternationalLiquidityMetrics,INTERNATIONAL_LIQUIDITY_SYMBOLS} 
 import {seriesMetric,type SeriesSpec} from "@/lib/data/dashboard/series-metrics";
 import {AI_ECONOMY_SPECS,AI_SPECS,ECONOMY_SPECS,ENERGY_DEMAND_SPECS,ENERGY_FUEL_SPECS,ENERGY_GRID_SPECS,ENERGY_MATERIAL_SPECS,ENERGY_PRICE_SPECS,HOUSING_SPECS,MONEY_SPECS,POWER_SPECS} from "@/lib/data/dashboard/series-catalog";
 import {ENERGY_MOVER_SPECS,ENERGY_MOVER_YOY_SPECS} from "@/lib/energy/mover-catalog";
+import {GRID_SYMBOL,gridUse,type GridUse} from "@/lib/energy/grid";
 import {changeSpark,levelSpark,seriesSpark,spreadSpark,yoySpark} from "@/lib/data/dashboard/sparklines";
 import {weeklyMovers,yoyHistory,type Mover} from "@/lib/economy/movers";
 import {MOVER_SPECS,MOVER_YOY_SPECS} from "@/lib/economy/mover-catalog";
@@ -176,6 +177,8 @@ export interface EnergyHub{
   /** The page's pillars in order, each with its cards; an empty pillar is left out by the page. */
   pillars:{group:string;lede:string;metrics:MetricDatum[]}[];
   movers:Mover[];
+  /** Share of US grid capacity in use, the hero gauge (see lib/energy/grid.ts). */
+  grid:GridUse|null;
   error:string|null;
 }
 
@@ -185,7 +188,7 @@ export async function loadEnergyHub(now=new Date()):Promise<EnergyHub>{
   const capexSymbols=CAPEX_COMPANIES.map((company)=>capexSymbol(company.ticker));
   const specs=[...ENERGY_DEMAND_SPECS,...ENERGY_PRICE_SPECS,...ENERGY_FUEL_SPECS,...ENERGY_GRID_SPECS,...ENERGY_MATERIAL_SPECS];
   const moverSymbols=[...ENERGY_MOVER_SPECS,...ENERGY_MOVER_YOY_SPECS].map((spec)=>spec.symbol);
-  const symbols=[...new Set([...capexSymbols,...specs.map((spec)=>spec.symbol),...moverSymbols])];
+  const symbols=[...new Set([...capexSymbols,...specs.map((spec)=>spec.symbol),...moverSymbols,GRID_SYMBOL])];
   const {histories,error}=await getFredHistoriesCached(symbols,"2023-01-01");
   const capex=capexTotalMetric(CAPEX_COMPANIES.map((company)=>histories.get(capexSymbol(company.ticker))),now);
   const demand=[...(capex?[{...capex,label:"Big Tech AI capital spending",context:`${capex.context} Microsoft, Alphabet, Amazon, Meta and Oracle: the money building data centres that run on electricity.`}]:[]),...specCards(ENERGY_DEMAND_SPECS,histories,now)];
@@ -202,6 +205,7 @@ export async function loadEnergyHub(now=new Date()):Promise<EnergyHub>{
       {group:"Equipment and metals",lede:"What new power plants, lines and data centres are built from. Transformer prices are the bottleneck most often named.",metrics:specCards(ENERGY_MATERIAL_SPECS,histories,now)},
     ],
     movers,
+    grid:gridUse(histories.get(GRID_SYMBOL),now),
     error:histories.size?null:error,
   };
 }
