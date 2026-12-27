@@ -7,6 +7,7 @@ import {JsonLd} from "@/components/frontier/json-ld";
 import {ContactLine} from "@/components/legal/legal-parts";
 import {CountUp} from "@/components/legal/count-up";
 import {JoinBar} from "@/components/legal/join-bar";
+import {SteadyFaq, type FaqItem} from "@/components/legal/steady-faq";
 import {SupporterForm} from "@/components/legal/supporter-form";
 import {ENTITIES} from "@/lib/frontier/entities";
 import {FORECAST_HORIZONS, FORECASTS, forecastsFor} from "@/lib/frontier/forecasts";
@@ -48,7 +49,7 @@ const REASONS: Array<{title: string; body: string; icon: ReactNode}> = [
     icon: <path d="M3.5 17.5c3-1 4.5-3.5 6-6.5s3.5-5.5 9-6.5M14 4.5h4.5V9M3.5 12.5v5h5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>},
 ];
 
-const QUESTIONS: Array<{q: string; a: ReactNode}> = [
+const QUESTIONS: FaqItem[] = [
   {q: "What does my payment pay for?", a: "The running costs behind every record and forecast: hosting, the database, and the daily jobs that collect the news and check it against its sources. Everything on the site stays free for everyone."},
   {q: "Is it a charity? Is my payment tax-deductible?", a: <>No. Frontier Drift is an independent publisher, <strong>not a registered charity or 501(c)(3) organisation</strong>. Payments are <strong>not tax-deductible</strong> and unlock nothing.</>},
   {q: "Does supporting give me a say in what is recorded?", a: <>No. Supporters get no say over what is recorded or how it is scored. The methods stay public on the <Link href="/taxonomy">taxonomy</Link> and <Link href="/threat">threat index</Link> pages.</>},
@@ -81,14 +82,16 @@ export default function SupportersPage() {
     <JsonLd data={sectionGraph("/supporters", "WebPage")}/>
     <div className="space-y-6">
 
-      {/* Hero: the headline with the 2045 picture showing through its last words, and the checkout beside it. */}
+      {/* Hero: the headline with the 2045 picture showing through its last words, and the checkout beside it.
+          The picture is painted only inside the words' own box, so the box reaches below the "g" (padding) without
+          pushing the paragraph down (matching negative margin). */}
       <header className="card overflow-hidden p-6 md:p-10 lg:p-12">
         <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-14">
           <div className="min-w-0">
             <p className="eyebrow kicker [--kicker:var(--verified)]">Supporters · no ads, no paywall</p>
             <h1 className="display mt-6 text-[clamp(2.4rem,5vw,4.4rem)] leading-[.98]">
               The future is still
-              <span className="mt-1 block clip-photo pb-[.08em] [--clip-photo:url('/images/hero-2045.webp')] text-[clamp(3.6rem,9.5vw,8.6rem)] font-semibold leading-[.86] tracking-[-.055em]">being written.</span>
+              <span className="mt-1 block clip-photo -mb-[.14em] pb-[.22em] [--clip-photo:url('/images/hero-2045.webp')] text-[clamp(3.6rem,9.5vw,8.6rem)] font-semibold leading-[.86] tracking-[-.055em]">being written.</span>
             </h1>
             <p className="mt-7 max-w-xl text-[18px] leading-8 text-muted text-pretty">Keep track of the news. Help change the future. Frontier Drift is an independent record of technology risk, free for everyone, and readers pay for it by choice.</p>
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-muted">
@@ -180,17 +183,7 @@ export default function SupportersPage() {
             <ContactLine purpose="Refunds, cancellations and questions about a payment"/>
           </div>
         </div>
-        <div className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
-          {QUESTIONS.map((item) => <details key={item.q} className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16px] font-medium [&::-webkit-details-marker]:hidden">
-              {item.q}
-              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--chip)] transition-transform duration-200 group-open:rotate-45">
-                <svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
-              </span>
-            </summary>
-            <div className="pb-6 pr-12 text-[15px] leading-7 text-muted [&_a]:text-link [&_a]:text-ink [&_strong]:font-medium [&_strong]:text-ink">{item.a}</div>
-          </details>)}
-        </div>
+        <SteadyFaq items={QUESTIONS} name="supporter-questions"/>
       </section>
 
       {/* Closing call over the 2045 picture: dark in both themes, so the white type always reads. */}
