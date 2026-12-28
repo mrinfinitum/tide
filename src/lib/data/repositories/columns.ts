@@ -1,6 +1,6 @@
 import "server-only";
 import {databaseTimestampString,queryRows} from "@/lib/db/server";
-import type {ColumnWrite} from "@/lib/columns/writers";
+import {shownExcerpt,type ColumnWrite} from "@/lib/columns/writers";
 
 export const COLUMNS_PROVIDER="columns";
 
@@ -38,7 +38,7 @@ export async function listColumns(input:{asOfIso:string;limit:number;writers?:re
     where status='published' and retrieved_at <= $1 and ($2::text[] is null or writer = any($2::text[]))
     order by published_at desc, id desc
     limit $3`,[input.asOfIso,input.writers?[...input.writers]:null,input.limit]);
-  return rows.map((row)=>({id:String(row.id),writer:row.writer,url:row.url,title:row.title,excerpt:row.excerpt,publishedAt:databaseTimestampString(row.published_at),retrievedAt:databaseTimestampString(row.retrieved_at)}));
+  return rows.map((row)=>({id:String(row.id),writer:row.writer,url:row.url,title:row.title,excerpt:shownExcerpt(row.writer,row.excerpt),publishedAt:databaseTimestampString(row.published_at),retrievedAt:databaseTimestampString(row.retrieved_at)}));
 }
 
 /** Starts a logged refresh run unless one began within the last `minIntervalMinutes`; null when too soon. */

@@ -13,6 +13,8 @@ export interface ParsedFeedItem {
   publisher?:string;
   /** The image the publisher attached to the story in its own feed (https only). Never looked up elsewhere. */
   image?:string;
+  /** The story's full HTML from the feed (content:encoded, or Atom content), only when asked for with withContent. */
+  content?:string;
 }
 
 const MAX_SUMMARY=600;
@@ -137,7 +139,7 @@ export function decodeFeed(bytes:ArrayBuffer,contentType:string|null):string{
   return new TextDecoder(/^(?:iso-8859-1|latin-?1|us-ascii|windows-1252)$/.test(named)?"windows-1252":"utf-8").decode(bytes);
 }
 
-export function parseXmlFeed(xml:string):ParsedFeedItem[]{
+export function parseXmlFeed(xml:string,options:{withContent?:boolean}={}):ParsedFeedItem[]{
   let raw:unknown;
   try{raw=parser.parse(xml);}catch{return[];}
   if(!raw||typeof raw!=="object")return[];
@@ -155,7 +157,8 @@ export function parseXmlFeed(xml:string):ParsedFeedItem[]{
     const title=plainText(textOf(record.title));
     if(!url||!publishedAt||!title)continue;
     const image=feedImage(record);
-    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.description))),...(image?{image}:{})});
+    const content=options.withContent?textOf(record["content:encoded"]):"";
+    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.description))),...(image?{image}:{}),...(content?{content}:{})});
   }
 
   const feed=root.feed as Record<string,unknown>|undefined;
@@ -167,7 +170,8 @@ export function parseXmlFeed(xml:string):ParsedFeedItem[]{
     const title=plainText(textOf(record.title));
     if(!url||!publishedAt||!title)continue;
     const image=feedImage(record);
-    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.summary)||textOf(record.content))),...(image?{image}:{})});
+    const content=options.withContent?textOf(record.content):"";
+    items.push({title,url,publishedAt,summary:truncate(plainText(textOf(record.summary)||textOf(record.content))),...(image?{image}:{}),...(content?{content}:{})});
   }
   return items;
 }

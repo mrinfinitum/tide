@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {COLUMN_STANCES, COLUMN_WRITERS, decodeEntities, EXCERPT_WORDS, excerptOf, interleaveByWriter, toColumns} from "./writers";
+import {COLUMN_STANCES, COLUMN_WRITERS, decodeEntities, EXCERPT_WORDS, excerptOf, interleaveByWriter, openingAfterRule, shownExcerpt, toColumns} from "./writers";
 
 const writer = COLUMN_WRITERS.find((w) => w.key === "marcus")!;
 const item = (over: Partial<{title: string; url: string; publishedAt: string; summary: string}> = {}) => ({
@@ -53,5 +53,51 @@ describe("columns", () => {
     const zitron = COLUMN_WRITERS.find((w) => w.key === "zitron")!;
     const out = toColumns(zitron, [item({url: "https://www.wheresyoured.at/a/", title: "The Guide"}), item({url: "https://www.wheresyoured.at/b/", title: "The Guide [Ad-Free]"}), item({url: "https://www.wheresyoured.at/c/", title: "Premium: The Inside Story"})], "2026-12-25T00:00:00.000Z");
     expect(out.map((c) => c.title)).toEqual(["The Guide"]);
+  });
+
+  describe("excerpts that start after the writer's notes to readers", () => {
+    const zitron = COLUMN_WRITERS.find((w) => w.key === "zitron")!;
+    const post = [
+      "<p>If you liked this piece, you should subscribe to my premium newsletter: $7 a month.</p>",
+      "<p>In return, you get a weekly newsletter.</p>",
+      "<hr>",
+      "<p>Soundtrack: A Band &#x2013; A Song</p>",
+      "<hr>",
+      "<h1>The Heading</h1>",
+      "<figure><img src=\"https://example.com/x.png\"><figcaption><p>A caption</p></figcaption></figure>",
+      "<blockquote><p>Lyrics that must never be shown</p></blockquote>",
+      "<p>There&#x2019;s $4 trillion of <a href=\"#\">commitments</a> on the <em>books</em>.</p>",
+      "<p>The second paragraph.</p>",
+    ].join("");
+
+    it("takes the first paragraph of prose after the first rule, past songs, headings, figures and quotes", () => {
+      expect(openingAfterRule(post)).toBe("There’s $4 trillion of commitments on the books.");
+    });
+
+    it("reads from the top when there is no rule", () => {
+      expect(openingAfterRule("<blockquote><p>Quoted</p></blockquote><p>The opening.</p>")).toBe("The opening.");
+    });
+
+    it("gives no excerpt when the first paragraph is still a pitch, or there is no content", () => {
+      expect(openingAfterRule("<hr><p>Support my work: subscribe today.</p><p>The essay.</p>")).toBe("");
+      expect(openingAfterRule("")).toBe("");
+      expect(openingAfterRule("<hr><p>As I covered in my premium last week, the deal fell apart.</p>")).toBe("As I covered in my premium last week, the deal fell apart.");
+    });
+
+    it("stores the opening, not the feed summary, for those writers only", () => {
+      const at = "2026-12-25T00:00:00.000Z";
+      const [column] = toColumns(zitron, [{...item({url: "https://www.wheresyoured.at/a/", summary: "If you liked this piece, you should subscribe…"}), content: post}], at);
+      expect(column.excerpt).toBe("There’s $4 trillion of commitments on the books.");
+      const [other] = toColumns(writer, [{...item(), content: post}], at);
+      expect(other.excerpt).toBe("A short summary.");
+    });
+
+    it("hides stored pitch excerpts for those writers only, leaving the stored text alone", () => {
+      const pitch = "If you liked this piece, you should subscribe to my premium newsletter…";
+      expect(shownExcerpt("zitron", pitch)).toBe("");
+      expect(shownExcerpt("zitron", "Soundtrack: A Band – A Song This has been a year…")).toBe("");
+      expect(shownExcerpt("zitron", "There’s $4 trillion of commitments on the books.")).toBe("There’s $4 trillion of commitments on the books.");
+      expect(shownExcerpt("marcus", pitch)).toBe(pitch);
+    });
   });
 });

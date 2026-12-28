@@ -33,6 +33,12 @@ export interface ColumnWriter {
   site: string;
   feed: string;
   stance: ColumnStance;
+  /**
+   * Where the excerpt comes from when the feed's own summary is not the column's opening. "after-rule": the writer
+   * opens each post with notes for readers (subscription offers, a song to listen to) above a horizontal rule, so
+   * the excerpt is the post's first paragraph of prose after it. Without one, the card shows the headline only.
+   */
+  excerptFrom?: "after-rule";
   /** The people who write it, with their Wikidata item where one exists, for a Commons portrait
    *  (scripts/fetch-columnist-photos.ts). Someone with no item or no openly licensed photo gets an initial. */
   people: readonly {name: string; wikidata?: string; /** CSS object-position for a photo whose face is off center. */ focus?: string}[];
@@ -47,7 +53,7 @@ export const COLUMN_WRITERS: readonly ColumnWriter[] = [
   {key: "feifei", name: "Fei-Fei Li", publication: "Fei-Fei Li", site: "https://drfeifei.substack.com", feed: "https://drfeifei.substack.com/feed", stance: "leaders", people: [{name: "Fei-Fei Li", wikidata: "Q18686107"}]},
   {key: "bengio", name: "Yoshua Bengio", publication: "Yoshua Bengio", site: "https://yoshuabengio.substack.com", feed: "https://yoshuabengio.substack.com/feed", stance: "leaders", people: [{name: "Yoshua Bengio", wikidata: "Q3572699"}]},
   {key: "marcus", name: "Gary Marcus", publication: "Marcus on AI", site: "https://garymarcus.substack.com", feed: "https://garymarcus.substack.com/feed", stance: "skeptic", people: [{name: "Gary Marcus", wikidata: "Q3348133"}]},
-  {key: "zitron", name: "Ed Zitron", publication: "Where's Your Ed At", site: "https://www.wheresyoured.at", feed: "https://www.wheresyoured.at/rss/", stance: "skeptic", skipTitle: /\[ad-free\]|^premium\b/i, people: [{name: "Ed Zitron", wikidata: "Q57747258"}]},
+  {key: "zitron", name: "Ed Zitron", publication: "Where's Your Ed At", site: "https://www.wheresyoured.at", feed: "https://www.wheresyoured.at/rss/", stance: "skeptic", skipTitle: /\[ad-free\]|^premium\b/i, excerptFrom: "after-rule", people: [{name: "Ed Zitron", wikidata: "Q57747258"}]},
   {key: "normaltech", name: "Arvind Narayanan and Sayash Kapoor", publication: "AI as Normal Technology", site: "https://www.normaltech.ai", feed: "https://www.normaltech.ai/feed", stance: "skeptic", people: [{name: "Arvind Narayanan", wikidata: "Q16442100"}, {name: "Sayash Kapoor", wikidata: "Q133824454"}]},
   {key: "willison", name: "Simon Willison", publication: "Simon Willison's Weblog", site: "https://simonwillison.net", feed: "https://simonwillison.net/atom/entries/", stance: "builder", people: [{name: "Simon Willison", wikidata: "Q7520062"}]},
   {key: "mollick", name: "Ethan Mollick", publication: "One Useful Thing", site: "https://www.oneusefulthing.org", feed: "https://www.oneusefulthing.org/feed", stance: "builder", people: [{name: "Ethan Mollick", wikidata: "Q109621287"}]},
@@ -91,6 +97,37 @@ export function excerptOf(summary: string, words = EXCERPT_WORDS): string {
   return `${all.slice(0, words).join(" ").replace(/[,;:.\-–—]+$/, "")}…`;
 }
 
+// A writer's notes to readers rather than the column itself: a subscription pitch, or a "Soundtrack:" line.
+// Pitch wording only: prose that merely mentions the writer's premium edition is still the column.
+const READER_PITCH = /\bsubscri(?:be|bed|bing|ption)s?\b|\bsupport(?:ing)? my work\b|\$\d+(?:\.\d+)? (?:a|per) (?:month|quarter|year)\b/i;
+const SOUNDTRACK = /^soundtrack\s*:/i;
+const isReaderNote = (text: string) => READER_PITCH.test(text) || SOUNDTRACK.test(text.trim());
+
+/**
+ * The first paragraph of prose after a post's first horizontal rule (or from the top when it has none). Headings,
+ * figures, lists and block quotes are passed over, so quoted lyrics or a pulled quote are never taken. Returns ""
+ * when that paragraph is itself a note to readers, so the card shows no excerpt rather than a sales pitch.
+ */
+export function openingAfterRule(html: string): string {
+  const rule = html.search(/<hr\b[^>]*>/i);
+  const body = rule >= 0 ? html.slice(rule) : html;
+  for (const [, tag, inner] of body.matchAll(/<(p|h[1-6]|blockquote|figure|ul|ol|pre|table|aside)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)) {
+    if (tag.toLowerCase() !== "p") continue;
+    const text = decodeEntities(inner.replace(/<[^>]+>/g, " ")).replace(/\s+([,.;:!?)’”])/g, "$1");
+    if (!text || SOUNDTRACK.test(text)) continue;
+    return READER_PITCH.test(text) ? "" : text;
+  }
+  return "";
+}
+
+/**
+ * The excerpt to show for a stored column. Columns stored before a writer's excerptFrom was set kept the feed's
+ * summary, which for those writers is their note to readers; those show no excerpt. The stored row is unchanged.
+ */
+export function shownExcerpt(writerKey: string, excerpt: string): string {
+  return columnWriter(writerKey)?.excerptFrom && isReaderNote(excerpt) ? "" : excerpt;
+}
+
 function sameSite(url: string, site: string): string | null {
   try {
     const parsed = new URL(url), home = new URL(site);
@@ -108,7 +145,8 @@ export function toColumns(writer: ColumnWriter, items: readonly ParsedFeedItem[]
     const url = sameSite(item.url, writer.site);
     const title = decodeEntities(item.title).slice(0, MAX_TITLE);
     if (!url || !title || item.publishedAt > retrievedAt || writer.skipTitle?.test(title)) return [];
-    return [{writer: writer.key, url, title, excerpt: excerptOf(item.summary).slice(0, 400), publishedAt: item.publishedAt, retrievedAt}];
+    const summary = writer.excerptFrom === "after-rule" ? openingAfterRule(item.content ?? "") : item.summary;
+    return [{writer: writer.key, url, title, excerpt: excerptOf(summary).slice(0, 400), publishedAt: item.publishedAt, retrievedAt}];
   });
 }
 

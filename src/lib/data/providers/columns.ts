@@ -17,7 +17,7 @@ async function fetchWriter(writer:ColumnWriter,retrievedAt:string):Promise<Colum
   if(length>MAX_BYTES)throw new Error("Feed too large");
   const xml=await response.text();
   if(xml.length>MAX_BYTES)throw new Error("Feed too large");
-  return toColumns(writer,parseXmlFeed(xml),retrievedAt).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)).slice(0,PER_WRITER);
+  return toColumns(writer,parseXmlFeed(xml,{withContent:writer.excerptFrom!==undefined}),retrievedAt).sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)).slice(0,PER_WRITER);
 }
 
 export async function fetchWriterFeeds(retrievedAt:string,writers:readonly ColumnWriter[]=COLUMN_WRITERS):Promise<WriterFeedResult[]>{
