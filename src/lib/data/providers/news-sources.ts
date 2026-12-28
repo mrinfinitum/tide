@@ -32,7 +32,11 @@ async function fetchSource(source:NewsSourceDefinition):Promise<ParsedFeedItem[]
     if(items.length===0)throw new Error("No dated briefing stories found (page layout changed or access was blocked)");
     return items;
   }
-  return parseXmlFeed(decodeFeed(await response.arrayBuffer(),response.headers.get("content-type")));
+  const xml=decodeFeed(await response.arrayBuffer(),response.headers.get("content-type"));
+  const items=parseXmlFeed(xml);
+  // An empty search is accepted only when a real feed came back; a consent or bot-check page is still a failure.
+  if(items.length===0&&source.emptyIsNormal&&!/<channel[\s>]/i.test(xml))throw new Error("The search returned a page that is not a feed");
+  return items;
 }
 
 export interface SourceFetchResult {
@@ -42,8 +46,20 @@ export interface SourceFetchResult {
   error:string|null;
 }
 
+/** Feeds read at once. Most feeds are Google News searches (one per Tracker entity), so they are read a few at a time
+ *  rather than all together, to stay a polite client of one host. */
+const CONCURRENT_FEEDS=8;
+
+async function mapWithLimit<T,R>(items:readonly T[],limit:number,task:(item:T)=>Promise<R>):Promise<R[]>{
+  const results:R[]=new Array(items.length);
+  let next=0;
+  const worker=async()=>{while(next<items.length){const index=next++;results[index]=await task(items[index]);}};
+  await Promise.all(Array.from({length:Math.min(limit,items.length)},worker));
+  return results;
+}
+
 export async function fetchAllNewsSources(fetchedAt:string,sources:readonly NewsSourceDefinition[]=NEWS_SOURCES):Promise<SourceFetchResult[]>{
-  return Promise.all(sources.map(async(source)=>{
+  return mapWithLimit(sources,CONCURRENT_FEEDS,async(source)=>{
     try{
       const parsed=await fetchSource(source);
       const items=parsed
@@ -52,10 +68,10 @@ export async function fetchAllNewsSources(fetchedAt:string,sources:readonly News
         .sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt))
         .slice(0,source.maxItems)
         .map((item):NewsItemWrite=>({url:canonicalUrl(item.url),sourceSlug:source.slug,sourceName:item.publisher?`${source.name} · ${item.publisher}`:source.name,sourceKind:source.kind,title:item.title.slice(0,500),summary:item.summary||null,publishedAt:item.publishedAt,availableAt:fetchedAt,imageUrl:item.image??null}));
-      if(parsed.length===0)return {source,items,parsed:0,error:"Feed returned no parseable items"};
+      if(parsed.length===0&&!source.emptyIsNormal)return {source,items,parsed:0,error:"Feed returned no parseable items"};
       return {source,items,parsed:parsed.length,error:null};
     }catch(error){
       return {source,items:[],parsed:0,error:error instanceof Error?error.message:"Unknown error"};
     }
-  }));
+  });
 }

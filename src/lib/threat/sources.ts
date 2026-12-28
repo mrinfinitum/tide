@@ -1,3 +1,5 @@
+import {ENTITIES} from "@/lib/frontier/entities";
+import {ENTITY_SEARCH_MAX_ITEMS,ENTITY_SEARCH_WINDOW,ENTITY_SEARCHES} from "./entity-searches";
 import type {SourceKind} from "./taxonomy";
 
 export interface NewsSourceDefinition {
@@ -12,6 +14,8 @@ export interface NewsSourceDefinition {
   /** false: stored for the tracker and news pages but never classified or counted in the Threat index (feeds added
    *  for coverage of a field, such as image, video and music models, not for threat signals). */
   scored?:false;
+  /** A search that finds nothing on a quiet day has not failed: an empty result is not reported as a source error. */
+  emptyIsNormal?:true;
 }
 
 const googleNews=(query:string)=>`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
@@ -115,6 +119,13 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"eia-today-in-energy",name:"EIA · Today in Energy",kind:"official",format:"xml",url:"https://www.eia.gov/rss/todayinenergy.xml",requiresAiMention:false,maxItems:20,scored:false},
   {slug:"google-news-ai-power",name:"Google News · AI power demand",kind:"breaking",format:"xml",url:googleNews("(\"data center\" OR \"data centre\" OR AI OR hyperscaler) (electricity OR \"power grid\" OR gigawatt OR \"power demand\" OR utility OR \"power purchase agreement\") when:2d"),requiresAiMention:false,maxItems:50,scored:false},
   {slug:"google-news-energy-tech",name:"Google News · Nuclear, fusion & grid",kind:"breaking",format:"xml",url:googleNews("(\"small modular reactor\" OR \"nuclear power\" OR \"fusion energy\" OR geothermal OR \"battery storage\" OR \"grid transformer\" OR uranium) when:3d"),requiresAiMention:false,maxItems:40,scored:false},
+  // One search per Tracker entity (entity-searches.ts), after every topic feed so a story both find keeps its topic
+  // feed (the first source to list a story keeps it). Stored for the Tracker and News pages, never scored.
+  ...ENTITIES.flatMap((entity):NewsSourceDefinition[]=>{
+    const search=ENTITY_SEARCHES[entity.slug];
+    if(!search)return [];
+    return [{slug:`entity-${entity.slug}`,name:`Google News · ${entity.name}`,kind:"breaking",format:"xml",url:googleNews(`${search.query} ${ENTITY_SEARCH_WINDOW}`),requiresAiMention:search.aiOnly===true,maxItems:ENTITY_SEARCH_MAX_ITEMS,scored:false,emptyIsNormal:true}];
+  }),
 ];
 
 /** Feeds kept out of classification and the Threat index (see scored). */
