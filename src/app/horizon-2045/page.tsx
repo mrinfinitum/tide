@@ -14,13 +14,15 @@ import {filterRecords,latestRecords} from "@/lib/frontier/records";
 import {currentTimeMs,decimalYearAt} from "@/lib/frontier/timeline";
 import {TREND_SERIES,timelineCrossings} from "@/lib/frontier/trend-data";
 import {pageMetadata} from "@/lib/frontier/seo";
+import {OUTSIDE_KIND_LABELS,outsideForecastsByYear} from "@/lib/frontier/outside-forecasts";
+import {signalFor} from "@/lib/frontier/forecasts";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
 export const metadata:Metadata=pageMetadata({title:"Forecast to 2045",description:"How the web changes from 2026 to 2045: agents, portable identity and proof, metered machine traffic. Each forecast names its signals and what would disprove it.",path:"/horizon-2045"});
 
 // One AI-generated concept image per chapter, from the Scenes from 2045 gallery. Illustrations, not evidence.
-const CHAPTER_SCENE:Record<string,string>={delegation:"robot-caretaker",identity:"photonic-chip",infrastructure:"desert-compute",breakage:"arctic-datacenter"};
+const CHAPTER_SCENE:Record<string,string>={delegation:"robot-caretaker",identity:"photonic-chip",infrastructure:"desert-compute",breakage:"arctic-datacenter",automation:"compute-hall"};
 const scene=(slug:string)=>GALLERY_SCENES.find((item)=>item.slug===slug);
 const HERO_SCENE=scene("ring-city");
 
@@ -28,7 +30,7 @@ const HERO_SCENE=scene("ring-city");
 const CONTENTS=[
   {group:"The answer",items:[{href:"#short-version",label:"The short version"}]},
   {group:"The forecasts",items:FORECAST_THEMES.map((theme)=>({href:`#theme-${theme.key}`,label:theme.title,number:theme.number}))},
-  {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#timeline",label:"Timeline, 2025 to 2045"}]},
+  {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#others",label:"What others expect"},{href:"#timeline",label:"Timeline, 2025 to 2045"}]},
   {group:"Also here",items:[{href:"#scenarios",label:"Scenario records"},{href:"#signals",label:"Sources"}]},
 ] as {group:string;items:{href:string;label:string;number?:string}[]}[];
 const HORIZON_NOTES:Record<number,string>={2030:"The near term",2035:"Ten years out",2045:"The long horizon"};
@@ -121,6 +123,19 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
         <div><h2 id="trends" className="h-section">Where the curves point</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Four sourced series, each fitted and extended to 2045. <span className="text-verified">Teal</span> is what was measured; <span className="text-scenario">amber</span> is where the fitted trend goes if nothing changes. Trends bend, so read the projections as a scale, not a schedule.</p></div>
       </div>
       <TrendSection series={TREND_SERIES} now={now} nowMs={nowMs}/>
+    </section>}
+
+    {!topic&&<section className="pt-16" aria-labelledby="others">
+      <div className="mb-6 border-t hairline pt-8"><h2 id="others" className="h-section">What others expect</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Dates other people have published, from the most hurried to the most patient: forecasts, goals organizations have set themselves, and trends their authors extended. They are not Frontier Drift&apos;s forecasts, they disagree with one another, and none of them has happened yet. Each links to its source.</p></div>
+      <ol className="grid gap-2 lg:grid-cols-2">{outsideForecastsByYear().map((item)=>{const signal=signalFor(item.signal);return <li key={`${item.signal}-${item.what}`} className="card flex gap-5 p-5 md:p-6">
+        <p className="number w-[4.2ch] shrink-0 text-[2rem] leading-none tracking-[-.04em]">{item.year}</p>
+        <div className="min-w-0">
+          <p className="mono text-[11px] text-muted">{OUTSIDE_KIND_LABELS[item.kind]} · {item.by}</p>
+          <p className="mt-1.5 text-[17px] leading-snug tracking-[-.01em]">{item.what}</p>
+          {item.terms&&<p className="mt-1.5 text-sm leading-6 text-muted">{item.terms}</p>}
+          <p className="mt-2 text-sm text-muted">{item.who}{signal&&<>, <a href={`#signal-${signal.key}`} className="text-link">{signal.published}</a></>}</p>
+        </div>
+      </li>;})}</ol>
     </section>}
 
     <section className="pt-16" aria-labelledby="timeline">

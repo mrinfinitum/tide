@@ -19,7 +19,7 @@ export interface Signal {
   publisher: string;
   uri: string;
   published: string;
-  kind: "standard" | "protocol" | "law" | "product" | "research" | "thesis";
+  kind: "standard" | "protocol" | "law" | "product" | "research" | "thesis" | "forecast";
   /** What this signal shows today, in one sentence. */
   shows: string;
   retrieved_at: string;
@@ -48,9 +48,25 @@ export const SIGNALS: readonly Signal[] = [
   {key: "a16z-everything", title: "Everything is Computer", publisher: "a16z (Ryan McEntush)", uri: "https://a16z.com/everything-is-computer/", published: "2026-01", kind: "thesis", shows: "Argues that EVs, drones and robots share one recipe of batteries, sensors, motors and compute, and that whoever makes the validated subsystems in the middle (inverters, motors, packs) decides who can build machines.", retrieved_at: "2026-12-27T00:17:11Z", content_hash: "5cb3ca628468e39288f7b0f93ddd9da6a2a7b84d2979df6c8e7ae4dc4b1b3232"},
   {key: "a16z-frontier", title: "Frontier Systems for the Physical World", publisher: "a16z (Oliver Hsu)", uri: "https://a16z.com/frontier-systems-for-the-physical-world/", published: "2026-04", kind: "thesis", shows: "Argues that AI moves into robotics, autonomous science and new interfaces on five shared foundations, including learned physical dynamics, simulation and richer sensing, each feeding physical data back to the others.", retrieved_at: "2026-12-27T00:17:12Z", content_hash: "0a38e69e056356cd847da86e22dc9b631d0f424ff8a97feeff346c5042315ecd"},
   {key: "a16z-autonomy", title: "A Software-Driven Autonomy Stack Is Taking Shape", publisher: "a16z (Erin Price-Wright)", uri: "https://a16z.com/a-software-driven-autonomy-stack-is-taking-shape/", published: "2024-09", kind: "thesis", shows: "Describes the same four layers recurring across autonomous machines in factories, energy, mining and defense: perception, location and mapping, planning and coordination, and controls.", retrieved_at: "2026-12-27T00:17:12Z", content_hash: "8455a603f967eea18e3cb63690f81e6272123dad39771584c2f72ef0e202cab6"},
+  // Chapter 06. METR's own measurement update, OpenAI's usage study and the AI 2027 authors' forecast. The forecast
+  // is someone else's prediction, cited as one; the measurements are what it rests on.
+  {key: "metr-q4-2026", title: "AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure", publisher: "METR", uri: "https://metr.org/blog/2026-11-20-q4-2026-capability-update/", published: "2026-11", kind: "research", shows: "The best public models now finish tasks of up to about 27 hours of expert work half the time on METR's harder task set, a figure doubling roughly every 3.6 months, and they are getting hard to measure at all.", retrieved_at: "2026-12-28T03:18:06Z", content_hash: "c0717bb0de291a0be7a9152a95b744a37a8675fab67f0d989b1441fbf4cbf1f8"},
+  {key: "codex-agents", title: "The Shift to Agentic AI: Evidence from Codex", publisher: "OpenAI researchers (arXiv)", uri: "https://arxiv.org/abs/2606.26959", published: "2026-06", kind: "research", shows: "Active users of OpenAI's coding agent grew more than fivefold in the first half of 2026, and more than 10% of users run three or more agents at once at some point each week.", retrieved_at: "2026-12-28T03:18:07Z", content_hash: "53473a5cdbc9cf670fa7ab6bea180581722b0ad675b55f7a7a54cdc737c785ed"},
+  {key: "aifutures-q35", title: "Q3.5 Timelines Update: Looks Like the Intelligence Explosion Will Happen in 2027 After All", publisher: "AI Futures Project", uri: "https://blog.aifutures.org/p/q35-timelines-update-looks-like-the", published: "2026-11", kind: "forecast", shows: "The authors of the AI 2027 scenario all now forecast an AI that outdoes the best human AI researchers in 2027, unless development is deliberately slowed, and give a 35–65% chance of AI that can do all white-collar work before 2028.", retrieved_at: "2026-12-28T03:18:06Z", content_hash: "5f593d3e9f0669da7124ad81fae11b7613ac29b90397dddd02096fa6de3c284e"},
+  // Other people's dates for what comes next, cited on the page under "What others expect". Forecasts and goals,
+  // not observations. Metaculus pages refuse plain HTTP clients, so those two were read and hashed in a browser.
+  {key: "openai-research-acceleration", title: "Research acceleration: The view inside OpenAI", publisher: "OpenAI", uri: "https://openai.com/index/research-acceleration-view-inside-openai/", published: "2026-09", kind: "forecast", shows: "OpenAI says that, by its own measurements, it reached its goal of an automated research intern by September 2026, and is working toward an automated AI researcher by March 2028.", retrieved_at: "2026-12-28T03:21:04Z", content_hash: "fab431497d3f7f97f49c3324da83a1600f07a33361194451b00bb13b27e19655"},
+  {key: "amodei-adolescence", title: "The Adolescence of Technology", publisher: "Dario Amodei", uri: "https://www.darioamodei.com/essay/the-adolescence-of-technology", published: "2026-01", kind: "forecast", shows: "Anthropic's chief executive writes that powerful AI could be as little as one to two years away, though it could also be considerably further out.", retrieved_at: "2026-12-28T03:21:04Z", content_hash: "76d0dc48774075ac85dd612569cbba561893cd22b29f3d71e411da7c1ee2770e"},
+  {key: "clark-import-ai-455", title: "Import AI 455: Automating AI Research", publisher: "Jack Clark", uri: "https://jack-clark.net/2026/05/04/import-ai-455-automating-ai-research/", published: "2026-05", kind: "forecast", shows: "Anthropic's co-founder puts a roughly 60% chance on AI that can train its own successor by the end of 2028, and 30% on 2027, as his personal view.", retrieved_at: "2026-12-28T03:21:04Z", content_hash: "9e16c655679fd570ca15df0e59dbdf183562306af6aa8bb32ce96dd04128e3cd"},
+  {key: "metaculus-weak-agi", title: "When will the first weakly general AI system be devised, tested, and publicly announced?", publisher: "Metaculus", uri: "https://www.metaculus.com/questions/3479/date-weakly-general-ai-is-publicly-known/", published: "2026-12", kind: "forecast", shows: "About 1,800 forecasters put the median at 12 August 2027 when read on 28 December 2026, with a middle range of September 2026 to October 2029.", retrieved_at: "2026-12-28T03:21:21Z", content_hash: "a86ca9b493af331142965c30d5e018f922f95474573843a1bdbe29ff8c481419"},
+  {key: "metaculus-agi", title: "When will the first general AI system be devised, tested, and publicly announced?", publisher: "Metaculus", uri: "https://www.metaculus.com/questions/5121/date-of-artificial-general-intelligence/", published: "2026-12", kind: "forecast", shows: "About 1,900 forecasters put the median at 18 May 2030 when read on 28 December 2026, with a middle range of February 2028 to July 2035.", retrieved_at: "2026-12-28T03:21:21Z", content_hash: "58158b9325e14e6671ef0f0863ede27fc082c1ca3c5351e36b4d3e00050d4cae"},
+  {key: "hassabis-big-technology", title: "Google DeepMind CEO Demis Hassabis interview", publisher: "Big Technology", uri: "https://www.bigtechnology.com/p/google-deepmind-ceo-demis-hassabis-946", published: "2026-01", kind: "forecast", shows: "Google DeepMind's chief executive says a system that can do everything the AI field originally set out to build is five to ten years away.", retrieved_at: "2026-12-28T03:21:05Z", content_hash: "4ad0002e2cf313a776046e198e5fec2c295c375818ed056b3e9157ed6a511c13"},
+  {key: "kurzweil-science-friday", title: "Ray Kurzweil: The Singularity Is Nearer", publisher: "Science Friday", uri: "https://www.sciencefriday.com/segments/ray-kurzweil-the-singularity-is-nearer-book/", published: "2024-06", kind: "forecast", shows: "Ray Kurzweil repeats his 1999 prediction of human-level AI by 2029 and says he is sticking with 2045 for the Singularity.", retrieved_at: "2026-12-28T03:21:05Z", content_hash: "d72004f168fafb8f416419bfbf1f96543675c52983d7948ebb54cd7f37189b8b"},
+  {key: "grace-ai-authors", title: "Thousands of AI Authors on the Future of AI", publisher: "Grace et al. (arXiv)", uri: "https://arxiv.org/abs/2401.02843", published: "2024-01", kind: "forecast", shows: "In a survey of 2,778 AI researchers, the chance of machines outperforming humans at every task was put at 10% by 2027 and 50% by 2047.", retrieved_at: "2026-12-28T03:21:05Z", content_hash: "b27f6f3d89e822f7b2d859cb7c51d1a525eb345a1cd4c78f5514de238b2405c1"},
+  {key: "epoch-scaling-2030", title: "Can AI Scaling Continue Through 2030?", publisher: "Epoch AI", uri: "https://epoch.ai/blog/can-ai-scaling-continue-through-2030", published: "2024-08", kind: "research", shows: "Power, chips, data and latency would still allow training runs of about 2e29 FLOP by 2030, exceeding GPT-4 by as much as GPT-4 exceeded GPT-2.", retrieved_at: "2026-12-28T03:21:06Z", content_hash: "7d98aefdfed8527540ac3ed17d4188b4fe2d067fc563366a5a3c48015dd464ad"},
 ];
 
-export type SignalMaturity = "established" | "law" | "community" | "proposal" | "vendor" | "research" | "thesis";
+export type SignalMaturity = "established" | "law" | "community" | "proposal" | "vendor" | "research" | "forecast" | "thesis";
 
 export const MATURITY_LABELS: Record<SignalMaturity, string> = {
   established: "Established standard",
@@ -59,6 +75,7 @@ export const MATURITY_LABELS: Record<SignalMaturity, string> = {
   proposal: "Proposed convention",
   vendor: "Single-vendor product or protocol",
   research: "Research or early initiative",
+  forecast: "Published forecast or stated goal",
   thesis: "Investor or analyst thesis",
 };
 
@@ -69,7 +86,10 @@ export const SIGNAL_MATURITY: Record<string, SignalMaturity> = {
   c2pa: "community", solid: "community", mcp: "community", a2a: "community",
   llmstxt: "proposal",
   x402: "vendor", paypercrawl: "vendor",
-  nistdeepfake: "research", genie: "research",
+  nistdeepfake: "research", genie: "research", "metr-q4-2026": "research", "codex-agents": "research",
+  "aifutures-q35": "forecast", "openai-research-acceleration": "forecast", "amodei-adolescence": "forecast", "clark-import-ai-455": "forecast",
+  "metaculus-weak-agi": "forecast", "metaculus-agi": "forecast", "hassabis-big-technology": "forecast", "kurzweil-science-friday": "forecast",
+  "grace-ai-authors": "forecast", "epoch-scaling-2030": "research",
   "a16z-eis": "thesis", "a16z-everything": "thesis", "a16z-frontier": "thesis", "a16z-autonomy": "thesis",
 };
 
@@ -81,12 +101,13 @@ export const MATURITY_NOTES: Record<SignalMaturity, string> = {
   proposal: "Suggested by one person or group. Some sites follow it; nothing requires it.",
   vendor: "Made and run by one company. Real and in use, but it can change or stop.",
   research: "Research, demos and early work. A sign of direction, not a settled fact.",
+  forecast: "Someone else's prediction, or a target an organization has set itself. It says what they expect, not what has happened.",
   thesis: "An argument about where things are heading, often from a firm that invests in that outcome. A view to test, not evidence that it has happened.",
 };
 
 /** Signals grouped by how settled they are, most settled first. Groups with no signals are left out. */
 export function signalsByMaturity(): {maturity: SignalMaturity; label: string; note: string; signals: Signal[]}[] {
-  const order: SignalMaturity[] = ["established", "law", "community", "proposal", "vendor", "research", "thesis"];
+  const order: SignalMaturity[] = ["established", "law", "community", "proposal", "vendor", "research", "forecast", "thesis"];
   return order
     .map((maturity) => ({maturity, label: MATURITY_LABELS[maturity], note: MATURITY_NOTES[maturity], signals: SIGNALS.filter((signal) => (SIGNAL_MATURITY[signal.key] ?? "research") === maturity)}))
     .filter((group) => group.signals.length > 0);
@@ -98,6 +119,7 @@ export const FORECAST_THEMES = [
   {key: "infrastructure", number: "03", title: "Infrastructure, economics and fragmentation", summary: "Machine traffic ends the free open crawl. Access is metered and paid for, and regional rules split one web into several verifiable views."},
   {key: "breakage", number: "04", title: "What breaks first", summary: "The failures that arrive before the benefits: proof rot, permission laundering between agents, and models learning from their own unanchored output."},
   {key: "physical", number: "05", title: "Machines become software", summary: "The same electric parts list (batteries, power electronics, motors, sensors and compute) sits under cars, drones and robots. Machines get updated like phones, sensing becomes a layer anyone can buy, and whoever makes the parts decides who can build."},
+  {key: "automation", number: "06", title: "Agents do the work, including building AI", summary: "Agents stop being assistants you prompt and become workers you manage: several at once, running overnight, checked rather than supervised. The first job they take over in full may be building the next generation of AI."},
 ] as const;
 export type ForecastTheme = (typeof FORECAST_THEMES)[number]["key"];
 /** Each chapter's identity hue (hue-1 … hue-4), in chapter order. */
@@ -227,6 +249,38 @@ export const FORECASTS: readonly Forecast[] = [
     signals: ["a16z-frontier", "genie"],
     watch: ["Model developers disclosing the share of training data from sensors, robots and simulation", "Fleets of robots or labs sold partly for the data they collect", "Simulators trained on real sensor data used to train robots before deployment"],
     wrongIf: "By 2045 most new training data for frontier models still comes from human-written text and human-made media."},
+  // 06 · Agents do the work. Extrapolated from METR's measurements and OpenAI's usage data. The claims on X about
+  // agent teams running overnight are what people say they are trying; they suggested what to test, not the evidence.
+  {id: "FC-2030-06", theme: "automation", horizon: 2030, topics: ["agents", "ai"], confidence: "high",
+    claim: "Managing a team of agents becomes ordinary office work",
+    story: "Today a minority run several coding agents at once. By 2030 a typical knowledge worker hands out work to a handful of agents in the morning, reviews what they produced, and spends more time checking and deciding than doing. Software is priced per agent or per task, not per person.",
+    signals: ["codex-agents", "metr-q4-2026"],
+    watch: ["Job listings that ask for experience managing AI agents", "Software sold per agent or per completed task instead of per seat", "Usage studies showing most workers, not just engineers, running agents in parallel"],
+    wrongIf: "In 2030 most office workers still use AI as a chat window they prompt one request at a time."},
+  {id: "FC-2030-07", theme: "automation", horizon: 2030, topics: ["ai", "agents"], confidence: "medium",
+    claim: "AI does most of the work of building the next AI",
+    story: "METR's November 2026 update found agents already match or beat skilled people on its coding and optimization tasks. If its trend held even at half speed, agents would carry projects lasting weeks by 2030. Labs then report that their models design, run and analyze most experiments, with people choosing goals and approving results.",
+    signals: ["metr-q4-2026", "aifutures-q35"],
+    watch: ["Labs publishing the share of research run end to end by AI", "METR or similar groups measuring agents on month-long research tasks", "Model releases arriving faster than the labs' human headcount grows"],
+    wrongIf: "By 2030 no major lab reports that AI carries out most of its research, and measured agent task length has stalled below a working week."},
+  {id: "FC-2035-08", theme: "automation", horizon: 2035, topics: ["agents", "ai", "security"], confidence: "medium",
+    claim: "Human sign-off becomes the scarce, regulated step",
+    story: "When agents can do the work, the bottleneck is approval. Law and insurance require a named person to sign off on consequential actions such as moving money, hiring, prescribing or publishing, and that signature, with a record of what the agent did, becomes the product people pay for.",
+    signals: ["metr-q4-2026", "REC-2025-0001"],
+    watch: ["Laws that require a named human approver for specific agent actions", "Insurers pricing cover by how agent actions are reviewed", "Audit logs of agent work accepted as evidence in disputes"],
+    wrongIf: "In 2035 agents act on consequential decisions with no legal requirement for a person to approve them."},
+  {id: "FC-2035-09", theme: "automation", horizon: 2035, topics: ["agents", "transactions"], confidence: "low",
+    claim: "Some large companies run more agents than employees",
+    story: "Firms report their agent workforce the way they once reported servers: counted, budgeted and audited. A few of the largest employers say agents outnumber their staff, and reporting rules start asking how much of a company's output no person reviewed.",
+    signals: ["codex-agents"],
+    watch: ["Annual reports that count agents or agent hours", "Accounting or disclosure rules covering work done by AI", "Headcount falling at firms whose output keeps rising"],
+    wrongIf: "By 2035 no large company reports agents doing work at a scale comparable to its staff."},
+  {id: "FC-2045-06", theme: "automation", horizon: 2045, topics: ["ai", "agents"], confidence: "low",
+    claim: "Most new research and engineering is done by AI",
+    story: "Most experiments, designs and code are produced by AI systems, and people mostly set goals, set limits and judge results. Whether that arrived in 2027, as some forecasters now expect, or more slowly, the open question by 2045 is who directs that work and how it is checked.",
+    signals: ["aifutures-q35", "metr-q4-2026"],
+    watch: ["Scientific papers whose core work is credited to AI systems", "Public funding tied to oversight of automated research", "Measurements of AI research ability that keep rising past the best human researchers"],
+    wrongIf: "In 2045 most published research still has people doing the core work, with AI as a tool."},
 ];
 
 export function signalFor(key: string): Signal | undefined {

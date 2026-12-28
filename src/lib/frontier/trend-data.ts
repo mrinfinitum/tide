@@ -22,11 +22,12 @@ export const TREND_SERIES: readonly TrendSeries[] = [
       {value: 167 * MIN_PER_HOUR, label: "A work month"},
       {value: 2000 * MIN_PER_HOUR, label: "A work year"},
     ],
-    caveat: "Measured on METR's software tasks, not all work. A 50% success rate is not reliability. METR's own fits give doubling times from about 4 months (2023 on) to 6 months (all time), and it has stopped updating the series.",
-    cadence: {kind: "rolling", days: 90, note: "METR has paused this series; check each quarter for a new release."},
+    caveat: "Measured on METR's software tasks, not all work. A 50% success rate is not reliability. METR stopped updating this series in September 2026 because models had outgrown its tasks. Its November 2026 update moved to a harder task set, where the best public models reach up to about 27 hours, doubling roughly every 3.6 months; those figures use different tasks, so they are not plotted on this line.",
+    cadence: {kind: "rolling", days: 90, note: "METR has stopped this series and now reports on a harder task set; check each quarter for a new release."},
     sources: [
       {title: "Time Horizon 1.1 benchmark results (YAML)", publisher: "METR", uri: "https://metr.org/assets/benchmark_results_1_1.yaml", published: "2026-09", retrieved_at: RETRIEVED, content_hash: "aae31902b0519a4da73e16643915e5e8aca13cd3315c3aac893ce3d6dfe92ad9"},
       {title: "Task-completion time horizons of frontier AI models", publisher: "METR", uri: "https://metr.org/time-horizons/", published: "2026-09", retrieved_at: RETRIEVED, content_hash: "d05c77bf906a0e37bb9e3c8de2b32067a6ffe071a432699e8935515fd541c61a"},
+      {title: "AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure", publisher: "METR", uri: "https://metr.org/blog/2026-11-20-q4-2026-capability-update/", published: "2026-11", retrieved_at: "2026-12-28T03:18:06Z", content_hash: "c0717bb0de291a0be7a9152a95b744a37a8675fab67f0d989b1441fbf4cbf1f8"},
     ],
     // State-of-the-art models only, as METR fits its trend. Values in minutes (p50_horizon_length.estimate).
     observations: [
