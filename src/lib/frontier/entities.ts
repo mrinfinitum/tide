@@ -52,7 +52,8 @@ export const ENTITIES:readonly EntityDefinition[]=[
   {slug:"sundar-pichai",name:"Sundar Pichai",group:"leaders",aliases:["Sundar Pichai","Pichai"],related:["google","gemini"],wikidata:["Q3503829"]},
   {slug:"dario-amodei",name:"Dario Amodei",group:"leaders",aliases:["Dario Amodei","Amodei"],related:["anthropic","claude"],wikidata:["Q103335665"]},
   {slug:"jensen-huang",name:"Jensen Huang",group:"leaders",aliases:["Jensen Huang"],related:["nvidia"],wikidata:["Q305177"]},
-  {slug:"satya-nadella",name:"Satya Nadella",group:"leaders",aliases:["Satya Nadella","Nadella"],related:["microsoft"],wikidata:["Q7426870"]},
+  {slug:"satya-nadella",name:"Satya Nadella",group:"leaders",aliases:["Satya Nadella","Nadella"],related:["microsoft"],wikidata:["Q7426870"],
+    context:{text:"Microsoft's CEO. His essays name two frontiers, building more capable AI and building with it, and argue that more capable models alone won't produce better societies.",source:"https://snscratchpad.com/posts/a-golden-age-for-the-living/",publisher:"Satya Nadella, sn scratchpad",published:"2026-12-27"}},
   // Companies
   {slug:"spacex",name:"SpaceX",group:"companies",aliases:["SpaceX","Starlink","Starship"],related:["elon-musk"],wikidata:["Q193701"]},
   {slug:"tesla",name:"Tesla",group:"companies",aliases:["Tesla"],exclude:["Nikola Tesla"],related:["elon-musk","optimus","tesla-fsd"],wikidata:["Q478214"]},
