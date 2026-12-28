@@ -1,3 +1,5 @@
+import {FeaturedEssays} from "@/components/columns/featured-essays";
+import {FEATURED_ESSAYS} from "@/lib/columns/featured-essays";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {ColumnCards,WriterAvatars} from "@/components/columns/column-cards";
@@ -31,7 +33,7 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
   return <AppShell active="articles">
     <JsonLd data={sectionGraph("/articles","CollectionPage")}/>
     <PageHero tone="violet" eyebrow={`Articles · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Articles"
-      lede={<p>What people who write about AI for a living are arguing this week, from skeptics to builders. Each card is a short excerpt; the article itself is on the writer&apos;s own site.</p>}
+      lede={<p>What the people building AI and the people who write about it are arguing this week, from lab leaders to skeptics. Each card is a short excerpt; the article itself is on the writer&apos;s own site.</p>}
       note={<span className="meta block">{page.stale?<span className="!text-rust">Stale: </span>:null}{page.lastRun?.completedAt?`Feeds checked ${feedAge(page.lastRun.completedAt,asOfMs)}`:"Feeds not checked yet"}</span>}/>
 
     <nav aria-label="Filter articles" className="card mt-2 flex flex-col gap-2 px-4 py-3 md:px-6">
@@ -42,6 +44,8 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
       {(stance||chosen)&&<p className="text-[13px] leading-6 text-muted">{chosen?<>Articles by {chosen.name}, from <a href={chosen.site} target="_blank" rel="noopener" className="text-link">{chosen.publication}</a>. <Link href="/articles" className="hover:text-ink">Show everyone ×</Link></>:STANCE_NOTES[stance as ColumnStance]}</p>}
     </nav>
 
+    {!stance&&!writer&&<FeaturedEssays essays={FEATURED_ESSAYS} id="featured" title="Featured essays" note="Long pieces by people building or studying AI, in their own words on their own sites. Picked by hand for what they argue; each summary is ours."/>}
+
     <section className="pt-8" aria-label="Articles">
       {page.error?<p className="card p-6 text-muted">{page.error}</p>
         :page.items.length===0?<p className="card p-6 text-muted">The first articles are being gathered. They appear here within a few minutes.</p>
@@ -51,7 +55,7 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
     <section className="pt-14" aria-labelledby="writers">
       <h2 id="writers" className="h-section px-1">Who we read</h2>
       <p className="mt-2 max-w-2xl px-1 leading-7 text-muted">Chosen to cover the argument, not because Frontier Drift agrees with them.</p>
-      <div className="mt-6 grid gap-6 px-1 md:grid-cols-2 xl:grid-cols-4">{COLUMN_STANCES.map((key)=><div key={key}>
+      <div className="mt-6 grid gap-6 px-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">{COLUMN_STANCES.map((key)=><div key={key}>
         <h3 className="eyebrow text-ink">{STANCE_LABELS[key]}</h3>
         <p className="mt-1 text-[13px] leading-5 text-muted">{STANCE_NOTES[key]}</p>
         <ul className="mt-3 space-y-2.5 text-[14px]">{COLUMN_WRITERS.filter((w)=>w.stance===key).map((w)=><li key={w.key} className="flex items-center gap-3"><WriterAvatars writer={w} size="h-9 w-9"/><span className="min-w-0"><Link href={`/articles?writer=${w.key}`} className="hover:underline">{w.name}</Link> <span className="text-muted">· {w.publication}</span></span></li>)}</ul>

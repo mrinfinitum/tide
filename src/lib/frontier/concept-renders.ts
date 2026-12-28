@@ -32,7 +32,7 @@ export const CONCEPT_RENDERS:readonly ConceptRender[]=[
     caption:"A newspaper's monthly statement for agent traffic: research and shopping agents pay per read, licensed model training pays by contract, unpaid crawlers get a price instead of the page.",
     label:"Concept render of a publisher dashboard for one month of agent traffic: earnings by kind of agent, a payment-required response to unpaid crawlers, and the share of visits made by agents."},
   {key:"agent-statement",forecast:"FC-2035-04",title:"Your agent's spending, in cents",
-    caption:"An agent pays for reads, quotes and lookups a few cents at a time within a monthly limit you set, settled on a regulated dollar stablecoin, and asks before anything larger.",
+    caption:"An agent pays for reads, quotes and lookups a few cents at a time within a monthly limit you set, settled in regulated digital currency such as a dollar stablecoin, and asks before anything larger.",
     label:"Concept render of a monthly statement for a personal agent: 27 dollars of a 40 dollar limit used, payments grouped by kind, one larger purchase approved by the owner, and settlement on a regulated stablecoin."},
   {key:"scope-alert",forecast:"FC-2030-04",title:"Permission does not pass down the chain",
     caption:"Your travel agent handed the job to a booking agent, which asked a third agent to read your email. Each hop carries only what it was given, so the request is refused and you see where it widened.",

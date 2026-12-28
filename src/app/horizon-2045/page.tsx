@@ -9,7 +9,7 @@ import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {CountdownDial} from "@/components/frontier/countdown-dial";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
-import {FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOPIC_LABELS,forecastsFor,signalsByMaturity,type ForecastTopic} from "@/lib/frontier/forecasts";
+import {FORECASTS,FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOPIC_LABELS,forecastsFor,signalsByMaturity,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
 import {currentTimeMs,decimalYearAt} from "@/lib/frontier/timeline";
 import {TREND_SERIES,timelineCrossings} from "@/lib/frontier/trend-data";
@@ -17,6 +17,11 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {OUTSIDE_KIND_LABELS,outsideForecastsByYear} from "@/lib/frontier/outside-forecasts";
 import {signalFor} from "@/lib/frontier/forecasts";
 import {JsonLd} from "@/components/frontier/json-ld";
+import {YearSlider} from "@/components/frontier/year-slider";
+import {yearViews} from "@/lib/frontier/year-view";
+import {RADAR} from "@/lib/frontier/radar";
+import {SIGHTINGS_CHECKED,earlySignsSummary,sightingDate,watchViews} from "@/lib/frontier/early-signs";
+import {essayDate} from "@/lib/columns/featured-essays";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
 export const metadata:Metadata=pageMetadata({title:"Forecast to 2045",description:"How the web changes from 2026 to 2045: agents, portable identity and proof, metered machine traffic. Each forecast names its signals and what would disprove it.",path:"/horizon-2045"});
@@ -28,9 +33,9 @@ const HERO_SCENE=scene("ring-city");
 
 // Reading order: the answer first, then the reasoning, then the evidence, then the fiction and the sources.
 const CONTENTS=[
-  {group:"The answer",items:[{href:"#short-version",label:"The short version"}]},
+  {group:"The answer",items:[{href:"#short-version",label:"The short version"},{href:"#pick-a-year",label:"Pick a year"}]},
   {group:"The forecasts",items:FORECAST_THEMES.map((theme)=>({href:`#theme-${theme.key}`,label:theme.title,number:theme.number}))},
-  {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#others",label:"What others expect"},{href:"#timeline",label:"Timeline, 2025 to 2045"}]},
+  {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#others",label:"What others expect"},{href:"#radar",label:"On the radar"},{href:"#early-signs",label:"Early signs"},{href:"#timeline",label:"Timeline, 2025 to 2045"}]},
   {group:"Also here",items:[{href:"#scenarios",label:"Scenario records"},{href:"#signals",label:"Sources"}]},
 ] as {group:string;items:{href:string;label:string;number?:string}[]}[];
 const HORIZON_NOTES:Record<number,string>={2030:"The near term",2035:"Ten years out",2045:"The long horizon"};
@@ -97,6 +102,11 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       })}</div>
     </section>}
 
+    {!topic&&<section className="pt-10" aria-labelledby="pick-a-year">
+      <div className="mb-6"><h2 id="pick-a-year" className="h-section">Pick a year</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Drag through the years to see which forecasts should be true by then, where each sourced trend points, and what others expect that year. Anything after today is a projection.</p></div>
+      <YearSlider views={yearViews(nowMs)} thisYear={Math.floor(now)}/>
+    </section>}
+
     {FORECAST_THEMES.map((theme)=>{
       const items=all.filter((forecast)=>forecast.theme===theme.key);
       if(!items.length)return null;
@@ -127,7 +137,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
 
     {!topic&&<section className="pt-16" aria-labelledby="others">
       <div className="mb-6 border-t hairline pt-8"><h2 id="others" className="h-section">What others expect</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Dates other people have published, from the most hurried to the most patient: forecasts, goals organizations have set themselves, and trends their authors extended. They are not Frontier Drift&apos;s forecasts, they disagree with one another, and none of them has happened yet. Each links to its source.</p></div>
-      <ol className="grid gap-2 lg:grid-cols-2">{outsideForecastsByYear().map((item)=>{const signal=signalFor(item.signal);return <li key={`${item.signal}-${item.what}`} className="card flex gap-5 p-5 md:p-6">
+      <ol className="grid gap-2 lg:grid-cols-2">{outsideForecastsByYear().map((item)=>{const signal=signalFor(item.signal);return <li key={`${item.signal}-${item.by}-${item.what}`} className="card flex gap-5 p-5 md:p-6">
         <p className="number w-[4.2ch] shrink-0 text-[2rem] leading-none tracking-[-.04em]">{item.year}</p>
         <div className="min-w-0">
           <p className="mono text-[11px] text-muted">{OUTSIDE_KIND_LABELS[item.kind]} · {item.by}</p>
@@ -136,6 +146,29 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
           <p className="mt-2 text-sm text-muted">{item.who}{signal&&<>, <a href={`#signal-${signal.key}`} className="text-link">{signal.published}</a></>}</p>
         </div>
       </li>;})}</ol>
+    </section>}
+
+    {!topic&&(()=>{
+      const summary=earlySignsSummary();
+      const spreading=FORECASTS.flatMap((forecast)=>watchViews(forecast).filter((view)=>view.status==="spreading").map((view)=>({forecast,view})));
+      return <section className="pt-16" aria-labelledby="early-signs">
+        <div className="mb-6 border-t hairline pt-8"><h2 id="early-signs" className="h-section">Early signs</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Each forecast names three things to watch for. We searched for dated, sourced sightings of each: {summary.seen} of {summary.watchItems} have at least one, from {summary.sightings} sightings, and {summary.spreading} are already spreading through a binding rule or adoption at scale. A sighting means a watch item has started, not that the forecast will come true. Open any forecast below to see its sightings and sources. Last searched {sightingDate(SIGHTINGS_CHECKED)}.</p></div>
+        <ul className="grid gap-2 md:grid-cols-2">{spreading.map(({forecast,view})=><li key={`${forecast.id}-${view.item}`} className={`card hue-edge ${chapterHue(forecast.theme)} p-4 pl-5`}>
+          <p className="mono text-[11px] text-muted"><span className="text-verified">Spreading</span> · <a href={`#${forecast.id}`} className="text-link">{forecast.id}</a></p>
+          <p className="mt-1.5 leading-6">{view.item}</p>
+          <p className="mt-1 text-[13px] leading-5 text-muted">{view.sightings.filter((sighting)=>sighting.stage==="spreading").map((sighting)=>`${sighting.who}, ${sightingDate(sighting.date)}`).join(" · ")}</p>
+        </li>)}</ul>
+      </section>;
+    })()}
+    {!topic&&<section className="pt-16" aria-labelledby="radar">
+      <div className="mb-6 border-t hairline pt-8"><h2 id="radar" className="h-section">On the radar</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Arguments that are not yet one of our forecasts but that more than one independent, credible voice is now making. They record what people argued, not what has happened, and each could change a forecast here.</p></div>
+      <ul className="grid gap-2 lg:grid-cols-2">{RADAR.map((item)=><li key={item.key} id={`radar-${item.key}`} className={`card hue-edge ${chapterHue(item.theme)} flex scroll-mt-24 flex-col p-5 pl-6 md:p-7 md:pl-8`}>
+        <p className="mono text-[11px] text-muted"><span className="hue-text">{themeTitle(item.theme)}</span> · {item.sources.length} sources</p>
+        <h3 className="mt-2 text-xl leading-snug tracking-[-.02em]">{item.title}</h3>
+        <p className="mt-2 leading-7 text-muted">{item.summary}</p>
+        <p className="mt-3 text-sm leading-6"><span className="eyebrow mr-2">Why it matters</span><span className="text-muted">{item.bearing.split(/(FC-\d{4}-\d{2})/).map((part,i)=>/^FC-\d{4}-\d{2}$/.test(part)?<a key={i} href={`#${part}`} className="text-link">{part}</a>:part)}</span></p>
+        <ul className="mt-4 space-y-1.5 border-t hairline pt-3 text-sm">{item.sources.map((source)=><li key={source.url}><a href={source.url} target="_blank" rel="noopener" className="text-link">{source.title}</a> <span className="text-muted">· {source.author}, {essayDate(source.published)}</span> <span className="mono text-[10.5px] text-muted/70" title={`SHA-256 ${source.content_hash}`}>retrieved {source.retrieved_at.slice(0,10)}</span></li>)}</ul>
+      </li>)}</ul>
     </section>}
 
     <section className="pt-16" aria-labelledby="timeline">

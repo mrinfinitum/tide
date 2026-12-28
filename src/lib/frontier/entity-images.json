@@ -14,6 +14,19 @@
       "artist": "Adobe Inc.",
       "retrievedAt": "2026-12-27T05:01:18.379Z"
     },
+    "alexandr-wang": {
+      "src": "/entities/alexandr-wang.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 200,
+      "wikidata": "Q112629173",
+      "file": "Guillaume Pousaz & Alexandr Wang - The Grove 2022 (Wang crop).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Guillaume_Pousaz_%26_Alexandr_Wang_-_The_Grove_2022_(Wang_crop).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "artist": "Village Global",
+      "retrievedAt": "2026-12-28T03:52:57.649Z"
+    },
     "alibaba": {
       "src": "/entities/alibaba.png",
       "kind": "logo",
@@ -40,6 +53,19 @@
       "artist": "Amazon.com, Inc., Koto, and NaN (typeface creator)",
       "retrievedAt": "2026-12-25T13:51:33.953Z"
     },
+    "andrej-karpathy": {
+      "src": "/entities/andrej-karpathy.png",
+      "kind": "portrait",
+      "width": 160,
+      "height": 217,
+      "wikidata": "Q56037405",
+      "file": "Andrej Karpathy, OpenAI.png",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Andrej_Karpathy,_OpenAI.png",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "artist": "Gladwin Analytics",
+      "retrievedAt": "2026-12-28T03:52:55.706Z"
+    },
     "anthropic": {
       "src": "/entities/anthropic.png",
       "kind": "logo",
@@ -65,6 +91,32 @@
       "licenseUrl": null,
       "artist": "Original: Rob Janoff",
       "retrievedAt": "2026-12-25T13:51:35.396Z"
+    },
+    "aravind-srinivas": {
+      "src": "/entities/aravind-srinivas.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 240,
+      "wikidata": "Q120492201",
+      "file": "Aravind Srinivas 2024.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Aravind_Srinivas_2024.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "artist": "TechCrunch",
+      "retrievedAt": "2026-12-28T03:52:58.367Z"
+    },
+    "arthur-mensch": {
+      "src": "/entities/arthur-mensch.png",
+      "kind": "portrait",
+      "width": 160,
+      "height": 213,
+      "wikidata": "Q123758735",
+      "file": "Arthur Mensch.png",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Arthur_Mensch.png",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "Jan2342342423",
+      "retrievedAt": "2026-12-28T03:52:56.952Z"
     },
     "bitcoin": {
       "src": "/entities/bitcoin.png",
@@ -222,6 +274,19 @@
       "artist": "DeepSeek",
       "retrievedAt": "2026-12-25T13:51:38.143Z"
     },
+    "demis-hassabis": {
+      "src": "/entities/demis-hassabis.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 213,
+      "wikidata": "Q3022141",
+      "file": "Demis Hassabis, 2024 Nobel Prize Laureate in Chemistry 7 (cropped).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis,_2024_Nobel_Prize_Laureate_in_Chemistry_7_(cropped).jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "John Sears",
+      "retrievedAt": "2026-12-28T03:52:51.464Z"
+    },
     "elevenlabs": {
       "src": "/entities/elevenlabs.png",
       "kind": "logo",
@@ -261,6 +326,19 @@
       "artist": "GitR0n1n",
       "retrievedAt": "2026-12-25T13:51:49.827Z"
     },
+    "fei-fei-li": {
+      "src": "/entities/fei-fei-li.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 238,
+      "wikidata": "Q18686107",
+      "file": "Fei-Fei Li at AI for Good 2017.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Fei-Fei_Li_at_AI_for_Good_2017.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "artist": "ITU Pictures",
+      "retrievedAt": "2026-12-28T03:53:01.765Z"
+    },
     "figure": {
       "src": "/entities/figure.png",
       "kind": "logo",
@@ -287,6 +365,19 @@
       "artist": "Google LLC",
       "retrievedAt": "2026-12-25T13:51:42.594Z"
     },
+    "geoffrey-hinton": {
+      "src": "/entities/geoffrey-hinton.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 224,
+      "wikidata": "Q92894",
+      "file": "Geoffrey Hinton in 2026.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_in_2026.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "Cmichel67",
+      "retrievedAt": "2026-12-28T03:52:59.746Z"
+    },
     "google": {
       "src": "/entities/google.png",
       "kind": "logo",
@@ -299,6 +390,19 @@
       "licenseUrl": null,
       "artist": "Google LLC",
       "retrievedAt": "2026-12-25T13:51:32.497Z"
+    },
+    "greg-brockman": {
+      "src": "/entities/greg-brockman.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 199,
+      "wikidata": "Q100604534",
+      "file": "Disrupt SF TechCrunch Disrupt San Francisco 2019 - Day 2 (48838200316) (cropped).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Disrupt_SF_TechCrunch_Disrupt_San_Francisco_2019_-_Day_2_(48838200316)_(cropped).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "artist": "TechCrunch",
+      "retrievedAt": "2026-12-28T03:52:52.884Z"
     },
     "grok": {
       "src": "/entities/grok.png",
@@ -325,6 +429,19 @@
       "licenseUrl": null,
       "artist": "Helion Energy",
       "retrievedAt": "2026-12-27T01:15:09.697Z"
+    },
+    "ilya-sutskever": {
+      "src": "/entities/ilya-sutskever.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 239,
+      "wikidata": "Q21712134",
+      "file": "Ilya Sutskever and Sam Altman in TAU (cropped).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ilya_Sutskever_and_Sam_Altman_in_TAU_(cropped).jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "Eladkarmel",
+      "retrievedAt": "2026-12-28T03:52:54.232Z"
     },
     "jeff-bezos": {
       "src": "/entities/jeff-bezos.jpg",
@@ -364,6 +481,19 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "artist": "Kuaishou",
       "retrievedAt": "2026-12-26T22:31:42.843Z"
+    },
+    "lisa-su": {
+      "src": "/entities/lisa-su.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 240,
+      "wikidata": "Q18207172",
+      "file": "SXSW-2024-alih-OB7A0861-Lisa Su.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:SXSW-2024-alih-OB7A0861-Lisa_Su.jpg",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "artist": "Fuzheado",
+      "retrievedAt": "2026-12-28T03:52:59.039Z"
     },
     "llama": {
       "src": "/entities/llama.png",
@@ -442,6 +572,19 @@
       "licenseUrl": null,
       "artist": "Original: Mistral AI Vector: Pantarch",
       "retrievedAt": "2026-12-25T13:51:48.360Z"
+    },
+    "mustafa-suleyman": {
+      "src": "/entities/mustafa-suleyman.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 200,
+      "wikidata": "Q16847797",
+      "file": "Mustafa Suleyman photo (cropped).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Mustafa_Suleyman_photo_(cropped).jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "Christopher Wilson",
+      "retrievedAt": "2026-12-28T03:52:52.229Z"
     },
     "nuscale": {
       "src": "/entities/nuscale.jpg",
@@ -741,6 +884,32 @@
       "licenseUrl": null,
       "artist": "Space Exploration Technologies Corp.",
       "retrievedAt": "2026-12-25T13:51:31.086Z"
+    },
+    "yann-lecun": {
+      "src": "/entities/yann-lecun.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 174,
+      "wikidata": "Q3571662",
+      "file": "Yann LeCun - 2025 (cropped).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Yann_LeCun_-_2025_(cropped).jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "artist": "Ecole polytechnique from Paris",
+      "retrievedAt": "2026-12-28T03:53:00.415Z"
+    },
+    "yoshua-bengio": {
+      "src": "/entities/yoshua-bengio.jpg",
+      "kind": "portrait",
+      "width": 160,
+      "height": 193,
+      "wikidata": "Q3572699",
+      "file": "ICLR 2025 - Yoshua Bengio 02.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:ICLR_2025_-_Yoshua_Bengio_02.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "Xuthoria",
+      "retrievedAt": "2026-12-28T03:53:01.068Z"
     }
   }
 }

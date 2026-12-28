@@ -4,10 +4,11 @@
 // hand to cover several views, not because the site agrees with them.
 import type {ParsedFeedItem} from "../news/feeds";
 
-export const COLUMN_STANCES = ["skeptic", "builder", "policy", "analysis"] as const;
+export const COLUMN_STANCES = ["leaders", "skeptic", "builder", "policy", "analysis"] as const;
 export type ColumnStance = (typeof COLUMN_STANCES)[number];
 
 export const STANCE_LABELS: Record<ColumnStance, string> = {
+  leaders: "Leaders and pioneers",
   skeptic: "Skeptics",
   builder: "Builders",
   policy: "Safety and policy",
@@ -15,6 +16,7 @@ export const STANCE_LABELS: Record<ColumnStance, string> = {
 };
 
 export const STANCE_NOTES: Record<ColumnStance, string> = {
+  leaders: "People who run AI companies or helped invent the field, writing in their own words on their own sites.",
   skeptic: "Writers who doubt the claims, the economics or the timelines.",
   builder: "People who build with AI and write about what it can do today.",
   policy: "Writers tracking safety research, regulation and the labs.",
@@ -37,6 +39,13 @@ export interface ColumnWriter {
 }
 
 export const COLUMN_WRITERS: readonly ColumnWriter[] = [
+  {key: "nadella", name: "Satya Nadella", publication: "sn scratchpad", site: "https://snscratchpad.com", feed: "https://snscratchpad.com/index.xml", stance: "leaders", people: [{name: "Satya Nadella", wikidata: "Q7426870"}]},
+  // His feed also carries short untitled personal notes; only titled posts are columns.
+  {key: "altman", name: "Sam Altman", publication: "Sam Altman's blog", site: "https://blog.samaltman.com", feed: "https://blog.samaltman.com/posts.atom", stance: "leaders", skipTitle: /^\W*$/, people: [{name: "Sam Altman", wikidata: "Q7407093"}]},
+  {key: "brockman", name: "Greg Brockman", publication: "Greg Brockman's blog", site: "https://blog.gregbrockman.com", feed: "https://blog.gregbrockman.com/feed", stance: "leaders", people: [{name: "Greg Brockman", wikidata: "Q100604534"}]},
+  {key: "karpathy", name: "Andrej Karpathy", publication: "Andrej Karpathy's blog", site: "https://karpathy.bearblog.dev", feed: "https://karpathy.bearblog.dev/feed/", stance: "leaders", people: [{name: "Andrej Karpathy", wikidata: "Q56037405"}]},
+  {key: "feifei", name: "Fei-Fei Li", publication: "Fei-Fei Li", site: "https://drfeifei.substack.com", feed: "https://drfeifei.substack.com/feed", stance: "leaders", people: [{name: "Fei-Fei Li", wikidata: "Q18686107"}]},
+  {key: "bengio", name: "Yoshua Bengio", publication: "Yoshua Bengio", site: "https://yoshuabengio.substack.com", feed: "https://yoshuabengio.substack.com/feed", stance: "leaders", people: [{name: "Yoshua Bengio", wikidata: "Q3572699"}]},
   {key: "marcus", name: "Gary Marcus", publication: "Marcus on AI", site: "https://garymarcus.substack.com", feed: "https://garymarcus.substack.com/feed", stance: "skeptic", people: [{name: "Gary Marcus", wikidata: "Q3348133"}]},
   {key: "zitron", name: "Ed Zitron", publication: "Where's Your Ed At", site: "https://www.wheresyoured.at", feed: "https://www.wheresyoured.at/rss/", stance: "skeptic", skipTitle: /\[ad-free\]|^premium\b/i, people: [{name: "Ed Zitron", wikidata: "Q57747258"}]},
   {key: "normaltech", name: "Arvind Narayanan and Sayash Kapoor", publication: "AI as Normal Technology", site: "https://www.normaltech.ai", feed: "https://www.normaltech.ai/feed", stance: "skeptic", people: [{name: "Arvind Narayanan", wikidata: "Q16442100"}, {name: "Sayash Kapoor", wikidata: "Q133824454"}]},

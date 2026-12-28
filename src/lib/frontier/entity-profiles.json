@@ -71,6 +71,57 @@
       "videos": [],
       "retrievedAt": "2026-12-27T05:01:10.531Z"
     },
+    "alexandr-wang": {
+      "slug": "alexandr-wang",
+      "wikidata": "Q112629173",
+      "description": "founder CEO at Scale AI",
+      "summary": {
+        "text": "Alexandr Wang is an American entrepreneur. He has been the chief AI officer of Meta Platforms since 2025 and leads its Superintelligence Labs. He is a co-founder and former CEO of Scale AI, an AI company that provides data labeling and large language model evaluation services. In 2021, Wang became the world's youngest \"self-made billionaire\" at age 24. Forbes estimated his net worth at US$3.6 billion as of April 2025.",
+        "title": "Alexandr Wang",
+        "url": "https://en.wikipedia.org/wiki/Alexandr_Wang",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:48.722Z",
+        "sha256": "36a28d4b716b53b887ba64f2b2f4470aabf459fc6ed6ce1b8a6be4cf2df83825"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1997",
+          "property": "P569"
+        }
+      ],
+      "website": null,
+      "commonsCategory": "Alexandr Wang",
+      "images": [
+        {
+          "file": "Alexandr Wang, Chief A.I. Officer, Meta.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Alexandr_Wang,_Chief_A.I._Officer,_Meta.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Meta Platforms, Inc.",
+          "caption": "Alexandr Wang, Chief A.I. Officer, Meta",
+          "retrievedAt": "2026-12-28T03:53:51.270Z",
+          "src": "/entities/gallery/alexandr-wang-a4d1a73592.webp",
+          "width": 480,
+          "height": 720
+        },
+        {
+          "file": "Nick Fajt, Roham Gharegozlou, Amjad Masad, Alexandr Wang, Alicia Boler Davis, Anne Dwane - The Grove 2022.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Nick_Fajt,_Roham_Gharegozlou,_Amjad_Masad,_Alexandr_Wang,_Alicia_Boler_Davis,_Anne_Dwane_-_The_Grove_2022.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Village Global",
+          "caption": "Nick Fajt Roham Gharegozlou Amjad Masad Alexandr Wang Alicia Boler Davis Anne Dwane",
+          "retrievedAt": "2026-12-28T03:53:51.688Z",
+          "src": "/entities/gallery/alexandr-wang-75a61d6f25.webp",
+          "width": 480,
+          "height": 320
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:48.722Z"
+    },
     "alibaba": {
       "slug": "alibaba",
       "wikidata": "Q1359568",
@@ -404,6 +455,50 @@
       ],
       "retrievedAt": "2026-12-25T18:08:02.682Z"
     },
+    "andrej-karpathy": {
+      "slug": "andrej-karpathy",
+      "wikidata": "Q56037405",
+      "description": "Slovakian-Canadian AI researcher (born 1986)",
+      "summary": {
+        "text": "Andrej Karpathy is a Slovak-Canadian AI researcher, who co-founded and formerly worked at OpenAI, where he specialized in deep learning and computer vision. He also worked as the director of artificial intelligence and Autopilot Vision at Tesla, and in 2024 he founded Eureka Labs, an AI education platform. In 2026 he joined Anthropic as part of the pretraining team. He is known for coining the term vibe coding in 2025 and agentic engineering in February of 2026.",
+        "title": "Andrej Karpathy",
+        "url": "https://en.wikipedia.org/wiki/Andrej_Karpathy",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:37.572Z",
+        "sha256": "5e1ce50292ea515f8bf91f03134259217009965f936bead70168a6d27a917d99"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1986-10-23",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "OpenAI",
+          "property": "P108"
+        }
+      ],
+      "website": "https://karpathy.ai/",
+      "commonsCategory": null,
+      "images": [
+        {
+          "file": "Andrej Karpathy, OpenAI.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Andrej_Karpathy,_OpenAI.png",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "artist": "Gladwin Analytics",
+          "caption": "Andrej Karpathy, OpenAI",
+          "retrievedAt": "2026-12-28T03:53:39.808Z",
+          "src": "/entities/gallery/andrej-karpathy-ae163056e5.webp",
+          "width": 480,
+          "height": 651
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:37.572Z"
+    },
     "anthropic": {
       "slug": "anthropic",
       "wikidata": "Q116758847",
@@ -684,6 +779,106 @@
         }
       ],
       "retrievedAt": "2026-12-25T18:08:19.470Z"
+    },
+    "aravind-srinivas": {
+      "slug": "aravind-srinivas",
+      "wikidata": "Q120492201",
+      "description": "AI Researcher",
+      "summary": {
+        "text": "Perplexity AI, Inc., or simply Perplexity, is an American privately held software company offering a web search engine that processes user queries and synthesizes responses. Perplexity products use large language models and include web search capabilities which provide responses based on current Internet content, citing sources used. A free public version is available, while a paid Pro subscription offers access to more advanced language models and additional features.",
+        "title": "Perplexity AI",
+        "url": "https://en.wikipedia.org/wiki/Perplexity_AI",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:52.602Z",
+        "sha256": "ed283d46362492432630ce1a35fd605f764c2514bd2bb07104fbdd7d096548f8"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1994-06-07",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Perplexity AI",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": "Aravind Srinivas",
+      "images": [
+        {
+          "file": "Aravind Srinivas 2024.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Aravind_Srinivas_2024.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "TechCrunch",
+          "caption": "SAN FRANCISCO, CALIFORNIA - OCTOBER 30: Aravind Srinivas, Co-Founder & CEO of Perplexity, speaks onstage during TechCrunch Disrupt 2024 Day 3 at Moscone Center on October 30, 2024 in San Francisco, Ca",
+          "retrievedAt": "2026-12-28T03:53:55.827Z",
+          "src": "/entities/gallery/aravind-srinivas-5c1362fbae.webp",
+          "width": 480,
+          "height": 720
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:52.602Z"
+    },
+    "arthur-mensch": {
+      "slug": "arthur-mensch",
+      "wikidata": "Q123758735",
+      "description": "French artificial intelligence researcher",
+      "summary": {
+        "text": "Arthur Mensch is a French artificial intelligence researcher and entrepreneur, best known as the co-founder and CEO of the Paris-based AI company Mistral AI. He is one of the most prominent figures in Europe's AI ecosystem and is often cited in debates on AI policy, sovereign technology, and open models.",
+        "title": "Arthur Mensch",
+        "url": "https://en.wikipedia.org/wiki/Arthur_Mensch",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:43.647Z",
+        "sha256": "766fe59fd1edb8971e7e5d73283ee45659ca912ab936f5fd3a05d6f1c1e28db9"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1992-07-17",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Mistral AI",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": "Arthur Mensch",
+      "images": [
+        {
+          "file": "Arthur Mensch.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Arthur_Mensch.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Slush",
+          "caption": "Arthur Mensch",
+          "retrievedAt": "2026-12-28T03:53:47.306Z",
+          "src": "/entities/gallery/arthur-mensch-db634188f5.webp",
+          "width": 480,
+          "height": 750
+        },
+        {
+          "file": "Prime Minister of Bharat, Shri Narendra Damodardas Modi with the Co-Founder and CEO of Mistral AI, Mr. Arthur Mensch.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Prime_Minister_of_Bharat,_Shri_Narendra_Damodardas_Modi_with_the_Co-Founder_and_CEO_of_Mistral_AI,_Mr._Arthur_Mensch.jpg",
+          "license": "GODL-India",
+          "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+          "artist": "Prime Minister's Office",
+          "caption": "PM Meeting with Mr. Arthur Mensch, Co-Founder & CEO, Mistral AI, at Paris, in France on June 18, 2026.",
+          "retrievedAt": "2026-12-28T03:53:47.676Z",
+          "src": "/entities/gallery/arthur-mensch-c1bdfd219a.webp",
+          "width": 480,
+          "height": 586
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:43.647Z"
     },
     "bitcoin": {
       "slug": "bitcoin",
@@ -1736,6 +1931,37 @@
       "videos": [],
       "retrievedAt": "2026-12-27T01:15:32.308Z"
     },
+    "daniela-amodei": {
+      "slug": "daniela-amodei",
+      "wikidata": "Q119721378",
+      "description": "president and co-founder of Anthropic",
+      "summary": {
+        "text": "Daniela Lily Amodei is an American entrepreneur and the president of Anthropic, an artificial intelligence (AI) company known for its Claude series of large language models. She co-founded Anthropic in 2021 with her brother Dario Amodei. Prior to her work at Anthropic, Amodei was the vice president of safety and policy at OpenAI.",
+        "title": "Daniela Amodei",
+        "url": "https://en.wikipedia.org/wiki/Daniela_Amodei",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:28.261Z",
+        "sha256": "ebe377562947d9b41f6c0ee350aedd171a9b379e431f990e28aa099b49b877d2"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1987-08-14",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Anthropic",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": null,
+      "images": [],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:28.261Z"
+    },
     "dario-amodei": {
       "slug": "dario-amodei",
       "wikidata": "Q103335665",
@@ -1978,6 +2204,134 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:08:45.940Z"
+    },
+    "demis-hassabis": {
+      "slug": "demis-hassabis",
+      "wikidata": "Q3022141",
+      "description": "British artificial intelligence researcher (born 1976)",
+      "summary": {
+        "text": "Sir Demis Hassabis is a British artificial intelligence (AI) researcher and entrepreneur. He is the chairman and co-founder of Google DeepMind and the chief scientist of Alphabet, as well as the chief executive officer and co-founder of Isomorphic Labs. Hassabis is also a UK Government AI Adviser. In 2024, Hassabis and John M. Jumper were jointly awarded the Nobel Prize in Chemistry for their AI research contributions to protein structure prediction.",
+        "title": "Demis Hassabis",
+        "url": "https://en.wikipedia.org/wiki/Demis_Hassabis",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:11.607Z",
+        "sha256": "284426bd7024a0280cbb0e6616ea31e82acd6ddcf22cc3fba0d2e9d21c9f9782"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1976-07-27",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "University College London",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": "Demis Hassabis",
+      "images": [
+        {
+          "file": "Demis Hassabis, 2024 Nobel Prize Laureate in Chemistry 7 (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis,_2024_Nobel_Prize_Laureate_in_Chemistry_7_(cropped).jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "John Sears",
+          "caption": "Demis Hassabis of the United Kingdom, 2024 Nobel Prize Laureate in Chemistry, at the 2024 Nobel Prize week in Stockholm, Sweden",
+          "retrievedAt": "2026-12-28T03:53:15.292Z",
+          "src": "/entities/gallery/demis-hassabis-ddb8bdd476.webp",
+          "width": 480,
+          "height": 640
+        },
+        {
+          "file": "PhotonQ-Demis Hassabis on Artificial Playful Intelligence (15366514658) (2).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:PhotonQ-Demis_Hassabis_on_Artificial_Playful_Intelligence_(15366514658)_(2).jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "PhOtOnQuAnTiQuE from Earth France",
+          "caption": "Hassabis (left) with Blaise Agüera y Arcas (right) in 2014, at the Wired conference in London",
+          "retrievedAt": "2026-12-28T03:53:15.637Z",
+          "src": "/entities/gallery/demis-hassabis-5d3db9d055.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Demis Hassabis, 2024 Nobel Prize Laureate in Chemistry 6.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis,_2024_Nobel_Prize_Laureate_in_Chemistry_6.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "John Sears",
+          "caption": "Hassabis at 2024 Nobel Week",
+          "retrievedAt": "2026-12-28T03:53:16.043Z",
+          "src": "/entities/gallery/demis-hassabis-b4276ea744.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Demis Hassabis at the 2024 Nobel Lectures in Stockholm - photographed by Jay Dixit - 01232.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis_at_the_2024_Nobel_Lectures_in_Stockholm_-_photographed_by_Jay_Dixit_-_01232.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jay Dixit",
+          "caption": "Hassabis delivering his Nobel Lecture at Stockholm University, December 8, 2024.",
+          "retrievedAt": "2026-12-28T03:53:16.421Z",
+          "src": "/entities/gallery/demis-hassabis-98dc828069.webp",
+          "width": 480,
+          "height": 384
+        },
+        {
+          "file": "David Baker, Demis Hassabis, and John Jumper at 2024 Nobel Prize Conference.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:David_Baker,_Demis_Hassabis,_and_John_Jumper_at_2024_Nobel_Prize_Conference.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jennifer 8. Lee",
+          "caption": "David Baker, Demis Hassabis, and John Jumper at the 2024 Nobel Prize Conference with Physics, Chemistry, and Economic Sciences laureates at the Royal Swedish Academy of Sciences",
+          "retrievedAt": "2026-12-28T03:53:16.806Z",
+          "src": "/entities/gallery/demis-hassabis-8eb8e82420.webp",
+          "width": 480,
+          "height": 283
+        },
+        {
+          "file": "Demis Hassabis and John Jumper at 2024 Nobel Prize Conference 2.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis_and_John_Jumper_at_2024_Nobel_Prize_Conference_2.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jennifer 8. Lee",
+          "caption": "Demis Hassabis and John Jumper at the 2024 Nobel Prize press conference at Royal Swedish Academy of Sciences",
+          "retrievedAt": "2026-12-28T03:53:17.158Z",
+          "src": "/entities/gallery/demis-hassabis-6083cbc17e.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Demis Hassabis at 2024 Nobel Week 2.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis_at_2024_Nobel_Week_2.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jennifer 8. Lee",
+          "caption": "Demis Hassabis at the 2024 Nobel Prize press conference at Royal Swedish Academy of Sciences",
+          "retrievedAt": "2026-12-28T03:53:17.499Z",
+          "src": "/entities/gallery/demis-hassabis-d9f08178ae.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Demis Hassabis at the 2024 Nobel Lectures 2.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Demis_Hassabis_at_the_2024_Nobel_Lectures_2.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jay Dixit",
+          "caption": "Demis Hassabis at the 2024 Nobel Lectures for Physics, Chemistry, and Economic Sciences, taking place at Stockholm University.",
+          "retrievedAt": "2026-12-28T03:53:17.848Z",
+          "src": "/entities/gallery/demis-hassabis-ef3359d25a.webp",
+          "width": 480,
+          "height": 320
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:11.607Z"
     },
     "elevenlabs": {
       "slug": "elevenlabs",
@@ -2331,6 +2685,50 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:48.170Z"
     },
+    "fei-fei-li": {
+      "slug": "fei-fei-li",
+      "wikidata": "Q18686107",
+      "description": "American computer scientist",
+      "summary": {
+        "text": "Fei-Fei Li is a Chinese-born American computer scientist best known for establishing ImageNet, the dataset that enabled rapid advances in computer vision in the 2010s. She is a professor of computer science at Stanford University, with research expertise in artificial intelligence, machine learning, deep learning, computer vision, and cognitive neuroscience. Li has been called the \"godmother of AI\".",
+        "title": "Fei-Fei Li",
+        "url": "https://en.wikipedia.org/wiki/Fei-Fei_Li",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:54:24.561Z",
+        "sha256": "1f3693f0380459bc095437dbd8120f3b6bc6beb9827d236f5401c08b5293ec0e"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1976-07-03",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Stanford University",
+          "property": "P108"
+        }
+      ],
+      "website": "https://profiles.stanford.edu/fei-fei-li",
+      "commonsCategory": "Fei-Fei Li",
+      "images": [
+        {
+          "file": "Fei-Fei Li at AI for Good 2017.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Fei-Fei_Li_at_AI_for_Good_2017.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "ITU Pictures",
+          "caption": "Fei-Fei Li speaking at AI for Good 2017",
+          "retrievedAt": "2026-12-28T03:54:27.654Z",
+          "src": "/entities/gallery/fei-fei-li-49ab9a3b42.webp",
+          "width": 480,
+          "height": 713
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:54:24.561Z"
+    },
     "fervo": {
       "slug": "fervo",
       "wikidata": "Q125447441",
@@ -2521,6 +2919,134 @@
       "videos": [],
       "retrievedAt": "2026-12-25T18:09:18.718Z"
     },
+    "geoffrey-hinton": {
+      "slug": "geoffrey-hinton",
+      "wikidata": "Q92894",
+      "description": "British-Canadian computer scientist and psychologist",
+      "summary": {
+        "text": "Geoffrey Everest Hinton is a British-Canadian computer scientist, cognitive scientist, cognitive psychologist and Nobel Prize laureate known for his work on artificial neural networks, which earned him the title \"the Godfather of AI\".",
+        "title": "Geoffrey Hinton",
+        "url": "https://en.wikipedia.org/wiki/Geoffrey_Hinton",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:54:03.268Z",
+        "sha256": "cda75f2f48699590d6079234db4053b396638bad0a8438ab14a802b606916984"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1947-12-06",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "University of Toronto",
+          "property": "P108"
+        }
+      ],
+      "website": "https://www.cs.toronto.edu/~hinton",
+      "commonsCategory": "Geoffrey Hinton",
+      "images": [
+        {
+          "file": "Geoffrey Hinton in 2026.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_in_2026.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Cmichel67",
+          "caption": "Geoffrey Hinton in 2026",
+          "retrievedAt": "2026-12-28T03:54:06.072Z",
+          "src": "/entities/gallery/geoffrey-hinton-2d52322ff5.webp",
+          "width": 480,
+          "height": 672
+        },
+        {
+          "file": "Geoffrey Hinton and John Hopfield at the 2024 Nobel Lectures.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_and_John_Hopfield_at_the_2024_Nobel_Lectures.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jay Dixit",
+          "caption": "Hinton and John Hopfield at the 2024 Nobel Lectures",
+          "retrievedAt": "2026-12-28T03:54:06.447Z",
+          "src": "/entities/gallery/geoffrey-hinton-6ac4ebcf5e.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Geoffrey Hinton - Collision 2023 - Centre Stage RCZ 1307 (cropped) (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_-_Collision_2023_-_Centre_Stage_RCZ_1307_(cropped)_(cropped).jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Ramsey Cardy / Collision via Sportsfile",
+          "caption": "28 June 2023; Geoffrey Hinton, Godfather of AI, University of Toronto, on Centre Stage during day two of Collision 2023 at Enercare Centre in Toronto, Canada. Photo by Ramsey Cardy/Collision via Sport",
+          "retrievedAt": "2026-12-28T03:54:06.830Z",
+          "src": "/entities/gallery/geoffrey-hinton-464dd1dc8a.webp",
+          "width": 480,
+          "height": 541
+        },
+        {
+          "file": "Geoffrey Hinton at 2024 Nobel Prize Conference 2.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_at_2024_Nobel_Prize_Conference_2.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jennifer 8. Lee",
+          "caption": "Geoffrey Hinton at the 2024 Nobel Prize press conference at Royal Swedish Academy of Sciences",
+          "retrievedAt": "2026-12-28T03:54:07.157Z",
+          "src": "/entities/gallery/geoffrey-hinton-cddc27e0ab.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Geoffrey Hinton at Collision 2024 in Toronto (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_at_Collision_2024_in_Toronto_(cropped).jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Vaughn Ridley/Collision via Sportsfile - Collision Conf",
+          "caption": "Geoffrey Hinton, Godfather of AI, University of Toronto; Backstage of Centre Stage during day two of Collision 2024 at the Enercare Centre in Toronto, Canada.",
+          "retrievedAt": "2026-12-28T03:54:07.568Z",
+          "src": "/entities/gallery/geoffrey-hinton-ea53e72635.webp",
+          "width": 480,
+          "height": 567
+        },
+        {
+          "file": "Geoffrey Hinton at the 2024 Nobel Lectures 2.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_at_the_2024_Nobel_Lectures_2.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Jay Dixit",
+          "caption": "Geoffrey Hinton at the 2024 Nobel Lectures for Physics, Chemistry, and Economic Sciences, taking place at Stockholm University.",
+          "retrievedAt": "2026-12-28T03:54:07.932Z",
+          "src": "/entities/gallery/geoffrey-hinton-211793ae96.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Geoffrey Hinton at UBC (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_at_UBC_(cropped).jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "Eviatar Bach",
+          "caption": "Geoffrey Hinton giving a lecture about deep neural networks at the University of British Columbia",
+          "retrievedAt": "2026-12-28T03:54:08.558Z",
+          "src": "/entities/gallery/geoffrey-hinton-84efb61375.webp",
+          "width": 480,
+          "height": 615
+        },
+        {
+          "file": "SD 2025 - Geoffrey Hinton 01.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:SD_2025_-_Geoffrey_Hinton_01.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Xuthoria",
+          "caption": "Geoffrey Hinton in San Diego (December 2025)",
+          "retrievedAt": "2026-12-28T03:54:08.980Z",
+          "src": "/entities/gallery/geoffrey-hinton-6832ff7f04.webp",
+          "width": 480,
+          "height": 853
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:54:03.268Z"
+    },
     "google": {
       "slug": "google",
       "wikidata": "Q95",
@@ -2673,6 +3199,62 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:07:46.991Z"
+    },
+    "greg-brockman": {
+      "slug": "greg-brockman",
+      "wikidata": "Q100604534",
+      "description": "American entrepreneur, investor, and software developer",
+      "summary": {
+        "text": "Gregory Brockman is an American entrepreneur and software engineer who co-founded OpenAI and is its president. He began his career at Stripe in 2010, upon leaving the Massachusetts Institute of Technology (MIT), and became CTO in 2013. He left Stripe in 2015 to co-found OpenAI, where he also served as CTO.",
+        "title": "Greg Brockman",
+        "url": "https://en.wikipedia.org/wiki/Greg_Brockman",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:24.149Z",
+        "sha256": "fab162969dd2c0764e8959b2eb52a5c12e4d37eb318af4544079e6cbc1c9a08f"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1987-11-29",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "OpenAI",
+          "property": "P108"
+        }
+      ],
+      "website": "https://gregbrockman.com/",
+      "commonsCategory": "Greg Brockman",
+      "images": [
+        {
+          "file": "Disrupt SF TechCrunch Disrupt San Francisco 2019 - Day 2 (48838200316) (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Disrupt_SF_TechCrunch_Disrupt_San_Francisco_2019_-_Day_2_(48838200316)_(cropped).jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "TechCrunch",
+          "caption": "SAN FRANCISCO, CALIFORNIA - OCTOBER 03: OpenAI Co-founder/Chairman & CTO Greg Brockman speaks onstage during TechCrunch Disrupt San Francisco 2019 at Moscone Convention Center on October 03, 2019 in S",
+          "retrievedAt": "2026-12-28T03:53:26.726Z",
+          "src": "/entities/gallery/greg-brockman-febc6acccb.webp",
+          "width": 480,
+          "height": 597
+        },
+        {
+          "file": "Greg Brockman, 2019.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Greg_Brockman,_2019.jpg",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "artist": "Simulation",
+          "caption": "Co-founder and chief technology officer of OpenAI Greg Brockman",
+          "retrievedAt": "2026-12-28T03:53:27.378Z",
+          "src": "/entities/gallery/greg-brockman-66766b9ea4.webp",
+          "width": 480,
+          "height": 615
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:24.149Z"
     },
     "grok": {
       "slug": "grok",
@@ -3028,6 +3610,62 @@
         }
       ],
       "retrievedAt": "2026-12-25T18:10:30.130Z"
+    },
+    "ilya-sutskever": {
+      "slug": "ilya-sutskever",
+      "wikidata": "Q21712134",
+      "description": "Canadian-Israeli AI researcher",
+      "summary": {
+        "text": "Ilya Efimovich Sutskever is a Soviet-born Israeli-Canadian computer scientist who specializes in artificial intelligence, particularly machine learning. He has made several major contributions to the field of deep learning, including sequence-to-sequence learning, reasoning models, GPT models, and contributions to CLIP, DALL-E, and AlphaGo.",
+        "title": "Ilya Sutskever",
+        "url": "https://en.wikipedia.org/wiki/Ilya_Sutskever",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:30.038Z",
+        "sha256": "1a4abcf593806fb85f05c0a361b921737ee62de8260737cab8db06da86c063c7"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1986-12-08",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "OpenAI",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": "Ilya Sutskever",
+      "images": [
+        {
+          "file": "Ilya Sutskever and Sam Altman in TAU.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Ilya_Sutskever_and_Sam_Altman_in_TAU.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Eladkarmel",
+          "caption": "Ilya Sutskever and Sam Altman in TAU, 2023",
+          "retrievedAt": "2026-12-28T03:53:32.860Z",
+          "src": "/entities/gallery/ilya-sutskever-2bd05d8372.webp",
+          "width": 480,
+          "height": 640
+        },
+        {
+          "file": "Naveen Rao and Ilya Sutskever Stanford 2014.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Naveen_Rao_and_Ilya_Sutskever_Stanford_2014.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Steve Jurvetson from Los Altos, USA",
+          "caption": "Naveen Rao and Ilya Sutskever at Stanford University (roundtable discussion on deep learning and artificial intelligence)",
+          "retrievedAt": "2026-12-28T03:53:33.221Z",
+          "src": "/entities/gallery/ilya-sutskever-f832b70cc2.webp",
+          "width": 480,
+          "height": 404
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:30.038Z"
     },
     "jeff-bezos": {
       "slug": "jeff-bezos",
@@ -3447,6 +4085,168 @@
       "images": [],
       "videos": [],
       "retrievedAt": "2026-12-26T22:31:56.658Z"
+    },
+    "liang-wenfeng": {
+      "slug": "liang-wenfeng",
+      "wikidata": "Q131847088",
+      "description": "Chinese businessman (born 1985)",
+      "summary": {
+        "text": "Liang Wenfeng is a Chinese entrepreneur who co-founded the quantitative hedge fund High-Flyer and founded DeepSeek, an artificial intelligence company that grew out of it, where he is CEO.",
+        "title": "Liang Wenfeng",
+        "url": "https://en.wikipedia.org/wiki/Liang_Wenfeng",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:40.681Z",
+        "sha256": "d2ae73031992e0c8f20410175c04e77db45b473ee52b56236e5bd0cec16daa15"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1985",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "High-Flyer",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": null,
+      "images": [
+        {
+          "file": "梁文鋒 Liang WenFeng.png",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:%E6%A2%81%E6%96%87%E9%8B%92_Liang_WenFeng.png",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "artist": "中国新闻社",
+          "caption": "Liang Wenfeng attending the symposium on private enterprises",
+          "retrievedAt": "2026-12-28T03:53:42.789Z",
+          "src": "/entities/gallery/liang-wenfeng-23d60aaefe.webp",
+          "width": 405,
+          "height": 475
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:40.681Z"
+    },
+    "lisa-su": {
+      "slug": "lisa-su",
+      "wikidata": "Q18207172",
+      "description": "American business executive and electrical engineer",
+      "summary": {
+        "text": "Lisa Tzwu-Fang Su is a Taiwanese and American business executive, computer scientist, and electrical engineer who has been the president and CEO of the American semiconductor company AMD since 2014 and its chair since 2022.",
+        "title": "Lisa Su",
+        "url": "https://en.wikipedia.org/wiki/Lisa_Su",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:56.721Z",
+        "sha256": "599b666abc98edd66c2a8942e23d7a02da77b6ed88847f34a9486f2318fec04e"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1969-11-07",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "AMD",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": "Lisa Su",
+      "images": [
+        {
+          "file": "SXSW-2024-alih-OB7A0861-Lisa Su.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:SXSW-2024-alih-OB7A0861-Lisa_Su.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Fuzheado",
+          "caption": "South by Southwest Conference, Austin, Texas, March 11, 2024 - Lisa Su",
+          "retrievedAt": "2026-12-28T03:53:59.460Z",
+          "src": "/entities/gallery/lisa-su-11861c8234.webp",
+          "width": 480,
+          "height": 720
+        },
+        {
+          "file": "AMD CEO Lisa Su 20150603.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:AMD_CEO_Lisa_Su_20150603.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Gene Wang",
+          "caption": "​超微半導體總裁暨執行長​蘇姿丰。",
+          "retrievedAt": "2026-12-28T03:53:59.859Z",
+          "src": "/entities/gallery/lisa-su-824af2ae8f.webp",
+          "width": 480,
+          "height": 378
+        },
+        {
+          "file": "Dr. Lisa Su.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Dr._Lisa_Su.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Deepon",
+          "caption": "Su in November 2014",
+          "retrievedAt": "2026-12-28T03:54:00.322Z",
+          "src": "/entities/gallery/lisa-su-dd0c4e4466.webp",
+          "width": 480,
+          "height": 666
+        },
+        {
+          "file": "AMD CEO Lisa Su 20130415 cropped.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:AMD_CEO_Lisa_Su_20130415_cropped.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "AMD Global",
+          "caption": "Photo of Lisa Su, cropped",
+          "retrievedAt": "2026-12-28T03:54:00.963Z",
+          "src": "/entities/gallery/lisa-su-31300b15d7.webp",
+          "width": 480,
+          "height": 564
+        },
+        {
+          "file": "AMD CEO Lisa Su 20130415.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:AMD_CEO_Lisa_Su_20130415.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "AMD Global",
+          "caption": "Lisa Su, President and Chief Executive Officer of Advanced Micro Devices.",
+          "retrievedAt": "2026-12-28T03:54:01.377Z",
+          "src": "/entities/gallery/lisa-su-149ab27e0b.webp",
+          "width": 480,
+          "height": 672
+        },
+        {
+          "file": "AMD CEO Lisa Su speaking at ORNL 2019-05-07-2.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:AMD_CEO_Lisa_Su_speaking_at_ORNL_2019-05-07-2.jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Genevieve Martin, OLCF at ORNL",
+          "caption": "AMD CEO Lisa Su speaks at the Oak Ridge National Laboratory. Cray and AMD will build the new Frontier Supercomputer at ORNL scheduled for delivery in 2021.",
+          "retrievedAt": "2026-12-28T03:54:01.746Z",
+          "src": "/entities/gallery/lisa-su-cdf46bf2fb.webp",
+          "width": 480,
+          "height": 320
+        }
+      ],
+      "videos": [
+        {
+          "file": "We caught up with AMD's CEO Lisa Su to talk about AI!.webm",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:We_caught_up_with_AMD%27s_CEO_Lisa_Su_to_talk_about_AI!.webm",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "artist": "极客湾Geekerwan",
+          "caption": "We interviewed AMD's CEO Lisa Su and talked to her about AI! This time I was at the AMD AI Innovation Conference, and I was fortunate enough to be able to interview Ms. Su and briefly exchange a few q",
+          "retrievedAt": "2026-12-28T03:53:59.711Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/We_caught_up_with_AMD%27s_CEO_Lisa_Su_to_talk_about_AI%21.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/webm",
+          "poster": "/entities/gallery/lisa-su-video-470215c6e9.webp",
+          "durationSeconds": 606
+        }
+      ],
+      "retrievedAt": "2026-12-28T03:53:56.721Z"
     },
     "llama": {
       "slug": "llama",
@@ -3987,6 +4787,50 @@
       "videos": [],
       "retrievedAt": "2026-12-26T22:32:44.850Z"
     },
+    "mira-murati": {
+      "slug": "mira-murati",
+      "wikidata": "Q116706551",
+      "description": "Albanian-American business executive (born 1988)",
+      "summary": {
+        "text": "Ermira \"Mira\" Murati is an Albanian-American business executive. She is a co-founder and chief executive of Thinking Machines Lab, an artificial intelligence company she launched in February 2025. She served as chief technology officer of OpenAI from May 2022 to September 2024 and, for three days in November 2023, as the company's interim chief executive during the brief removal of Sam Altman. She previously worked as a product manager at Tesla and led product and engineering at Leap Motion.",
+        "title": "Mira Murati",
+        "url": "https://en.wikipedia.org/wiki/Mira_Murati",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:34.100Z",
+        "sha256": "51c55f731a1ea8fd63bc4d5e6fc1455ca5e4940cdcfdf7216329f58d7f6bdf35"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1988-12-16",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Thinking Machines Lab",
+          "property": "P108"
+        }
+      ],
+      "website": null,
+      "commonsCategory": "Mira Murati",
+      "images": [
+        {
+          "file": "Guests at the 2026 Met Gala 274 (Mira Murati).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Guests_at_the_2026_Met_Gala_274_(Mira_Murati).jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "SWinxy",
+          "caption": "Guests at the 2026 Met Gala, wearing fashion in theme of \"Costume Art\"",
+          "retrievedAt": "2026-12-28T03:53:36.632Z",
+          "src": "/entities/gallery/mira-murati-9fee85f621.webp",
+          "width": 459,
+          "height": 675
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:34.100Z"
+    },
     "mistral": {
       "slug": "mistral",
       "wikidata": "Q119718658",
@@ -4145,6 +4989,62 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:08:57.735Z"
+    },
+    "mustafa-suleyman": {
+      "slug": "mustafa-suleyman",
+      "wikidata": "Q16847797",
+      "description": "British entrepreneur (born 1984)",
+      "summary": {
+        "text": "Mustafa Suleyman is a British artificial intelligence (AI) entrepreneur. He is the CEO of Microsoft AI, and the co-founder and former head of applied AI at DeepMind, an AI company which was acquired by Google. After leaving DeepMind, he co-founded Inflection AI, a machine learning and generative AI company, in 2022.",
+        "title": "Mustafa Suleyman",
+        "url": "https://en.wikipedia.org/wiki/Mustafa_Suleyman",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:53:18.889Z",
+        "sha256": "4345b0304f1b5a65542178c100864f7a43713231d7edf7be6a15876eb0f3d4de"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1984-08-01",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Microsoft AI",
+          "property": "P108"
+        }
+      ],
+      "website": "https://mustafa-suleyman.ai/",
+      "commonsCategory": "Mustafa Süleyman",
+      "images": [
+        {
+          "file": "Mustafa Suleyman (29099346447).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Mustafa_Suleyman_(29099346447).jpg",
+          "license": "CC BY 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+          "artist": "Joi Ito from Cambridge, MA, USA",
+          "caption": "Mustafa Suleyman",
+          "retrievedAt": "2026-12-28T03:53:22.783Z",
+          "src": "/entities/gallery/mustafa-suleyman-2c8fce12c5.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Mustafa Suleyman photo.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Mustafa_Suleyman_photo.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Christopher Wilson",
+          "caption": "Photo of Mustafa Suleyman",
+          "retrievedAt": "2026-12-28T03:53:23.159Z",
+          "src": "/entities/gallery/mustafa-suleyman-749dee9b9b.webp",
+          "width": 480,
+          "height": 319
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:53:18.889Z"
     },
     "nuscale": {
       "slug": "nuscale",
@@ -6567,6 +7467,279 @@
       ],
       "videos": [],
       "retrievedAt": "2026-12-25T18:07:36.041Z"
+    },
+    "yann-lecun": {
+      "slug": "yann-lecun",
+      "wikidata": "Q3571662",
+      "description": "American-French computer scientist (born 1960)",
+      "summary": {
+        "text": "Yann André Le Cun is a French-American computer scientist working in the fields of artificial intelligence, machine learning, computer vision, robotics and image compression. He is the Jacob T. Schwartz Professor of Computer Science at the Courant Institute of Mathematical Sciences at New York University (NYU). He served as Chief AI Scientist at Meta Platforms before co-founding Advanced Machine Intelligence Labs in December 2025.",
+        "title": "Yann LeCun",
+        "url": "https://en.wikipedia.org/wiki/Yann_LeCun",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:54:10.049Z",
+        "sha256": "feb64bb51244292bee807eb1fcfb0811f2f3eb6570e93fcb6646ec157104f73e"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1959-07-08",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Meta Platforms",
+          "property": "P108"
+        }
+      ],
+      "website": "http://yann.lecun.com",
+      "commonsCategory": "Yann LeCun",
+      "images": [
+        {
+          "file": "Yann LeCun - 2025 (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yann_LeCun_-_2025_(cropped).jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "Ecole polytechnique from Paris",
+          "caption": "Yann LeCun, chercheur en intelligence artificielle, pendant la conférence IP Paris: \"AI, Science and Society\" à l'Ecole polytechnique.",
+          "retrievedAt": "2026-12-28T03:54:12.836Z",
+          "src": "/entities/gallery/yann-lecun-310406daf6.webp",
+          "width": 480,
+          "height": 522
+        },
+        {
+          "file": "Laura Chaubard & Yann Le Cun - 2024 (53814052697) (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Laura_Chaubard_%26_Yann_Le_Cun_-_2024_(53814052697)_(cropped).jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "Jérémy Barande",
+          "caption": "Cérémonie de Remise des Diplômes – Maison des Polytechniciens lundi 24 juin 2024 M2023 - Remise des diplômes de la 7ème promotion. Parrain de la promotion : Yann Le Cun, Scientifique en Chef pour l'IA",
+          "retrievedAt": "2026-12-28T03:54:13.240Z",
+          "src": "/entities/gallery/yann-lecun-315366c1a9.webp",
+          "width": 480,
+          "height": 608
+        },
+        {
+          "file": "Yann LeCun at the University of Minnesota.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yann_LeCun_at_the_University_of_Minnesota.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "Runner1928",
+          "caption": "LeCun at the University of Minnesota, 2014",
+          "retrievedAt": "2026-12-28T03:54:13.570Z",
+          "src": "/entities/gallery/yann-lecun-fd17bddb4b.webp",
+          "width": 480,
+          "height": 360
+        },
+        {
+          "file": "Meeting between Yann LeCun & Henna Virkkunen, Executive Vice-President of the EC - 2026.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Meeting_between_Yann_LeCun_%26_Henna_Virkkunen,_Executive_Vice-President_of_the_EC_-_2026.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Nicolas Kovarik / European Union, 2026 / EC - Audiovisual Service",
+          "caption": "Meeting between Yann LeCun and Henna Virkkunen, Executive Vice-President of the European Commission, at Vivatech in Paris on 17 June 2026",
+          "retrievedAt": "2026-12-28T03:54:13.944Z",
+          "src": "/entities/gallery/yann-lecun-6d8c7436b4.webp",
+          "width": 480,
+          "height": 318
+        },
+        {
+          "file": "Yann LeCun (29146901108).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yann_LeCun_(29146901108).jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "Jérémy Barande",
+          "caption": "Conference of French computer scientist Yann LeCun, director of Facebook AI Research, at the École Polytechnique",
+          "retrievedAt": "2026-12-28T03:54:14.321Z",
+          "src": "/entities/gallery/yann-lecun-3f73dbc3fe.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "Yann LeCun (55670676680).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yann_LeCun_(55670676680).jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Steve Jurvetson",
+          "caption": "Speaking at Semafor Silicon Valley, a region full of doubters or his world models approach: \"I was mostly failing for 15 years. Meta was not interested in what I was doing.\" \"I was a SVP but nobody's ",
+          "retrievedAt": "2026-12-28T03:54:14.768Z",
+          "src": "/entities/gallery/yann-lecun-9c320bc58d.webp",
+          "width": 480,
+          "height": 577
+        }
+      ],
+      "videos": [],
+      "retrievedAt": "2026-12-28T03:54:10.049Z"
+    },
+    "yoshua-bengio": {
+      "slug": "yoshua-bengio",
+      "wikidata": "Q3572699",
+      "description": "Canadian computer scientist (born 1964)",
+      "summary": {
+        "text": "Yoshua Bengio is a Canadian computer scientist, and a pioneer of artificial neural networks and deep learning. Bengio is the most-cited computer scientist globally, and the most-cited living scientist across all fields. In November 2025, Bengio became the first AI researcher with more than a million Google Scholar citations.",
+        "title": "Yoshua Bengio",
+        "url": "https://en.wikipedia.org/wiki/Yoshua_Bengio",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "retrievedAt": "2026-12-28T03:54:15.774Z",
+        "sha256": "fee87a558b1ee78f8d9197ab600ca3d5428ecc667ac15e42c41b0500ce7d9bee"
+      },
+      "facts": [
+        {
+          "label": "Born",
+          "value": "1964-03-05",
+          "property": "P569"
+        },
+        {
+          "label": "Employer",
+          "value": "Université de Montréal",
+          "property": "P108"
+        }
+      ],
+      "website": "https://yoshuabengio.org/fr/",
+      "commonsCategory": "Yoshua Bengio",
+      "images": [
+        {
+          "file": "Yoshua Bengio 2019 cropped.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio_2019_cropped.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Maryse Boyce",
+          "caption": "Yoshua Bengio in 2019.",
+          "retrievedAt": "2026-12-28T03:54:19.065Z",
+          "src": "/entities/gallery/yoshua-bengio-b824f10dc0.webp",
+          "width": 480,
+          "height": 637
+        },
+        {
+          "file": "ICLR 2025 - Yoshua Bengio 02.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:ICLR_2025_-_Yoshua_Bengio_02.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Xuthoria",
+          "caption": "Yoshua Bengio at ICLR 2025 in Singapore",
+          "retrievedAt": "2026-12-28T03:54:19.700Z",
+          "src": "/entities/gallery/yoshua-bengio-c2f3eac398.webp",
+          "width": 480,
+          "height": 579
+        },
+        {
+          "file": "ICLR 2025 - Yoshua Bengio 04.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:ICLR_2025_-_Yoshua_Bengio_04.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Xuthoria",
+          "caption": "Bengio at ICLR 2025",
+          "retrievedAt": "2026-12-28T03:54:20.068Z",
+          "src": "/entities/gallery/yoshua-bengio-2fd9e1cdc5.webp",
+          "width": 480,
+          "height": 320
+        },
+        {
+          "file": "SD 2025 - Yoshua Bengio 04 (cropped).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:SD_2025_-_Yoshua_Bengio_04_(cropped).jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Xuthoria",
+          "caption": "Bengio at NeurIPS 2025",
+          "retrievedAt": "2026-12-28T03:54:20.424Z",
+          "src": "/entities/gallery/yoshua-bengio-7d23fe13eb.webp",
+          "width": 480,
+          "height": 389
+        },
+        {
+          "file": "NeurIPS 2026 - Yoshua Bengio 01.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:NeurIPS_2026_-_Yoshua_Bengio_01.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Xuthoria",
+          "caption": "Yoshua Bengio at NeurIPS 2026 in Sydney, Australia",
+          "retrievedAt": "2026-12-28T03:54:20.837Z",
+          "src": "/entities/gallery/yoshua-bengio-dc877a681f.webp",
+          "width": 480,
+          "height": 720
+        },
+        {
+          "file": "SD 2025 - Yoshua Bengio 01.jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:SD_2025_-_Yoshua_Bengio_01.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "artist": "Xuthoria",
+          "caption": "Yoshua Bengio in San Diego (December 2025)",
+          "retrievedAt": "2026-12-28T03:54:21.195Z",
+          "src": "/entities/gallery/yoshua-bengio-d44cb372c7.webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "file": "Yoshua Bengio (36468299790).jpg",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio_(36468299790).jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+          "artist": "Jérémy Barande",
+          "caption": "\"Kick-off / Deep Learning\", par Yoshua Bengio de l'Université de Montréal - Data Science Summer School organisée à l'École Polytechnique du 28 août au 1er septembre",
+          "retrievedAt": "2026-12-28T03:54:21.619Z",
+          "src": "/entities/gallery/yoshua-bengio-0c8e4e5ead.webp",
+          "width": 480,
+          "height": 320
+        }
+      ],
+      "videos": [
+        {
+          "file": "Yoshua Bengio on intelligent machines-VPRO-The Mind of the Universe.ogv",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio_on_intelligent_machines-VPRO-The_Mind_of_the_Universe.ogv",
+          "license": "CC BY-SA 3.0 nl",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+          "artist": "VPRO",
+          "caption": "Bengio being interviewed for the Dutch television series The Mind of the Universe",
+          "retrievedAt": "2026-12-28T03:54:20.674Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Yoshua_Bengio_on_intelligent_machines-VPRO-The_Mind_of_the_Universe.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/ogg",
+          "poster": "/entities/gallery/yoshua-bengio-video-33127e089c.webp",
+          "durationSeconds": 5458
+        },
+        {
+          "file": "Yoshua Bengio Extra Footage 1- Brainstorm with students-VPRO-The Mind of the Universe.ogv",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio_Extra_Footage_1-_Brainstorm_with_students-VPRO-The_Mind_of_the_Universe.ogv",
+          "license": "CC BY-SA 3.0 nl",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+          "artist": "VPRO",
+          "caption": "Yoshua Bengio Extra Footage 1- Brainstorm with students-VPRO-The Mind of the Universe",
+          "retrievedAt": "2026-12-28T03:54:21.870Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Yoshua_Bengio_Extra_Footage_1-_Brainstorm_with_students-VPRO-The_Mind_of_the_Universe.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/ogg",
+          "poster": "/entities/gallery/yoshua-bengio-video-521e9578ef.webp",
+          "durationSeconds": 1208
+        },
+        {
+          "file": "Yoshua Bengio- Extra footage 2-VPRO-The Mind of the Universe.ogv",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio-_Extra_footage_2-VPRO-The_Mind_of_the_Universe.ogv",
+          "license": "CC BY-SA 3.0 nl",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+          "artist": "VPRO",
+          "caption": "Yoshua Bengio- Extra footage 2-VPRO-The Mind of the Universe",
+          "retrievedAt": "2026-12-28T03:54:21.870Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/a/af/Yoshua_Bengio-_Extra_footage_2-VPRO-The_Mind_of_the_Universe.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/ogg",
+          "poster": "/entities/gallery/yoshua-bengio-video-7e82fde8c8.webp",
+          "durationSeconds": 1821
+        },
+        {
+          "file": "Yoshua Bengio- Extra Footage 3-VPRO-The Mind of the Universe.ogv",
+          "sourcePage": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio-_Extra_Footage_3-VPRO-The_Mind_of_the_Universe.ogv",
+          "license": "CC BY-SA 3.0 nl",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+          "artist": "VPRO",
+          "caption": "Yoshua Bengio- Extra Footage 3-VPRO-The Mind of the Universe",
+          "retrievedAt": "2026-12-28T03:54:21.870Z",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Yoshua_Bengio-_Extra_Footage_3-VPRO-The_Mind_of_the_Universe.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "mime": "video/ogg",
+          "poster": "/entities/gallery/yoshua-bengio-video-d3e1db0866.webp",
+          "durationSeconds": 630
+        }
+      ],
+      "retrievedAt": "2026-12-28T03:54:15.774Z"
     }
   }
 }

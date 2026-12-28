@@ -21,6 +21,8 @@ import {CRYPTO_ASSETS,listingFor} from "@/lib/frontier/entity-markets";
 import {FINANCIALS_RETRIEVED_AT,financialsFor} from "@/lib/frontier/entity-financials";
 import {ModelFactsCard} from "@/components/tracker/model-facts";
 import {modelFactsFor} from "@/lib/frontier/model-facts";
+import {FeaturedEssays} from "@/components/columns/featured-essays";
+import {essaysBy} from "@/lib/columns/featured-essays";
 
 type Params={params:Promise<{slug:string}>};
 export const dynamic="force-dynamic";
@@ -129,6 +131,8 @@ export default async function EntityPage({params}:Params){
     {crypto&&cryptoHistory&&<div className="mt-2"><CryptoPrice history={cryptoHistory} name={crypto.name} now={now}/></div>}
     {listing&&quote&&<div className="mt-2"><SharePrice quote={quote} link={listing} entityName={entity.name} now={now}/></div>}
     {listing&&financials&&<div className="mt-2"><CompanyFinancials company={financials} link={listing} entityName={entity.name} retrievedAt={FINANCIALS_RETRIEVED_AT} now={now} introAbove={Boolean(quote)}/></div>}
+
+    <FeaturedEssays essays={essaysBy(entity.slug)} id="essays" title={`Essays by ${entity.name}`} note="In their own words, on their own site. Picked by hand; each summary is ours." showAuthor={false}/>
 
     {gallery.length>0&&<section aria-labelledby="images" className="pt-12">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2><p className="meta">Chosen by hand from Wikimedia Commons. Select an image for its source and license.</p></div>
