@@ -24,7 +24,7 @@ import {currentTimeMs} from "@/lib/frontier/timeline";
 export const metadata: Metadata = pageMetadata({title: "Become a supporter", description: "The future is still being written. Help keep Frontier Drift, the free and independent record of technology risk, free for everyone: voluntary one-time or monthly payments through Stripe, what they pay for, refunds and canceling.", path: "/supporters"});
 
 /** One concept picture per forecast horizon, from the 2045 gallery. */
-const HORIZON_SCENES: Record<number, string> = {2030: "kneeling-robot", 2035: "compute-hall", 2045: "coastal-city"};
+const HORIZON_SCENES: Record<number, string> = {2030: "humanoid-line", 2035: "compute-hall", 2045: "floating-city"};
 
 function Arrow() {
   return <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
