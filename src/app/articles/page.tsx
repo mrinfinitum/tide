@@ -1,5 +1,5 @@
-import {FeaturedEssays} from "@/components/columns/featured-essays";
-import {FEATURED_ESSAYS} from "@/lib/columns/featured-essays";
+import {FeaturedEssays,LeadStory} from "@/components/columns/featured-essays";
+import {FEATURED_ESSAYS,leadStory} from "@/lib/columns/featured-essays";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {ColumnCards,WriterAvatars} from "@/components/columns/column-cards";
@@ -28,6 +28,7 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
   const page=await loadColumns({limit:36,perWriter:writer?36:4,stance,writer});
   const asOfMs=Date.parse(page.asOf);
   const chosen=writer?columnWriter(writer):undefined;
+  const lead=!stance&&!writer?leadStory():undefined;
   const pill=(href:string,active:boolean,label:string)=><Link scroll={false} key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</Link>;
 
   return <AppShell active="articles">
@@ -44,7 +45,9 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
       {(stance||chosen)&&<p className="text-[13px] leading-6 text-muted">{chosen?<>Articles by {chosen.name}, from <a href={chosen.site} target="_blank" rel="noopener" className="text-link">{chosen.publication}</a>. <Link href="/articles" className="hover:text-ink">Show everyone ×</Link></>:STANCE_NOTES[stance as ColumnStance]}</p>}
     </nav>
 
-    {!stance&&!writer&&<FeaturedEssays essays={FEATURED_ESSAYS} id="featured" title="Featured essays" note="Long pieces by people building or studying AI, in their own words on their own sites. Picked by hand for what they argue; each summary is ours."/>}
+    {lead&&<LeadStory essay={lead}/>}
+
+    {!stance&&!writer&&<FeaturedEssays essays={FEATURED_ESSAYS.filter((essay)=>essay!==lead)} id="featured" title="Featured essays" note="Long pieces by people building or studying AI, in their own words on their own sites. Picked by hand for what they argue; each summary is ours."/>}
 
     <section className="pt-8" aria-label="Articles">
       {page.error?<p className="card p-6 text-muted">{page.error}</p>

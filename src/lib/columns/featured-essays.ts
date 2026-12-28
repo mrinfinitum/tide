@@ -20,6 +20,9 @@ export interface FeaturedEssay {
 }
 
 export const FEATURED_ESSAYS: readonly FeaturedEssay[] = [
+  {title: "Anthropic has lost the plot", author: "Gary Marcus", publication: "Marcus on AI", url: "https://garymarcus.substack.com/p/anthropic-has-lost-the-plot", published: "2026-12-28",
+    summary: "Argues that Anthropic has grown arrogant, pointing to reports, mostly posts on X, about a tracking test in Claude Desktop, scientists' accounts being banned and the terms of a biology program. A reply he quotes says the test was aimed at resellers and is off.",
+    retrieved_at: "2026-12-28T14:37:41Z", content_hash: "e46bd780860425895c75b5ed6ca9f0564d906524e562580a427995fba3a1cd44"},
   {title: "A Golden Age for the Living", author: "Satya Nadella", entity: "satya-nadella", publication: "sn scratchpad", url: "https://snscratchpad.com/posts/a-golden-age-for-the-living/", published: "2026-12-27",
     summary: "Drawing on the Renaissance, argues that AI should be judged by whether people alive now are better off: measure outcomes rather than benchmarks, keep authority with people, and build institutions that learn.",
     retrieved_at: "2026-12-28T03:59:43Z", content_hash: "3760271eed7ea9fef7229fc64e786630f1a561bcc7bd6b4bce54270fd43047bc"},
@@ -60,6 +63,10 @@ export const FEATURED_ESSAYS: readonly FeaturedEssay[] = [
     summary: "Argues that the takeoff toward superintelligence has already begun but feels gradual from inside, and that its benefits could be enormous if the risks are handled.",
     retrieved_at: "2026-12-28T03:59:46Z", content_hash: "7cf348f3fcf6568e6e348400a616c08a1b9637eef169610262d3fa9ce8228b07"},
 ];
+
+/** The essay shown as the lead story at the top of Articles, by URL; it is left out of the Featured grid there. */
+export const LEAD_STORY_URL = "https://garymarcus.substack.com/p/anthropic-has-lost-the-plot";
+export const leadStory = (): FeaturedEssay | undefined => FEATURED_ESSAYS.find((essay) => essay.url === LEAD_STORY_URL);
 
 export const essaysBy = (entity: string): FeaturedEssay[] => FEATURED_ESSAYS.filter((essay) => essay.entity === entity);
 

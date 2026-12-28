@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {entityBySlug} from "../frontier/entities";
-import {FEATURED_ESSAYS,essayDate,essaysBy} from "./featured-essays";
+import {FEATURED_ESSAYS,LEAD_STORY_URL,essayDate,essaysBy,leadStory} from "./featured-essays";
 
 describe("featured essays",()=>{
   it("each has a hashed https page, a valid date no later than its retrieval, and a real Tracker entity if it names one",()=>{
@@ -21,6 +21,9 @@ describe("featured essays",()=>{
   it("shows a month alone when the page gives no day",()=>{
     expect(essayDate("2026-11")).toBe("Nov 2026");
     expect(essayDate("2026-12-27")).toBe("27 Dec 2026");
+  });
+  it("picks a lead story that is one of the featured essays",()=>{
+    expect(leadStory()?.url).toBe(LEAD_STORY_URL);
   });
   it("finds a person's essays",()=>{
     expect(essaysBy("dario-amodei").map((e)=>e.title)).toContain("The Adolescence of Technology");
