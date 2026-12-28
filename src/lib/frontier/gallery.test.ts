@@ -1,11 +1,11 @@
-import {existsSync, readdirSync} from "node:fs";
+import {existsSync, readFileSync, readdirSync} from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import {describe, expect, it} from "vitest";
 import {FORECASTS} from "./forecasts";
-import {GALLERY_SCENES, GALLERY_THEMES, PROJECT_STATUSES, RETIRED_SCENES, formatSourceDate, galleryScenes, retiredScenes, sceneForecasts} from "./gallery";
+import {GALLERY_CONCEPTS, GALLERY_SCENES, GALLERY_THEMES, PROJECT_STATUSES, RETIRED_SCENES, formatSourceDate, galleryScenes, retiredScenes, sceneForecasts} from "./gallery";
 
-const ALL_SCENES = [...GALLERY_SCENES, ...RETIRED_SCENES];
+const ALL_SCENES = [...GALLERY_SCENES, ...GALLERY_CONCEPTS, ...RETIRED_SCENES];
 
 describe("2045 gallery", () => {
   it("has unique slugs and a prompt, title and caption for every scene, retired ones included", () => {
@@ -56,6 +56,14 @@ describe("2045 gallery", () => {
     for (const scene of GALLERY_SCENES) {
       for (const id of scene.forecasts ?? []) expect(ids.has(id), `${scene.slug} → ${id}`).toBe(true);
       expect(sceneForecasts(scene)).toHaveLength(scene.forecasts?.length ?? 0);
+    }
+  });
+
+  it("links every forecast concept to a section that exists on the forecast page", () => {
+    const page = readFileSync(path.join(process.cwd(), "src/app/horizon-2045/page.tsx"), "utf8");
+    for (const concept of GALLERY_CONCEPTS) {
+      expect(page.includes(`id="${concept.pictures.anchor}"`), `${concept.slug} → #${concept.pictures.anchor}`).toBe(true);
+      expect(concept.pictures.label.length, concept.slug).toBeGreaterThan(3);
     }
   });
 

@@ -317,6 +317,33 @@ export const GALLERY_SCENES: GalleryScene[] = [
       ]}},
 ];
 
+/** An AI-generated concept for a part of the forecast that no single real project stands for. It shows no real project. */
+export type ConceptScene = Omit<GalleryScene, "project" | "forecasts" | "theme"> & {
+  /** The section of /horizon-2045 it pictures: its anchor ID there and its heading. */
+  pictures: {anchor: string; label: string};
+};
+
+// Concepts for the forecast's own sections (early sightings, arguments on the radar, the year slider and other
+// people's forecasts). Kept apart from the wall, which shows only real projects, and labelled as concepts.
+export const GALLERY_CONCEPTS: ConceptScene[] = [
+  {slug: "concept-early-signs", title: "First lights", src: "/images/2045/concept-early-signs.webp", width: 1376, height: 768, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "Thousands of lamps still dark and a few already lit: early sightings of what each forecast says to watch for, with two clusters starting to spread.",
+    prompt: "Concept image for early signs of the future: a vast dark plain at blue hour covered with thousands of small unlit lamps on thin posts stretching to the horizon, a few scattered lamps already glowing warm, and in two places small clusters of lit lamps spreading outward, low mist, a faint first light on the horizon. Cinematic photography, muted graphite and teal palette with warm lamp accents, calm and quiet mood, high detail, no text, no logos, no people.",
+    pictures: {anchor: "early-signs", label: "Early signs"}},
+  {slug: "concept-radar", title: "Faint blips at the edge", src: "/images/2045/concept-radar.webp", width: 1024, height: 1024, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "A radar sweep with a few faint blips at its rim: arguments that several independent voices are making but that are not yet forecasts.",
+    prompt: "Concept image for watching what might come next: a quiet radar room at night in the year 2045, a large round radar screen glowing teal with a slow sweep line, the center empty and calm, and a few faint blips just appearing at the outer edge of the sweep, two operators seen from behind in silhouette, dim instrument lights, deep shadows. Cinematic photography, muted graphite and teal palette, calm and watchful mood, high detail, no text, no numbers, no logos.",
+    pictures: {anchor: "radar", label: "On the radar"}},
+  {slug: "concept-pick-a-year", title: "A door for every year", src: "/images/2045/concept-pick-a-year.webp", width: 896, height: 1200, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "Doorways in a line, clear nearby and fading into fog: each year from now to 2045, where anything after today is a projection.",
+    prompt: "Concept image for choosing a year between now and 2045: a long straight line of tall open glass doorways standing in a calm shallow sea, receding into the distance, the nearest doorways sharp and clearly lit, each one further away softer and fainter until the last ones dissolve into bright fog, one small figure walking along the line seen from behind, still water reflecting the frames. Cinematic photography, muted graphite and teal palette, quiet and thoughtful mood, high detail, no text, no numbers, no logos.",
+    pictures: {anchor: "pick-a-year", label: "Pick a year"}},
+  {slug: "concept-others", title: "Every sign points somewhere else", src: "/images/2045/concept-others.webp", width: 1024, height: 1024, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "Dozens of blank signposts aimed at different points on the horizon: other people's published forecasts out to 2047, which disagree with one another.",
+    prompt: "Concept image for forecasts that disagree: a grassy hilltop at dawn crowded with dozens of old and new wooden and metal signposts, every arm blank, each pointing toward a slightly different spot on a wide hazy horizon, some arms pointing near and some far, long soft shadows, a valley of mist below. Cinematic photography, muted graphite and teal palette with warm dawn light, calm and contemplative mood, high detail, no text, no letters, no numbers, no logos, no people.",
+    pictures: {anchor: "others", label: "What others expect"}},
+];
+
 /** A scene taken off the wall because it shows no real project. Kept, with its prompt, because it was published. */
 export type RetiredScene = Omit<GalleryScene, "project">;
 
@@ -370,10 +397,10 @@ export function formatSourceDate(date: string | null): string {
   return day ? `${Number(day)} ${name} ${year}` : `${name} ${year}`;
 }
 
-/** Each distinct tool and model used across the gallery, retired scenes included, in order of first use. */
+/** Each distinct tool and model used across the gallery, concepts and retired scenes included, in order of first use. */
 export function galleryMakers(): GalleryMaker[] {
   const seen = new Map<string, GalleryMaker>();
-  for (const {made} of [...GALLERY_SCENES, ...RETIRED_SCENES]) seen.set(`${made.tool}|${made.model}`, made);
+  for (const {made} of [...GALLERY_SCENES, ...GALLERY_CONCEPTS, ...RETIRED_SCENES]) seen.set(`${made.tool}|${made.model}`, made);
   return [...seen.values()];
 }
 
