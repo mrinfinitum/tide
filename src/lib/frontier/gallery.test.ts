@@ -2,7 +2,8 @@ import {existsSync, readdirSync} from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import {describe, expect, it} from "vitest";
-import {GALLERY_SCENES, GALLERY_THEMES, PROJECT_STATUSES, RETIRED_SCENES, formatSourceDate, galleryScenes, retiredScenes} from "./gallery";
+import {FORECASTS} from "./forecasts";
+import {GALLERY_SCENES, GALLERY_THEMES, PROJECT_STATUSES, RETIRED_SCENES, formatSourceDate, galleryScenes, retiredScenes, sceneForecasts} from "./gallery";
 
 const ALL_SCENES = [...GALLERY_SCENES, ...RETIRED_SCENES];
 
@@ -47,6 +48,14 @@ describe("2045 gallery", () => {
       expect(scene.made.tool.length, scene.slug).toBeGreaterThan(3);
       expect(scene.made.model.length, scene.slug).toBeGreaterThan(3);
       expect(scene.prompt.length, scene.slug).toBeGreaterThan(80);
+    }
+  });
+
+  it("links only to forecasts that exist", () => {
+    const ids = new Set(FORECASTS.map((forecast) => forecast.id));
+    for (const scene of GALLERY_SCENES) {
+      for (const id of scene.forecasts ?? []) expect(ids.has(id), `${scene.slug} → ${id}`).toBe(true);
+      expect(sceneForecasts(scene)).toHaveLength(scene.forecasts?.length ?? 0);
     }
   });
 

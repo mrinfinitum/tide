@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {AgentGreeting} from "@/components/frontier/agent-greeting";
 import {AppShell} from "@/components/layout/app-shell";
-import {GALLERY_RETIRED_ON, GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryMakers, galleryScenes, retiredScenes} from "@/lib/frontier/gallery";
+import {GALLERY_RETIRED_ON, GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryMakers, galleryScenes, retiredScenes, sceneForecasts} from "@/lib/frontier/gallery";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -64,6 +64,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
             <ul className="mt-2 space-y-1 text-xs leading-5 text-muted">{scene.project.sources.map((source) => <li key={source.uri}>
               Source: <a href={source.uri} className="text-link text-ink" target="_blank" rel="noopener noreferrer">{source.title}<span className="sr-only"> (opens in a new tab)</span></a>, {source.publisher}, {formatSourceDate(source.published)}. Retrieved {formatSourceDate(source.retrieved_at.slice(0, 10))}.
             </li>)}</ul>
+            {sceneForecasts(scene).length > 0 && <p className="mt-2 text-xs leading-5 text-muted">Bears on the forecast {sceneForecasts(scene).map((forecast, index) => <span key={forecast.id}>{index > 0 ? " and " : ""}<Link href={`/horizon-2045#${forecast.id}`} className="text-link text-ink">{forecast.claim}</Link> ({forecast.horizon})</span>)}.</p>}
           </div>
           <details className="group mt-3">
             <summary className="mono inline-block cursor-pointer py-1 text-[11px] text-muted hover:text-ink">Prompt · {scene.made.model} · {formatSourceDate(scene.created)}</summary>
@@ -76,7 +77,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
 
     {retired.length > 0 && <section aria-labelledby="retired-scenes" className="card px-6 py-8 md:px-12 md:py-10">
       <p className="eyebrow">Off the wall since {formatSourceDate(GALLERY_RETIRED_ON)}</p>
-      <h2 id="retired-scenes" className="display mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)]">Retired scenes</h2>
+      <h2 id="retired-scenes" className="h-section mt-3">Retired scenes</h2>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">The first version of this page also showed these. They show no real project, so they are no longer part of the wall, but they were published here and shared elsewhere, so each stays with its prompt. They are AI-generated, not photographs, and not based on any real project.</p>
       <div className="mt-6 grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {retired.map((scene) => <figure key={scene.slug} id={scene.slug} className="overflow-hidden rounded-[14px] border border-line">

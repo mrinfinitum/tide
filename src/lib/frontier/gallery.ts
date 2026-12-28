@@ -3,6 +3,8 @@
 // retrieval date (and hashed where the page could be captured), and keeps the exact prompt and model that made it.
 // The images are illustrations, never photographs of the real thing.
 
+import {FORECASTS} from "./forecasts";
+
 export const GALLERY_THEMES = ["cities", "compute", "energy", "robotics", "space", "everyday"] as const;
 export type GalleryTheme = typeof GALLERY_THEMES[number];
 
@@ -57,6 +59,8 @@ export type GalleryScene = {
   /** What was done to the image after generation (upscaling, retouching, a crop), when anything was. */
   edits?: string;
   project: GalleryProject;
+  /** IDs of the forecasts on /horizon-2045 this project bears on, when the scene was made for one. */
+  forecasts?: string[];
 };
 
 /** Which tool generated an image, and with which model, as shown on the scene's card. */
@@ -72,8 +76,10 @@ export const MAGNIFIC: GalleryMaker = {tool: "Magnific image generator (credit-f
 
 const FIRST_BATCH = "2026-12-24";
 const SECOND_BATCH = "2026-12-25";
+const THIRD_BATCH = "2026-12-28";
 const RETRIEVED = "2026-12-25T13:56:00Z";
 const RETRIEVED_SECOND = "2026-12-26T00:25:00Z";
+const RETRIEVED_THIRD = "2026-12-28T17:25:00Z";
 
 const STYLE = "Realistic cinematic photography, muted graphite and teal palette";
 const DAYLIGHT = "Photorealistic, surreal sense of scale, clean minimal composition";
@@ -87,7 +93,7 @@ export const GALLERY_SCENES: GalleryScene[] = [
       note: "Khazna Data Centers (G42) has finished the first two buildings, designed for the campus's first 200 MW, and begun commissioning them. Stargate UAE is a planned 1 GW cluster inside a campus planned for 5 GW.",
       sources: [{title: "UAE-US AI Campus: Construction of first 200MW completed, commissioning phase begins", publisher: "Khaleej Times", uri: "https://www.khaleejtimes.com/uae-us-ai-campus-construction-of-first-200mw-completed-commissioning-phase-begins", published: "2026-12-08", retrieved_at: RETRIEVED, content_hash: "088b6ced76ae7f6632564c5885ad8b66b021abdf7dd594d8e1a76657c43f31e0"}]}},
   {slug: "robot-caretaker", title: "The morning shop", theme: "robotics", src: "/images/2045/robot-caretaker.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
-    caption: "A home humanoid walks back with the groceries; delivery pods wait at the kerb.",
+    caption: "A home humanoid walks back with the groceries; delivery pods wait at the curb.",
     prompt: `A humanoid robot caretaker walking down a quiet tree-lined residential street at dawn in 2045, carrying groceries, small autonomous delivery pods parked at the curb, soft fog, solar tiles on the houses. ${STYLE} with warm accents, high detail, no text, no logos.`,
     project: {name: "NEO home humanoid (1X Technologies)", status: "in-the-works",
       note: "A home humanoid on sale for delivery in the US from 2026, built to fold laundry, tidy, fetch things and keep grocery lists. Tasks it cannot yet do are guided remotely by a 1X operator.",
@@ -113,7 +119,7 @@ export const GALLERY_SCENES: GalleryScene[] = [
     project: {name: "Moon Base (NASA, with international partners)", status: "planned",
       note: "NASA plans a permanent outpost near the lunar south pole in three phases: robotic missions first, then power and logistics from 2029 including a 20 kW fission reactor, then a crewed outpost from 2032 with an Italian-built habitation module and rovers.",
       sources: [{title: "Moon Base Phases", publisher: "NASA", uri: "https://www.nasa.gov/moonbase-phases/", published: null, retrieved_at: RETRIEVED, content_hash: "da99414813586ca0f9c9ff723efaf9ff5881972e4737a94cb109c1fa53f9e8d1"}]}},
-  {slug: "microgrid", title: "A neighbourhood that is its own power plant", theme: "energy", src: "/images/2045/microgrid.webp", width: 1024, height: 1024, created: FIRST_BATCH, made: MAGNIFIC,
+  {slug: "microgrid", title: "A neighborhood that is its own power plant", theme: "energy", src: "/images/2045/microgrid.webp", width: 1024, height: 1024, created: FIRST_BATCH, made: MAGNIFIC,
     caption: "Solar roofs and home batteries run together as one power plant, street by street.",
     prompt: "Top-down aerial photograph of a 2045 neighbourhood microgrid: rooftops covered in dark solar tiles, home battery units, small vertical wind turbines, tree-lined streets with autonomous shuttles, geometric pattern. Realistic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.",
     project: {name: "South Australia's Virtual Power Plant", status: "in-the-works",
@@ -156,7 +162,7 @@ export const GALLERY_SCENES: GalleryScene[] = [
       note: "Operating since May 2026 about 10 km off Shanghai, powered directly by an offshore wind farm through subsea cables and cooled by seawater; planned capacity 24 MW.",
       sources: [{title: "Waves with world's first wind power undersea data center", publisher: "Shanghai Municipal People's Government (from China Daily)", uri: "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260601/89a94ac072f842eeacf82fcf0cce8261.html", published: "2026-06-01", retrieved_at: RETRIEVED, content_hash: "603edca8b49c56d9dbf80cc76e50baef3e20f65b438a36a070b327c47c4e71ce"}]}},
   {slug: "robotaxi-kerb", title: "No one at the wheel", theme: "everyday", src: "/images/2045/robotaxi-kerb.webp", width: 1024, height: 1024, created: SECOND_BATCH, made: MAGNIFIC,
-    caption: "Driverless taxis with roof sensors queue at an airport kerb at dusk.",
+    caption: "Driverless taxis with roof sensors queue at an airport curb at dusk.",
     prompt: "Driverless electric robotaxis with roof-mounted sensor domes and cameras lined up at an airport arrivals kerb at dusk in 2045, empty driver seats, a traveller with a suitcase stepping into one, a terminal of glass and concrete behind, wet pavement reflecting lights. Realistic cinematic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.",
     project: {name: "Waymo driverless ride-hailing", status: "in-the-works",
       note: "Waymo went from 5 to 15 US cities with commercial driverless service in 2026, added more than 1,200 square miles of operating area and now serves six major airports.",
@@ -168,10 +174,10 @@ export const GALLERY_SCENES: GalleryScene[] = [
       note: "A proposed new US city for 1 million people within 10–20 years and 5 million within 40, on land held by an endowment. It has no site yet: the project says it is still scouting.",
       sources: [{title: "Telosa", publisher: "City of Telosa", uri: "https://cityoftelosa.com/", published: null, retrieved_at: RETRIEVED, content_hash: "49e0e8c997f756f150c6b5b35e9525b9b25d0968359c06f0ab5c85dc55d81bf5"}]}},
   {slug: "drone-delivery", title: "The parcel comes down on a line", theme: "everyday", src: "/images/2045/drone-delivery.webp", width: 896, height: 1200, created: SECOND_BATCH, made: MAGNIFIC,
-    caption: "A light delivery drone lowers a box onto the lawn; more head back towards the store.",
+    caption: "A light delivery drone lowers a box onto the lawn; more head back toward the store.",
     prompt: "A small lightweight delivery drone hovering over a suburban back garden in 2045, lowering a cardboard parcel on a thin tether onto the lawn, a family watching from the patio, two more delivery drones crossing the sky toward a big-box store on the horizon, warm late afternoon light, tidy fences and trees. Realistic cinematic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.",
     project: {name: "Wing drone delivery from Walmart stores", status: "in-the-works",
-      note: "Wing flies light drones from Walmart stores, carrying up to five pounds at up to 60 mph, and is expanding towards more than 270 stores, adding Denver and Seattle in 2027.",
+      note: "Wing flies light drones from Walmart stores, carrying up to five pounds at up to 60 mph, and is expanding toward more than 270 stores, adding Denver and Seattle in 2027.",
       sources: [{title: "Wing and Walmart name new metros to expand the nation's largest drone delivery network", publisher: "Wing", uri: "https://wing.com/news/wing-walmart-new-metros-nations-largest-drone-delivery-network", published: "2026-10-05", retrieved_at: RETRIEVED, content_hash: "80838534941f377f6180aec31c5291ed388b2f75eae91617ead5057ba91a983f"}]}},
   {slug: "robot-floor", title: "Where the humanoids are made", theme: "robotics", src: "/images/2045/robot-floor.webp", width: 1376, height: 768, created: FIRST_BATCH, made: MAGNIFIC,
     caption: "Rows of half-built humanoid robots on gantries in a hazy assembly hall.",
@@ -180,7 +186,7 @@ export const GALLERY_SCENES: GalleryScene[] = [
       note: "Figure's first production line is built to make up to 12,000 humanoids a year, with a supply chain it says can scale to 100,000 robots in four years.",
       sources: [{title: "BotQ: A High-Volume Manufacturing Facility for Humanoid Robots", publisher: "Figure AI", uri: "https://figure.ai/news/botq", published: "2025-03-15", retrieved_at: RETRIEVED, content_hash: "651f723bd4d55c91bf423efe60037394ed98e342f411bec93d91cea03667f887"}]}},
   {slug: "maglev-hall", title: "The morning train", theme: "everyday", src: "/images/2045/maglev-hall.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
-    caption: "A timber-and-glass maglev station; luggage robots follow their travellers.",
+    caption: "A timber-and-glass maglev station; luggage robots follow their travelers.",
     prompt: `A 2045 maglev transit hall: a vast vaulted station of timber ribs and glass, a sleek train gliding in, a few travellers with small luggage robots, early morning light and long shadows. Realistic cinematic architectural photography, muted graphite and teal palette with warm accents, high detail, no text, no logos.`,
     project: {name: "Chuo Shinkansen (JR Central)", status: "in-the-works",
       note: "A superconducting maglev line from Tokyo to Nagoya and later Osaka, about 438 km at up to 505 km/h. It is under construction but late: there is no official opening year, and 2036 is the earliest date being discussed.",
@@ -230,7 +236,7 @@ export const GALLERY_SCENES: GalleryScene[] = [
     caption: "A two-legged robot carries trim parts to the line in an electric-car plant, with people working alongside.",
     prompt: "Inside a large modern electric car factory in the year 2045: a full-size two-legged humanoid robot with a smooth grey and white body and a round head with a ring of soft light, carrying a car trim part from a parts cart to a sequencing dolly, a line of half-built electric SUVs on an assembly line behind, human workers in safety vests nearby, a high bay ceiling, clean bright industrial light. Realistic cinematic photography, muted graphite and teal palette, high detail, no text, no logos.",
     project: {name: "Boston Dynamics Atlas at Hyundai Motor Group Metaplant America", status: "planned",
-      note: "Hyundai says Atlas humanoids will start on factory work such as parts sequencing from 2028 and move to component assembly by 2030. Boston Dynamics opened a centre to train them at the Georgia plant on 21 September 2026.",
+      note: "Hyundai says Atlas humanoids will start on factory work such as parts sequencing from 2028 and move to component assembly by 2030. Boston Dynamics opened a center to train them at the Georgia plant on 21 September 2026.",
       sources: [
         {title: "Hyundai Motor Group Announces AI Robotics Strategy to Lead Human-Centered Robotics Era at CES 2026", publisher: "Hyundai Motor Group", uri: "https://www.hyundaimotorgroup.com/en/news/hyundai-motor-group-announces-ai-robotics-strategy--to-lead-human-centered-robotics-era-at-ces-2026", published: "2026-01-05", retrieved_at: RETRIEVED_SECOND, content_hash: "cd054cb6fee092ce985ad354e11a822893c25161dd422015ec0efb29e74366bc"},
         {title: "Boston Dynamics Opens Robotics Metaplant Application Center to Train Humanoid Robots for Manufacturing Tasks", publisher: "Boston Dynamics", uri: "https://bostondynamics.com/news/boston-dynamics-opens-robotics-metaplant-application-center-to-train-humanoid-robots-for-manufacturing-tasks/", published: "2026-09-21", retrieved_at: RETRIEVED_SECOND, content_hash: "62ff1e9ca6e25f8295e76e979334a80562027c0f487fe88e45b65ab83fe58bba"},
@@ -261,13 +267,53 @@ export const GALLERY_SCENES: GalleryScene[] = [
         {title: "Haven-1", publisher: "Vast", uri: "https://www.vastspace.com/haven-1", published: null, retrieved_at: RETRIEVED_SECOND, content_hash: "37c45cbdb7d2730985cc0818e311c7062f9332e3bbab687439b773e43d0d148a"},
       ]}},
   {slug: "sea-tunnel", title: "Under the Baltic by road and rail", theme: "everyday", src: "/images/2045/sea-tunnel.webp", width: 1024, height: 1024, created: SECOND_BATCH, made: MAGNIFIC,
-    caption: "A motorway and a railway run side by side into the tunnel portal, beside the factory that cast the tunnel.",
+    caption: "A highway and a railway run side by side into the tunnel portal, beside the factory that cast the tunnel.",
     prompt: "Aerial photograph of a flat, low coastline on the Baltic Sea in the year 2045 where a four-lane motorway and a twin-track electrified railway run side by side into a wide concrete tunnel portal and disappear under the sea, a long low tunnel element factory with casting halls and a work harbour beside the portal, a high-speed train approaching, a few electric trucks and cars, offshore wind turbines on the horizon, overcast sky, grey water. Realistic architectural photography, muted graphite and teal palette, calm and serious mood, high detail, no text, no logos.",
     project: {name: "Fehmarnbelt Tunnel (Femern A/S)", status: "in-the-works",
-      note: "An 18 km immersed road and rail tunnel between Lolland in Denmark and Fehmarn in Germany, built from 89 concrete elements cast at R\u00f8dbyhavn. The first special element was placed on 18 December 2026; Femern says opening in 2029 is no longer realistic and has not set a new date.",
+      note: "An 18 km immersed road and rail tunnel between Lolland in Denmark and Fehmarn in Germany, built from 89 concrete elements cast at Rødbyhavn. The first special element was placed on 18 December 2026; Femern says opening in 2029 is no longer realistic and has not set a new date.",
       sources: [
         {title: "First special element for the Fehmarnbelt Tunnel immersed", publisher: "Femern A/S", uri: "https://femern.com/press/news/first-special-element/", published: "2026-12-18", retrieved_at: RETRIEVED_SECOND, content_hash: "531826c0dcdc2623d6305e78abcd55e9df61f4b581bd756d6adfba7008feaf38"},
         {title: "Preparations underway for immersing tunnel elements into the Fehmarnbelt", publisher: "Femern A/S", uri: "https://femern.com/press/news/preparations-underway-for-immersing-tunnel-elements-into-the-fehmarnbelt/", published: "2026-01-21", retrieved_at: RETRIEVED_SECOND, content_hash: "1837d0b5d62c4e021025af4b086334223cc7fd31d79b7e436fd9e1f4d2a7c62e"},
+      ]}},
+  {slug: "ai-science-lab", title: "A lab where AI runs the experiments", theme: "robotics", src: "/images/2045/ai-science-lab.webp", width: 896, height: 1200, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "Robot arms and wheeled carts move samples between instruments while one scientist watches the results.",
+    prompt: "Inside an autonomous science laboratory in the year 2045, where AI plans and runs the experiments: long benches of automated instruments, robotic arms passing sample racks and microscope slides to small wheeled lab robots that carry them between screening stations, imaging systems and analytical machines, glass flasks gently swirling on shakers, one scientist in a lab coat watching a wall of results, clean white and steel surfaces, soft even light. Realistic cinematic photography, muted graphite and teal palette, high detail, no text, no logos.",
+    forecasts: ["FC-2045-06", "FC-2030-07"],
+    project: {name: "AI Science Factories (Lila Sciences)", status: "in-the-works",
+      note: "Lila Sciences runs labs in the Boston area where AI directs experiments and robots carry them out. In March 2026 it said a 200,000-square-foot lab in Cambridge, Massachusetts, was due to open in the third quarter of 2026; we found no confirmation that it has opened. Lila has raised $550 million.",
+      sources: [
+        {title: "AI is not going to solve all the problems in the energy sector. But it might fix this one.", publisher: "Lila Sciences", uri: "https://www.lila.ai/news/ai-is-not-going-to-solve-all-the-problems-in-the-energy-sector-but-it-might-fix-this-one", published: "2026-03-20", retrieved_at: RETRIEVED_THIRD, content_hash: "b7986bbb3b0b85e47c5e97b5ed2d12a3c8f0a74a95f3e8c33f6a685df8026a20"},
+        {title: "Announcing Lila's $350M Series A and Incredible Partners on Our Mission", publisher: "Lila Sciences", uri: "https://www.lila.ai/news/announcing-the-close-of-our-series-a", published: "2025-10-10", retrieved_at: RETRIEVED_THIRD, content_hash: "9f48492568dc5b8b00fb804faa20ef7da254a90a3c82ecb54cedf22dbe224405"},
+      ]}},
+  {slug: "quantum-hall", title: "A hall of quantum computers", theme: "compute", src: "/images/2045/quantum-hall.webp", width: 1376, height: 768, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "Rows of rectangular cryostats, one opened to show the chilled stages and cabling inside.",
+    prompt: "Wide photograph inside a quantum computing data center in the year 2045: long rows of identical rectangular cryostat cabinets joined side by side, gold-plated dilution refrigerator stages glimpsed through one open panel, bundles of fine coaxial cables, a polished floor, a lone engineer for scale, cold blue-white light, quiet and clinical. Realistic cinematic photography, muted graphite and teal palette, high detail, no text, no logos.",
+    forecasts: ["FC-2035-10", "FC-2045-02"],
+    project: {name: "IBM Quantum Starling", status: "in-the-works",
+      note: "IBM plans to deliver Starling, a fault-tolerant quantum computer designed to run 100 million operations on 200 logical qubits, in 2029 at a new quantum data center in Poughkeepsie, New York, built from modular rectangular cryostats. IBM's November 2026 update keeps the 2029 date but does not say whether Kookaburra, the step planned for 2026, has been shown.",
+      sources: [
+        {title: "IBM Sets the Course to Build World's First Large-Scale, Fault-Tolerant Quantum Computer at New IBM Quantum Data Center", publisher: "IBM", uri: "https://newsroom.ibm.com/2025-06-10-IBM-Sets-the-Course-to-Build-Worlds-First-Large-Scale,-Fault-Tolerant-Quantum-Computer-at-New-IBM-Quantum-Data-Center", published: "2025-06-10", retrieved_at: RETRIEVED_THIRD, content_hash: "04ca968558ab1d4ddfaf27d722a70d2f10c55756931e4673c9e552c6c368952a"},
+        {title: "Tracking progress on the path to IBM Quantum Starling", publisher: "IBM Quantum", uri: "https://www.ibm.com/quantum/blog/path-to-ibm-quantum-starling", published: "2026-11-11", retrieved_at: RETRIEVED_THIRD, content_hash: "491c06240a88e7c322f4dcbe1cf54dd11a859c33df96fed40484e1e5d6566da7"},
+      ]}},
+  {slug: "quantum-safe-payments", title: "Payments signed against quantum attack", theme: "compute", src: "/images/2045/quantum-safe-payments.webp", width: 1024, height: 1024, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "Operators watch transfers between European cities on a wall map; the servers sit behind glass.",
+    prompt: "A central bank payment operations room in the year 2045: a small team of operators at quiet desks in front of large wall screens showing abstract flows of transfers between European cities as thin lines of light on a dark map, server racks with faint teal status lights behind a glass wall, a secure and calm atmosphere, low evening light. Realistic cinematic photography, muted graphite and teal palette, high detail, no text, no numbers, no logos, no flags.",
+    forecasts: ["FC-2035-10"],
+    project: {name: "Project Leap (BIS Innovation Hub)", status: "in-the-works",
+      note: "Two technical experiments with European central banks have shown that payment systems can move to quantum-safe cryptography. In the second, with the Bank of Italy, Bank of France, Deutsche Bundesbank, Nexi-Colt and Swift, post-quantum signatures replaced traditional ones on liquidity transfers. BIS lists the project as ongoing and has announced no further phase.",
+      sources: [
+        {title: "Project Leap", publisher: "Bank for International Settlements", uri: "https://www.bis.org/project/leap", published: null, retrieved_at: RETRIEVED_THIRD, content_hash: "f48ac9ea0c7fee43f3abbe77d0cfd59f5454fbc466f59faecb7b1ae0d5814936"},
+      ]}},
+  {slug: "digital-euro", title: "Paying for bread with a digital euro", theme: "everyday", src: "/images/2045/digital-euro.webp", width: 896, height: 1200, created: THIRD_BATCH, made: MAGNIFIC,
+    caption: "A customer taps a phone on the counter terminal at a small bakery; no cash changes hands.",
+    prompt: "A small bakery in a European old town in the year 2045: a customer taps a phone against a compact payment terminal on the wooden counter to pay, the baker waiting with a paper bag of bread, loaves on shelves behind, morning light through the window, a cobbled street outside, no cash in sight. Realistic cinematic photography, muted graphite and teal palette with warm accents, high detail, no text, no logos, no currency symbols.",
+    forecasts: ["FC-2035-04", "FC-2035-10"],
+    project: {name: "Digital euro (European Central Bank)", status: "in-the-works",
+      note: "The ECB is building the digital euro and plans a pilot with 36 payment providers in the second half of 2027; EU lawmakers reached a political agreement on the law in December 2026. The ECB has said a first issuance could come during 2029, and an ECB board member said in December 2026 that it would be quantum-safe from the start.",
+      sources: [
+        {title: "Progress on the digital euro", publisher: "European Central Bank", uri: "https://www.ecb.europa.eu/euro/digital_euro/progress/html/index.en.html", published: null, retrieved_at: RETRIEVED_THIRD, content_hash: "f370b03b1a1f6a17533969bbf690018af423973702ee80cecb97730b3f023920"},
+        {title: "Eurosystem moving to next phase of digital euro project", publisher: "European Central Bank", uri: "https://www.ecb.europa.eu/press/pr/date/2025/html/ecb.pr251030~8c5b5beef0.en.html", published: "2025-10-30", retrieved_at: RETRIEVED_THIRD, content_hash: "aa4fe81e910907fb50a3c8a6b64c5ffd7c50922997e2100309dd9d097367ac06"},
+        {title: "ECB considers 'cryptographic agility' to protect digital euro", publisher: "The Star (Reuters)", uri: "https://www.thestar.com.my/tech/tech-news/2026/12/11/ecb-considers-039cryptographic-agility039-to-protect-digital-euro", published: "2026-12-11", retrieved_at: RETRIEVED_THIRD, content_hash: "fb578ab13675976b5eead61430d348513a0cda72d4c68ce369d9fcdd5c75e1f6"},
       ]}},
 ];
 
@@ -280,7 +326,7 @@ export const GALLERY_RETIRED_ON = "2026-12-25";
 // Scenes from the first batch that were pure invention. They are off the wall but stay on the page, with their
 // prompts, because they were published here and elsewhere before the gallery moved to real projects only.
 export const RETIRED_SCENES: RetiredScene[] = [
-  {slug: "vertical-farm", title: "A farm forty storeys tall", theme: "everyday", src: "/images/2045/vertical-farm.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
+  {slug: "vertical-farm", title: "A farm forty stories tall", theme: "everyday", src: "/images/2045/vertical-farm.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
     caption: "Crops grown floor by floor in the city, tended by small drones.",
     prompt: `Vertical farm skyscraper in a 2045 city at night: dozens of glass floors of glowing green crops, small drones tending plants, rain-wet streets far below, faint mist. ${STYLE} with warm accents, high detail, no text, no logos.`},
   {slug: "meadow-monolith", title: "A datacenter in the Alps", theme: "compute", src: "/images/2045/meadow-monolith.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
@@ -311,7 +357,7 @@ export const RETIRED_SCENES: RetiredScene[] = [
     caption: "Delivery drones gather like starlings over an old stone square.",
     prompt: `Hundreds of small delivery drones gathering like a murmuration of starlings above an old European stone plaza on a clear morning in 2045, people on the square looking up, a cathedral in the background. ${DAYLIGHT}, soft natural daylight, crisp detail, editorial photography, no text, no logos.`},
   {slug: "desert-megacity", title: "A city built around its datacenter", theme: "cities", src: "/images/2045/desert-megacity.webp", width: 1376, height: 768, created: FIRST_BATCH, made: MAGNIFIC,
-    caption: "A teal-lit compute campus at the centre, towers ringed around it, a highway of light.",
+    caption: "A teal-lit compute campus at the center, towers ringed around it, a highway of light.",
     prompt: "Night aerial photograph of a 2045 desert megacity built around an enormous AI datacenter campus: grid of glowing data halls with faint teal lights, a ring of skyscrapers with rooftop solar, vast dark solar farms reflecting moonlight, a broad highway of autonomous vehicles leaving long light trails, desert mountains in silhouette. Realistic cinematic photography, very dark night sky in the upper half, muted graphite and teal palette with warm city light accents, high detail, no text, no logos."},
 ];
 
@@ -334,6 +380,14 @@ export function galleryMakers(): GalleryMaker[] {
 /** The retired scenes, filtered by theme the same way as the wall. */
 export function retiredScenes(theme?: string): RetiredScene[] {
   return GALLERY_THEMES.includes(theme as GalleryTheme) ? RETIRED_SCENES.filter((scene) => scene.theme === theme) : RETIRED_SCENES;
+}
+
+/** The forecasts a scene bears on, with the claim and year to link them by. Unknown IDs are dropped (the tests catch them). */
+export function sceneForecasts(scene: GalleryScene): {id: string; claim: string; horizon: number}[] {
+  return (scene.forecasts ?? []).flatMap((id) => {
+    const forecast = FORECASTS.find((item) => item.id === id);
+    return forecast ? [{id, claim: forecast.claim, horizon: forecast.horizon}] : [];
+  });
 }
 
 export function galleryScenes(theme?: string): GalleryScene[] {
