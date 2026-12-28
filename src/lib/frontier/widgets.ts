@@ -107,7 +107,7 @@ export function resizeItem(items: readonly BoardItem[], id: TileId, span: number
 
 /**
  * How much a tile belongs at the front of the board, for Optimise: 0 changes through the day (trackers, threat,
- * news, markets), 1 summarises the verified record and the forecast, 2 is for exploring, 3 is reference.
+ * news, markets), 1 summarizes the verified record and the forecast, 2 is for exploring, 3 is reference.
  */
 export const WIDGET_PRIORITY: Record<WidgetId, 0 | 1 | 2 | 3> = {
   threat: 0, stablecoins: 0, news: 0, headlines: 0, markets: 0, arts: 0,

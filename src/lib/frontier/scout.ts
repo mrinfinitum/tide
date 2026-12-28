@@ -44,7 +44,7 @@ export function lowercaseVocabulary(headlines:readonly string[]):Set<string>{
   return seen;
 }
 
-/** Name-like phrases in one headline: runs of capitalised or mixed-case words (up to four), split at ordinary
+/** Name-like phrases in one headline: runs of capitalized or mixed-case words (up to four), split at ordinary
  *  words, stop words and punctuation that ends a clause. */
 export function namePhrases(headline:string,lowercase:ReadonlySet<string>):string[]{
   const phrases:string[]=[];

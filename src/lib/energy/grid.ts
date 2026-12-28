@@ -1,4 +1,4 @@
-// How much of the US grid's capacity is in use: the Federal Reserve's capacity utilisation for electric power
+// How much of the US grid's capacity is in use: the Federal Reserve's capacity utilization for electric power
 // generation, transmission and distribution (FRED CAPUTLG2211S), a monthly average. Pure: the Energy page's hero
 // gauge shows exactly these numbers. A missing year-ago month gives null rather than a guess.
 import {MAX_AGE_DAYS,periodsBefore,type SeriesPoint} from "@/lib/data/dashboard/series-metrics";
@@ -20,7 +20,7 @@ export interface GridUse{
   source:string;
 }
 
-/** The newest month's utilisation, its change on a year ago and the twelve-month range. History is newest first. */
+/** The newest month's utilization, its change on a year ago and the twelve-month range. History is newest first. */
 export function gridUse(history:readonly SeriesPoint[]|undefined,now:Date):GridUse|null{
   const newest=history?.[0];
   if(!history||!newest)return null;

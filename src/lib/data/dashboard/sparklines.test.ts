@@ -43,7 +43,7 @@ describe("sparklines",()=>{
     expect(levelSpark(monthly("2026-11",3,(i)=>i),"x")).toBeNull();
     expect(levelSpark(undefined,"x")).toBeNull();
   });
-  it("matches the card's quantity for catalogue specs",()=>{
+  it("matches the card's quantity for catalog specs",()=>{
     const history=monthly("2026-11",30,(i)=>100*1.01**i);
     const growth=seriesSpark({id:"g",label:"G",source:"FRED G",frequency:"monthly",kind:"growth",levelFormat:String,upIsGood:true,words:["Up","Down"]},history)!;
     expect(growth.points.at(-1)!.value).toBeCloseTo(12.68,1);

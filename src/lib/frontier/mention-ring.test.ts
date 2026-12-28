@@ -27,7 +27,7 @@ describe("buildMentionRing",()=>{
     expect(ring).toHaveLength(8);
     expect(ring[0].key).toBe("a");
     expect(ring.at(-1)!.key).toBe("b");
-    // The first segment begins just right of the top centre (x slightly above 50, y near the top edge).
+    // The first segment begins just right of the top center (x slightly above 50, y near the top edge).
     const [x,y]=ring[0].path.slice(1).split(" ")[0].split(",").map(Number);
     expect(x).toBeGreaterThan(50);
     expect(y).toBeLessThan(5);

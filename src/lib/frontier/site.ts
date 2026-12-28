@@ -6,5 +6,5 @@ export const SITE_HOST=new URL(SITE_URL).host;
 /** Permanent identifier domain. Record IDs and DIDs are minted here even before DNS points to it. */
 export const IDENTIFIER_HOST="frontierdrift.org";
 export const SITE_NAME="Frontier Drift";
-export const SITE_DESCRIPTION="A non-commercial public index of technology risk drift, from the 2026 baseline to 2045: sourced incident records, versioned taxonomy, frozen releases and clearly labelled forecasts.";
+export const SITE_DESCRIPTION="A non-commercial public index of technology risk drift, from the 2026 baseline to 2045: sourced incident records, versioned taxonomy, frozen releases and clearly labeled forecasts.";
 export const absoluteUrl=(path:string)=>`${SITE_URL}${path.startsWith("/")?path:`/${path}`}`;

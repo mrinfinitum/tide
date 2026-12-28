@@ -15,7 +15,7 @@ describe("tokens",()=>{
 });
 
 describe("email",()=>{
-  it("normalises case and spaces and rejects non-addresses",()=>{
+  it("normalizes case and spaces and rejects non-addresses",()=>{
     expect(normalizeEmail("  Ada@Example.COM ")).toBe("ada@example.com");
     expect(normalizeEmail("not an email")).toBeNull();
     expect(normalizeEmail(42)).toBeNull();

@@ -2,7 +2,7 @@ import type {ThreatSnapshotPoint} from "@/lib/data/repositories/news";
 import {formatDateTime} from "./format";
 
 const WIDTH=800,HEIGHT=200;
-/** Labelled gridlines on the 0–100 scale. */
+/** Labeled gridlines on the 0–100 scale. */
 const LEVELS=[0,25,50,75,100];
 
 export function TrendLine({points}:{points:readonly ThreatSnapshotPoint[]}){

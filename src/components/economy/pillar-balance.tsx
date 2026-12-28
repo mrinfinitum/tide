@@ -1,7 +1,7 @@
 import {MentionRing} from "@/components/frontier/mention-ring";
 import {economyBalance,type PillarBalance} from "@/lib/economy/balance";
 
-// The Economy page's overview graphics. All counts come from lib/economy/balance.ts, and colour never stands
+// The Economy page's overview graphics. All counts come from lib/economy/balance.ts, and color never stands
 // alone: the legend under the ring and every pillar row give the numbers in text.
 
 const TONES=[["improving","Improving","tone-improving","bg-sea"],["weakening","Weakening","tone-weakening","bg-rust"],["steady","Steady","tone-steady","bg-white/30"],["stale","Stale","tone-stale","bg-white/10"]] as const;
@@ -25,7 +25,7 @@ export function PillarBalanceCard({pillars}:{pillars:readonly PillarBalance[]}){
   return <section aria-labelledby="pressure" className="card px-6 py-6 md:px-10 md:py-7">
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <h2 id="pressure" className="eyebrow kicker">Where the pressure is</h2>
-      <p className="meta">Each indicator&apos;s colour is the one on its card below. Numbers count indicators.</p>
+      <p className="meta">Each indicator&apos;s color is the one on its card below. Numbers count indicators.</p>
     </div>
     <ul className="mt-4 grid gap-x-10 gap-y-0.5 md:grid-cols-2">{pillars.map((pillar)=>{
       const words=`${pillar.improving} improving, ${pillar.weakening} weakening, ${pillar.steady} steady${pillar.stale?`, ${pillar.stale} stale`:""}`;

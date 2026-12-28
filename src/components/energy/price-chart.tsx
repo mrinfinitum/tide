@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type PointerEvent} from "react";
 import type {IndexPoint} from "@/lib/energy/power-bills";
 
 // Household electricity against prices overall, both as an index on the first year, so one axis serves both. The
-// electricity line carries the colour; overall prices are the dashed reference. Both lines are named at their ends,
+// electricity line carries the color; overall prices are the dashed reference. Both lines are named at their ends,
 // and hovering a year shows its figures, which also sit in the table beside the chart for keyboards and screen readers.
 const signed=(n:number,digits=0)=>`${n>=0?"+":"−"}${Math.abs(n).toFixed(digits)}%`;
 

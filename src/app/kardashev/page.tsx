@@ -25,7 +25,7 @@ export default function KardashevPage(){
   return <AppShell active="energy">
     <JsonLd data={sectionGraph("/kardashev","WebPage")}/>
     <PageHero tone="blue" eyebrow="Energy · Civilisation scale" title="Kardashev scale"
-      lede={<p>The Kardashev scale rates a civilisation by how much power it uses. Humanity is not yet Type I. Its rating here is calculated with Carl Sagan&apos;s formula from measured world energy use, and it moves only when that energy use does.</p>}
+      lede={<p>The Kardashev scale rates a civilization by how much power it uses. Humanity is not yet Type I. Its rating here is calculated with Carl Sagan&apos;s formula from measured world energy use, and it moves only when that energy use does.</p>}
       stats={[{value:formatRating(k.latest.rating),label:`Humanity, ${k.latest.year}`},{value:`${Math.round(k.timesToTypeI)}×`,label:"Power needed for Type I"},{value:k.yearsToTypeI===null?"—":`~${Math.round(k.yearsToTypeI)}`,label:"Years at recent growth"}]}
       visual={<KardashevDial rating={k.latest.rating} year={k.latest.year}/>}/>
 
@@ -69,7 +69,7 @@ export default function KardashevPage(){
         </article>
         <article className="card p-6 md:p-8">
           <p className="eyebrow">Why it matters here</p>
-          <p className="mt-3 text-[15px] leading-7">Energy is the power behind AI and future tech. Data centres, chip fabs, robots and electric transport all draw on the same supply, so faster growth in AI means faster growth in energy demand. Cheaper, more abundant power is what moves this number.</p>
+          <p className="mt-3 text-[15px] leading-7">Energy is the power behind AI and future tech. Data centers, chip fabs, robots and electric transport all draw on the same supply, so faster growth in AI means faster growth in energy demand. Cheaper, more abundant power is what moves this number.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/energy" className="pill pill-sm text-muted hover:text-ink">Energy page →</Link>
             <Link href="/tracker/kardashev-scale" className="pill pill-sm text-muted hover:text-ink">Kardashev on the Tracker →</Link>

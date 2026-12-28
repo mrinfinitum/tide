@@ -59,18 +59,18 @@ export function useTurnstile(action: "signup" | "signin" | "email" | "newsletter
   useEffect(() => {
     const element = box.current;
     if (!siteKey || !element) return;
-    let cancelled = false;
+    let canceled = false;
     loadTurnstile().then((api) => {
-      if (cancelled) return;
+      if (canceled) return;
       widgetId.current = api.render(element, {
         sitekey: siteKey, action, theme: "auto", appearance: "interaction-only", "refresh-expired": "auto",
         callback: (value: string) => { setToken(value); setFailed(false); },
         "expired-callback": () => setToken(null),
         "error-callback": () => { setToken(null); setFailed(true); },
       });
-    }).catch(() => { if (!cancelled) setFailed(true); });
+    }).catch(() => { if (!canceled) setFailed(true); });
     return () => {
-      cancelled = true;
+      canceled = true;
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
       widgetId.current = null;
       setToken(null);

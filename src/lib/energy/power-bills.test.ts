@@ -11,7 +11,7 @@ describe("US household electricity prices",()=>{
     expect(points.at(-1)!.electricity).toBeCloseTo((17.23/13.01)*100,6);
     expect(points.at(-1)!.inflation).toBeCloseTo((321.943/255.657)*100,6);
   });
-  it("summarises the rise against inflation from the stored tables",()=>{
+  it("summarizes the rise against inflation from the stored tables",()=>{
     const summary=priceSummary();
     expect(summary.electricityChange).toBeCloseTo(32.44,2);
     expect(summary.inflationChange).toBeCloseTo(25.93,2);

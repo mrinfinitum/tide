@@ -3,7 +3,7 @@ import {DEMAND,EVIDENCE_CHECKED_AT,LINK_EVIDENCE,OTHER_CAUSES,PROTECTIONS,VERDIC
 
 // Are data centers raising power bills? The answer by place, how much power they use, the evidence on both sides and
 // the rules now in place. Every item is from lib/energy/data-center-bills.ts with its publisher, date and link; the
-// verdict is written in words and a label, never shown by colour alone.
+// verdict is written in words and a label, never shown by color alone.
 const MARK:Record<Verdict,string>={"confirmed":"●","not-supported":"○","not-measured":"◌"};
 
 function Source({finding}:{finding:Finding}){

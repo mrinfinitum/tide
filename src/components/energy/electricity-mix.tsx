@@ -1,7 +1,7 @@
 import {ELECTRICITY_MIX_SOURCE,type MixView} from "@/lib/energy/electricity-mix";
 
 // Where the power comes from: one stacked bar per region, built from lib/energy/electricity-mix.ts. Every share is
-// written out in the list under its bar, so colour is never the only way to tell the parts apart.
+// written out in the list under its bar, so color is never the only way to tell the parts apart.
 const points=(change:number|null)=>change===null?null:Math.abs(change)<0.05?"no change":`${change>0?"+":"−"}${Math.abs(change).toFixed(1)} pts`;
 
 function MixBar({view}:{view:MixView}){

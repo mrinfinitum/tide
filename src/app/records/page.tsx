@@ -35,7 +35,7 @@ function FacetRow({facetKey,all,filters}:{facetKey:(typeof FILTER_KEYS)[number];
 
 export default async function RecordsPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   const filters=parseRecordFilters(await searchParams);
-  // Records lists real incidents only. Modelled 2045 scenarios are fiction and appear on the forecast page instead.
+  // Records lists real incidents only. Modeled 2045 scenarios are fiction and appear on the forecast page instead.
   const all=latestRecords().filter((item)=>item.record.status!=="scenario-2045");
   const results=filterRecords(all,filters);
   const active=FILTER_KEYS.filter((key)=>filters[key]);
@@ -51,7 +51,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
   return <AppShell active="records">
     <JsonLd data={sectionGraph("/records","CollectionPage")}/>
     <PageHero tone="teal" eyebrow={`Index · ${all.length} verified incidents`} title="Records"
-      lede={<p>AI incidents that actually happened, each one verified and citing its sources with the time they were retrieved and a hash of what was retrieved. Nothing here is modelled or imagined.</p>}
+      lede={<p>AI incidents that actually happened, each one verified and citing its sources with the time they were retrieved and a hash of what was retrieved. Nothing here is modeled or imagined.</p>}
       stats={[{value:all.length,label:"Verified incidents"},{value:evidence.publishers,label:"Publishers cited"},{value:`${evidence.hashed}/${evidence.sources}`,label:"Sources hashed"}]}
       actions={<form action="/records" method="get" role="search" className="flex w-full max-w-xl gap-2">
         {FILTER_KEYS.map((key)=>filters[key]?<input key={key} type="hidden" name={key} value={filters[key]}/>:null)}

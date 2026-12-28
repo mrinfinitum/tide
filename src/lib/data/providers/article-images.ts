@@ -49,7 +49,7 @@ export interface ArticleImageResult {
 }
 
 /** Looks up the picture and description for each story URL, a few at a time. The front page of each site is read once per call to
- *  recognise a site-wide default share image. Failures are reported per story and never stop the others. */
+ *  recognize a site-wide default share image. Failures are reported per story and never stop the others. */
 export async function findArticleImages(urls:readonly string[],{concurrency=6,deadline=Date.now()+45_000}:{concurrency?:number;deadline?:number}={}):Promise<Map<string,ArticleImageResult>>{
   const results=new Map<string,ArticleImageResult>();
   const frontPages=new Map<string,Promise<{image:string|null;description:string|null}>>();

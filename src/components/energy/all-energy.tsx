@@ -1,7 +1,7 @@
 import {PRIMARY_ENERGY_SOURCE,type PrimaryEnergyView} from "@/lib/energy/primary-energy";
 
 // All the energy the US uses, beside the electricity mix: one stacked bar from lib/energy/primary-energy.ts in the same
-// colours and order, every share written out under it, then where the oil goes. Colour is never the only label.
+// colors and order, every share written out under it, then where the oil goes. Color is never the only label.
 const points=(change:number|null)=>change===null?null:Math.abs(change)<0.05?"no change":`${change>0?"+":"−"}${Math.abs(change).toFixed(1)} pts`;
 const swatch=(part:{hue:string|null;shade:number|null})=>({background:part.hue?"var(--hue)":"var(--ink)",opacity:part.hue?1:part.shade??.35});
 

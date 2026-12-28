@@ -3,7 +3,7 @@
 
 export const WATCH_COOKIE="fd-watch";
 export const MAX_WATCH=12;
-/** Shown until a visitor makes their own list, and labelled as a starter list. */
+/** Shown until a visitor makes their own list, and labeled as a starter list. */
 export const STARTER_WATCHLIST=["openai","anthropic","nvidia","elon-musk"] as const;
 
 export interface Watchlist{slugs:string[];starter:boolean}

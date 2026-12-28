@@ -18,7 +18,7 @@ describe("matchEntities",()=>{
   it("respects exclusions but keeps a real mention elsewhere",()=>{
     expect(matchEntities("Fires spread in the Amazon rainforest")).toEqual([]);
     expect(matchEntities("Optimus Prime toy recalled")).toEqual([]);
-    expect(matchEntities("Amazon rainforest data centres: Amazon denies plan")).toEqual(["amazon"]);
+    expect(matchEntities("Amazon rainforest data centers: Amazon denies plan")).toEqual(["amazon"]);
     expect(matchEntities("Claude Monet exhibition")).toEqual([]);
   });
   it("matches the names added from the scout, and only the companies",()=>{

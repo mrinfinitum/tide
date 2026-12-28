@@ -4,7 +4,7 @@ import {StatusBadge} from "./status-badge";
 import {HarmStrip,TierPips} from "./harm-strip";
 import {readableDate,taxonomyLabel} from "@/lib/frontier/presentation";
 
-/** A record card. featured: the large lead card on /records, with a longer summary and labelled harm squares. */
+/** A record card. featured: the large lead card on /records, with a longer summary and labeled harm squares. */
 export function RecordRow({record,featured=false}:{record:FrontierRecord;featured?:boolean}){
   const scenario=record.status==="scenario-2045";
   return <article className={`card flex h-full gap-4 ${featured?"p-6 md:p-9":"p-5 md:p-6"}`}>

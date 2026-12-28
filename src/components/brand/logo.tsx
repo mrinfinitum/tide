@@ -2,7 +2,7 @@
 import {MARK} from "./mark";
 export {MARK,MARK_COLOURS,LOGO_SVG,LOGO_SVG_ANIMATED} from "./mark";
 
-// Colours follow the theme: the box is ink, the strokes are the canvas.
+// Colors follow the theme: the box is ink, the strokes are the canvas.
 export function LogoMark({size=28,className="",animated=false}:{size?:number;className?:string;animated?:boolean}){
   return <svg viewBox={MARK.viewBox} width={size} height={size} className={`${animated?"logo-draw ":""}${className}`} aria-hidden="true" focusable="false">
     <rect width="48" height="48" rx={MARK.radius} fill="var(--ink)"/>

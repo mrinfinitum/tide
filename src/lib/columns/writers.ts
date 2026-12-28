@@ -33,7 +33,7 @@ export interface ColumnWriter {
   stance: ColumnStance;
   /** The people who write it, with their Wikidata item where one exists, for a Commons portrait
    *  (scripts/fetch-columnist-photos.ts). Someone with no item or no openly licensed photo gets an initial. */
-  people: readonly {name: string; wikidata?: string; /** CSS object-position for a photo whose face is off centre. */ focus?: string}[];
+  people: readonly {name: string; wikidata?: string; /** CSS object-position for a photo whose face is off center. */ focus?: string}[];
 }
 
 export const COLUMN_WRITERS: readonly ColumnWriter[] = [

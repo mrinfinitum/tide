@@ -6,7 +6,7 @@ import {writerFaces} from "@/lib/columns/photos";
 import type {ColumnWriter} from "@/lib/columns/writers";
 
 /** The writer's face: a Commons portrait where one exists (credited on the page), otherwise an initial. Two authors
- *  overlap. The photo carries its author and licence in its tooltip. */
+ *  overlap. The photo carries its author and license in its tooltip. */
 export function WriterAvatars({writer,size="h-10 w-10"}:{writer:ColumnWriter;size?:string}){
   return <span aria-hidden className="flex shrink-0 -space-x-2.5">{writerFaces(writer).map((face)=>face.photo
     // eslint-disable-next-line @next/next/no-img-element -- self-hosted 200px portraits; next/image adds nothing here

@@ -33,7 +33,7 @@ const Dot = ({color = TEAL}: {color?: string}) => <span className="inline-block 
 function AgentReceipt() {
   const steps = [
     ["Compared 14 insurers", "via signed capability manifests"],
-    ["Proved: licence held 5+ years", "no document shared"],
+    ["Proved: license held 5+ years", "no document shared"],
     ["Paid for 3 quotes", "metered, settled per request"],
     ["Signed the policy", "contract hash stored in your pod"],
   ];
@@ -146,7 +146,7 @@ function CrawlerBill() {
   const rows: [string, string, string, number][] = [
     ["Research agents", "1.2M reads", "€3,140", 0.27],
     ["Shopping agents", "340k reads", "€612", 0.05],
-    ["Model training", "2 licences", "€8,000", 0.68],
+    ["Model training", "2 licenses", "€8,000", 0.68],
   ];
   return <Pane className="p-5">
     <div className="flex items-center justify-between"><Eyebrow>Agent traffic · March 2045</Eyebrow><span className={`font-mono text-[10.5px] ${MUTED}`}>harbourgazette.example</span></div>

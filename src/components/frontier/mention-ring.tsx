@@ -3,8 +3,8 @@ import {buildMentionRing} from "@/lib/frontier/mention-ring";
 const SIZE=320;
 
 /** Segmented ring of each share of this week's mentions (by group, or by name), in the style of the Threat Index
- * meter. The centre names the largest share. Text stays in text inks; the segments carry the hues (hue classes).
- * large: the phone header, where the ring is the page's headline graphic and its centre text can grow. */
+ * meter. The center names the largest share. Text stays in text inks; the segments carry the hues (hue classes).
+ * large: the phone header, where the ring is the page's headline graphic and its center text can grow. */
 export function MentionRing({totals,caption="of all mentions",className="",large=false}:{totals:{key:string;title:string;total:number;hue:string}[];caption?:string;className?:string;large?:boolean}){
   const sum=totals.reduce((total,item)=>total+item.total,0);
   const ring=buildMentionRing(totals.map(({key,total})=>({key,total})),{size:SIZE});

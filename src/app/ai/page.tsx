@@ -23,7 +23,7 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata=pageMetadata({title:"AI capital",description:"Where AI money is going: hyperscaler spending, chips and the data-centre buildout, from public filings and FRED.",path:"/ai"});
+export const metadata:Metadata=pageMetadata({title:"AI capital",description:"Where AI money is going: hyperscaler spending, chips and the data-center buildout, from public filings and FRED.",path:"/ai"});
 
 export const dynamic="force-dynamic";
 

@@ -10,7 +10,7 @@ describe("US primary energy",()=>{
       expect(year.transport.oil+year.transport.gas+year.transport.biomass).toBeCloseTo(year.transport.total,6);
     }
   });
-  it("folds every source into exactly one part, with the electricity mix's keys, order and colours",()=>{
+  it("folds every source into exactly one part, with the electricity mix's keys, order and colors",()=>{
     expect(PRIMARY_PARTS.flatMap((part)=>[...part.of]).toSorted()).toEqual([...PRIMARY_SOURCES].toSorted());
     expect(PRIMARY_PARTS.map((p)=>[p.key,p.hue,p.shade])).toEqual(MIX_PARTS.map((p)=>[p.key,p.hue,p.shade]));
   });

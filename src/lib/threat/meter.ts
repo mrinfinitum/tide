@@ -23,7 +23,7 @@ export interface MeterGeometry {
 
 export interface MeterOptions {
   segments?:number;
-  /** Total sweep in degrees, centred on the bottom gap. */
+  /** Total sweep in degrees, centered on the bottom gap. */
   sweep?:number;
   size?:number;
   thickness?:number;

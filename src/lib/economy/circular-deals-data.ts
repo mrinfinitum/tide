@@ -64,7 +64,7 @@ export const DEALS:readonly Deal[]=[
     status:"Committed; the $122B round closed Mar 31, 2026",sources:[S.openaiRound,S.openaiClosed]}),
   deal({id:"openai-nvidia-systems",from:"openai",to:"nvidia",kind:"spending",what:"3 GW of inference and 2 GW of training on Nvidia Vera Rubin",amountUsd:null,upTo:false,announced:"2026-02-27",
     status:"Committed alongside the round; value not disclosed",sources:[S.openaiRound]}),
-  deal({id:"nvidia-openai-guarantee",from:"nvidia",to:"openai",kind:"investment",what:"Guarantee of OpenAI's Ohio data-centre leases, through SB Energy",amountUsd:105e9,upTo:true,horizon:"20-year leases, built in phases",announced:"2026-08-17",
+  deal({id:"nvidia-openai-guarantee",from:"nvidia",to:"openai",kind:"investment",what:"Guarantee of OpenAI's Ohio data-center leases, through SB Energy",amountUsd:105e9,upTo:true,horizon:"20-year leases, built in phases",announced:"2026-08-17",
     status:"No payments made; each guarantee starts with its lease",note:"Covers about 4.25 GW. In return the site hosts only Nvidia AI infrastructure. Nvidia's guarantees total $118B.",sources:[S.nvidiaQ2,S.nvidiaQ3]}),
   // Amazon and OpenAI
   deal({id:"amazon-openai-equity",from:"amazon",to:"openai",kind:"investment",what:"Equity: $15B first, $35B more when conditions are met",amountUsd:50e9,upTo:true,announced:"2026-02-27",
@@ -72,7 +72,7 @@ export const DEALS:readonly Deal[]=[
   deal({id:"openai-aws",from:"openai",to:"amazon",kind:"spending",what:"AWS cloud: the $38B agreement of Nov 2025, expanded by $100B",amountUsd:138e9,upTo:false,horizon:"8 years for the $100B",announced:"2026-02-27",
     status:"Agreed",sources:[S.amazonOpenai]}),
   // Oracle
-  deal({id:"openai-oracle",from:"openai",to:"oracle",kind:"spending",what:"4.5 GW of Stargate data-centre capacity",amountUsd:null,upTo:false,announced:"2025-07-22",
+  deal({id:"openai-oracle",from:"openai",to:"oracle",kind:"spending",what:"4.5 GW of Stargate data-center capacity",amountUsd:null,upTo:false,announced:"2025-07-22",
     status:"Agreed; value not confirmed by either company",note:"A $300B value was reported but never confirmed. Oracle's contracted backlog reached $638B by Nov 30, 2026, up from $523B a year earlier; Oracle does not name customers.",sources:[S.openaiOracle,S.oracleQ2]}),
   // AMD's warrants
   deal({id:"amd-openai-warrants",from:"amd",to:"openai",kind:"investment",what:"Warrants for up to 160M AMD shares at $0.01, vesting as OpenAI buys AMD GPUs",amountUsd:null,upTo:true,horizon:"5 years",announced:"2025-10",
@@ -88,7 +88,7 @@ export const DEALS:readonly Deal[]=[
     status:"Closed",sources:[S.nvidiaCoreweave,S.coreweaveQ3]}),
   deal({id:"nvidia-coreweave-backstop",from:"nvidia",to:"coreweave",kind:"investment",what:"Backstop: Nvidia buys any cloud capacity CoreWeave can't sell",amountUsd:6.3e9,upTo:false,horizon:"to Apr 13, 2032",announced:"2025-09-09",
     status:"Active; $6.3B is the initial value",sources:[S.coreweave8k]}),
-  deal({id:"coreweave-nvidia",from:"coreweave",to:"nvidia",kind:"spending",what:"Nvidia GPUs: all the GPUs in CoreWeave's data centres",amountUsd:null,upTo:false,announced:"2026-11-12",
+  deal({id:"coreweave-nvidia",from:"coreweave",to:"nvidia",kind:"spending",what:"Nvidia GPUs: all the GPUs in CoreWeave's data centers",amountUsd:null,upTo:false,announced:"2026-11-12",
     status:"Stated in CoreWeave's Nov 2026 filing; amount not disclosed",sources:[S.coreweaveQ3]}),
   deal({id:"openai-coreweave",from:"openai",to:"coreweave",kind:"spending",what:"CoreWeave cloud, September 2025 order",amountUsd:6.5e9,upTo:true,horizon:"to May 31, 2031",announced:"2025-09",
     status:"Active",sources:[S.coreweaveQ3]}),

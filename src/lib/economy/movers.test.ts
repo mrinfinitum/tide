@@ -6,7 +6,7 @@ const pct=(v:number)=>`${v.toFixed(2)}%`;
 const ten:MoverSpec={id:"dgs10",label:"10-year Treasury yield",frequency:"daily",unit:"bp",format:pct,source:"FRED DGS10"};
 const jobs:MoverSpec={id:"unrate",label:"unemployment rate",frequency:"monthly",unit:"pp",format:(v)=>`${v.toFixed(1)}%`,source:"FRED UNRATE"};
 
-/** Daily points, newest first; value(i) with i=0 the newest. Business days are not modelled: one point per day. */
+/** Daily points, newest first; value(i) with i=0 the newest. Business days are not modeled: one point per day. */
 function daily(count:number,value:(i:number)=>number,newest="2026-12-24",availableAt="2026-12-25T11:00:00Z"):MoverPoint[]{
   const end=Date.parse(`${newest}T00:00:00Z`);
   return Array.from({length:count},(_,i)=>({observationDate:new Date(end-i*86_400_000).toISOString().slice(0,10),value:value(i),availableAt:i===0?availableAt:"2026-01-01T00:00:00Z"}));

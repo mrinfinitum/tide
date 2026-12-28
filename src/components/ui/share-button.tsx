@@ -17,7 +17,7 @@ const ShareIcon=()=><svg aria-hidden viewBox="0 0 24 24" className="size-[17px]"
   <path d="M12 15V3"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>
 </svg>;
 
-/** A share button. On phones and tablets it opens the device's own share sheet; elsewhere (or if that is cancelled
+/** A share button. On phones and tablets it opens the device's own share sheet; elsewhere (or if that is canceled
  *  as unsupported) a small menu with "Copy link" and plain links to X, Bluesky, LinkedIn and Facebook. It sits
  *  above a card's full-card link (relative z-10), and the menu opens upward so a card's rounded clip keeps it. */
 export function ShareButton({url,title,tone="default",className=""}:{url:string;title:string;tone?:"default"|"inverse";className?:string}){

@@ -54,7 +54,7 @@ import {bindingDeals,dealsBySize,totalsByKind,usdShort} from "@/lib/economy/circ
 import {PROJECT_STAGES,aiCapitalProjects} from "@/lib/research/ai-capital-data";
 
 export const metadata:Metadata={
-  ...pageMetadata({title:SITE_NAME,description:"Non-commercial public index of AI and technology risk, 2026 to 2045: sourced incident records, a daily threat index, versioned taxonomy and labelled forecasts.",path:"/"}),
+  ...pageMetadata({title:SITE_NAME,description:"Non-commercial public index of AI and technology risk, 2026 to 2045: sourced incident records, a daily threat index, versioned taxonomy and labeled forecasts.",path:"/"}),
   title:{absolute:`${SITE_NAME} · Technology risk index, 2026–2045`},
 };
 export const dynamic="force-dynamic";
@@ -85,7 +85,7 @@ const FOOT="order-last mt-3 inline-flex shrink-0 items-center gap-3 text-[13px] 
 const WIDE="wide:grid wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-x-8";
 const SIDE="contents wide:flex wide:min-h-0 wide:flex-col";
 const Arrow=()=><span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span>;
-// One region's electricity mix as a single stacked bar, in the Energy page's colours (neutral parts in ink).
+// One region's electricity mix as a single stacked bar, in the Energy page's colors (neutral parts in ink).
 const MixBar=({view}:{view:MixView})=><div>
   <div className="flex items-baseline justify-between gap-3 text-[13px]"><span>{view.name}, {view.year}</span><span className="mono text-[11px] text-muted">{view.lowCarbon.toFixed(0)}% low-carbon</span></div>
   <div aria-hidden className="mt-1.5 flex h-3 gap-[2px] overflow-hidden rounded-full">{view.parts.filter((part)=>part.share>0).map((part)=><span key={part.key} title={`${part.label}: ${part.share.toFixed(1)}%`} className={`h-full ${part.hue??""}`} style={{flex:part.share,background:part.hue?"var(--hue)":"var(--ink)",opacity:part.hue?1:part.shade??.35}}/>)}</div>
@@ -149,8 +149,8 @@ export default async function Observatory(){
       creator:{"@type":"Organization",name:SITE_NAME},temporalCoverage:"2024/2045",keywords:["AI incidents","technology risk","agents","provenance","forecasting"],
       distribution:[{"@type":"DataDownload",encodingFormat:"application/json",contentUrl:absoluteUrl("/api/v1/releases/latest.json")}]}}/>
 
-    {/* Full-bleed hero over an AI-generated 2045 concept image (labelled as such). The navigation floats
-        over the top of it; the text and controls pin dark colours so they read in both themes. */}
+    {/* Full-bleed hero over an AI-generated 2045 concept image (labeled as such). The navigation floats
+        over the top of it; the text and controls pin dark colors so they read in both themes. */}
     <header className="on-image relative isolate flex min-h-[640px] flex-col overflow-hidden bg-[#0b0c0d] px-6 pt-48 pb-6 md:min-h-[min(86vh,820px)] md:px-12 md:pt-40 md:pb-8">
       <Image src="/images/hero-2045.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[50%_62%]"/>
       <div aria-hidden className="hero-photo-shade absolute inset-0 -z-10"/>
@@ -245,7 +245,7 @@ export default async function Observatory(){
       story:<section aria-labelledby="story" className={`${TILE} ${WIDE}`}>
         <div className={`${SIDE} wide:justify-between`}>
         <h2 id="story" className="display shrink-0 text-[clamp(1.55rem,8.5cqi,2.6rem)] leading-[1.02] wide:text-[clamp(1.6rem,min(4.6cqi,11cqh),3.4rem)] wider:text-[clamp(1.6rem,min(3.4cqi,12cqh),3.8rem)]">What has already happened, <span className="fade">and what comes next</span></h2>
-        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4 wide:line-clamp-5 wide:max-w-md wide:text-[15px] wide:leading-6">A record of what AI systems actually broke, from {RECORD_YEARS.from} to now, frozen each quarter, beside forecasts that are labelled as forecasts and never mixed with observations.</p>
+        <p className="mt-3 line-clamp-3 min-h-0 text-[13px] leading-5 text-muted @md:line-clamp-4 wide:line-clamp-5 wide:max-w-md wide:text-[15px] wide:leading-6">A record of what AI systems actually broke, from {RECORD_YEARS.from} to now, frozen each quarter, beside forecasts that are labeled as forecasts and never mixed with observations.</p>
         </div>
         <div className={SIDE}>
         <dl className="mt-auto grid shrink-0 grid-cols-3 gap-3 pt-4 wide:mt-0 wide:h-full wide:grid-cols-1 wide:grid-rows-3 wide:gap-0 wide:divide-y wide:divide-[var(--line)] wide:pt-0 wider:grid-cols-3 wider:grid-rows-1 wider:divide-x wider:divide-y-0 wider:items-end wider:pb-1">

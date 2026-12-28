@@ -29,7 +29,7 @@ describe("buildMeter",()=>{
     expect(buildMeter(140,levels).segments.every((segment)=>segment.filled)).toBe(true);
     expect(buildMeter(-5,levels).segments.some((segment)=>segment.filled)).toBe(false);
   });
-  it("colours segments by the level band they start in",()=>{
+  it("colors segments by the level band they start in",()=>{
     const meter=buildMeter(0,levels);
     expect(meter.segments[0].level).toBe("Low");
     expect(meter.segments[4].level).toBe("Guarded");

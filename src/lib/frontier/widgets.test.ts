@@ -109,10 +109,10 @@ describe("optimiseBoard fills every row", () => {
   it.each([2, 3, 4, 5])("leaves no blank cells on a %i-column grid", (cols) => {
     for (const raw of boards) {
       const board = parseBoard(raw);
-      const optimised = optimiseBoard(board, cols);
+      const optimized = optimiseBoard(board, cols);
       if (board.length === 1 && cols > 4) continue; // one tile can be at most four squares wide
-      expect(blankCells(optimised, cols), `${raw} on ${cols}`).toBe(0);
-      expect(optimised.map((item) => item.id).sort()).toEqual(board.map((item) => item.id).sort());
+      expect(blankCells(optimized, cols), `${raw} on ${cols}`).toBe(0);
+      expect(optimized.map((item) => item.id).sort()).toEqual(board.map((item) => item.id).sort());
     }
   });
   it("breaks rows so the widths change as little as possible", () => {

@@ -21,7 +21,7 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 import {currentTimeMs} from "@/lib/frontier/timeline";
 
-export const metadata: Metadata = pageMetadata({title: "Become a supporter", description: "The future is still being written. Help keep Frontier Drift, the free and independent record of technology risk, free for everyone: voluntary one-time or monthly payments through Stripe, what they pay for, refunds and cancelling.", path: "/supporters"});
+export const metadata: Metadata = pageMetadata({title: "Become a supporter", description: "The future is still being written. Help keep Frontier Drift, the free and independent record of technology risk, free for everyone: voluntary one-time or monthly payments through Stripe, what they pay for, refunds and canceling.", path: "/supporters"});
 
 /** One concept picture per forecast horizon, from the 2045 gallery. */
 const HORIZON_SCENES: Record<number, string> = {2030: "kneeling-robot", 2035: "compute-hall", 2045: "coastal-city"};
@@ -43,7 +43,7 @@ function Heading({eyebrow, title, id, children}: {eyebrow: string; title: ReactN
 const REASONS: Array<{title: string; body: string; icon: ReactNode}> = [
   {title: "Keep track of the news", body: "Every day, Frontier Drift collects the news on AI, energy and the economy, and checks it against the sources. You see what changed, when, and who said so.",
     icon: <path d="M4 6.5h11M4 10h11M4 13.5h7M17 6v10a2 2 0 0 0 2-2V8h-2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>},
-  {title: "Know what is real", body: "Verified incidents keep their sources, with a fingerprint of each page as it was read. Forecasts are labelled as forecasts. No ads, no paywall, and nobody pays to change the record.",
+  {title: "Know what is real", body: "Verified incidents keep their sources, with a fingerprint of each page as it was read. Forecasts are labeled as forecasts. No ads, no paywall, and nobody pays to change the record.",
     icon: <path d="M11 3.5 4.5 6v4.5c0 4 2.8 6.6 6.5 8 3.7-1.4 6.5-4 6.5-8V6L11 3.5Zm-2.8 7.7 2 2 3.8-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>},
   {title: "Help change the future", body: "Nothing about 2045 is settled. Each forecast says what would prove it wrong, so readers, reporters and lawmakers can see the turns coming while there is still time to choose.",
     icon: <path d="M3.5 17.5c3-1 4.5-3.5 6-6.5s3.5-5.5 9-6.5M14 4.5h4.5V9M3.5 12.5v5h5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>},
@@ -51,7 +51,7 @@ const REASONS: Array<{title: string; body: string; icon: ReactNode}> = [
 
 const QUESTIONS: FaqItem[] = [
   {q: "What does my payment pay for?", a: "The running costs behind every record and forecast: hosting, the database, and the daily jobs that collect the news and check it against its sources. Everything on the site stays free for everyone."},
-  {q: "Is it a charity? Is my payment tax-deductible?", a: <>No. Frontier Drift is an independent publisher, <strong>not a registered charity or 501(c)(3) organisation</strong>. Payments are <strong>not tax-deductible</strong> and unlock nothing.</>},
+  {q: "Is it a charity? Is my payment tax-deductible?", a: <>No. Frontier Drift is an independent publisher, <strong>not a registered charity or 501(c)(3) organization</strong>. Payments are <strong>not tax-deductible</strong> and unlock nothing.</>},
   {q: "Does supporting give me a say in what is recorded?", a: <>No. Supporters get no say over what is recorded or how it is scored. The methods stay public on the <Link href="/taxonomy">taxonomy</Link> and <Link href="/threat">threat index</Link> pages.</>},
   {q: "How do I cancel a monthly payment?", a: "A monthly payment renews on the same day each month until you cancel. Write to us from the address you paid with and we'll cancel it and confirm. You won't be charged again after we confirm."},
   {q: "Can I get a refund?", a: <>Yes. Ask within <strong>{SUPPORT_REFUND_DAYS} days</strong> of a payment for a full refund, no reason needed. It goes back to the card you paid with; your bank may take a few days to show it.</>},

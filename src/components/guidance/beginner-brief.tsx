@@ -1,7 +1,7 @@
 import type {BeginnerBrief} from "@/lib/guidance/types";
 import {sentenceCase} from "@/lib/ui/text";
 
-// Tone colours the marks (the kicker dot, list markers); the words carry the meaning in ink.
+// Tone colors the marks (the kicker dot, list markers); the words carry the meaning in ink.
 const toneDot={positive:"var(--sea)",negative:"var(--rust)",neutral:"var(--muted)"} as const;
 
 /** The short plain-English reading at the top of a signal page, with the evidence below it. */

@@ -165,7 +165,7 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
 
 /** One story as a blog card, the same size as every other in its grid: the picture sits in a fixed 16:10 frame
  *  (cropped to fill, never stretched), text is held to a few lines and the grid gives every row one height. With a publisher photo: the photo across the top, then the headline, a short summary
- *  and the source. Without one: the headline itself is set large on a plain dark tile in the news page's colour,
+ *  and the source. Without one: the headline itself is set large on a plain dark tile in the news page's color,
  *  marked "No photo", so the tile never reads as a picture of the story. High-severity stories carry a 3px rust
  *  rule under the top and the "High-severity threat signal" label. */
 /** extra: page-specific lines under the description (the Threat page puts each story's index contribution here). */

@@ -1,5 +1,5 @@
 // The Kardashev scale, as Carl Sagan made it continuous (The Cosmic Connection, 1973): K = (log10 P − 6) / 10, with P
-// the power a civilisation uses in watts. Type I is 10^16 W, Type II 10^26 W, Type III 10^36 W on this formula.
+// the power a civilization uses in watts. Type I is 10^16 W, Type II 10^26 W, Type III 10^36 W on this formula.
 // Pure functions: every number on the Kardashev page and widget comes from here and the stored series.
 import {WORLD_ENERGY_SOURCE,WORLD_ENERGY_TWH} from "./world-energy";
 

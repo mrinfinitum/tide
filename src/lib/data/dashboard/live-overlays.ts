@@ -116,7 +116,7 @@ export async function loadEconomyGroups(): Promise<Record<string, MetricDatum[]>
   return buildEconomyGroups(histories,new Date());
 }
 
-/** Cards for a list of catalogue specs, with sparklines; a series with no stored observation is left off. */
+/** Cards for a list of catalog specs, with sparklines; a series with no stored observation is left off. */
 function specCards(specs:readonly (SeriesSpec&{symbol:string})[],histories:Histories,now:Date):MetricDatum[]{
   return specs.flatMap((spec)=>{const history=histories.get(spec.symbol);const metric=seriesMetric(spec,history,now);return metric?[{...metric,spark:seriesSpark(spec,history)??undefined}]:[];});
 }
@@ -191,18 +191,18 @@ export async function loadEnergyHub(now=new Date()):Promise<EnergyHub>{
   const symbols=[...new Set([...capexSymbols,...specs.map((spec)=>spec.symbol),...moverSymbols,GRID_SYMBOL])];
   const {histories,error}=await getFredHistoriesCached(symbols,"2023-01-01");
   const capex=capexTotalMetric(CAPEX_COMPANIES.map((company)=>histories.get(capexSymbol(company.ticker))),now);
-  const demand=[...(capex?[{...capex,label:"Big Tech AI capital spending",context:`${capex.context} Microsoft, Alphabet, Amazon, Meta and Oracle: the money building data centres that run on electricity.`}]:[]),...specCards(ENERGY_DEMAND_SPECS,histories,now)];
+  const demand=[...(capex?[{...capex,label:"Big Tech AI capital spending",context:`${capex.context} Microsoft, Alphabet, Amazon, Meta and Oracle: the money building data centers that run on electricity.`}]:[]),...specCards(ENERGY_DEMAND_SPECS,histories,now)];
   const movers=weeklyMovers([
     ...ENERGY_MOVER_SPECS.map((spec)=>({spec,history:histories.get(spec.symbol)})),
     ...ENERGY_MOVER_YOY_SPECS.map((spec)=>({spec,history:yoyHistory(histories.get(spec.symbol),spec.frequency)})),
   ],now,6);
   return {
     pillars:[
-      {group:"AI demand",lede:"The money pulling on the grid: what the largest AI builders spend on data centres, and the hosting and chip industries those buildings hold.",metrics:demand},
+      {group:"AI demand",lede:"The money pulling on the grid: what the largest AI builders spend on data centers, and the hosting and chip industries those buildings hold.",metrics:demand},
       {group:"Electricity prices",lede:"What power costs for households, businesses and industry, and what delivering it costs.",metrics:specCards(ENERGY_PRICE_SPECS,histories,now)},
       {group:"Fuels",lede:"The prices of what power plants burn or split: gas, oil, coal and uranium.",metrics:specCards(ENERGY_FUEL_SPECS,histories,now)},
       {group:"Grid and build-out",lede:"How hard the grid is working, how much is being built, and who builds it.",metrics:specCards(ENERGY_GRID_SPECS,histories,now)},
-      {group:"Equipment and metals",lede:"What new power plants, lines and data centres are built from. Transformer prices are the bottleneck most often named.",metrics:specCards(ENERGY_MATERIAL_SPECS,histories,now)},
+      {group:"Equipment and metals",lede:"What new power plants, lines and data centers are built from. Transformer prices are the bottleneck most often named.",metrics:specCards(ENERGY_MATERIAL_SPECS,histories,now)},
     ],
     movers,
     grid:gridUse(histories.get(GRID_SYMBOL),now),

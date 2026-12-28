@@ -4,7 +4,7 @@
 //   node scripts/fetch-entity-images.ts            fetch anything missing
 //   node scripts/fetch-entity-images.ts --refresh  fetch everything again
 //
-// Every image keeps its source: the Commons file page, author, licence and the retrieval time, written
+// Every image keeps its source: the Commons file page, author, license and the retrieval time, written
 // to src/lib/frontier/entity-images.json. People use their portrait (P18); everything else uses its
 // logo (P154), falling back to a portrait. Entities with no usable image get a monogram on the page.
 import {mkdir,readFile,writeFile} from "node:fs/promises";

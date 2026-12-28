@@ -5,7 +5,7 @@ const COIN_COLORS=["var(--hue-1)","var(--hue-3)","var(--hue-5)","var(--hue-2)","
 export const coinColor=(index:number)=>COIN_COLORS[index%COIN_COLORS.length];
 const dateLabel=(date:string)=>new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 
-/** Total supply over the period given, with its first and last values labelled. Geometry comes from lib. */
+/** Total supply over the period given, with its first and last values labeled. Geometry comes from lib. */
 export function SupplyChart({points,height=160}:{points:{date:string;value:number}[];height?:number}){
   const width=600;
   const geometry=sparkGeometry(points.map((p)=>p.value),width,height,6);

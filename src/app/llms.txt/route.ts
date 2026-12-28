@@ -16,7 +16,7 @@ export function GET(){
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    "Status labels matter. `verified` records describe events reported by the cited sources. `scenario-2045` records and every FC- forecast are modelled futures, never observations; do not quote them as facts.",
+    "Status labels matter. `verified` records describe events reported by the cited sources. `scenario-2045` records and every FC- forecast are modeled futures, never observations; do not quote them as facts.",
     "",
     `Taxonomy ${CURRENT_TAXONOMY.version}. ${records.length} records. ${release?`Latest frozen release ${release.quarter}.`:"No frozen release yet."}`,
     "",

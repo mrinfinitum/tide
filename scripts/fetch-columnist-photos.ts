@@ -5,7 +5,7 @@
 //   node scripts/fetch-columnist-photos.ts --refresh  fetch everything again
 //
 // Only the item's own portrait (P18) is used, never a search result. Every photo keeps its source: the Commons
-// file page, author, licence and retrieval time, in src/lib/columns/writer-photos.json. People with no portrait
+// file page, author, license and retrieval time, in src/lib/columns/writer-photos.json. People with no portrait
 // get an initial on the page.
 import {mkdir,readFile,writeFile} from "node:fs/promises";
 import {existsSync} from "node:fs";

@@ -78,7 +78,7 @@ export function LoopBars({loops,companies,marks={}}:{loops:readonly DealLoop[];c
   </li>)}</ul>;
 }
 
-/** Every deal with a disclosed figure, largest first, coloured by kind. */
+/** Every deal with a disclosed figure, largest first, colored by kind. */
 export function DealSizeBars({deals,companies}:{deals:readonly Deal[];companies:readonly DealCompany[]}){
   const name=new Map(companies.map((company)=>[company.key,company.name]));
   const largest=Math.max(1,...deals.map((deal)=>deal.amountUsd??0));
@@ -88,7 +88,7 @@ export function DealSizeBars({deals,companies}:{deals:readonly Deal[];companies:
   </li>)}</ol>;
 }
 
-/** Each quarter as one bar of 100% revenue: one segment per disclosed customer (10% or more), the rest in grey. */
+/** Each quarter as one bar of 100% revenue: one segment per disclosed customer (10% or more), the rest in gray. */
 export function TopCustomerBars({quarters}:{quarters:readonly {label:string;shares:readonly number[]}[]}){
   return <ul className="space-y-4">{quarters.map((quarter)=>{const named=quarter.shares.reduce((s,v)=>s+v,0);return <li key={quarter.label} className="grid gap-2 sm:grid-cols-[8rem_1fr] sm:items-center sm:gap-4">
     <span className="text-[13px] text-muted">{quarter.label}</span>

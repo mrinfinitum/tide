@@ -43,16 +43,16 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
       </div>
       <h1 className="display mt-5 max-w-4xl text-[clamp(2rem,4.2vw,3.4rem)]">{record.title}</h1>
       <p className="mt-6 max-w-3xl text-lg leading-8 text-pretty text-muted">{record.summary}</p>
-      {scenario&&<p className="mt-6 max-w-3xl rounded-control px-4 py-3 text-sm leading-6 shadow-[inset_0_0_0_1px_var(--scenario)]"><span className="font-medium text-scenario">Scenario modelling.</span> <span className="text-muted">Nothing in this record has happened. Its sources are present-day signposts, not evidence of the event.</span></p>}
+      {scenario&&<p className="mt-6 max-w-3xl rounded-control px-4 py-3 text-sm leading-6 shadow-[inset_0_0_0_1px_var(--scenario)]"><span className="font-medium text-scenario">Scenario modeling.</span> <span className="text-muted">Nothing in this record has happened. Its sources are present-day signposts, not evidence of the event.</span></p>}
       {!isLatest&&<p className="mt-4 text-sm text-muted">A newer version exists: <Link className="text-link text-ink" href={`/records/${record.id}`}>see the latest</Link>.</p>}
     </header>
 
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="grid gap-3">
         <section className="card p-6 md:p-8" aria-labelledby="harms">
-          <h2 id="harms" className="section-title">{scenario?"Modelled exposure":"Impact"}</h2>
+          <h2 id="harms" className="section-title">{scenario?"Modeled exposure":"Impact"}</h2>
           <p className="mt-3 max-w-2xl text-[15px] leading-7">{record.harms.basis}</p>
-          {assessed.length>0&&<table className="mt-5 w-full text-[15px]"><caption className="sr-only">{scenario?"Modelled exposure by harm axis":"Harm level by axis"}</caption>
+          {assessed.length>0&&<table className="mt-5 w-full text-[15px]"><caption className="sr-only">{scenario?"Modeled exposure by harm axis":"Harm level by axis"}</caption>
             <tbody>{assessed.map(([key,label])=>{const level=record.harms[key];return <tr key={key} className="border-t hairline">
               <th scope="row" className="py-3 text-left font-normal">{label}</th>
               <td className="py-3"><span className="flex items-center justify-end gap-3">

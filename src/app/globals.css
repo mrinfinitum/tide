@@ -10,18 +10,18 @@
 :root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 :root:not([data-theme="light"]) { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-/* Palette: the one standard set of colours for the whole site.
+/* Palette: the one standard set of colors for the whole site.
    - Neutrals: canvas, surface, raised, ink, muted, dim, line. Most of every page.
    - Meaning, never decoration: teal (--verified) is a sourced record or measurement, amber (--scenario)
      is a 2045 forecast or projection, rust (--rust) is risk, error or stale data.
    - Brand: the pink-to-orange accent gradient (--accent-from, --accent-to). Logo, heroes, the threat glow.
    - Identity: five hues in a fixed order (blue, orange, violet, green, magenta), for telling groups apart:
      forecast chapters, tracker groups. Use them in order, always beside a text label, never for meaning.
-     --hue-N colours marks (dots, bars, edges, washes); --hue-N-ink is the text-safe step (4.5:1 on surface).
-     Validated for colour-blind separation and 3:1 mark contrast in both themes (checked with the dataviz palette validator); groups map to hues in src/lib/frontier/palette.ts. */
+     --hue-N colors marks (dots, bars, edges, washes); --hue-N-ink is the text-safe step (4.5:1 on surface).
+     Validated for color-blind separation and 3:1 mark contrast in both themes (checked with the dataviz palette validator); groups map to hues in src/lib/frontier/palette.ts. */
 
 /* Frontier Drift, 2045: soft cards nested in a frame. Light, large type; small precise labels; plenty of
-   empty space; colour reserved for meaning (teal = verified record, amber = 2045 scenario or forecast).
+   empty space; color reserved for meaning (teal = verified record, amber = 2045 scenario or forecast).
    Dark is the default; light is opt-in. */
 :root {
   color-scheme: dark;
@@ -70,7 +70,7 @@
 /* Shape and motion: one short radius scale, nested concentrically (a child never rounder than its parent).
    Panel 20 (cards, sections, heroes) > inner 14 (subcards, stat tiles, images in cards) > control 10 (pills,
    inputs, code) > tag 6. Card edges brighten from --hairline to --hairline-strong on hover. Motion animates
-   colour, shadow, opacity and transform only. */
+   color, shadow, opacity and transform only. */
 :root {
   --radius-panel: 20px;
   --radius-inner: 14px;
@@ -161,14 +161,14 @@ body { margin: 0; background: var(--canvas) var(--grain); color: var(--ink); fon
 ::selection { background: var(--ink); color: var(--canvas); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 /* Whole-card links ring just inside their own edge, so the ring keeps the card's radius and never collides
-   with the neighbouring card 8px away. */
+   with the neighboring card 8px away. */
 a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
 
 /* Type hierarchy, largest to smallest:
    .display (page titles) > .section-title (a section or card heading) > body text >
    .eyebrow (a short kicker above a heading) > .meta (source, date and other supporting detail).
    Mono is for values that are read character by character: IDs, hashes, timestamps, code. */
-/* Labels sit in the components layer, so a Tailwind colour or size utility beside them (eyebrow text-ink,
+/* Labels sit in the components layer, so a Tailwind color or size utility beside them (eyebrow text-ink,
    meta text-rust) wins without needing "!". */
 @layer components {
 .section-title { font-size: 1.2rem; font-weight: 500; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
@@ -178,7 +178,7 @@ a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
 /* Type roles inside a card, in reading order: .t-title names the thing (16px, medium, ink) > the figure (.number,
    light, as large as the card allows) > .t-status says what the reading is doing (small caps, semibold, in its
    tone) > body (text-sm, muted) > .t-source says who published it and when (mono, small). One weight step and
-   one size step between neighbours, so the eye lands on the name, then the number, then the state. */
+   one size step between neighbors, so the eye lands on the name, then the number, then the state. */
 .t-title { font-size: 16px; line-height: 1.3; font-weight: 500; letter-spacing: -.012em; color: var(--ink); }
 .t-status { font-size: 11.5px; line-height: 1.4; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .t-source { font-family: var(--font-mono); font-size: 11px; line-height: 1.5; letter-spacing: .01em; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -186,7 +186,7 @@ a.card:focus-visible, .card:focus-visible { outline-offset: -2px; }
    or .kicker above. */
 .h-section { font-weight: 300; font-size: clamp(1.6rem, 2.6vw, 2.25rem); line-height: 1.05; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
 /* Kicker: an eyebrow led by a small dot. The dot takes --kicker (defaults to the muted ink); set it to a
-   meaning or page colour, e.g. style={{"--kicker":"var(--verified)"}} or a hue-N parent with --kicker: var(--hue). */
+   meaning or page color, e.g. style={{"--kicker":"var(--verified)"}} or a hue-N parent with --kicker: var(--hue). */
 .kicker { display: inline-flex; align-items: center; gap: .55rem; }
 .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--kicker, var(--muted)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kicker, var(--muted)) 20%, transparent); flex-shrink: 0; }
 /* A mono index before a kicker or eyebrow ("01"), read as a sequence number. */
@@ -215,9 +215,9 @@ a.card:hover { box-shadow: inset 0 0 0 1px var(--hairline-strong); }
 .hero-inset { border-radius: var(--radius-inner); background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); padding: 1.25rem; }
 a.hero-inset { transition: background-color var(--dur) var(--ease); }
 a.hero-inset:hover { background: rgba(0,0,0,.35); }
-/* A number tile on a dark glow panel (hero stats): translucent, so the page colour shows through. */
+/* A number tile on a dark glow panel (hero stats): translucent, so the page color shows through. */
 .stat-tile { border-radius: var(--radius-inner); background: rgba(255,255,255,.055); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 1rem 1.1rem; }
-/* Coloured marker bar beside a card title: meaning, always paired with a text label. */
+/* Colored marker bar beside a card title: meaning, always paired with a text label. */
 .marker { display: inline-block; width: 3px; align-self: stretch; min-height: 1.6em; border-radius: 2px; background: var(--line); flex-shrink: 0; }
 .marker-verified { background: var(--verified); }
 .marker-scenario { background: var(--scenario); }
@@ -242,7 +242,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .text-link:hover { text-decoration-color: currentColor; }
 
 /* Chart text and gridlines. Ticks are mono, one step under the sans beside them, in a text ink (never a mark
-   colour); gridlines are hairlines drawn beneath the marks. Use on SVG <text> and <line>, or on HTML captions. */
+   color); gridlines are hairlines drawn beneath the marks. Use on SVG <text> and <line>, or on HTML captions. */
 .chart-tick { font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: 0; fill: var(--muted); color: var(--muted); }
 .chart-grid { stroke: color-mix(in srgb, var(--muted) 26%, transparent); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
 .chart-baseline { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -255,7 +255,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .accent-text { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .accent-bar { background: linear-gradient(90deg, var(--accent-from), var(--accent-to)); }
 .accent-card { color: #ffffff; background: linear-gradient(165deg, #1c1c1c 0%, #1c1c1c 25%, var(--accent-from) 78%, var(--accent-to) 110%); }
-/* Identity hues (see Palette at the top). Put hue-N on an element, then colour its parts with hue-text,
+/* Identity hues (see Palette at the top). Put hue-N on an element, then color its parts with hue-text,
    hue-dot, hue-wash, hue-edge or hue-glow; or use var(--hue) and var(--hue-ink) directly. */
 .hue-1 { --hue: var(--hue-1); --hue-ink: var(--hue-1-ink); }
 .hue-2 { --hue: var(--hue-2); --hue-ink: var(--hue-2-ink); }
@@ -271,7 +271,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 /* Tone segments for rings on dark panels (the Economy ring): the same sea and rust as the indicator cards. */
 .tone-improving { --hue: var(--sea); } .tone-weakening { --hue: var(--rust); } .tone-steady { --hue: rgba(255,255,255,.3); } .tone-stale { --hue: rgba(255,255,255,.1); }
 .hue-glow { background-image: radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--hue) 14%, transparent), transparent 70%), var(--grain); }
-/* Record headers: a soft wash in the record's meaning colour, from the top-right corner. Teal for a verified
+/* Record headers: a soft wash in the record's meaning color, from the top-right corner. Teal for a verified
    record, amber for a 2045 scenario. Decoration of a meaning already stated in the status badge beside it. */
 .status-wash-verified, .status-wash-scenario { background-image: radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--wash) 13%, transparent), transparent 70%), var(--grain); }
 .status-wash-verified { --wash: var(--verified); }
@@ -283,7 +283,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
   radial-gradient(45% 70% at 0% 100%, color-mix(in srgb, var(--hue-1) 12%, transparent), transparent 70%), var(--grain); }
 
 /* Rose glow behind the threat meter: the one place the site turns up the heat. Always dark, in both
-   themes, so it sets its own text colours. */
+   themes, so it sets its own text colors. */
 .glow-panel {
   --ink: #f4f4f4; --muted: #b9bcc1; --line: rgba(255,255,255,.14); --canvas: #0b0b0b; --surface: #121212; --raised: #1b1b1b;
   --inverse-text: #f4f4f4; --inverse-muted: #b9bcc1; --inverse-negative: #ff8a9a;
@@ -295,7 +295,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
 }
 
-/* The same panel in each page's own colour (page headers). Fixed dark-theme values: the panel is always dark.
+/* The same panel in each page's own color (page headers). Fixed dark-theme values: the panel is always dark.
    Teal: verified records. Amber: forecasts. Violet: the tracker. Blue: news. Green: releases. */
 .glow-teal   { --glow-a: #19b9a6; --glow-b: #338ced; --glow-base: #0c1716; }
 .glow-amber  { --glow-a: #f2a12d; --glow-b: #ff6a3d; --glow-base: #1a140b; }
@@ -303,7 +303,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .glow-blue   { --glow-a: #2f7fe0; --glow-b: #3ddbc4; --glow-base: #0c1219; }
 .glow-green  { --glow-a: #17a63a; --glow-b: #3ddbc4; --glow-base: #0c160f; }
 /* A tracked entity's header in its group's own hue (hue-1 … hue-6, set by a wrapper). The light theme's text-safe
-   hue step is too dark for this always-dark panel, so the number colour is lifted toward white. */
+   hue step is too dark for this always-dark panel, so the number color is lifted toward white. */
 .glow-hue    { --glow-a: var(--hue); --glow-b: var(--hue); --glow-base: color-mix(in srgb, var(--hue) 12%, #0d0d0e);
                --hue-ink: color-mix(in srgb, var(--hue) 78%, white); }
 /* Page headers use a calmer version of the glow than the threat meter: one low wash from a corner. */
@@ -321,7 +321,7 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
   background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1.3px); background-size: 14px 14px;
   -webkit-mask-image: linear-gradient(155deg, #000 0%, transparent 75%); mask-image: linear-gradient(155deg, #000 0%, transparent 75%);
 }
-/* Three glow placements so neighbouring tiles differ; picked from the story id. */
+/* Three glow placements so neighboring tiles differ; picked from the story id. */
 .news-cover-1 { background:
   radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--glow-a) 26%, transparent) 0%, transparent 70%),
   radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, var(--glow-b) 12%, transparent) 0%, transparent 70%),
@@ -522,7 +522,7 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
 @keyframes bar-grow { from { scale: 0 1; } }
 
 /* Large type with a photograph showing through the letters (the supporters headline). On the dark theme a pale
-   teal-grey veil sits over the picture, so the words read on a dark card and keep the photograph's texture.
+   teal-gray veil sits over the picture, so the words read on a dark card and keep the photograph's texture.
    (A veil layer, not background-blend-mode: Chrome drops blending inside text-clipped backgrounds.) */
 .clip-photo {
   background: var(--clip-photo) 50% 70% / cover; color: transparent;

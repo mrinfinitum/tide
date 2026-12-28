@@ -1,6 +1,6 @@
 // The site's identity hues, in fixed order. Each index maps to a CSS class hue-1 … hue-6 defined in
 // globals.css (see "Palette" there). Identity hues tell groups apart; they never carry meaning, so the
-// group's name is always shown beside its colour.
+// group's name is always shown beside its color.
 export const IDENTITY_HUES = ["blue", "orange", "violet", "green", "magenta", "amber"] as const;
 export type HueClass = "hue-1" | "hue-2" | "hue-3" | "hue-4" | "hue-5" | "hue-6";
 

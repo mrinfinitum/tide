@@ -19,7 +19,7 @@ export function allocateSegments<K extends string>(shares: readonly RingShare<K>
   return shares.flatMap((share, index) => Array.from({length: whole[index]}, () => share.key));
 }
 
-/** A full ring of segments starting at 12 o'clock, clockwise, coloured by the group each segment belongs to. */
+/** A full ring of segments starting at 12 o'clock, clockwise, colored by the group each segment belongs to. */
 export function buildMentionRing<K extends string>(shares: readonly RingShare<K>[], options: {segments?: number; size?: number; thickness?: number; gap?: number} = {}): RingSegment<K>[] {
   const count = options.segments ?? 48, size = options.size ?? 320, thickness = options.thickness ?? 34, gap = options.gap ?? 2.2;
   const cx = size / 2, cy = size / 2, outer = size / 2 - 2, inner = outer - thickness, step = 360 / count;

@@ -2,7 +2,7 @@ import {EntityAvatar,entityImage} from "@/components/frontier/entity-avatar";
 
 /**
  * Company names as pages write them, mapped to the tracker's entity slugs, whose logos come from Wikimedia
- * Commons with their licences (src/lib/frontier/entity-images.json). Presentation only: a name with no logo gets
+ * Commons with their licenses (src/lib/frontier/entity-images.json). Presentation only: a name with no logo gets
  * a monogram, never a borrowed or guessed mark.
  */
 const ALIASES:Record<string,string>={

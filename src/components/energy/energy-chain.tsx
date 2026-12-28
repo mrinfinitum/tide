@@ -2,7 +2,7 @@ import type {ChainLink} from "@/lib/energy/chain";
 
 // "Energy is money": five links from AI spending to the electricity bill. Each shows the live card that measures it,
 // as computed in lib/data/dashboard; a link with no stored reading says so. Text carries every value, so the arrows
-// and colours are decoration only.
+// and colors are decoration only.
 export function EnergyChain({links}:{links:readonly ChainLink[]}){
   return <section aria-labelledby="energy-money" className="card px-6 py-7 md:px-10 md:py-9">
     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">

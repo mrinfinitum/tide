@@ -145,7 +145,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </section>
 
     {!topic&&<section className="pt-16" aria-labelledby="scenarios">
-      <div className="mb-6 border-t hairline pt-8"><h2 id="scenarios" className="h-section">Scenario records</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Modelled 2045 incidents written in the same record format as real ones, so analysts can test what the taxonomy would need to capture. Nothing in them has happened.</p></div>
+      <div className="mb-6 border-t hairline pt-8"><h2 id="scenarios" className="h-section">Scenario records</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Modeled 2045 incidents written in the same record format as real ones, so analysts can test what the taxonomy would need to capture. Nothing in them has happened.</p></div>
       <div className="grid gap-2 lg:grid-cols-2">{scenarios.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
     </section>}
     {!topic&&<section className="pt-4" aria-label="A page in 2045">

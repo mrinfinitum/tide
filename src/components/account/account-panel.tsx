@@ -370,7 +370,7 @@ function AuthenticatorRow({since, fresh}: {since: string | null; fresh: boolean}
     {since ? <><Badge tone="ok">On</Badge><span className="meta ml-2">added {date(since)}</span></> : <span className="text-muted">Not set up. Use any authenticator app, such as 1Password, Google Authenticator or your phone&apos;s password manager.</span>}
     {setup && <form onSubmit={confirm} className="mt-4 max-w-[420px] space-y-4">
       <ol className="list-decimal space-y-1 pl-5 text-[14px] text-muted"><li>Scan this QR code with your authenticator app.</li><li>Enter the 6-digit code it shows.</li></ol>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from our own server, no optimisation needed */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from our own server, no optimization needed */}
       <img src={setup.qr} alt="QR code for your authenticator app" width={176} height={176} className="rounded-lg bg-white p-2"/>
       <p className="text-[13px] text-muted">Can&apos;t scan it? Enter this key instead: <span className="mono select-all break-all text-ink">{setup.secret.match(/.{1,4}/g)?.join(" ")}</span></p>
       <Field label="Code from the app" htmlFor={`${id}-code`}><input id={`${id}-code`} inputMode="numeric" autoComplete="one-time-code" maxLength={9} required value={code} onChange={(event) => setCode(event.target.value)} placeholder="123456" className={`${INPUT} mono tracking-[0.2em]`}/></Field>

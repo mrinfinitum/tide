@@ -1,6 +1,6 @@
 import {hueClass} from "./palette";
 // The Frontier Drift forecast: how the web changes from the 2026 baseline to 2045.
-// Every forecast is a prediction, labelled as one, and kept apart from verified records.
+// Every forecast is a prediction, labeled as one, and kept apart from verified records.
 // Each names the present-day signals it extrapolates from, what to watch, and what would prove it wrong.
 
 export const FORECAST_HORIZONS = [2030, 2035, 2045] as const;
@@ -47,7 +47,7 @@ export const SIGNALS: readonly Signal[] = [
   {key: "a16z-eis", title: "The Electro-Industrial Stack Will Move the World", publisher: "a16z (Ryan McEntush)", uri: "https://a16z.com/the-electro-industrial-stack-will-move-the-world/", published: "2025-08", kind: "thesis", shows: "Argues that machines become programmable like software once they are built on one electric stack: minerals and metals, batteries, power electronics, motors and actuators, and compute.", retrieved_at: "2026-12-27T00:17:11Z", content_hash: "023f6c01d2d939c17b9a56b74e543288fd19b717fad0edcacc931e565fba39af"},
   {key: "a16z-everything", title: "Everything is Computer", publisher: "a16z (Ryan McEntush)", uri: "https://a16z.com/everything-is-computer/", published: "2026-01", kind: "thesis", shows: "Argues that EVs, drones and robots share one recipe of batteries, sensors, motors and compute, and that whoever makes the validated subsystems in the middle (inverters, motors, packs) decides who can build machines.", retrieved_at: "2026-12-27T00:17:11Z", content_hash: "5cb3ca628468e39288f7b0f93ddd9da6a2a7b84d2979df6c8e7ae4dc4b1b3232"},
   {key: "a16z-frontier", title: "Frontier Systems for the Physical World", publisher: "a16z (Oliver Hsu)", uri: "https://a16z.com/frontier-systems-for-the-physical-world/", published: "2026-04", kind: "thesis", shows: "Argues that AI moves into robotics, autonomous science and new interfaces on five shared foundations, including learned physical dynamics, simulation and richer sensing, each feeding physical data back to the others.", retrieved_at: "2026-12-27T00:17:12Z", content_hash: "0a38e69e056356cd847da86e22dc9b631d0f424ff8a97feeff346c5042315ecd"},
-  {key: "a16z-autonomy", title: "A Software-Driven Autonomy Stack Is Taking Shape", publisher: "a16z (Erin Price-Wright)", uri: "https://a16z.com/a-software-driven-autonomy-stack-is-taking-shape/", published: "2024-09", kind: "thesis", shows: "Describes the same four layers recurring across autonomous machines in factories, energy, mining and defence: perception, location and mapping, planning and coordination, and controls.", retrieved_at: "2026-12-27T00:17:12Z", content_hash: "8455a603f967eea18e3cb63690f81e6272123dad39771584c2f72ef0e202cab6"},
+  {key: "a16z-autonomy", title: "A Software-Driven Autonomy Stack Is Taking Shape", publisher: "a16z (Erin Price-Wright)", uri: "https://a16z.com/a-software-driven-autonomy-stack-is-taking-shape/", published: "2024-09", kind: "thesis", shows: "Describes the same four layers recurring across autonomous machines in factories, energy, mining and defense: perception, location and mapping, planning and coordination, and controls.", retrieved_at: "2026-12-27T00:17:12Z", content_hash: "8455a603f967eea18e3cb63690f81e6272123dad39771584c2f72ef0e202cab6"},
 ];
 
 export type SignalMaturity = "established" | "law" | "community" | "proposal" | "vendor" | "research" | "thesis";
@@ -94,7 +94,7 @@ export function signalsByMaturity(): {maturity: SignalMaturity; label: string; n
 
 export const FORECAST_THEMES = [
   {key: "delegation", number: "01", title: "From browsing to delegation", summary: "People stop visiting most sites themselves. Agents negotiate with services on their behalf, and pages become something you open to inspect, audit or enjoy."},
-  {key: "identity", number: "02", title: "Identity, storage and canonical resolution", summary: "DNS and HTTPS keep routing traffic, but long-lived proof moves to content hashes, decentralised identifiers and credentials people hold themselves."},
+  {key: "identity", number: "02", title: "Identity, storage and canonical resolution", summary: "DNS and HTTPS keep routing traffic, but long-lived proof moves to content hashes, decentralized identifiers and credentials people hold themselves."},
   {key: "infrastructure", number: "03", title: "Infrastructure, economics and fragmentation", summary: "Machine traffic ends the free open crawl. Access is metered and paid for, and regional rules split one web into several verifiable views."},
   {key: "breakage", number: "04", title: "What breaks first", summary: "The failures that arrive before the benefits: proof rot, permission laundering between agents, and models learning from their own unanchored output."},
   {key: "physical", number: "05", title: "Machines become software", summary: "The same electric parts list (batteries, power electronics, motors, sensors and compute) sits under cars, drones and robots. Machines get updated like phones, sensing becomes a layer anyone can buy, and whoever makes the parts decides who can build."},
@@ -114,7 +114,7 @@ export interface Forecast {
   signals: readonly string[];
   watch: readonly string[];
   wrongIf: string;
-  /** Editorial judgement of how strongly today's signals support the claim. Not a probability. */
+  /** Editorial judgment of how strongly today's signals support the claim. Not a probability. */
   confidence: "low" | "medium" | "high";
 }
 
@@ -141,13 +141,13 @@ export const FORECASTS: readonly Forecast[] = [
   // 02 · Identity
   {id: "FC-2030-02", theme: "identity", horizon: 2030, topics: ["identity", "crypto", "internet"], confidence: "medium",
     claim: "Selective disclosure becomes the default way to prove things online",
-    story: "Age checks, eligibility and licences shift from uploading documents to presenting signed credentials that reveal only the claim needed. Wallets that hold these credentials ship with phones and browsers.",
+    story: "Age checks, eligibility and licenses shift from uploading documents to presenting signed credentials that reveal only the claim needed. Wallets that hold these credentials ship with phones and browsers.",
     signals: ["vc2", "did"],
-    watch: ["Government-issued digital credentials accepted by private services", "Age-verification laws naming credential-based proofs", "Platforms dropping document uploads in favour of signed claims"],
+    watch: ["Government-issued digital credentials accepted by private services", "Age-verification laws naming credential-based proofs", "Platforms dropping document uploads in favor of signed claims"],
     wrongIf: "Most online verification in 2030 still means uploading a photo of an ID document."},
   {id: "FC-2035-02", theme: "identity", horizon: 2035, topics: ["identity", "internet", "ai"], confidence: "medium",
     claim: "Authority splits: DNS routes, hashes and DIDs prove",
-    story: "Domain names and HTTPS still decide where a request goes and who is legally responsible. Long-lived citation and archival proof moves to content hashes and decentralised identifiers, so a record can be verified even after the site that published it changes or disappears.",
+    story: "Domain names and HTTPS still decide where a request goes and who is legally responsible. Long-lived citation and archival proof moves to content hashes and decentralized identifiers, so a record can be verified even after the site that published it changes or disappears.",
     signals: ["did", "c2pa", "REC-2025-0001"],
     watch: ["Citation styles and journals accepting content hashes alongside URLs", "Archives publishing digest manifests for their snapshots", "Agents checking a digest before trusting a fetched document"],
     wrongIf: "In 2035 a URL alone is still treated as sufficient evidence of what a source said."},
@@ -155,7 +155,7 @@ export const FORECASTS: readonly Forecast[] = [
     claim: "Personal data stores answer scoped questions instead of handing over databases",
     story: "People and their agents keep data in personal stores and answer counterparties with narrow, signed claims. A lender learns an applicant's income band, not their bank history.",
     signals: ["solid", "vc2"],
-    watch: ["Regulators requiring data minimisation by design in credit, health or hiring", "Mainstream apps reading from user-held stores instead of their own databases", "Agents brokering claims from a person's store"],
+    watch: ["Regulators requiring data minimization by design in credit, health or hiring", "Mainstream apps reading from user-held stores instead of their own databases", "Agents brokering claims from a person's store"],
     wrongIf: "Services in 2035 still routinely require bulk data access to provide basic functions."},
   {id: "FC-2045-02", theme: "identity", horizon: 2045, topics: ["security", "identity", "crypto"], confidence: "medium",
     claim: "Post-quantum migration debt becomes part of link health",
@@ -168,11 +168,11 @@ export const FORECASTS: readonly Forecast[] = [
     claim: "Machine traffic starts paying its way",
     story: "AI crawlers and agents meet rate limits, attestation requirements and per-request prices. HTTP 402 stops being a joke status code. The free open crawl of the 2010s becomes a legacy era.",
     signals: ["paypercrawl", "x402"],
-    watch: ["Large publishers charging AI crawlers by default", "Agent platforms budgeting and paying per request", "Robots.txt successors that state prices and licence terms"],
+    watch: ["Large publishers charging AI crawlers by default", "Agent platforms budgeting and paying per request", "Robots.txt successors that state prices and license terms"],
     wrongIf: "In 2030 most AI crawling still happens for free and unannounced."},
   {id: "FC-2035-04", theme: "infrastructure", horizon: 2035, topics: ["transactions", "crypto", "agents"], confidence: "medium",
     claim: "Agents settle micro-payments on regulated stablecoin rails",
-    story: "Regulated stablecoins become ordinary plumbing for small, frequent machine payments: a few cents for an API call, a licence for one paragraph, a toll for verified provenance. Card networks and banks connect to the same rails rather than competing with them.",
+    story: "Regulated stablecoins become ordinary plumbing for small, frequent machine payments: a few cents for an API call, a license for one paragraph, a toll for verified provenance. Card networks and banks connect to the same rails rather than competing with them.",
     signals: ["genius", "x402"],
     watch: ["Payment networks settling in regulated stablecoins", "Agent wallets with spending policies set by their owners", "Accounting standards covering high-volume machine payments"],
     wrongIf: "Machine-to-machine payments in 2035 still run mainly on monthly invoices and card subscriptions."},
@@ -193,21 +193,21 @@ export const FORECASTS: readonly Forecast[] = [
     claim: "Link rot becomes proof rot",
     story: "A page that returns 200 OK no longer proves what was there when it was cited. Serious citations carry a content hash, a retrieval time and the methodology version used, or they are treated as unverifiable.",
     signals: ["nistdeepfake", "c2pa", "REC-2025-0002"],
-    watch: ["Courts and journals requiring hashes or archived snapshots for web evidence", "Silent edits to cited pages becoming a recognised integrity problem", "Search and agents ranking sources by verifiable history"],
+    watch: ["Courts and journals requiring hashes or archived snapshots for web evidence", "Silent edits to cited pages becoming a recognized integrity problem", "Search and agents ranking sources by verifiable history"],
     wrongIf: "In 2035 a bare URL remains accepted evidence in courts and journals."},
   {id: "FC-2045-04", theme: "breakage", horizon: 2045, topics: ["ai", "internet"], confidence: "medium",
     claim: "Synthetic consensus loops, unless primary evidence is kept apart",
     story: "Models train on archives full of earlier models' summaries of summaries. Without a clear line between primary evidence and commentary, errors harden into apparent consensus. Indexes that keep sources, hashes and methodology separate become infrastructure.",
     signals: ["nistdeepfake", "REC-2045-0005"],
-    watch: ["Training-data disclosures that distinguish primary from synthetic sources", "Research showing model errors repeated across generations", "Archives labelling machine-generated derivatives"],
+    watch: ["Training-data disclosures that distinguish primary from synthetic sources", "Research showing model errors repeated across generations", "Archives labeling machine-generated derivatives"],
     wrongIf: "By 2045 models trained largely on synthetic data show no loss of factual grounding."},
-  // 05 · Machines become software. Built on a16z's American Dynamism theses (investor views, labelled as such)
+  // 05 · Machines become software. Built on a16z's American Dynamism theses (investor views, labeled as such)
   // and DeepMind's world-model research; the predictions and their tests are Frontier Drift's own.
   {id: "FC-2030-05", theme: "physical", horizon: 2030, topics: ["physical", "security"], confidence: "medium",
     claim: "Batteries, magnets and power chips become export-controlled like AI chips",
     story: "Every drone, robot and electric vehicle needs the same few parts, and a handful of countries make most of them. Governments start treating motors, battery cells and power electronics the way they treat advanced chips: licensed, stockpiled and fought over.",
     signals: ["a16z-eis", "a16z-everything"],
-    watch: ["Export licences or bans covering rare-earth magnets, battery cells or silicon-carbide and gallium-nitride power devices", "Robot and drone makers citing parts supply, not demand, as their limit", "Public funding for domestic motor, cell and power-electronics plants"],
+    watch: ["Export licenses or bans covering rare-earth magnets, battery cells or silicon-carbide and gallium-nitride power devices", "Robot and drone makers citing parts supply, not demand, as their limit", "Public funding for domestic motor, cell and power-electronics plants"],
     wrongIf: "By 2030 batteries, magnets and power electronics trade freely, and no export rule has held back a major robot or drone maker."},
   {id: "FC-2035-06", theme: "physical", horizon: 2035, topics: ["physical", "ai"], confidence: "medium",
     claim: "Most new machines that move are updated over the air like phones",

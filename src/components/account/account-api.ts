@@ -30,7 +30,7 @@ export async function passkey(purpose:"register"|"sign-in"|"add"|"confirm"):Prom
     response=purpose==="register"||purpose==="add"?await startRegistration({optionsJSON}):await startAuthentication({optionsJSON});
   }catch(error){
     const name=error instanceof Error?error.name:"";
-    if(name==="NotAllowedError"||name==="AbortError")return {ok:false,error:"The passkey request was cancelled or timed out."};
+    if(name==="NotAllowedError"||name==="AbortError")return {ok:false,error:"The passkey request was canceled or timed out."};
     if(name==="InvalidStateError")return {ok:false,error:"This device already has a passkey for this account."};
     return {ok:false,error:error instanceof Error?error.message:"The passkey request failed."};
   }

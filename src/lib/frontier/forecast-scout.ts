@@ -2,7 +2,7 @@
 // on the 2045 Horizon page. It only proposes. A person approves or dismisses each suggestion on the private review
 // page, and an approved one is added to forecasts.ts only after its source has been read, fetched and hashed.
 // Pure functions over headlines; no model calls. A headline qualifies when it names a forecast topic and reads
-// like a signal (something launched, standardised, legislated or published), not commentary or market chatter.
+// like a signal (something launched, standardized, legislated or published), not commentary or market chatter.
 
 import {SIGNALS,TOPIC_LABELS,type ForecastTopic,type Signal} from "./forecasts";
 import {splitHeadline} from "@/lib/headline";

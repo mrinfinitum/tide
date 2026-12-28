@@ -3,7 +3,7 @@ import {gaugeNotches,type GridUse} from "@/lib/energy/grid";
 import {buildMeter} from "@/lib/threat/meter";
 
 // The Energy hero's gauge, drawn as notches like the Threat Index meter. The notches in use show how much of the US
-// grid's capacity was in use in the newest month (lib/energy/grid.ts); their colours split that share by where US power
+// grid's capacity was in use in the newest month (lib/energy/grid.ts); their colors split that share by where US power
 // came from in the latest year of the mix (lib/energy/electricity-mix.ts). The number in the middle, the key and the
 // lines under it carry every value; the notches only draw them.
 const SIZE=320,NOTCHES=40;
@@ -12,7 +12,7 @@ const partColor=(part:{hue:string|null;shade:number|null})=>part.hue?`var(--${pa
 const partLabel=(key:string,label:string)=>key==="other"?"Bio & other":label;
 
 export function GridGauge({grid,mix}:{grid:GridUse|null;mix:MixView}){
-  if(!grid)return <div className="hero-inset"><p className="text-[15px] leading-7 text-inverse-muted">Grid utilisation has no stored reading yet. It arrives with the daily FRED fetch.</p></div>;
+  if(!grid)return <div className="hero-inset"><p className="text-[15px] leading-7 text-inverse-muted">Grid utilization has no stored reading yet. It arrives with the daily FRED fetch.</p></div>;
   const meter=buildMeter(grid.percent,[{min:0,label:""}],{size:SIZE,segments:NOTCHES,gap:1.6});
   const notches=gaugeNotches(grid.percent,mix.parts,NOTCHES);
   const color=new Map(mix.parts.map((part)=>[part.key,partColor(part)]));

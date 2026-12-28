@@ -7,7 +7,7 @@ const TONE:Record<HeroTone,string>={teal:"glow-teal",amber:"glow-amber",violet:"
 export type HeroStat={value:ReactNode;label:string};
 
 /**
- * The page header: a dark panel with a soft wash in the page's colour (a calmer cousin of the threat index's
+ * The page header: a dark panel with a soft wash in the page's color (a calmer cousin of the threat index's
  * glow), the title and a short lede on the left and, where the page has one, its own visual on the right.
  * Stat tiles are for pages whose numbers are the point; pages without a visual get the compact form.
  * leadVisual: shown above the title on phones and tablets only, like the threat index's gauge, for a page whose

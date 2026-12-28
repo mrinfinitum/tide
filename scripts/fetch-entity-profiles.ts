@@ -164,7 +164,7 @@ async function profile(slug:string,qid:string,aliases:readonly string[],person=f
   // Files, best first: Wikidata's own image and video claims, then the media the Wikipedia article itself
   // shows (chosen by its editors, with their captions), then photographs from the Commons category.
   const curated=new Map<string,string>(); // file title -> caption
-  // Titles are normalised to spaces: Wikidata spells file names with spaces, Wikipedia with underscores.
+  // Titles are normalized to spaces: Wikidata spells file names with spaces, Wikipedia with underscores.
   const norm=(title:string)=>title.replace(/_/g," ");
   for(const p of ["P18","P10"])for(const c of claims[p]??[])if(c.rank!=="deprecated"&&c.mainsnak?.datavalue?.value)curated.set(norm(`File:${c.mainsnak.datavalue.value}`),"");
   if(title){

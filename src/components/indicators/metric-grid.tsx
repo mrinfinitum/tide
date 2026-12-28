@@ -49,7 +49,7 @@ function GuideNotes({ guide, source }: { guide: IndicatorGuide; source: React.Re
     <dl className="mt-3 grid gap-3 leading-6">
       <div><dt className="eyebrow">What it measures</dt><dd className="mt-0.5">{guide.measures}</dd></div>
       <div><dt className="eyebrow">Why it matters</dt><dd className="mt-0.5">{guide.why}</dd></div>
-      <div><dt className="eyebrow">Its colour</dt><dd className="mt-0.5 text-muted">{guide.colour}</dd></div>
+      <div><dt className="eyebrow">Its color</dt><dd className="mt-0.5 text-muted">{guide.color}</dd></div>
       <div><dt className="eyebrow">Published by</dt><dd className="mt-0.5 text-muted">{guide.publisher} · {guide.cadence}
         {guide.series && <> · <a href={guide.series.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--ink)]">{guide.series.label}</a></>}</dd></div>
     </dl>

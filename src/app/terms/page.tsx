@@ -32,7 +32,7 @@ export default function TermsPage(){
         <li>quote short passages, with credit to Frontier Drift and a link to the page;</li>
         <li>cite a record by its ID (for example REC-2023-0004) with a link to it.</li>
       </ul>
-      <p>Headlines, photographs, logos, charts and data from others belong to their owners, and their own terms or licences apply. Images in the 2045 sections are labelled as concept art or AI-generated; please don&apos;t present them, or any scenario, as a real event.</p>
+      <p>Headlines, photographs, logos, charts and data from others belong to their owners, and their own terms or licenses apply. Images in the 2045 sections are labeled as concept art or AI-generated; please don&apos;t present them, or any scenario, as a real event.</p>
     </LegalBlock>
 
     <LegalBlock title="Data, API and machine-readable files">
@@ -57,8 +57,8 @@ export default function TermsPage(){
         <li>the work you believe is infringed;</li>
         <li>the address of the page where the material appears;</li>
         <li>your name and how to contact you;</li>
-        <li>a statement that you believe in good faith the use isn&apos;t authorised by the owner, its agent or the law;</li>
-        <li>a statement that the notice is accurate and that you are the owner or authorised to act for the owner;</li>
+        <li>a statement that you believe in good faith the use isn&apos;t authorized by the owner, its agent or the law;</li>
+        <li>a statement that the notice is accurate and that you are the owner or authorized to act for the owner;</li>
         <li>your physical or electronic signature.</li>
       </ul>
       <p>We review every notice and remove or credit material promptly where it is right to.</p>

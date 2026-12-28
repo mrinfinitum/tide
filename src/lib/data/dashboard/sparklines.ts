@@ -84,7 +84,7 @@ function quarterlyRateSpark(history:readonly SeriesPoint[],label:string):Spark|n
   return finish(points,label);
 }
 
-/** The sparkline that matches a catalogue card: its level, its year-over-year rate or its quarterly rate. */
+/** The sparkline that matches a catalog card: its level, its year-over-year rate or its quarterly rate. */
 export function seriesSpark(spec:SeriesSpec,history:readonly SeriesPoint[]|undefined):Spark|null{
   if(!history?.length)return null;
   if(spec.kind==="level")return levelSpark(history,`${spec.label}, last 12 months`);

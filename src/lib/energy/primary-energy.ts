@@ -5,7 +5,7 @@
 // Method, from EIA: fuels are counted by the heat they contain. Wind, solar, hydro and geothermal have no fuel, so EIA
 // counts them at the electricity they produce (3,412 Btu per kilowatthour). A fuel-burning power plant loses much of its
 // fuel's heat before it becomes electricity, so this method makes wind and solar look smaller here than in the
-// electricity mix. The parts use the same keys, order and colours as the electricity mix (lib/energy/electricity-mix.ts).
+// electricity mix. The parts use the same keys, order and colors as the electricity mix (lib/energy/electricity-mix.ts).
 
 export const PRIMARY_ENERGY_SOURCE={
   title:"Monthly Energy Review, Tables 1.3 and 2.5",

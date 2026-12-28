@@ -95,7 +95,7 @@ export function decimalOfDate(date:Date):number{
   return date.getUTCFullYear()+(date.getUTCMonth()+(date.getUTCDate()-1)/31)/12;
 }
 
-/** A labelled position on a timeline axis, 0 to 1. phoneHidden labels are left off on phones; dashed marks a split. */
+/** A labeled position on a timeline axis, 0 to 1. phoneHidden labels are left off on phones; dashed marks a split. */
 export interface TimelineTick{x:number;label:string;phoneHidden?:boolean;dashed?:boolean}
 /** narrower: on a split axis, how many times narrower each early year is drawn than each later one. */
 export interface TimelineView{key:string;label:string;count:number;marks:TimelineMark[];ticks:TimelineTick[];split?:TimelineSplit;narrower?:number}
@@ -109,7 +109,7 @@ const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov",
 
 /**
  * The incidents of the last `months` months up to `now` on a straight axis, with a tick at the start of every
- * month (6 months), every other month (12) or every quarter (24). January ticks are labelled with the year; on phones
+ * month (6 months), every other month (12) or every quarter (24). January ticks are labeled with the year; on phones
  * the 24-month view labels only January and July.
  */
 export function windowView(items:readonly CompiledRecord[],months:number,now:Date,minGap=.02):Pick<TimelineView,"marks"|"ticks">{
@@ -132,7 +132,7 @@ export function timelineViews(items:readonly CompiledRecord[],now:Date,range:{fr
   const {fromYear,toYear,split,minGap=.014}=range;
   const windows=TIMELINE_WINDOWS.map(({key,label,months})=>{const view=windowView(items,months,now);return {key,label,count:view.marks.length,...view};});
   const years=Array.from({length:toYear-fromYear+1},(_,i)=>fromYear+i);
-  // Before a split the years are narrow: every other one is labelled, and on phones every fourth.
+  // Before a split the years are narrow: every other one is labeled, and on phones every fourth.
   const early=(year:number)=>Boolean(split)&&year<split!.year;
   const ticks:TimelineTick[]=years.filter((year)=>!early(year)||(year-fromYear)%2===0)
     .map((year)=>({x:Number(timelineX(year,fromYear,toYear,split).toFixed(4)),label:String(year),phoneHidden:early(year)&&(year-fromYear)%4!==0,dashed:split?.year===year}));

@@ -11,7 +11,7 @@ import {LEGAL_UPDATED, gpcRequested} from "@/lib/frontier/legal";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
-export const metadata:Metadata=pageMetadata({title:"Do Not Sell or Share My Personal Information",description:"Frontier Drift sells no personal information. Opt out of the analytics sharing in one step; Global Privacy Control is honoured automatically.",path:"/do-not-sell"});
+export const metadata:Metadata=pageMetadata({title:"Do Not Sell or Share My Personal Information",description:"Frontier Drift sells no personal information. Opt out of the analytics sharing in one step; Global Privacy Control is honored automatically.",path:"/do-not-sell"});
 
 export default async function DoNotSellPage(){
   const gpc=gpcRequested((await headers()).get("sec-gpc"));
@@ -37,7 +37,7 @@ export default async function DoNotSellPage(){
     </LegalBlock>
 
     <LegalBlock title="Your other rights">
-      <p>Depending on where you live, you can ask what we hold about you, ask us to correct or delete it, and get a copy. Signed in, the account page lets you download and delete everything. Someone you authorise can ask on your behalf. We won&apos;t treat you differently for using any of these rights: the site works the same with analytics off.</p>
+      <p>Depending on where you live, you can ask what we hold about you, ask us to correct or delete it, and get a copy. Signed in, the account page lets you download and delete everything. Someone you authorize can ask on your behalf. We won&apos;t treat you differently for using any of these rights: the site works the same with analytics off.</p>
       <ContactLine purpose="Requests and questions"/>
     </LegalBlock>
 

@@ -21,8 +21,8 @@ export default function AccessibilityPage(){
         <li>The phone menu can be closed with Escape, and focus goes back to the button that opened it.</li>
         <li>If your device asks for reduced motion, page animations, card movements and the sliding header are turned off.</li>
         <li>Light and dark themes, with the choice remembered.</li>
-        <li>Scores and levels are written as words or numbers next to their colours, so colour is never the only signal.</li>
-        <li>Pages use headings, landmarks and labelled controls so screen readers can move around them.</li>
+        <li>Scores and levels are written as words or numbers next to their colors, so color is never the only signal.</li>
+        <li>Pages use headings, landmarks and labeled controls so screen readers can move around them.</li>
       </ul>
     </LegalBlock>
 

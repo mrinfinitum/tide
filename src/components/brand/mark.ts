@@ -1,5 +1,5 @@
-// Frontier Drift mark: geometry and fixed-colour SVG builders, with no React, so scripts/export-logo.ts can run
-// it under plain Node. logo.tsx draws the same geometry in theme colours.
+// Frontier Drift mark: geometry and fixed-color SVG builders, with no React, so scripts/export-logo.ts can run
+// it under plain Node. logo.tsx draws the same geometry in theme colors.
 // One geometry for every copy of the mark (header, footer, favicon, app icon, social image, the files in
 // public/brand). Both lines share one stroke width and start at the same point, the curve leaving the baseline
 // along it, so the bottom edge stays a single straight line with no swelling where they part.
@@ -18,7 +18,7 @@ const paths=(stroke:string,lineAttrs="",curveAttrs="")=>
   `<path${lineAttrs} d="${MARK.baseline}" fill="none" stroke="${stroke}" stroke-width="${MARK.stroke}" stroke-linecap="round"/>`+
   `<path${curveAttrs} d="${MARK.curve}" fill="none" stroke="${stroke}" stroke-width="${MARK.stroke}" stroke-linecap="round"/>`;
 
-/** Fixed-colour SVG markup for icons and social images, where CSS variables are unavailable. */
+/** Fixed-color SVG markup for icons and social images, where CSS variables are unavailable. */
 export const LOGO_SVG=(box:string=MARK_COLOURS.onDark.box,stroke:string=MARK_COLOURS.onDark.stroke)=>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARK.viewBox}"><rect width="48" height="48" rx="${MARK.radius}" fill="${box}"/>${paths(stroke)}</svg>`;
 

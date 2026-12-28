@@ -224,14 +224,14 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
     offerTip(kept.editStart, serializeBoard(items));
   };
 
-  const optimise = () => {
+  const optimize = () => {
     // Packs for the columns on screen now, so every row is full at this width.
     const next = optimiseBoard(items, gridCols(grid.current));
     if (serializeBoard(next) === serializeBoard(items)) { setStatus("Your board is already in order: live tiles first, every row full."); return; }
     setUndo({before: items, after: serializeBoard(next)});
     setItems(next);
     offerTip(serializeBoard(items), serializeBoard(next));
-    setStatus("Board optimised: live tiles first, every row full at this width. Undo puts it back.");
+    setStatus("Board optimized: live tiles first, every row full at this width. Undo puts it back.");
   };
   const canUndo = undo !== null && undo.after === serializeBoard(items);
   const undoOptimise = () => { if (!undo) return; setItems(undo.before); setUndo(null); setStatus("Board put back as it was."); };
@@ -246,7 +246,7 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
         {editing && <button type="button" onClick={() => commit(defaultBoard())} className="pill cursor-pointer text-muted">Reset</button>}
         {!editing && items.length > 1 && (canUndo
           ? <button type="button" onClick={undoOptimise} className="pill cursor-pointer">Undo</button>
-          : <button type="button" onClick={optimise} title="Live tiles (your trackers, threat, news, markets) first and reference tiles such as the latest release last, with every row filled at this screen width. Tiles may widen or narrow to close gaps; nothing is removed. Undo puts it back." className="pill cursor-pointer">
+          : <button type="button" onClick={optimize} title="Live tiles (your trackers, threat, news, markets) first and reference tiles such as the latest release last, with every row filled at this screen width. Tiles may widen or narrow to close gaps; nothing is removed. Undo puts it back." className="pill cursor-pointer">
               <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current"><path d="M2 3h12v2H2zM2 7h8v2H2zM2 11h4v2H2z"/></svg>Optimise
             </button>)}
         <button type="button" onClick={toggleEditing} aria-pressed={editing} className={`pill cursor-pointer ${editing ? "pill-active" : ""}`}>

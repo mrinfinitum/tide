@@ -8,7 +8,7 @@ const LABELS:Record<RecordStatus|"forecast",{label:string;tone:"verified"|"scena
   forecast:{label:"Forecast · prediction",tone:"scenario"},
 };
 
-/** Text label plus a coloured marker, so status never relies on colour alone. */
+/** Text label plus a colored marker, so status never relies on color alone. */
 export function StatusBadge({status}:{status:RecordStatus|"forecast"}){
   const {label,tone}=LABELS[status];
   return <span className={`tag !gap-1.5 ${tone==="verified"?"!text-verified":tone==="scenario"?"!text-scenario":""}`}>

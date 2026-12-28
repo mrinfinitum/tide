@@ -127,9 +127,9 @@ export default async function EntityPage({params}:Params){
     {listing&&financials&&<div className="mt-2"><CompanyFinancials company={financials} link={listing} entityName={entity.name} retrievedAt={FINANCIALS_RETRIEVED_AT} now={now} introAbove={Boolean(quote)}/></div>}
 
     {gallery.length>0&&<section aria-labelledby="images" className="pt-12">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2><p className="meta">Chosen by hand from Wikimedia Commons. Select an image for its source and licence.</p></div>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1"><h2 id="images" className="h-section">Images</h2><p className="meta">Chosen by hand from Wikimedia Commons. Select an image for its source and license.</p></div>
       <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">{gallery.map((img)=><li key={img.src}>
-        {/* Every photo fills the same 4:3 frame, cropped from just above centre so faces stay in view; never stretched. */}
+        {/* Every photo fills the same 4:3 frame, cropped from just above center so faces stay in view; never stretched. */}
         <a href={img.sourcePage} target="_blank" rel="noreferrer" className="no-ext group flex h-full flex-col overflow-hidden rounded-inner bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element -- self-hosted, pre-sized WebP */}
           <span className="block aspect-[4/3] overflow-hidden bg-raised"><img src={img.src} alt={img.caption} width={img.width} height={img.height} loading="lazy" className="block size-full object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-[1.03]"/></span>

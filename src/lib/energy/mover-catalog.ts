@@ -17,7 +17,7 @@ export const ENERGY_MOVER_SPECS:(MoverSpec&{symbol:string})[]=[
   {symbol:"TLPWRCONS",id:"power-construction",label:"power construction spending",frequency:"monthly",unit:"pct",format:(v)=>`$${(v/1000).toFixed(0)}B a year`,source:"FRED TLPWRCONS"},
   {symbol:"CES4422000001",id:"utility-jobs",label:"utility jobs",frequency:"monthly",unit:"pct",format:(v)=>`${Math.round(v).toLocaleString("en-US")}K`,source:"FRED CES4422000001"},
   {symbol:"PCOPPUSDM",id:"copper",label:"copper",frequency:"monthly",unit:"pct",format:dollars(0),source:"FRED PCOPPUSDM"},
-  {symbol:"PALUMUSDM",id:"aluminium",label:"aluminium",frequency:"monthly",unit:"pct",format:dollars(0),source:"FRED PALUMUSDM"},
+  {symbol:"PALUMUSDM",id:"aluminum",label:"aluminum",frequency:"monthly",unit:"pct",format:dollars(0),source:"FRED PALUMUSDM"},
 ];
 
 /** Price indexes whose year-over-year rate is the reading. */

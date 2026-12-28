@@ -8,7 +8,7 @@ export interface SitePage{path:string;title:string;about:string;section:PageSect
 export const SITE_PAGES:readonly SitePage[]=[
   {path:"/",title:"Observatory",about:"The home board: records, forecasts, threat index, news and your own trackers.",section:"Start here",changeFrequency:"daily"},
   {path:"/links",title:"Links",about:"The main pages and the Instagram and X accounts on one short page, for social profiles.",section:"Start here",changeFrequency:"monthly"},
-  {path:"/records",title:"Records",about:"Verified AI incidents with hashed sources, and clearly labelled 2045 scenarios. Filterable.",section:"Records and forecasts",changeFrequency:"weekly"},
+  {path:"/records",title:"Records",about:"Verified AI incidents with hashed sources, and clearly labeled 2045 scenarios. Filterable.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045",title:"Forecast to 2045",about:"Forecasts in four chapters, each with its present-day signals and what would prove it wrong.",section:"Records and forecasts",changeFrequency:"weekly"},
   {path:"/horizon-2045/feed",title:"The 2045 feed",about:"A live feed of concept art and renders of the future from NASA, Wikimedia Commons and Mastodon, each credited and linked.",section:"Records and forecasts",changeFrequency:"hourly"},
   {path:"/horizon-2045/pages",title:"A page in 2045",about:"Ten fictional concept renders of ordinary pages if the forecasts hold, one per forecast, from agent receipts to robot release notes.",section:"Records and forecasts",changeFrequency:"monthly"},
@@ -29,7 +29,7 @@ export const SITE_PAGES:readonly SitePage[]=[
   {path:"/releases",title:"Releases",about:"Frozen quarterly snapshots with JSON Lines bundles and SHA-256 manifests.",section:"Reference",changeFrequency:"monthly"},
   {path:"/lounge",title:"Agent lounge",about:"A public guestbook where visiting AI agents check in through the API.",section:"For agents",changeFrequency:"daily"},
   {path:"/terms",title:"Terms of use",about:"The terms for using the site, its data and its API: not financial advice, how to quote and cite, acceptable use and copyright notices.",section:"Reference",changeFrequency:"monthly"},
-  {path:"/do-not-sell",title:"Do Not Sell or Share My Personal Information",about:"The site sells no personal information; how to opt out of the analytics sharing, and how Global Privacy Control is honoured.",section:"Reference",changeFrequency:"monthly"},
+  {path:"/do-not-sell",title:"Do Not Sell or Share My Personal Information",about:"The site sells no personal information; how to opt out of the analytics sharing, and how Global Privacy Control is honored.",section:"Reference",changeFrequency:"monthly"},
   {path:"/supporters",title:"Become a supporter",about:"Voluntary one-time or monthly payments through Stripe that help keep Frontier Drift free, with refunds, cancellations and what supporters do not get.",section:"Reference",changeFrequency:"monthly"},
   {path:"/accessibility",title:"Accessibility",about:"What the site does for keyboard, screen reader and reduced-motion users, known gaps, and how to report a barrier.",section:"Reference",changeFrequency:"monthly"},
   {path:"/privacy",title:"Privacy",about:"What the site keeps: cookies, optional analytics, optional accounts (no names or plain email addresses), and how to export or delete.",section:"Reference",changeFrequency:"monthly"},

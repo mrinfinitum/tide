@@ -11,12 +11,12 @@ describe("Economy indicator guide",()=>{
     expect([...ids].filter((id)=>!ECONOMY_GUIDE[id])).toEqual([]);
   });
 
-  it("describes each series card's colour the way series-metrics decides it",()=>{
+  it("describes each series card's color the way series-metrics decides it",()=>{
     for(const spec of specs){
-      const colour=ECONOMY_GUIDE[spec.id].colour;
-      if(spec.upIsGood===null)expect(colour,spec.id).toMatch(/^Always steady/);
-      else if(spec.upIsGood)expect(colour,spec.id).toMatch(/^Improving when (it rose|output is higher|spending is higher|the economy grew|the growth rate rose)/);
-      else expect(colour,spec.id).toMatch(/^(Improving when it fell|Weakening when prices are higher)/);
+      const color=ECONOMY_GUIDE[spec.id].color;
+      if(spec.upIsGood===null)expect(color,spec.id).toMatch(/^Always steady/);
+      else if(spec.upIsGood)expect(color,spec.id).toMatch(/^Improving when (it rose|output is higher|spending is higher|the economy grew|the growth rate rose)/);
+      else expect(color,spec.id).toMatch(/^(Improving when it fell|Weakening when prices are higher)/);
     }
   });
 

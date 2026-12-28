@@ -5,7 +5,7 @@ A non-commercial, citation-grade index of emerging-technology risk, from the 202
 ## Records and releases
 
 - **Records** live in `public/data/records/REC-YYYY-NNNN.vN.json`. A version is never edited: corrections add `vN+1` with `supersedes` pointing back. Every non-scenario record cites at least one real source with its retrieval time and the SHA-256 of the page as retrieved.
-- **Status is explicit.** `verified` records describe reported events. `scenario-2045` records and the `FC-` forecasts in `src/lib/frontier/forecasts.ts` are modelled futures and are labelled as such everywhere, including the JSON.
+- **Status is explicit.** `verified` records describe reported events. `scenario-2045` records and the `FC-` forecasts in `src/lib/frontier/forecasts.ts` are modeled futures and are labeled as such everywhere, including the JSON.
 - **Taxonomy** (`src/lib/frontier/taxonomy.ts`) is versioned; retired codes keep resolving and point to replacements.
 - **Digests**: each record file gets SHA-256, an RFC 6920 `ni:` URI and a CIDv1 (raw, sha2-256; computed, not pinned to IPFS). DIDs use the `did:web` method, a W3C CCG draft. DOIs are not assigned yet and stay `null`.
 - `npm run manifests` validates everything and writes `src/lib/frontier/generated/index.json`, which the app bundles. `npm run manifests:check` (also `prebuild` and CI) fails if anything is stale or a frozen file changed.
@@ -17,7 +17,7 @@ Machine-readable entry points: `/llms.txt` (a proposed convention), `/api/v1/rel
 
 ## Tracker
 
-`/tracker` counts which companies, leaders, models, crypto networks and physical-AI programmes appear in stored headlines over seven days, using free deterministic keyword matching (`src/lib/frontier/entities.ts`). Tracker-only feeds store stories that do not involve AI; the tagger marks those not relevant, so they never move the threat index.
+`/tracker` counts which companies, leaders, models, crypto networks and physical-AI programs appear in stored headlines over seven days, using free deterministic keyword matching (`src/lib/frontier/entities.ts`). Tracker-only feeds store stories that do not involve AI; the tagger marks those not relevant, so they never move the threat index.
 
 # TIDE threat pipeline
 

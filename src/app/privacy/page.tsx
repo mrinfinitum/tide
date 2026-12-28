@@ -52,7 +52,7 @@ export default function PrivacyPage(){
       <ul className="list-disc space-y-1 pl-5">
         <li>a random account id, and when it was created and last used;</li>
         <li>for each passkey: its public key, a usage counter, the kinds of connection your device reported, and when it was added and last used. Passkeys never send us your fingerprint, face or device PIN;</li>
-        <li>your email address only as a one-way keyed hash, so we can recognise it when you type it to sign in. We can&apos;t read the address back or write to you unprompted;</li>
+        <li>your email address only as a one-way keyed hash, so we can recognize it when you type it to sign in. We can&apos;t read the address back or write to you unprompted;</li>
         <li>if you set a password: only a salted scrypt hash of it, never the password itself. Changing your password signs out your other browsers. Signing in with it always takes a second step: a code from an authenticator app, a code we email you, or a passkey;</li>
         <li>if you add an authenticator app: its shared secret, encrypted (AES-256-GCM) with a server-only key, and the time step of the last code you used, so a code can&apos;t be used twice. We send the secret to your browser once, as the QR code you scan;</li>
         <li>one-way hashes of your sign-in sessions and of any emailed link or code, which expire after 90 days and 15 minutes;</li>

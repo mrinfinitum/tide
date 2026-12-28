@@ -1,6 +1,6 @@
 import type { Tone } from "@/lib/types/dashboard";
 
-// Tone colours the kicker dot; the state is a word, in ink.
+// Tone colors the kicker dot; the state is a word, in ink.
 const dot = { positive: "var(--sea)", negative: "var(--rust)", neutral: "var(--muted)" } as const;
 
 export function ScoreHero({ label, score, state, description, tone = "positive", confidence, version, children }: { label:string; score:number; state:string; description?:string; tone?:Tone; confidence?:number; version?:number; children?:React.ReactNode }) {

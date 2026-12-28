@@ -43,7 +43,7 @@ export default function CircularDealsPage(){
       note={<>Disclosed figures only, mostly &ldquo;up to&rdquo; amounts paid out over years, not money already spent. Checked {shortDate(DEALS_CHECKED_AT)}.</>}
       visual={<div className="hero-inset"><p className="eyebrow !text-inverse-muted">Nvidia, as investor</p>
         <p className="number mt-4 text-5xl">{usdShort(nv.equityPurchases.nineMonths2026)}</p>
-        <p className="mt-2 text-sm text-inverse-muted">of equity bought in the nine months to Oct 2026, up from {usdShort(nv.equityPurchases.nineMonths2025)} a year earlier. It also guarantees up to {usdShort(nv.guarantees.total)} for others, {usdShort(nv.guarantees.sbEnergy)} of it for OpenAI&apos;s data-centre leases.</p>
+        <p className="mt-2 text-sm text-inverse-muted">of equity bought in the nine months to Oct 2026, up from {usdShort(nv.equityPurchases.nineMonths2025)} a year earlier. It also guarantees up to {usdShort(nv.guarantees.total)} for others, {usdShort(nv.guarantees.sbEnergy)} of it for OpenAI&apos;s data-center leases.</p>
         <p className="meta mt-4 !text-inverse-muted"><a href={nv.equityPurchases.source.url} target="_blank" rel="noreferrer" className="underline">Nvidia 10-Q, {shortDate(nv.equityPurchases.source.publishedAt)}</a></p></div>}/>
 
     <section className="page-section">
@@ -110,7 +110,7 @@ export default function CircularDealsPage(){
           <td className={`${TD} hidden lg:table-cell`}><span className="flex flex-col gap-1">{deal.sources.map((source)=><a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="meta whitespace-nowrap underline hover:text-ink">{source.name}, {shortDate(source.publishedAt)}</a>)}</span></td>
         </tr>)}</tbody>
       </table></div>
-      <p className="mt-4 text-[13px] leading-5 text-muted">{nonBinding.length} non-binding {nonBinding.length===1?"announcement is":"announcements are"} listed in grey and left out of the charts and totals. Amounts are as announced or filed; &ldquo;up to&rdquo; figures pay out only as conditions are met. Left out because they could not be confirmed: Nvidia&apos;s stake in xAI, the reported $300B value of OpenAI&apos;s Oracle contract, the value of OpenAI&apos;s Broadcom chips and of Anthropic&apos;s Google TPUs, and OpenAI&apos;s earlier CoreWeave orders.</p></div>
+      <p className="mt-4 text-[13px] leading-5 text-muted">{nonBinding.length} non-binding {nonBinding.length===1?"announcement is":"announcements are"} listed in gray and left out of the charts and totals. Amounts are as announced or filed; &ldquo;up to&rdquo; figures pay out only as conditions are met. Left out because they could not be confirmed: Nvidia&apos;s stake in xAI, the reported $300B value of OpenAI&apos;s Oracle contract, the value of OpenAI&apos;s Broadcom chips and of Anthropic&apos;s Google TPUs, and OpenAI&apos;s earlier CoreWeave orders.</p></div>
     </section>
 
     <EntityImageCredits slugs={logoSlugs}/>

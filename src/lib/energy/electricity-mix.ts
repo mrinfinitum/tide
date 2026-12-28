@@ -34,7 +34,7 @@ export const ELECTRICITY_MIX:Record<"world"|"us",Record<number,Shares>>={
 export const REGION_NAMES={world:"World",us:"United States"} as const;
 
 /** The parts the chart draws, in a fixed order (fossil, then nuclear, then renewables), each with a hue or, for the two
- *  small parts, a neutral shade (an opacity of the text colour). */
+ *  small parts, a neutral shade (an opacity of the text color). */
 export const MIX_PARTS=[
   {key:"coal",label:"Coal",hue:"hue-2",shade:null,kind:"fossil",of:["coal"]},
   {key:"gas",label:"Natural gas",hue:"hue-3",shade:null,kind:"fossil",of:["gas"]},

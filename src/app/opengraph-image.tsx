@@ -16,7 +16,7 @@ export default function OpengraphImage(){
         <span style={{color:"#7d8288"}}>A public index of how&nbsp;</span><span>technology risk drifts</span><span style={{color:"#7d8288"}}>, from the 2026 baseline to&nbsp;</span><span>2045</span>
       </div>
       <div style={{display:"flex",gap:28,fontSize:22,color:"#9a9ea4",letterSpacing:1.5}}>
-        <span>SOURCED RECORDS</span><span>·</span><span>FROZEN RELEASES</span><span>·</span><span>LABELLED FORECASTS</span>
+        <span>SOURCED RECORDS</span><span>·</span><span>FROZEN RELEASES</span><span>·</span><span>LABELED FORECASTS</span>
       </div>
     </div>,
     {...size},

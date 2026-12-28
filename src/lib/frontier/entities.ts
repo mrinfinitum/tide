@@ -1,5 +1,5 @@
 // Free, deterministic entity tagging for the tracker: which companies, people, models, crypto assets
-// and physical-AI programmes a story names. Pure functions over title and summary text; no model calls.
+// and physical-AI programs a story names. Pure functions over title and summary text; no model calls.
 import type {HueClass} from "./palette";
 
 export const ENTITY_GROUPS=[
@@ -8,7 +8,7 @@ export const ENTITY_GROUPS=[
   {key:"models",title:"Models",summary:"Frontier and open-weight model families, US and Chinese, and the image, video and music models."},
   {key:"crypto",title:"Crypto and payments",summary:"Networks, stablecoins and exchanges where money meets software agents."},
   {key:"physical",title:"Physical AI",summary:"Companies taking AI into the physical world: robots, self-driving vehicles, factories, industry and 3D displays."},
-  {key:"energy",title:"Energy",summary:"The power behind AI and future tech: the Kardashev scale, and the nuclear, fusion and geothermal companies signing deals to power data centres."},
+  {key:"energy",title:"Energy",summary:"The power behind AI and future tech: the Kardashev scale, and the nuclear, fusion and geothermal companies signing deals to power data centers."},
 ] as const;
 export type EntityGroup=(typeof ENTITY_GROUPS)[number]["key"];
 /** Each group's identity hue (hue-1 … hue-6), in group order. */
@@ -121,7 +121,7 @@ export const ENTITIES:readonly EntityDefinition[]=[
   // Displays that draw images in 3D space: holographic, light-field and volumetric. "Looking Glass" alone would match the
   // phrase, so only the company's full name counts.
   {slug:"holographic-displays",profileWikidata:"Q3557228",name:"Holographic displays",group:"physical",aliases:["Looking Glass Factory","Light Field Lab","Proto Hologram"],caseInsensitive:["holographic displays?","holograms?","holographic","light[- ]field displays?","volumetric displays?"],exclude:["holographic foil","hologram sticker"],wikidata:["Q3557228"],galleryCategories:["Volumetric display","Holograms","Holography"]},
-  // Energy: the power behind AI. The Kardashev scale rates a civilisation by the power it uses; its page is /kardashev.
+  // Energy: the power behind AI. The Kardashev scale rates a civilization by the power it uses; its page is /kardashev.
   {slug:"kardashev-scale",profileWikidata:"Q647332",name:"Kardashev scale",group:"energy",page:{href:"/kardashev",label:"Humanity's rating →"},aliases:["Kardashev"],caseInsensitive:["kardashev scale","type (?:I|1|one) civili[sz]ation","type (?:II|2|two) civili[sz]ation","dyson spheres?","dyson swarms?"],related:["oklo","helion","commonwealth-fusion"],wikidata:["Q647332"]},
   {slug:"oklo",name:"Oklo",group:"energy",aliases:["Oklo"],exclude:["Oklo reactor","Oklo natural","natural reactor"],related:["kardashev-scale"],wikidata:["Q110706493"]},
   {slug:"helion",name:"Helion",group:"energy",aliases:["Helion Energy","Helion(?:'s)? (?:fusion|Polaris|power plant)"],related:["microsoft","kardashev-scale"],wikidata:["Q18125525"]},
@@ -167,7 +167,7 @@ export function entityBySlug(slug:string):EntityDefinition|undefined{ return ENT
 export interface TrackedStory{id:string;url:string;title:string;sourceName:string;publishedAt:string}
 export interface EntityActivity{entity:EntityDefinition;count:number;stories:TrackedStory[]}
 
-/** Counts and latest stories per entity. Stories are de-duplicated by normalised title. */
+/** Counts and latest stories per entity. Stories are de-duplicated by normalized title. */
 export function trackEntities(stories:readonly (TrackedStory&{summary?:string|null})[],perEntity=4):EntityActivity[]{
   const seen=new Set<string>();
   const unique=[...stories].sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt)).filter((story)=>{
