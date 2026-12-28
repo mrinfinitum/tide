@@ -8,12 +8,13 @@ import {CanonicalDrawer} from "./canonical-drawer";
 import {CitationPanel} from "./citation-panel";
 import {JsonLd} from "./json-ld";
 import {StatusBadge} from "./status-badge";
+import {RecordSeal} from "./record-seal";
+import {HARM_WORD,recordSeal} from "@/lib/frontier/record-seal";
 
-const HARM_AXES=[["physical","Physical"],["economic","Economic"],["legal_regulatory","Legal & regulatory"],["provenance_integrity","Provenance integrity"]] as const;
-const HARM_STYLE:Record<HarmLevel,string>={none:"text-muted",limited:"text-ink",material:"text-ink font-medium",severe:"text-rust font-medium",unknown:"text-muted"};
-const HARM_WORD:Record<HarmLevel,string>={none:"None",limited:"Limited",material:"Material",severe:"Severe",unknown:"Not assessed"};
-/** Filled segments in the four-step harm scale. */
-const HARM_STEPS:Record<HarmLevel,number>={none:0,limited:1,material:2,severe:3,unknown:0};
+const HARM_STYLE:Record<HarmLevel,string>={none:"text-muted",limited:"text-ink",material:"text-ink",severe:"text-rust",unknown:"text-muted"};
+// The header is always a dark panel: the status colors take their dark-theme values there in both themes.
+const HERO_TONE={verified:"glow-teal",scenario:"glow-amber",muted:"glow-blue"} as const;
+const pad2=(n:number)=>String(n).padStart(2,"0");
 
 function Fact({label,children}:{label:string;children:React.ReactNode}){
   return <div className="py-3.5 first:pt-0 last:pb-0"><dt className="meta">{label}</dt><dd className="mt-1 text-[15px] leading-6">{children}</dd></div>;
@@ -29,22 +30,37 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
   const isLatest=versions.at(-1)?.record.revisions.version===record.revisions.version;
   const tax=record.taxonomy.version;
   const term=(slug:string)=><Link key={slug} href={`/taxonomy/${tax}/${slug}`} className="pill pill-sm">{taxonomyLabel(tax,slug)}</Link>;
-  const assessed=HARM_AXES.filter(([key])=>record.harms[key]!=="unknown");
-  const unassessed=HARM_AXES.filter(([key])=>record.harms[key]==="unknown").map(([,label])=>label);
+  const seal=recordSeal(record,digests.sha256);
+  const unassessed=seal.axes.filter((axis)=>!axis.assessed).map((axis)=>axis.label);
   const tierEntry=taxonomyEntry(tax,record.taxonomy.severity_tier);
+  const tierName=taxonomyLabel(tax,record.taxonomy.severity_tier).replace(/^T\d\s*·\s*/,"");
+  const tone=record.status==="verified"?"verified":scenario?"scenario":"muted";
 
   return <>
     <JsonLd data={recordJsonLd(item)}/>
-    <header className={`card px-6 pt-10 pb-10 md:px-12 md:pt-14 ${record.status==="verified"?"status-wash-verified":scenario?"status-wash-scenario":""}`}>
-      <nav aria-label="Breadcrumb" className="meta"><Link href="/records" className="hover:text-ink">Records</Link> <span aria-hidden>/</span> <span className="mono text-[12px]">{record.id}</span>{pinned&&<> <span aria-hidden>/</span> version {record.revisions.version}</>}</nav>
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <StatusBadge status={record.status}/>
-        <span className="meta">Version {record.revisions.version}{isLatest?" · latest":" · superseded"}</span>
+    <header className={`glow-panel glow-soft hero-frame ${HERO_TONE[tone]} grid items-center gap-10 rounded-panel px-6 py-10 [--rust:#ff6b7d] [--scenario:#f2b33d] [--verified:#3ddbc4] md:px-10 md:py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,.7fr)] lg:gap-14`}>
+      <div className="min-w-0">
+        <nav aria-label="Breadcrumb" className="eyebrow !text-inverse-muted"><Link href="/records" className="hover:text-white">Records</Link> <span aria-hidden>/</span> <span className="mono">{record.id}</span>{pinned&&<> <span aria-hidden>/</span> version {record.revisions.version}</>}</nav>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <StatusBadge status={record.status}/>
+          <span className="meta !text-inverse-muted">Version {record.revisions.version}{isLatest?" · latest":" · superseded"}</span>
+        </div>
+        <h1 className="display mt-5 max-w-4xl text-balance text-[clamp(2rem,3.9vw,3.3rem)] leading-[1.04]">{record.title}</h1>
+        <p className="mt-5 max-w-3xl text-[17px] leading-7 text-pretty text-inverse-muted">{record.summary}</p>
+        {scenario&&<p className="mt-6 max-w-3xl rounded-control px-4 py-3 text-sm leading-6 shadow-[inset_0_0_0_1px_var(--scenario)]"><span className="font-medium text-scenario">Scenario modeling.</span> <span className="text-inverse-muted">Nothing in this record has happened. Its sources are present-day signposts, not evidence of the event.</span></p>}
+        {!isLatest&&<p className="mt-4 text-sm text-inverse-muted">A newer version exists: <Link className="text-link text-white" href={`/records/${record.id}`}>see the latest</Link>.</p>}
+        {/* Like the page hero's readout: label-and-value rows on phones, ruled columns on a shared baseline from sm up. */}
+        <dl className="mt-8 max-w-2xl border-t border-white/10 sm:grid sm:grid-cols-3 sm:grid-rows-[auto_auto] sm:gap-x-5 sm:pt-6">
+          {[[scenario?"Horizon":"Occurred",readableDate(record.occurred_at)],[scenario?"Signposts":"Sources",String(record.evidence.length)],["System",record.system.identifier]].map(([label,value])=><div key={label} className="flex items-baseline justify-between gap-6 border-b border-white/[.07] py-3 last:border-b-0 sm:row-span-2 sm:grid sm:grid-rows-subgrid sm:gap-y-2.5 sm:border-b-0 sm:border-l sm:border-white/[.12] sm:py-0 sm:pl-4">
+            <dt className="eyebrow !text-inverse-muted sm:order-2 sm:self-start">{label}</dt>
+            <dd className="number min-w-0 text-right text-[19px] leading-tight text-balance sm:order-1 sm:self-end sm:text-left sm:text-[clamp(1.1rem,1.7vw,1.45rem)]">{value}</dd>
+          </div>)}
+        </dl>
       </div>
-      <h1 className="display mt-5 max-w-4xl text-[clamp(2rem,4.2vw,3.4rem)]">{record.title}</h1>
-      <p className="mt-6 max-w-3xl text-lg leading-8 text-pretty text-muted">{record.summary}</p>
-      {scenario&&<p className="mt-6 max-w-3xl rounded-control px-4 py-3 text-sm leading-6 shadow-[inset_0_0_0_1px_var(--scenario)]"><span className="font-medium text-scenario">Scenario modeling.</span> <span className="text-muted">Nothing in this record has happened. Its sources are present-day signposts, not evidence of the event.</span></p>}
-      {!isLatest&&<p className="mt-4 text-sm text-muted">A newer version exists: <Link className="text-link text-ink" href={`/records/${record.id}`}>see the latest</Link>.</p>}
+      <figure className="mx-auto w-full max-w-[22rem] min-w-0 lg:max-w-none">
+        <RecordSeal seal={seal} tierName={tierName} tone={tone}/>
+        <figcaption className="mono mt-3 text-center text-[11px] leading-5 text-inverse-muted">Outer ring: this version&apos;s sha256, <span className="text-white/80">{digests.sha256.slice(0,8)}…</span>, a tick per digit. Inner: recorded harm by axis. Centre: severity tier.</figcaption>
+      </figure>
     </header>
 
     <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -52,25 +68,34 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
         <section className="card p-6 md:p-8" aria-labelledby="harms">
           <h2 id="harms" className="section-title">{scenario?"Modeled exposure":"Impact"}</h2>
           <p className="mt-3 max-w-2xl text-[15px] leading-7">{record.harms.basis}</p>
-          {assessed.length>0&&<table className="mt-5 w-full text-[15px]"><caption className="sr-only">{scenario?"Modeled exposure by harm axis":"Harm level by axis"}</caption>
-            <tbody>{assessed.map(([key,label])=>{const level=record.harms[key];return <tr key={key} className="border-t hairline">
-              <th scope="row" className="py-3 text-left font-normal">{label}</th>
-              <td className="py-3"><span className="flex items-center justify-end gap-3">
-                <span aria-hidden className="flex gap-1">{[1,2,3].map((step)=><span key={step} className={`h-1.5 w-5 rounded-full ${step<=HARM_STEPS[level]?(level==="severe"?"bg-rust":"bg-ink"):"bg-[var(--line)]"}`}/>)}</span>
-                <span className={`w-20 text-right ${HARM_STYLE[level]}`}>{HARM_WORD[level]}</span>
-              </span></td>
-            </tr>;})}</tbody>
-          </table>}
-          {unassessed.length>0&&<p className="meta mt-4">Not assessed: {unassessed.join(", ")}.</p>}
+          <ul className="mt-6 grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label={scenario?"Modeled exposure by harm axis":"Harm level by axis"}>
+            {seal.axes.map((axis)=><li key={axis.key} className={`flex flex-col justify-between gap-5 rounded-inner p-4 ${axis.assessed?"bg-raised":"shadow-[inset_0_0_0_1px_var(--line)] [background:repeating-linear-gradient(135deg,transparent_0_6px,color-mix(in_srgb,var(--line)_45%,transparent)_6px_7px)]"}`}>
+              <span className="meta">{axis.label}</span>
+              <span>
+                <span className={`block text-[20px] leading-none tracking-[-.01em] ${HARM_STYLE[axis.level]}`}>{HARM_WORD[axis.level]}</span>
+                <span aria-hidden className={`mt-3 flex gap-1 ${axis.assessed?"":"invisible"}`}>{[1,2,3].map((step)=><span key={step} className={`h-1.5 flex-1 rounded-full ${step<=axis.steps?(axis.level==="severe"?"bg-rust":"bg-ink"):"bg-[var(--line)]"}`}/>)}</span>
+              </span>
+            </li>)}
+          </ul>
+          {unassessed.length>0&&<p className="meta mt-4">Not assessed: {unassessed.join(", ")}. The record makes no claim either way.</p>}
         </section>
 
         <section className="card p-6 md:p-8" aria-labelledby="evidence">
           <h2 id="evidence" className="section-title">{scenario?"Present-day signposts":"Sources"}</h2>
-          <ol className="mt-2 divide-y divide-[var(--line)]">
-            {record.evidence.map((source)=><li key={source.uri} className="py-4">
-              <a href={source.uri} rel="noreferrer" target="_blank" className="block text-[16px] font-medium leading-snug hover:underline">{source.title}</a>
-              <p className="meta mt-1.5">{source.publisher} · <span className="capitalize">{source.type}</span>{source.published_at?<> · {readableDate(source.published_at)}</>:null}</p>
-              <p className="meta mt-0.5">Retrieved {readableTimestamp(source.retrieved_at)}{source.content_hash?<> · <span className="mono text-[12px]" title={`sha256 ${source.content_hash}`}>sha256 {source.content_hash.slice(0,12)}…</span></>:" · page hash not captured"}</p>
+          <ol className={`mt-5 grid gap-2 ${record.evidence.length>1?"md:grid-cols-2":""}`}>
+            {record.evidence.map((source,index)=><li key={source.uri} className="flex">
+              <a href={source.uri} rel="noreferrer" target="_blank" className="no-ext group flex w-full flex-col gap-5 rounded-inner bg-raised p-5 transition-shadow hover:shadow-[inset_0_0_0_1px_var(--line)]">
+                <span className="flex items-center justify-between gap-3">
+                  <span className="mono text-[12px] text-muted">{pad2(index+1)}</span>
+                  <span className="tag capitalize">{source.type.replace(/-/g," ")}</span>
+                </span>
+                <span className="block text-[16px] font-medium leading-snug text-pretty group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{source.title}<span aria-hidden className="ext-icon"/></span>
+                <span className="mt-auto block space-y-1">
+                  <span className="flex items-center gap-2 text-[13px]"><span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[10px] font-semibold shadow-[inset_0_0_0_1px_var(--line)]">{source.publisher.trim().charAt(0).toUpperCase()}</span><span className="font-medium">{source.publisher}</span>{source.published_at&&<span className="text-muted">· {readableDate(source.published_at)}</span>}</span>
+                  <span className="meta block">Retrieved {readableTimestamp(source.retrieved_at)}</span>
+                  <span className="meta block">{source.content_hash?<span className="mono text-[12px]" title={`sha256 ${source.content_hash}`}>sha256 {source.content_hash.slice(0,16)}…</span>:"Page hash not captured"}</span>
+                </span>
+              </a>
             </li>)}
           </ol>
           <p className="meta mt-3 border-t hairline pt-4 !text-[12px]">Hashes cover the page exactly as Frontier Drift retrieved it. Pages are not republished; compare against an archived copy from the same time.</p>
@@ -96,11 +121,15 @@ export function RecordView({item,accessed,pinned}:{item:CompiledRecord;accessed:
 
     <section className="card p-6 md:p-7" aria-labelledby="revisions">
       <h2 id="revisions" className="section-title">Version history</h2>
-      <ol className="mt-4 divide-y divide-[var(--line)] text-[15px]">
-        {versions.map((entry)=>{const v=entry.record.revisions.version;const current=v===record.revisions.version;return <li key={v} className="flex flex-wrap items-baseline gap-x-3 py-2.5">
-          <Link href={versionPath(record.id,v)} aria-current={current?"page":undefined} className={current?"font-medium":"text-link text-muted hover:text-ink"}>Version {v}</Link>
-          <span className="meta">{readableDate(entry.record.revisions.recorded_at.slice(0,10))}</span>
-          <span className="w-full text-muted sm:w-auto">{entry.record.revisions.change_note}</span>
+      <ol className="mt-5 text-[15px]">
+        {versions.map((entry,index)=>{const v=entry.record.revisions.version;const current=v===record.revisions.version;return <li key={v} className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0">
+          {index<versions.length-1&&<span aria-hidden className="absolute top-4 bottom-0 left-[.55rem] w-px bg-[var(--line)]"/>}
+          <span aria-hidden className={`relative mt-1.5 size-3 rounded-full ${current?"bg-ink shadow-[0_0_0_4px_color-mix(in_srgb,var(--ink)_14%,transparent)]":"bg-[var(--surface)] shadow-[inset_0_0_0_1.5px_var(--muted)]"}`}/>
+          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <Link href={versionPath(record.id,v)} aria-current={current?"page":undefined} className={current?"font-medium":"text-link text-muted hover:text-ink"}>Version {v}</Link>
+            <span className="meta">{readableDate(entry.record.revisions.recorded_at.slice(0,10))}</span>
+            <span className="w-full text-muted">{entry.record.revisions.change_note}</span>
+          </span>
         </li>;})}
       </ol>
       <p className="meta mt-4">{inReleases.length?<>Included in frozen release{inReleases.length>1?"s":""} {inReleases.map((release,index)=><span key={release.quarter}>{index?", ":""}<Link className="text-link text-ink" href={`/releases/${release.quarter}`}>{release.quarter}</Link></span>)}.</>:"Not yet in a frozen release."}</p>
