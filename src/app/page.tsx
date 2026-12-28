@@ -354,7 +354,7 @@ export default async function Observatory(){
         <div className={SIDE}>
         <h2 id="search-h" className={TITLE}>Search the index</h2>
         <p className={DESC}>Search {records.length} records by agent, model or failure mode.</p>
-        <form action="/records" method="get" role="search" aria-labelledby="search-h" className="mt-5 flex shrink-0 gap-2">
+        <form action="/records#list" method="get" role="search" aria-labelledby="search-h" className="mt-5 flex shrink-0 gap-2">
           <label htmlFor="home-q" className="sr-only">Search records</label>
           <input id="home-q" name="q" type="search" placeholder="Agent, model, failure…" className="min-w-0 flex-1 rounded-[10px] bg-raised px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--ink)]"/>
           <button type="submit" data-no-drag className="pill pill-active cursor-pointer">Search</button>

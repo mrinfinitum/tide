@@ -8,6 +8,7 @@ import {taxonomyLabel} from "@/lib/frontier/presentation";
 import {HARM_DIMENSIONS,HARM_WEIGHT,countTags,evidenceTotals,groupByYear,harmGrid,tierBreakdown,timelineViews} from "@/lib/frontier/records-insights";
 import {HARM_FILL,HARM_WORD} from "@/components/frontier/harm-strip";
 import {RecordTimeline} from "@/components/frontier/record-timeline";
+import {ScrollToHash} from "@/components/frontier/scroll-to-hash";
 import {filterDefinition,filterLabel,recordsQuery} from "@/lib/frontier/filters";
 import {FILTER_KEYS,RECORD_TIMELINE_SPLIT,RECORD_YEARS,facet,filterRecords,latestRecords,parseRecordFilters} from "@/lib/frontier/records";
 import {pageMetadata} from "@/lib/frontier/seo";
@@ -53,7 +54,8 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
     <PageHero tone="teal" eyebrow={`Index · ${all.length} verified incidents`} title="Records"
       lede={<p>AI incidents that actually happened, each one verified and citing its sources with the time they were retrieved and a hash of what was retrieved. Nothing here is modeled or imagined.</p>}
       stats={[{value:all.length,label:"Verified incidents"},{value:evidence.publishers,label:"Publishers cited"},{value:`${evidence.hashed}/${evidence.sources}`,label:"Sources hashed"}]}
-      actions={<form action="/records" method="get" role="search" className="flex w-full max-w-xl gap-2">
+      // The search jumps to the results list (#list): the results sit several screens below this form, so a reload at the top looked like nothing happened.
+      actions={<form action="/records#list" method="get" role="search" className="flex w-full max-w-xl gap-2">
         {FILTER_KEYS.map((key)=>filters[key]?<input key={key} type="hidden" name={key} value={filters[key]}/>:null)}
         <label htmlFor="q" className="sr-only">Search records</label>
         <input id="q" name="q" type="search" defaultValue={filters.q??""} placeholder="Search by ID, system, mode…" className="min-w-0 flex-1 rounded-full bg-white/[.07] px-4 py-2.5 text-sm text-white ring-1 ring-white/15 outline-none placeholder:text-white/50 focus:ring-white/60"/>
@@ -131,7 +133,8 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
       <p className="meta mt-4">Harm levels are part of each record and explained on its page. Unknown means the sources do not establish it; nothing is guessed.</p>
     </section>
 
-    <section id="list" aria-labelledby="results" className="pt-12">
+    <ScrollToHash id="list"/>
+    <section id="list" aria-labelledby="results" className="scroll-mt-24 pt-12">
       <nav aria-label="Filter records" className="card space-y-3 p-5 md:p-6">
         {PRIMARY.map((key)=><FacetRow key={key} facetKey={key} all={all} filters={filters}/>)}
         <details open={SECONDARY.some((key)=>filters[key])} className="group border-t hairline pt-3">
