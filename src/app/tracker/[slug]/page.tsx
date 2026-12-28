@@ -19,6 +19,8 @@ import {CryptoPrice} from "@/components/tracker/crypto-price";
 import {loadPriceHistory} from "@/lib/data/providers/coinmetrics-prices";
 import {CRYPTO_ASSETS,listingFor} from "@/lib/frontier/entity-markets";
 import {FINANCIALS_RETRIEVED_AT,financialsFor} from "@/lib/frontier/entity-financials";
+import {ModelFactsCard} from "@/components/tracker/model-facts";
+import {modelFactsFor} from "@/lib/frontier/model-facts";
 
 type Params={params:Promise<{slug:string}>};
 export const dynamic="force-dynamic";
@@ -58,6 +60,7 @@ export default async function EntityPage({params}:Params){
   const crypto=CRYPTO_ASSETS[entity.slug];
   const cryptoHistory=crypto?await loadPriceHistory(crypto.asset):null;
   const now=new Date();
+  const modelFacts=modelFactsFor(entity.slug);
   const gallery=(CURATED_GALLERY[entity.slug]??[]).flatMap((file)=>profile?.images.filter((img)=>img.src.endsWith(`/${file}`))??[]);
 
   return <AppShell active="tracker">
@@ -122,6 +125,7 @@ export default async function EntityPage({params}:Params){
       </div>}
     </section>}
 
+    {modelFacts&&<div className="mt-2"><ModelFactsCard item={modelFacts} now={now}/></div>}
     {crypto&&cryptoHistory&&<div className="mt-2"><CryptoPrice history={cryptoHistory} name={crypto.name} now={now}/></div>}
     {listing&&quote&&<div className="mt-2"><SharePrice quote={quote} link={listing} entityName={entity.name} now={now}/></div>}
     {listing&&financials&&<div className="mt-2"><CompanyFinancials company={financials} link={listing} entityName={entity.name} retrievedAt={FINANCIALS_RETRIEVED_AT} now={now} introAbove={Boolean(quote)}/></div>}
