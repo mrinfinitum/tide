@@ -4,9 +4,8 @@ import type {StoredRegulatoryDocument} from "@/lib/data/repositories/regulatory-
 import {cachedRegulatoryDocuments} from "@/lib/data/cached-reads";
 import {FEDERAL_REGISTER_SOURCE} from "@/lib/data/providers/federal-register";
 import {entityBySlug} from "@/lib/frontier/entities";
-import {loadEntityNews,type EntityNews} from "@/lib/frontier/entity-live";
+import {loadEntityNews} from "@/lib/frontier/entity-live";
 import type {EntityStory} from "@/lib/frontier/entity-news";
-import {agentPaymentStories} from "./agents";
 import {VIEW_SYMBOLS,buildStablecoinView,type StablecoinView} from "./view";
 
 const NO_ROWS="Configured indicator observations were not found";
@@ -27,12 +26,13 @@ async function loadRules(limit:number):Promise<{rules:StoredRegulatoryDocument[]
   }
 }
 
-export interface StablecoinPage{view:StablecoinView;viewError:string|null;rules:StoredRegulatoryDocument[];rulesError:string|null;news:EntityNews;agents:EntityStory[]}
+export interface StablecoinPage{view:StablecoinView;viewError:string|null;rules:StoredRegulatoryDocument[];rulesError:string|null}
 
+/** The Stablecoins page's data: supply and prices, and the US rules. Its news is on the news desk, so no headlines are
+ *  read here. */
 export async function loadStablecoinPage(now=new Date()):Promise<StablecoinPage>{
-  const stablecoins=entityBySlug("stablecoins")!,coinbase=entityBySlug("coinbase")!;
-  const [{view,error:viewError},{rules,error:rulesError},news,coinbaseNews]=await Promise.all([loadView(now,400),loadRules(40),loadEntityNews(stablecoins,now),loadEntityNews(coinbase,now)]);
-  return {view,viewError,rules,rulesError,news,agents:agentPaymentStories([news.stories,coinbaseNews.stories])};
+  const [{view,error:viewError},{rules,error:rulesError}]=await Promise.all([loadView(now,400),loadRules(40)]);
+  return {view,viewError,rules,rulesError};
 }
 
 export interface StablecoinSummary{view:StablecoinView;error:string|null;headlines:EntityStory[];newsStale:boolean;rule:StoredRegulatoryDocument|null}
