@@ -57,3 +57,21 @@ describe("the first-party image route",()=>{
     expect(allowedNewsImage("https://user:pw@i.guim.co.uk/img/a.jpg")).toBeNull();
   });
 });
+
+describe("policy, jobs and arts feed photos",()=>{
+  it("allows each new publisher's own image paths and nothing beside them",()=>{
+    for(const url of [
+      "https://cdn.nextgov.com/media/img/cd/2026/12/28/GettyImages_2312016328-2/large.jpg",
+      "https://fedscoop.com/wp-content/uploads/sites/5/2026/12/shatswell.jpg?w=750",
+      "https://www.eff.org/files/banner_library/2027-year-review-banners-meetingthemoment1_ai.jpg",
+      "https://imgproxy.divecdn.com/Pf6RBYqGvXKZuAWvT--V-FZPErmFNZCPMtTVgix7IFA/g:ce/rs:fill:1600:900:1/Z3M",
+      "https://www.hollywoodreporter.com/wp-content/uploads/2026/12/gettyimages-2242489480-612x612-1.jpg?w=612",
+      "https://deadline.com/wp-content/uploads/2026/12/a.jpg",
+      "https://cdn.sanity.io/images/cxgd3urn/production/a3776d2db9d180f7907c490cb9f997bc83d0a4e3-3307x2269.jpg",
+      "https://www.musicbusinessworldwide.com/files/2026/12/shutterstock_2608484443-e1797432038541.jpg",
+      "https://www.publishersweekly.com/images/data/ARTICLE_PHOTO/photo/000/133/133576-1.JPG",
+    ])expect(allowedNewsImage(url),url).not.toBeNull();
+    expect(allowedNewsImage("https://cdn.sanity.io/images/otherproject/production/a.jpg")).toBeNull();
+    expect(allowedNewsImage("https://www.eff.org/sites/all/a.jpg")).toBeNull();
+  });
+});

@@ -338,6 +338,25 @@ export function NewsStory({row,now,compact=false}:{row:NewsDeskRow;now:number;co
   </article>;
 }
 
+/** Headline-only stories found through an aggregator such as Google News: no photo or summary came with them, so they
+ *  are listed compactly with their publisher, time and threat type. Each opens our story page, which links on to the publisher. */
+export function NewsHeadlines({rows,now,start=0}:{rows:readonly NewsDeskRow[];now:number;start?:number}){
+  if(rows.length===0)return null;
+  return <section aria-labelledby="more-headlines" className="card mt-8 px-5 py-6 md:px-8 md:py-8">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b hairline pb-4">
+      <h2 id="more-headlines" className={`eyebrow kicker ${DESK_BLUE}`}>More headlines</h2>
+      <p className="meta">Found through Google News, which passes on the headline alone</p>
+    </div>
+    <ol className="md:columns-2 md:gap-10">{rows.map((row,index)=>{const s=story(row);return <li key={row.id} className="group relative grid break-inside-avoid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 border-b hairline py-3.5 last:border-b-0">
+      <span aria-hidden className="mono pt-0.5 text-[11px] text-muted">{String(start+index+1).padStart(2,"0")}</span>
+      <div className="min-w-0">
+        <p className="line-clamp-2 text-[15px] leading-snug font-medium text-pretty"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time><span aria-hidden>·</span><span>{topicOf(row)}</span>{s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-rust">High severity</span></>}</p>
+      </div>
+    </li>;})}</ol>
+  </section>;
+}
+
 export function NewsEmpty(){
   return <div className="card px-6 py-10"><p className="font-medium">No stories match these filters yet.</p><p className="mt-2 text-sm text-muted">Stories appear after the ingestion job runs; threat tags appear after classification. Nothing here is invented.</p></div>;
 }

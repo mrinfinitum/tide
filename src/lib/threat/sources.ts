@@ -101,6 +101,21 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"cyberscoop",name:"CyberScoop",kind:"press",format:"xml",url:"https://cyberscoop.com/feed/",requiresAiMention:true,maxItems:20},
   {slug:"help-net-security",name:"Help Net Security",kind:"press",format:"xml",url:"https://www.helpnetsecurity.com/feed/",requiresAiMention:true,maxItems:20},
   {slug:"infosecurity-magazine",name:"Infosecurity Magazine",kind:"press",format:"xml",url:"https://www.infosecurity-magazine.com/rss/news/",requiresAiMention:true,maxItems:40},
+  // Policy, jobs and the arts from the publishers' own feeds, so those News desk sections get full stories (photo and
+  // summary) rather than Google News headlines alone. Checked 2026-12-28: each feed was current and carried AI stories.
+  // Policy: Nextgov and FedScoop cover US government use and rules of AI; EFF covers civil liberties and surveillance.
+  {slug:"nextgov",name:"Nextgov/FCW",kind:"press",format:"xml",url:"https://www.nextgov.com/rss/all/",requiresAiMention:true,maxItems:30},
+  {slug:"fedscoop",name:"FedScoop",kind:"press",format:"xml",url:"https://fedscoop.com/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"eff-updates",name:"EFF",kind:"press",format:"xml",url:"https://www.eff.org/rss/updates.xml",requiresAiMention:true,maxItems:30},
+  // Jobs and work: HR Dive and CIO Dive cover hiring, layoffs and how employers adopt AI.
+  {slug:"hr-dive",name:"HR Dive",kind:"press",format:"xml",url:"https://www.hrdive.com/feeds/news/",requiresAiMention:true,maxItems:20},
+  {slug:"cio-dive",name:"CIO Dive",kind:"press",format:"xml",url:"https://www.ciodive.com/feeds/news/",requiresAiMention:true,maxItems:20},
+  // The arts: film and TV, visual art, music and books.
+  {slug:"hollywood-reporter-ai",name:"The Hollywood Reporter",kind:"press",format:"xml",url:"https://www.hollywoodreporter.com/t/artificial-intelligence/feed/",requiresAiMention:false,maxItems:20},
+  {slug:"deadline-ai",name:"Deadline",kind:"press",format:"xml",url:"https://deadline.com/tag/artificial-intelligence/feed/",requiresAiMention:false,maxItems:20},
+  {slug:"the-art-newspaper",name:"The Art Newspaper",kind:"press",format:"xml",url:"https://www.theartnewspaper.com/rss.xml",requiresAiMention:true,maxItems:60},
+  {slug:"music-business-worldwide",name:"Music Business Worldwide",kind:"press",format:"xml",url:"https://www.musicbusinessworldwide.com/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"publishers-weekly",name:"Publishers Weekly",kind:"press",format:"xml",url:"https://www.publishersweekly.com/pw/feeds/recent/index.xml",requiresAiMention:true,maxItems:60},
   // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
   {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators

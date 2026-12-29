@@ -187,3 +187,26 @@ export function deskFront<Row extends DeskRowLike>(newest:readonly Row[],hasPhot
   const remaining=newest.filter((row)=>row!==lead&&row!==second);
   return {lead,leadIsNewest:lead===top,feature:second,next:remaining.slice(0,justIn),rest:remaining.slice(justIn)};
 }
+
+/** Hosts whose story links point at the aggregator, not the article: no photo or summary can be read from them. */
+const AGGREGATOR_LINK=/(^|\.)(news\.google\.com|news\.yahoo\.com|msn\.com|bing\.com)$/i;
+
+/** True when the story's link is an aggregator's (Google News and the like), so the desk has only its headline. */
+export function isHeadlineOnly(row:{url:string}):boolean{
+  try{return AGGREGATOR_LINK.test(new URL(row.url).hostname);}catch{return false;}
+}
+
+/**
+ * Splits the desk: stories linked straight to the publisher, which can carry a photo and a summary, become the cards;
+ * headline-only stories found through an aggregator go in a compact list. Order within each part is kept.
+ */
+export function splitDeskRows<Row extends {url:string}>(rows:readonly Row[]):{full:Row[];headlines:Row[]}{
+  const full:Row[]=[],headlines:Row[]=[];
+  for(const row of rows)(isHeadlineOnly(row)?headlines:full).push(row);
+  return {full,headlines};
+}
+
+/** Pages needed to show both the cards and the headline list, each at its own page size. */
+export function deskPages(cards:number,cardsPerPage:number,headlines:number,headlinesPerPage:number):number{
+  return Math.max(1,Math.ceil(cards/cardsPerPage),Math.ceil(headlines/headlinesPerPage));
+}

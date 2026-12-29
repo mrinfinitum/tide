@@ -67,6 +67,17 @@ export const NEWS_IMAGE_HOSTS:readonly {hostname:string;pathname:string;publishe
   {hostname:"cyberscoop.com",pathname:"/wp-content/**",publisher:"CyberScoop"},
   {hostname:"img.helpnetsecurity.com",pathname:"/wp-content/**",publisher:"Help Net Security"},
   {hostname:"assets.infosecurity-magazine.com",pathname:"/webpage/**",publisher:"Infosecurity Magazine"},
+  {hostname:"cdn.nextgov.com",pathname:"/media/**",publisher:"Nextgov/FCW"},
+  {hostname:"fedscoop.com",pathname:"/wp-content/**",publisher:"FedScoop"},
+  {hostname:"www.eff.org",pathname:"/files/**",publisher:"EFF"},
+  // Industry Dive's image service (HR Dive, CIO Dive): the path is a signed hash, so no folder narrows it.
+  {hostname:"imgproxy.divecdn.com",pathname:"/**",publisher:"Industry Dive"},
+  {hostname:"www.hollywoodreporter.com",pathname:"/wp-content/**",publisher:"The Hollywood Reporter"},
+  {hostname:"deadline.com",pathname:"/wp-content/**",publisher:"Deadline"},
+  // The Art Newspaper's images on Sanity, limited to its own project.
+  {hostname:"cdn.sanity.io",pathname:"/images/cxgd3urn/**",publisher:"The Art Newspaper"},
+  {hostname:"www.musicbusinessworldwide.com",pathname:"/files/**",publisher:"Music Business Worldwide"},
+  {hostname:"www.publishersweekly.com",pathname:"/images/**",publisher:"Publishers Weekly"},
 ];
 
 function matches(pattern:string,path:string){

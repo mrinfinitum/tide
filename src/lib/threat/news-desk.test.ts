@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {LEAD_PHOTO_WINDOW_MS,NEWS_TOPICS,TOPIC_COVERAGE,countTopics,dailyVolume,deskFront,deskQuery,filterDeskRows,groupDeskRows,maxSeverity,parseDeskFilters,sortDeskRows,storyTopics} from "./news-desk";
+import {LEAD_PHOTO_WINDOW_MS,NEWS_TOPICS,TOPIC_COVERAGE,countTopics,dailyVolume,deskFront,deskQuery,filterDeskRows,groupDeskRows,maxSeverity,parseDeskFilters,sortDeskRows,storyTopics,deskPages,isHeadlineOnly,splitDeskRows} from "./news-desk";
 
 const story=(id:string,publishedAt:string,title:string,sourceName:string,signals:{category:string;severity:number}[],domains:string[]=[],status="classified")=>
   ({id,publishedAt,title,sourceName,classification:{status,relevant:signals.length>0,domains,signals}});
@@ -131,5 +131,27 @@ describe("deskFront",()=>{
     expect(front.next.map((r)=>r.id)).toEqual(["c","d"]);
     expect(front.rest.map((r)=>r.id)).toEqual(["e"]);
     expect(deskFront([row("a",0,true),row("b",1,true)],hasPhoto,3,false).feature?.id).toBe("b");
+  });
+});
+
+describe("splitDeskRows",()=>{
+  it("keeps publisher links as cards and moves aggregator links to the headline list, in order",()=>{
+    const rows=[{id:"a",url:"https://www.scmp.com/x"},{id:"b",url:"https://news.google.com/rss/articles/CBMi?oc=5"},{id:"c",url:"https://www.bleepingcomputer.com/y"},{id:"d",url:"https://news.google.com/rss/articles/CBMj"}];
+    const {full,headlines}=splitDeskRows(rows);
+    expect(full.map((row)=>row.id)).toEqual(["a","c"]);
+    expect(headlines.map((row)=>row.id)).toEqual(["b","d"]);
+  });
+  it("treats unreadable links as publisher links",()=>{
+    expect(isHeadlineOnly({url:"not a url"})).toBe(false);
+    expect(isHeadlineOnly({url:"https://www.msn.com/en-us/news/a"})).toBe(true);
+    expect(isHeadlineOnly({url:"https://googlenews.example.com/a"})).toBe(false);
+  });
+});
+
+describe("deskPages",()=>{
+  it("counts pages for whichever part needs more, and at least one",()=>{
+    expect(deskPages(0,45,0,40)).toBe(1);
+    expect(deskPages(90,45,10,40)).toBe(2);
+    expect(deskPages(10,45,130,40)).toBe(4);
   });
 });
