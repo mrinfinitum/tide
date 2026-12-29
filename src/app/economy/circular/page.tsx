@@ -46,7 +46,8 @@ export default function CircularDealsPage(){
 
     <section className="page-section">
       <SectionHeading index="01" eyebrow="The money loop" title="Who pays whom"/>
-      <div className="card p-6 md:p-8">
+      {/* Always dark, like the header, so the logos and arrows have contrast in both themes. */}
+      <div className="glow-panel glow-soft glow-blue glow-deep rounded-panel p-6 md:p-8">
         <KindLegend/>
         <div className="mt-6"><DealRing companies={DEAL_COMPANIES.filter((company)=>ringKeys.has(company.key))} ring={RING_COMPANIES} hubs={HUB_COMPANIES} deals={ring} logos={nodeLogos} marks={marks}/></div>
         <p className="meta mt-4">Blue arrows carry money in: stakes, warrants and guarantees. Orange arrows carry money committed back: chips and cloud. Thicker means larger; dashed arrows have no disclosed figure. The AI labs sit in the middle, the chip makers and clouds on the ring around them. Anthropic&apos;s smaller IPO buyers (Broadcom, Micron, TSMC) are in the table below.</p>
