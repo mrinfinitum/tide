@@ -8,6 +8,7 @@ import {FEED_TOPICS,SOURCE_LABELS,type FeedSource,type FeedTopic} from "@/lib/fu
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
+import {SHUFFLE} from "@/components/ui/card-shuffle";
 
 export const metadata:Metadata=pageMetadata({title:"The 2045 feed",description:"A live feed of concept art, renders and photos of the future from NASA, Wikimedia Commons and Mastodon hashtags, each credited and linked to its source.",path:"/horizon-2045/feed"});
 
@@ -42,12 +43,12 @@ export default async function FeedPage({searchParams}:{searchParams:Promise<{sou
 
     <nav aria-label="Filter the feed" className="card mt-2 flex flex-col gap-2 px-4 py-3 md:px-6">
       <div className="flex flex-wrap gap-1.5">
-        <Link scroll={false} href={href({topic})} aria-current={!source?"true":undefined} className={`pill pill-sm ${!source?"pill-active":"text-muted"}`}>All sources</Link>
-        {shownSources.map((key)=><Link scroll={false} key={key} href={href({source:key,topic})} aria-current={source===key?"true":undefined} className={`pill pill-sm ${source===key?"pill-active":"text-muted"}`}>{SOURCE_LABELS[key]} <span className="mono">{feed.counts[key]}</span></Link>)}
+        <Link scroll={false} transitionTypes={[SHUFFLE]} href={href({topic})} aria-current={!source?"true":undefined} className={`pill pill-sm ${!source?"pill-active":"text-muted"}`}>All sources</Link>
+        {shownSources.map((key)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={key} href={href({source:key,topic})} aria-current={source===key?"true":undefined} className={`pill pill-sm ${source===key?"pill-active":"text-muted"}`}>{SOURCE_LABELS[key]} <span className="mono">{feed.counts[key]}</span></Link>)}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <Link scroll={false} href={href({source})} aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>Every topic</Link>
-        {FEED_TOPICS.map((key)=><Link scroll={false} key={key} href={href({source,topic:key})} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{key}</Link>)}
+        <Link scroll={false} transitionTypes={[SHUFFLE]} href={href({source})} aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>Every topic</Link>
+        {FEED_TOPICS.map((key)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={key} href={href({source,topic:key})} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{key}</Link>)}
       </div>
     </nav>
 

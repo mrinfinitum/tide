@@ -49,6 +49,8 @@ export interface AiIndustryNewsItem {
   source:string;
   publishedAt:string;
   summary:string;
+  /** The picture the company attached to the post in its own feed (https), when it attached one. */
+  image?:string;
 }
 
 export interface NasdaqLeader {

@@ -15,6 +15,7 @@ import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 import {StoryLink} from "@/components/news/story-link";
+import {CardMotion,SHUFFLE} from "@/components/ui/card-shuffle";
 
 export const metadata:Metadata=pageMetadata({title:"Tracker",description:"Who is in the news this week: big tech, AI labs and their leaders, frontier and Chinese models, crypto and stablecoins, and robots. Sourced headlines only.",path:"/tracker"});
 export const dynamic="force-dynamic";
@@ -76,8 +77,8 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
     </section>}
 
     <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">
-      <Link scroll={false} href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
-      {ENTITY_GROUPS.map((group)=><Link scroll={false} key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
+      <Link scroll={false} transitionTypes={[SHUFFLE]} href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
+      {ENTITY_GROUPS.map((group)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
     </nav>
 
     {groups.map((group)=>{
@@ -102,7 +103,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
           defaultOrder={items.map((item)=>item.entity.slug)}
           initial={applyOrder(items,savedOrder[group.key],(item)=>item.entity.slug).map((item)=>item.entity.slug)}
           names={Object.fromEntries(items.map((item)=>[item.entity.slug,item.entity.name]))}
-          cards={Object.fromEntries(items.map(({entity,count,stories})=>[entity.slug,<article key={entity.slug} id={entity.slug} className="card flex scroll-mt-24 flex-col p-5 md:p-6">
+          cards={Object.fromEntries(items.map(({entity,count,stories})=>[entity.slug,<CardMotion key={entity.slug} id={`entity-${entity.slug}`}><article id={entity.slug} className="card flex scroll-mt-24 flex-col p-5 md:p-6">
           <div className="-mx-5 -mt-5 mb-1 flex items-center gap-4 rounded-t-[inherit] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--hue)_22%,transparent),transparent_70%)] px-5 py-5 md:-mx-6 md:-mt-6 md:px-6">
             <EntityAvatar slug={entity.slug} name={entity.name} size="lg"/>
             <div className="min-w-0 flex-1"><h3 className="display text-[clamp(1.5rem,2.4vw,1.9rem)] leading-[1.05]"><Link href={`/tracker/${entity.slug}`} data-no-drag="" className="hover:underline">{entity.name}</Link></h3><p className="meta mt-1.5">{count===1?"1 story":`${count} stories`} · last {windowDays} days</p></div>
@@ -115,7 +116,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
           </li>;})}</ul>:<p className="mt-4 flex-1 border-t hairline pt-3 text-sm text-muted">No stories in the last {windowDays} days.</p>}
           <Link href={`/tracker/${entity.slug}`} data-no-drag="" className="group mt-4 inline-flex items-center gap-2 self-start rounded-full bg-[var(--raised)] px-3.5 py-1.5 text-[13px] hover:bg-[var(--chip-active)]">Learn more<span aria-hidden className="hue-text transition-transform group-hover:translate-x-0.5">→</span><span className="sr-only"> about {entity.name}: profile, photos, videos and all headlines</span></Link>
           {entity.related?.length?<p className="meta mt-3 border-t hairline pt-3">Related: {entity.related.map((slug,i)=><span key={slug}>{i?", ":""}<Link className="hover:text-ink" href={`/tracker/${slug}`}>{entityBySlug(slug)?.name??slug}</Link></span>)}</p>:null}
-        </article>]))}/>
+        </article></CardMotion>]))}/>
       </section>;
     })}
     <EntityImageCredits slugs={activity.filter((item)=>groups.some((group)=>group.key===item.entity.group)).map((item)=>item.entity.slug)}/>

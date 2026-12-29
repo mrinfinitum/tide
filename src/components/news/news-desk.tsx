@@ -1,5 +1,5 @@
 import Image from "next/image";
-import {ViewTransition} from "react";
+import {CardMotion,SHUFFLE} from "@/components/ui/card-shuffle";
 import {ShareButton} from "@/components/ui/share-button";
 import {absoluteUrl} from "@/lib/frontier/site";
 import Link from "next/link";
@@ -10,16 +10,6 @@ import {relativeTime,severityClass} from "@/components/threat/format";
 import {splitHeadline} from "@/lib/headline";
 import {storySummary} from "@/lib/news/story-summary";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
-
-/** The navigation type the news desk's filter and sort links carry; only it moves the cards (see CardMotion). */
-const SHUFFLE="news-shuffle";
-const onShuffle=(name:string)=>({[SHUFFLE]:name,default:"none"});
-
-/** Gives a story card a stable identity, so choosing a category or sort slides the cards still shown to their
- *  new places, fades new ones in and old ones out. Other navigations leave the cards alone. */
-function CardMotion({id,children}:{id:string;children:React.ReactNode}){
-  return <ViewTransition name={`story-${id}`} default="none" update={onShuffle("news-move")} share={onShuffle("news-move")} enter={onShuffle("news-in")} exit={onShuffle("news-out")}>{children}</ViewTransition>;
-}
 
 function Chip({href,active,children}:{href:string;active:boolean;children:React.ReactNode}){
   return <Link scroll={false} href={`/news${href}`} transitionTypes={[SHUFFLE]} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
@@ -125,7 +115,7 @@ const topicOf=(row:NewsDeskRow)=>storyTopics(row)[0]?.label??"News";
 /** The newest story, full width: the publisher's photo across the page with a frosted panel over its foot holding the
  *  headline, a short summary and the source. Without a photo it is a plain text card. */
 export function NewsLead({row,now}:{row:NewsDeskRow;now:number}){
-  return <CardMotion id={row.id}><LeadBody row={row} now={now}/></CardMotion>;
+  return <CardMotion id={`story-${row.id}`}><LeadBody row={row} now={now}/></CardMotion>;
 }
 
 function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
@@ -210,7 +200,7 @@ export function StoryGrid({children}:{children:React.ReactNode}){
 export function NewsCards({groups,now}:{groups:readonly {key:string;label:string|null;stories:NewsDeskRow[]}[];now:number}){
   return <div>{groups.map(({key,label,stories})=><section key={key} aria-labelledby={label?`group-${key}`:undefined} aria-label={label?undefined:"More stories"} className={label?"pt-8 first:pt-6":"pt-2"}>
     {label&&<div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h2 id={`group-${key}`} className="h-section">{label}</h2><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>}
-    <ul className="grid auto-rows-fr gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><CardMotion key={row.id} id={row.id}><StoryCard row={row} now={now}/></CardMotion>)}</ul>
+    <ul className="grid auto-rows-fr gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><CardMotion key={row.id} id={`story-${row.id}`}><StoryCard row={row} now={now}/></CardMotion>)}</ul>
   </section>)}</div>;
 }
 

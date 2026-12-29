@@ -7,6 +7,7 @@ import {GALLERY_CONCEPTS, GALLERY_RETIRED_ON, GALLERY_SCENES, GALLERY_THEMES, GA
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
+import {CardMotion,SHUFFLE} from "@/components/ui/card-shuffle";
 
 export const metadata:Metadata=pageMetadata({title:"Scenes from 2045",description:"AI-generated illustrations of real projects imagined in 2045: data center campuses, fusion plants, humanoid robot lines, energy islands and more. Each names the real project, its status and a source; every image keeps the prompt that made it.",path:"/gallery"});
 
@@ -40,14 +41,14 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
 
     <nav aria-label="Filter scenes by theme" className="card flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
       <div className="flex flex-wrap gap-1.5">
-        <Link scroll={false} href="/gallery" aria-current={active ? undefined : "page"} className={`pill pill-sm ${active ? "text-muted hover:text-ink" : "pill-active"}`}>All</Link>
-        {GALLERY_THEMES.map((key) => <Link scroll={false} key={key} href={`/gallery?theme=${key}`} aria-current={active === key ? "page" : undefined} className={`pill pill-sm ${active === key ? "pill-active" : "text-muted hover:text-ink"}`}>{GALLERY_THEME_LABELS[key]}</Link>)}
+        <Link scroll={false} transitionTypes={[SHUFFLE]} href="/gallery" aria-current={active ? undefined : "page"} className={`pill pill-sm ${active ? "text-muted hover:text-ink" : "pill-active"}`}>All</Link>
+        {GALLERY_THEMES.map((key) => <Link scroll={false} transitionTypes={[SHUFFLE]} key={key} href={`/gallery?theme=${key}`} aria-current={active === key ? "page" : undefined} className={`pill pill-sm ${active === key ? "pill-active" : "text-muted hover:text-ink"}`}>{GALLERY_THEME_LABELS[key]}</Link>)}
       </div>
       <p className="eyebrow">{scenes.length} shown</p>
     </nav>
 
     <section aria-label="Scenes" className="columns-1 gap-2 sm:columns-2 lg:columns-3 2xl:columns-4">
-      {scenes.map((scene) => <figure key={scene.slug} id={scene.slug} className="card mb-2 break-inside-avoid overflow-hidden">
+      {scenes.map((scene) => <CardMotion key={scene.slug} id={`scene-${scene.slug}`}><figure id={scene.slug} className="card mb-2 break-inside-avoid overflow-hidden">
         <Image src={scene.src} alt={`AI-generated illustration, not a photograph: ${scene.caption}`} width={scene.width} height={scene.height}
           sizes="(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="h-auto w-full"/>
         <figcaption className="p-5">
@@ -72,7 +73,7 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
             <p className="mono mt-2 text-[11px] leading-5 text-muted">{scene.prompt}</p>
           </details>
         </figcaption>
-      </figure>)}
+      </figure></CardMotion>)}
     </section>
 
     {!active && <section aria-labelledby="forecast-concepts" className="card px-6 py-8 md:px-12 md:py-10">

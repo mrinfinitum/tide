@@ -1,34 +1,16 @@
-import {XMLParser} from "fast-xml-parser";
-import {z} from "zod";
 import type {AiIndustryNewsItem} from "../types/ai-capital";
+import {parseXmlFeed} from "./feeds";
 
-const feedSchema=z.object({rss:z.object({channel:z.object({item:z.union([z.array(z.unknown()),z.unknown()])})})});
-const itemSchema=z.object({title:z.string().min(1),link:z.string().url(),pubDate:z.string().optional(),description:z.string().optional()}).passthrough();
+/** WordPress feeds that send no excerpt put only "The post X appeared first on Y." in the description. */
+const WORDPRESS_FOOTER=/^The post .+ appeared first on .+\.?$/i;
+const SUMMARY_CHARS=260;
 
-function plainText(value:string){
-  return value
-    .replace(/<script[\s\S]*?<\/script>/gi,"")
-    .replace(/<style[\s\S]*?<\/style>/gi,"")
-    .replace(/<[^>]+>/g," ")
-    .replace(/&nbsp;/g," ")
-    .replace(/&amp;/g,"&")
-    .replace(/&quot;/g,'"')
-    .replace(/&#39;|&apos;/g,"'")
-    .replace(/\s+/g," ")
-    .trim();
-}
-
+/** A company's own news feed (RSS or Atom) as industry-news items, with the picture the company attached to each
+ *  post in its feed, when it attached one. Items without a valid link, title or date are dropped. */
 export function parseAiNewsFeed(xml:string,source:string):AiIndustryNewsItem[]{
-  const raw=new XMLParser({ignoreAttributes:false,trimValues:true}).parse(xml) as unknown;
-  const parsed=feedSchema.safeParse(raw);
-  if(!parsed.success)return[];
-  const items=Array.isArray(parsed.data.rss.channel.item)?parsed.data.rss.channel.item:[parsed.data.rss.channel.item];
-  return items.flatMap((rawItem)=>{
-    const item=itemSchema.safeParse(rawItem);
-    if(!item.success)return[];
-    const published=new Date(item.data.pubDate??"");
-    if(!Number.isFinite(published.getTime()))return[];
-    const summary=plainText(item.data.description??"");
-    return[{id:`${source}:${item.data.link}`,title:plainText(item.data.title),url:item.data.link,source,publishedAt:published.toISOString(),summary:summary.length>260?`${summary.slice(0,257).trimEnd()}…`:summary}];
+  return parseXmlFeed(xml).map((item)=>{
+    const text=WORDPRESS_FOOTER.test(item.summary)?"":item.summary;
+    const summary=text.length>SUMMARY_CHARS?`${text.slice(0,SUMMARY_CHARS-3).trimEnd()}…`:text;
+    return {id:`${source}:${item.url}`,title:item.title,url:item.url,source,publishedAt:item.publishedAt,summary,...(item.image?{image:item.image}:{})};
   });
 }

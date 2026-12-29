@@ -64,10 +64,6 @@ export const FEATURED_ESSAYS: readonly FeaturedEssay[] = [
     retrieved_at: "2026-12-28T03:59:46Z", content_hash: "7cf348f3fcf6568e6e348400a616c08a1b9637eef169610262d3fa9ce8228b07"},
 ];
 
-/** The essay shown as the lead story at the top of Articles, by URL; it is left out of the Featured grid there. */
-export const LEAD_STORY_URL = "https://garymarcus.substack.com/p/anthropic-has-lost-the-plot";
-export const leadStory = (): FeaturedEssay | undefined => FEATURED_ESSAYS.find((essay) => essay.url === LEAD_STORY_URL);
-
 export const essaysBy = (entity: string): FeaturedEssay[] => FEATURED_ESSAYS.filter((essay) => essay.entity === entity);
 
 /** "27 Dec 2026", or "Nov 2026" when the page gives only a month. */

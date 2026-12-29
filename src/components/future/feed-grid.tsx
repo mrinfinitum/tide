@@ -1,4 +1,5 @@
 import Image from "next/image";
+import {CardMotion} from "@/components/ui/card-shuffle";
 import type {StoredFeedItem} from "@/lib/data/repositories/future-feed";
 import {feedAge} from "@/lib/future-feed/format";
 import {displayableFeedImage} from "@/lib/future-feed/image-hosts";
@@ -23,7 +24,7 @@ export function FeedGrid({items,asOfMs,eagerCount=0}:{items:readonly StoredFeedI
       const image=displayableFeedImage(item.imageUrl);
       const embed=item.source==="instagram"?instagramEmbedUrl(item.url):null;
       if(!image&&!embed)return null;
-      return <li key={item.id} data-feed-id={item.id}>
+      return <CardMotion key={item.id} id={`feed-${item.id}`}><li data-feed-id={item.id}>
         <article className="card flex h-full flex-col overflow-hidden !p-0">
           {image?<a href={item.url} target="_blank" rel="noopener noreferrer" className="no-ext group relative block aspect-[4/3] overflow-hidden bg-raised">
             <Image src={image} alt={item.imageAlt??item.title} fill sizes="(min-width:1280px) 22vw,(min-width:1024px) 30vw,(min-width:640px) 46vw,92vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" loading={index<eagerCount?"eager":"lazy"}/>
@@ -37,7 +38,7 @@ export function FeedGrid({items,asOfMs,eagerCount=0}:{items:readonly StoredFeedI
             <Credit item={item} asOfMs={asOfMs}/>
           </div>
         </article>
-      </li>;
+      </li></CardMotion>;
     })}
   </ul>;
 }

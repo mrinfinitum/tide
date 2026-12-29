@@ -14,6 +14,7 @@ import {FILTER_KEYS,RECORD_TIMELINE_SPLIT,RECORD_YEARS,facet,filterRecords,lates
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
+import {CardMotion,SHUFFLE} from "@/components/ui/card-shuffle";
 
 export const metadata:Metadata=pageMetadata({title:"Records",description:"Filterable index of verified AI incidents, each citing its sources with retrieval times and hashes, by severity tier, domain, failure mode and system class.",path:"/records"});
 
@@ -29,7 +30,7 @@ function FacetRow({facetKey,all,filters}:{facetKey:(typeof FILTER_KEYS)[number];
     <p className="eyebrow shrink-0 sm:w-28">{FACET_TITLES[facetKey]}</p>
     <ul className="flex flex-wrap gap-1.5">{facet(all,facetKey).map(({value,count})=>{
       const on=filters[facetKey]===value;
-      return <li key={value}><Link scroll={false} href={recordsQuery(filters,{[facetKey]:on?null:value})} aria-current={on?"true":undefined} className={`pill pill-sm ${on?"pill-active":"text-muted hover:text-ink"}`}>{filterLabel(facetKey,value)} <span className="mono text-[11px] opacity-70">{count}</span></Link></li>;
+      return <li key={value}><Link scroll={false} transitionTypes={[SHUFFLE]} href={recordsQuery(filters,{[facetKey]:on?null:value})} aria-current={on?"true":undefined} className={`pill pill-sm ${on?"pill-active":"text-muted hover:text-ink"}`}>{filterLabel(facetKey,value)} <span className="mono text-[11px] opacity-70">{count}</span></Link></li>;
     })}</ul>
   </div>;
 }
@@ -69,7 +70,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <div className="card p-6">
           <h3 className="t-title">Severity tier</h3>
           <ul className="mt-5 space-y-4">{tiers.map((t)=><li key={t.tier}>
-            <Link scroll={false} href={recordsQuery(filters,{tier:t.tier})} className="group block">
+            <Link scroll={false} transitionTypes={[SHUFFLE]} href={recordsQuery(filters,{tier:t.tier})} className="group block">
               <div className="flex items-baseline justify-between gap-3 text-[14px] group-hover:underline"><span>{taxonomyLabel(version,t.tier)}</span><span className="mono text-[12px] text-muted">{t.verified}</span></div>
               <div aria-hidden className="mt-1.5 h-2 rounded-full bg-[var(--line)]"><div className="h-full rounded-full bg-verified" style={{width:`${100*t.verified/tierPeak}%`}}/></div>
             </Link>
@@ -79,7 +80,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
         <div className="card p-6">
           <h3 className="t-title">Domains most affected</h3>
           <ul className="mt-5 space-y-3">{domains.map((d,i)=><li key={d.value}>
-            <Link scroll={false} href={recordsQuery(filters,{domain:d.value})} className="group block">
+            <Link scroll={false} transitionTypes={[SHUFFLE]} href={recordsQuery(filters,{domain:d.value})} className="group block">
               <div className="flex items-baseline justify-between gap-3 text-[14px] group-hover:underline"><span>{filterLabel("domain",d.value)}</span><span className="mono text-[12px] text-muted">{d.count}</span></div>
               <div aria-hidden className={`hue-${(i%5)+1} mt-1.5 h-2 rounded-full bg-[var(--line)]`}><div className="hue-dot h-full rounded-full" style={{width:`${100*d.count/domains[0].count}%`}}/></div>
             </Link>
@@ -96,12 +97,12 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
             // hover and keyboard focus, and screen readers hear it as the chip's description. It is out of the layout (not
             // just invisible) until then, so a tooltip near the right edge never makes the page scroll sideways.
             return <li key={m.value} className="group relative">
-              <Link scroll={false} href={recordsQuery(filters,{mode:on?null:m.value})} aria-current={on?"true":undefined} aria-describedby={definition?tip:undefined} className={`pill !py-1.5 !text-[13px] ${on?"pill-active":"hover:text-ink"}`}>{filterLabel("mode",m.value)} <span className={`mono text-[11px] ${on?"opacity-70":"text-muted"}`}>{m.count}</span></Link>
+              <Link scroll={false} transitionTypes={[SHUFFLE]} href={recordsQuery(filters,{mode:on?null:m.value})} aria-current={on?"true":undefined} aria-describedby={definition?tip:undefined} className={`pill !py-1.5 !text-[13px] ${on?"pill-active":"hover:text-ink"}`}>{filterLabel("mode",m.value)} <span className={`mono text-[11px] ${on?"opacity-70":"text-muted"}`}>{m.count}</span></Link>
               {definition&&<span id={tip} role="tooltip" className="pointer-events-none absolute top-full left-0 z-20 mt-2 hidden w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-ink px-3 py-2 text-[12.5px] leading-5 text-canvas shadow-lg group-hover:block group-focus-within:block">{definition}</span>}
             </li>;
           })}</ul>
           {filters.mode
-            ?<p className="meta mt-5">Showing {results.length} {results.length===1?"record":"records"} with {filterLabel("mode",filters.mode)} in the <a href="#results" className="underline underline-offset-2 hover:text-ink">list below</a>. <Link scroll={false} href={recordsQuery(filters,{mode:null})} className="underline underline-offset-2 hover:text-ink">Clear</Link></p>
+            ?<p className="meta mt-5">Showing {results.length} {results.length===1?"record":"records"} with {filterLabel("mode",filters.mode)} in the <a href="#results" className="underline underline-offset-2 hover:text-ink">list below</a>. <Link scroll={false} transitionTypes={[SHUFFLE]} href={recordsQuery(filters,{mode:null})} className="underline underline-offset-2 hover:text-ink">Clear</Link></p>
             :<p className="meta mt-5">The most common modes across all {all.length} records. Hover over one for its definition; select it to filter the list.</p>}
         </div>
       </div>
@@ -145,8 +146,8 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
 
       <div className="mb-4 mt-8 flex flex-wrap items-center gap-2">
         <h2 id="results" className="eyebrow">{results.length} shown</h2>
-        {active.map((key)=><Link scroll={false} key={key} href={recordsQuery(filters,{[key]:null})} className="pill pill-sm">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
-        {filters.q&&<Link scroll={false} href={recordsQuery(filters,{q:null})} className="pill pill-sm">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
+        {active.map((key)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={key} href={recordsQuery(filters,{[key]:null})} className="pill pill-sm">{filterLabel(key,filters[key]!)} <span aria-hidden>×</span><span className="sr-only">remove filter</span></Link>)}
+        {filters.q&&<Link scroll={false} transitionTypes={[SHUFFLE]} href={recordsQuery(filters,{q:null})} className="pill pill-sm">“{filters.q}” <span aria-hidden>×</span><span className="sr-only">clear search</span></Link>}
       </div>
       {results.length?<>
         {featured&&<RecordRow record={featured.record} featured/>}
@@ -155,7 +156,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
             <h3 id={`year-${group.key}`} className="number text-[clamp(1.8rem,3vw,2.4rem)] leading-none tracking-[-.03em]">{group.label}</h3>
             <span className="meta">{group.items.length} {group.items.length===1?"incident":"incidents"}</span>
           </div>
-          <div className="grid gap-2 lg:grid-cols-2">{group.items.map((item)=><RecordRow key={item.record.id} record={item.record}/>)}</div>
+          <div className="grid gap-2 lg:grid-cols-2">{group.items.map((item)=><CardMotion key={item.record.id} id={`record-${item.record.id}`}><RecordRow record={item.record}/></CardMotion>)}</div>
         </section>)}
       </>
         :<div className="card p-8"><p>No records match these filters.</p><p className="mt-2 text-sm text-muted">Records are only added with sources; nothing is filled in to make a list look complete.</p></div>}

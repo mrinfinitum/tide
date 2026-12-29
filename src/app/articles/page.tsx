@@ -1,8 +1,9 @@
-import {FeaturedEssays,LeadStory} from "@/components/columns/featured-essays";
-import {FEATURED_ESSAYS,leadStory} from "@/lib/columns/featured-essays";
+import {FEATURED_ESSAYS} from "@/lib/columns/featured-essays";
+import {articleList} from "@/lib/columns/article-list";
+import {FilterLink} from "@/components/ui/card-shuffle";
 import type {Metadata} from "next";
 import Link from "next/link";
-import {ColumnCards,WriterAvatars} from "@/components/columns/column-cards";
+import {ArticleCards,WriterAvatars} from "@/components/columns/column-cards";
 import {photoCredits} from "@/lib/columns/photos";
 import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
@@ -25,11 +26,13 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
   const rawStance=first(params.stance),rawWriter=first(params.writer);
   const writer=rawWriter&&columnWriter(rawWriter)?rawWriter:undefined;
   const stance=!writer&&COLUMN_STANCES.includes(rawStance as ColumnStance)?rawStance as ColumnStance:undefined;
-  const page=await loadColumns({limit:36,perWriter:writer?36:4,stance,writer});
+  // Up to four of each writer's newest columns (all of one writer's when filtered to them), then one list with the
+  // essays, newest first.
+  const page=await loadColumns({limit:writer?40:COLUMN_WRITERS.length*4,perWriter:writer?40:4,stance,writer});
   const asOfMs=Date.parse(page.asOf);
+  const articles=articleList(page.items,FEATURED_ESSAYS,{stance,writer,asOfIso:page.asOf}).slice(0,48);
   const chosen=writer?columnWriter(writer):undefined;
-  const lead=!stance&&!writer?leadStory():undefined;
-  const pill=(href:string,active:boolean,label:string)=><Link scroll={false} key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</Link>;
+  const pill=(href:string,active:boolean,label:string)=><FilterLink key={href} href={href} aria-current={active?"true":undefined} className={`pill pill-sm ${active?"pill-active":"text-muted"}`}>{label}</FilterLink>;
 
   return <AppShell active="articles">
     <JsonLd data={sectionGraph("/articles","CollectionPage")}/>
@@ -42,17 +45,13 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
         {pill("/articles",!stance&&!writer,"Every view")}
         {COLUMN_STANCES.map((key)=>pill(`/articles?stance=${key}`,stance===key,STANCE_LABELS[key]))}
       </div>
-      {(stance||chosen)&&<p className="text-[13px] leading-6 text-muted">{chosen?<>Articles by {chosen.name}, from <a href={chosen.site} target="_blank" rel="noopener" className="text-link">{chosen.publication}</a>. <Link href="/articles" className="hover:text-ink">Show everyone ×</Link></>:STANCE_NOTES[stance as ColumnStance]}</p>}
+      {(stance||chosen)&&<p className="text-[13px] leading-6 text-muted">{chosen?<>Articles by {chosen.name}, from <a href={chosen.site} target="_blank" rel="noopener" className="text-link">{chosen.publication}</a>. <FilterLink href="/articles" className="hover:text-ink">Show everyone ×</FilterLink></>:STANCE_NOTES[stance as ColumnStance]}</p>}
     </nav>
 
-    {lead&&<LeadStory essay={lead}/>}
-
-    {!stance&&!writer&&<FeaturedEssays essays={FEATURED_ESSAYS.filter((essay)=>essay!==lead)} id="featured" title="Featured essays" note="Long pieces by people building or studying AI, in their own words on their own sites. Picked by hand for what they argue; each summary is ours."/>}
-
-    <section className="pt-8" aria-label="Articles">
-      {page.error?<p className="card p-6 text-muted">{page.error}</p>
-        :page.items.length===0?<p className="card p-6 text-muted">The first articles are being gathered. They appear here within a few minutes.</p>
-        :<ColumnCards items={page.items} asOfMs={asOfMs}/>}
+    <section className="pt-2" aria-label="Articles, newest first">
+      {page.error&&<p className="card mb-2 p-6 text-muted">{page.error}</p>}
+      {articles.length===0?(!page.error&&<p className="card p-6 text-muted">No article here yet. New ones appear within a few minutes of being posted.</p>)
+        :<ArticleCards items={articles} asOfMs={asOfMs}/>}
     </section>
 
     <section className="pt-14" aria-labelledby="writers">

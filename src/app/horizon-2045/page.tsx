@@ -23,6 +23,7 @@ import {RADAR} from "@/lib/frontier/radar";
 import {SIGHTINGS_CHECKED,earlySignsSummary,sightingDate,watchViews} from "@/lib/frontier/early-signs";
 import {essayDate} from "@/lib/columns/featured-essays";
 import {sectionGraph} from "@/lib/frontier/structured-data";
+import {CardMotion,SHUFFLE} from "@/components/ui/card-shuffle";
 
 export const metadata:Metadata=pageMetadata({title:"Forecast to 2045",description:"How the web changes from 2026 to 2045: agents, portable identity and proof, metered machine traffic. Each forecast names its signals and what would disprove it.",path:"/horizon-2045"});
 
@@ -60,8 +61,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       lede={<p>How the web changes as agents start negotiating for people and proof outlives the servers it came from. Each forecast names its signals and what would prove it wrong. Predictions, not observations.</p>}
       stats={[{value:all.length,label:topic?`${TOPIC_LABELS[topic]} forecasts`:"Forecasts"},{value:chapterCount,label:"Chapters"},{value:SIGNALS.length,label:"Sourced signals"}]}
       actions={<nav aria-label="Filter forecasts by topic" className="flex flex-wrap gap-1.5">
-        <Link scroll={false} href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
-        {FORECAST_TOPICS.map((key)=><Link scroll={false} key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
+        <Link scroll={false} transitionTypes={[SHUFFLE]} href="/horizon-2045" aria-current={!topic?"true":undefined} className={`pill pill-sm ${!topic?"pill-active":"text-muted"}`}>All topics</Link>
+        {FORECAST_TOPICS.map((key)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={key} href={`/horizon-2045?topic=${key}`} aria-current={topic===key?"true":undefined} className={`pill pill-sm ${topic===key?"pill-active":"text-muted"}`}>{TOPIC_LABELS[key]}</Link>)}
       </nav>}
       visual={<figure>
         <CountdownDial initialNowMs={nowMs} image={HERO_SCENE?{src:HERO_SCENE.src,alt:`AI-generated concept image: ${HERO_SCENE.caption}`}:undefined}/>
@@ -71,7 +72,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     {topic&&<section aria-labelledby="filtered" className="glow-panel glow-amber mt-2 rounded-[20px] px-6 py-6 md:px-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="filtered" className="text-xl tracking-[-.02em]">{TOPIC_LABELS[topic]}: {all.length} {all.length===1?"forecast":"forecasts"} in {chapterCount} {chapterCount===1?"chapter":"chapters"}</h2>
-        <Link scroll={false} href="/horizon-2045" className="pill pill-sm">Show all topics <span aria-hidden>×</span></Link>
+        <Link scroll={false} transitionTypes={[SHUFFLE]} href="/horizon-2045" className="pill pill-sm">Show all topics <span aria-hidden>×</span></Link>
       </div>
       <ol className="mt-4 grid gap-2 md:grid-cols-2">{all.map((forecast)=><li key={forecast.id}><a href={`#${forecast.id}`} className="flex gap-3 rounded-xl bg-white/[.06] p-3 ring-1 ring-white/10 hover:bg-white/[.1]">
         <span className="mono shrink-0 text-[12px] text-[#f2b33d]">{forecast.id}</span><span className="text-[14px] leading-snug">{forecast.claim}</span>
@@ -123,7 +124,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
             <figcaption className="mono mt-2 text-[11px] text-muted">{image.title} · concept image, AI-generated</figcaption>
           </figure>}
         </div>;})()}
-        <div className="grid gap-2 lg:grid-cols-2">{items.map((forecast)=><ForecastCard key={forecast.id} forecast={forecast}/>)}</div>
+        <div className="grid gap-2 lg:grid-cols-2">{items.map((forecast)=><CardMotion key={forecast.id} id={`forecast-${forecast.id}`}><ForecastCard forecast={forecast}/></CardMotion>)}</div>
       </section>;
     })}
 
