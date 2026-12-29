@@ -22,7 +22,7 @@ function labelled(ticks:readonly {x:number;dashed?:boolean}[]):Set<number>{
  * Every verified incident on one line, placed by the date it happened. Severity is drawn twice, as stem height and as
  * dot size, and named on the left, so it never rests on color. Each head links to its record and shows its id, date
  * and title on hover or focus. Real incidents only: no scenarios or projections. Zoom buttons switch between the last
- * 6, 12 and 24 months and the whole range; phones start on two years, where the dots have room, wider screens on all.
+ * 6, 12 and 24 months and the whole range; every screen starts on the last two years, the owner's default for now.
  */
 export function RecordTimeline({views,version}:{views:TimelineView[];version:string}){
   const all=views.find((view)=>view.key==="all");
@@ -31,7 +31,7 @@ export function RecordTimeline({views,version}:{views:TimelineView[];version:str
       <span className="text-[10.5px] font-medium uppercase tracking-[.14em] text-inverse-muted">Every incident on one line</span>
       <span className="mono text-[11px] text-inverse-muted">higher = more severe</span>
     </figcaption>
-    <TimelineZoom phoneDefault={PHONE_TIMELINE_VIEW} wideDefault="all" panels={views.map((view)=>({key:view.key,label:view.label,count:view.count,node:<Plot view={view} version={version}/>}))}/>
+    <TimelineZoom phoneDefault={PHONE_TIMELINE_VIEW} wideDefault={PHONE_TIMELINE_VIEW} panels={views.map((view)=>({key:view.key,label:view.label,count:view.count,node:<Plot view={view} version={version}/>}))}/>
     <p className="mt-4 border-t border-white/10 pt-3 text-[12px] leading-5 text-inverse-muted">Height and dot size show severity. Windows end today.{all?.split&&(all.narrower??1)>1?` In All, years before ${all.split.year} (left of the dashed line) are drawn about ${all.narrower}× narrower.`:""} Select a dot to open its record.</p>
   </figure>;
 }
