@@ -8,7 +8,7 @@ import {NEWSLETTER_CONSENT, NEWSLETTER_HEADING} from "@/lib/newsletter/messages"
 // The bot check (when its keys are set) loads only once someone starts typing an address, so pages that are just
 // read never contact Cloudflare. The hidden "website" field is a honeypot for bots.
 
-function SignupForm() {
+function SignupForm({inverse = false, id = "newsletter-email"}: {inverse?: boolean; id?: string}) {
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [started, setStarted] = useState(false);
@@ -34,11 +34,13 @@ function SignupForm() {
 
   return <form onSubmit={submit} className="grid gap-2">
     <div className="flex flex-wrap gap-2">
-      <label htmlFor="newsletter-email" className="sr-only">Email address</label>
-      <input id="newsletter-email" type="email" name="email" required autoComplete="email" inputMode="email" maxLength={320}
+      <label htmlFor={id} className="sr-only">Email address</label>
+      <input id={id} type="email" name="email" required autoComplete="email" inputMode="email" maxLength={320}
         placeholder="you@example.com" value={email}
         onChange={(event) => { setEmail(event.target.value); setStarted(true); }} onFocus={() => setStarted(true)}
-        className="min-w-0 flex-1 basis-56 rounded-full bg-[var(--surface)] px-4 py-2 text-[14px] text-ink shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-muted focus-visible:shadow-[inset_0_0_0_2px_var(--ink)]"/>
+        className={inverse
+          ? "min-w-0 flex-1 basis-56 rounded-full bg-white/[.07] px-4 py-2.5 text-[15px] text-white ring-1 ring-white/15 outline-none placeholder:text-white/50 focus:ring-white/60"
+          : "min-w-0 flex-1 basis-56 rounded-full bg-[var(--surface)] px-4 py-2 text-[14px] text-ink shadow-[inset_0_0_0_1px_var(--line)] outline-none placeholder:text-muted focus-visible:shadow-[inset_0_0_0_2px_var(--ink)]"}/>
       <button type="submit" disabled={state.busy} className="pill pill-active cursor-pointer disabled:cursor-wait disabled:opacity-60">{state.busy ? "Sending…" : "Subscribe"}</button>
     </div>
     <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -46,7 +48,7 @@ function SignupForm() {
     </div>
     {human.widget}
     <TurnstileTrouble state={human}/>
-    {state.message && <p role={state.error ? "alert" : "status"} className={`text-[13px] ${state.error ? "text-rust" : "text-ink"}`}>{state.message}</p>}
+    {state.message && <p role={state.error ? "alert" : "status"} className={`text-[13px] ${state.error ? (inverse ? "!text-[#ff8a9a]" : "text-rust") : (inverse ? "text-white" : "text-ink")}`}>{state.message}</p>}
   </form>;
 }
 
@@ -58,4 +60,10 @@ export function NewsletterSignup({turnstileSiteKey}: {turnstileSiteKey: string |
     </div>
     <TurnstileProvider siteKey={turnstileSiteKey}><SignupForm/></TurnstileProvider>
   </section>;
+}
+
+/** The form alone, for the Frontier Brief page: `inverse` styles it for a dark header panel. Same endpoint, same bot
+ *  check and the same confirmation email as the footer box. */
+export function NewsletterForm({turnstileSiteKey, inverse = false, id}: {turnstileSiteKey: string | null; inverse?: boolean; id: string}) {
+  return <TurnstileProvider siteKey={turnstileSiteKey}><SignupForm inverse={inverse} id={id}/></TurnstileProvider>;
 }

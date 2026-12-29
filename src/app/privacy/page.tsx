@@ -67,7 +67,7 @@ export default function PrivacyPage(){
     </Block>
 
     {NEWSLETTER_ON&&<Block title="Newsletter (optional)" id="newsletter">
-      <p>The newsletter is separate from accounts. You join it only by typing your address in the box at the foot of a page and then pressing the link in the confirmation email we send. Until you press it, you aren&apos;t on the list, and an unconfirmed sign-up is deleted about a week after its link expires.</p>
+      <p>The newsletter is separate from accounts. You join it only by typing your address in the box at the foot of a page or on the Frontier Brief page, and then pressing the link in the confirmation email we send. Until you press it, you aren&apos;t on the list, and an unconfirmed sign-up is deleted about a week after its link expires.</p>
       <p>For each subscriber we keep:</p>
       <ul className="list-disc space-y-1 pl-5">
         <li>your email address, encrypted (AES-256-GCM) with a server-only key, so it can&apos;t be read from the database. Only the server opens it, to send you the newsletter;</li>

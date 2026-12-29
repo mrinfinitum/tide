@@ -1,5 +1,3 @@
-/**
- * The free weekly email, published on the Frontier Drift Substack. One address, so every sign-up link agrees.
- * Until the publication's subdomain is renamed from geofftracy, this address opens the @frontierdrift profile.
- */
-export const WEEKLY_BRIEF_URL="https://frontierdrift.substack.com";
+/** The Frontier Brief, the free weekly email: its page on this site, where the sign-up form is. One path, so every
+ *  sign-up link agrees. */
+export const WEEKLY_BRIEF_PATH="/brief";
