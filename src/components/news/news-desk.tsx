@@ -208,35 +208,29 @@ export function NewsVolume({days}:{days:readonly DayVolume[]}){
 /** A stable 0..2 from the story id, to vary where the no-photo tile's glow sits. Decoration only. */
 const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(0))%3,0);
 
-/** One story as a blog card, the same size as every other in its grid: the picture sits in a fixed 16:10 frame
- *  (cropped to fill, never stretched), text is held to a few lines and the grid gives every row one height. With a publisher photo: the photo across the top, then the headline, a short summary
- *  and the source. Without one: the headline itself is set large on the card's own light surface over a faint dot grid,
- *  marked "No photo", so nothing reads as a picture of the story. High-severity stories carry a 3px rust
- *  rule under the top and the "High-severity threat signal" label. */
-/** extra: page-specific lines under the description (the Threat page puts each story's index contribution here). */
+/** One story as a card, the same shape for every story: a 16:10 frame, then the headline, the summary, a "Read more"
+ *  cue, the severity line and topics, and the publisher with its time. The frame holds the publisher's own photo from
+ *  its feed; a story without one gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture.
+ *  High-severity stories carry a 3px rust rule under the frame and the "High-severity threat signal" label. */
 export function StoryCard({row,now,extra}:{row:NewsDeskRow;now:number;extra?:React.ReactNode}){
   const s=story(row);
-  const link=<Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link>;
   return <li className="card group relative flex flex-col overflow-hidden">
     {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
-      :<div className={`news-paper news-paper-${coverVariant(row.id)} relative flex flex-col gap-4 px-5 pt-5 md:px-6 md:pt-6 sm:min-h-[11.5rem] sm:flex-1`}>
+      :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 md:p-6`}>
         <p className="relative flex items-center justify-between gap-3">
           <span className={`eyebrow kicker ${DESK_BLUE}`}>{topicOf(row)}</span>
           <span className="mono text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
         </p>
-        <h3 className="display relative line-clamp-4 text-[clamp(1.35rem,1.9vw,1.75rem)] leading-[1.12] text-balance sm:mt-auto">{link}</h3>
+        <p className="display relative line-clamp-2 text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.1] text-balance">{s.publisher}</p>
       </div>}
     {s.severity>=3&&<span aria-hidden className="h-[3px] bg-rust"/>}
-    {/* The picture frame never changes size; the body takes any spare height, so the source line sits at the foot. Without
-        a picture the type panel above takes it instead, so the card never ends in a blank gap. */}
-    <div className={`flex flex-col p-5 md:p-6 ${s.image?"flex-1":""}`}>
-      {s.image&&<div className="flex items-start justify-between gap-3">
-        <h3 className="line-clamp-3 text-[17px] leading-snug font-semibold tracking-[-.015em] md:text-[18px]">{link}</h3>
-      </div>}
+    {/* The frame never changes size; the body takes any spare height, so the source line sits at the foot. */}
+    <div className="flex flex-1 flex-col p-5 md:p-6">
+      <h3 className="line-clamp-3 text-[17px] leading-snug font-semibold tracking-[-.015em] md:text-[18px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3>
       {/* The description is the feed's own summary (or the classifier's); feeds that only repeat the headline get none. */}
-      {s.summary&&<p className={`line-clamp-3 text-[14px] leading-6 text-muted ${s.image?"mt-2":"-mt-1"}`}>{s.summary}</p>}
+      {s.summary&&<p className="mt-2 line-clamp-3 text-[14px] leading-6 text-muted">{s.summary}</p>}
       {/* The whole card is the link (the headline's ::after); this is its visible cue. */}
-      <p aria-hidden className={`text-[14px] font-medium text-ink ${s.image||s.summary?"mt-3":""}`}>Read more <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></p>
+      <p aria-hidden className="mt-3 text-[14px] font-medium text-ink">Read more <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></p>
       {s.severity>=3&&<HighRisk className="mt-3"/>}
       <TopicTags row={row} limit={2}/>
       {extra}
@@ -245,9 +239,6 @@ export function StoryCard({row,now,extra}:{row:NewsDeskRow;now:number;extra?:Rea
   </li>;
 }
 
-/** Every other story, newest day first: a day heading, then a grid of story cards in time order. Stories that came
- *  with a publisher photo show it; the rest get the no-photo tile, so no story gets a made-up picture. */
-/** The grid the news cards sit in, for pages that show a handful of stories (Threat, Economy). */
 export function StoryGrid({children}:{children:React.ReactNode}){
   return <ul className="grid gap-2 sm:auto-rows-fr sm:grid-cols-2 xl:grid-cols-3">{children}</ul>;
 }
