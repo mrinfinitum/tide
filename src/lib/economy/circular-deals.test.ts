@@ -1,12 +1,20 @@
 import {describe,expect,it} from "vitest";
 import {citationProblem} from "@/lib/sources/citations";
-import {bindingDeals,companiesInDeals,companyFlows,flowShares,dealDate,dealLoops,dealsBySize,hubNodes,ringEdges,ringNodes,totalsByKind,usdShort,type Deal} from "./circular-deals";
+import {bindingDeals,companiesInDeals,companyDeals,companyFlows,flowShares,dealDate,dealLoops,dealsBySize,hubNodes,ringEdges,ringNodes,totalsByKind,usdShort,type Deal} from "./circular-deals";
 import {CIRCULARITY_WARNINGS,DEALS,DEALS_CHECKED_AT,DEAL_COMPANIES,HUB_COMPANIES,NVIDIA_TOP_CUSTOMERS,RING_COMPANIES} from "./circular-deals-data";
 
 const d=(id:string,from:string,to:string,kind:Deal["kind"],amountUsd:number|null,extra:Partial<Deal>={}):Deal=>({id,from,to,kind,what:"x",amountUsd,upTo:false,announced:"2026-01-01",status:"s",binding:true,confirmation:"reported",sources:[],...extra});
 
 describe("deal maths",()=>{
   const deals=[d("a","n","o","investment",30e9),d("b","n","o","investment",105e9,{upTo:true}),d("c","o","n","spending",null),d("e","o","m","spending",250e9),d("f","m","o","investment",null),d("g","x","y","investment",5e9)];
+  it("sums one company's deals each way, counting undisclosed ones and ceilings apart",()=>{
+    const o=companyDeals("o",deals);
+    expect([o.paysOut,o.receives]).toEqual([250e9,135e9]);
+    expect([o.paysUndisclosed,o.receivesUndisclosed]).toEqual([1,1]);
+    expect([o.paysUpTo,o.receivesUpTo]).toEqual([false,true]);
+    expect(o.deals.map((deal)=>deal.id)).toEqual(["e","b","a","c","f"]);
+    expect(companyDeals("nobody",deals).deals).toEqual([]);
+  });
   it("finds loops where money goes both ways, largest first",()=>{
     const loops=dealLoops(deals);
     expect(loops.map((l)=>`${l.investor}>${l.recipient}`)).toEqual(["m>o","n>o"]);

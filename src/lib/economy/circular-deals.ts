@@ -83,6 +83,29 @@ export function companyFlows(companies:readonly DealCompany[],deals:readonly Dea
   return companies.map((company)=>({key:company.key,received:sum(deals.filter((deal)=>deal.to===company.key)),committed:sum(deals.filter((deal)=>deal.from===company.key))}));
 }
 
+export interface CompanyDeals{
+  key:string;
+  /** Disclosed dollars this company commits to others, and takes in from others. */
+  paysOut:number;receives:number;
+  /** Deals in each direction with no disclosed figure, so a total is never read as complete. */
+  paysUndisclosed:number;receivesUndisclosed:number;
+  /** True when any figure in that direction is a ceiling ("up to"). */
+  paysUpTo:boolean;receivesUpTo:boolean;
+  /** Every deal the company is on either side of: largest disclosed first, then undisclosed, newest first. */
+  deals:Deal[];
+}
+
+/** One company's side of the network: what it pays out, what it takes in, and each of its deals. */
+export function companyDeals(key:string,deals:readonly Deal[]):CompanyDeals{
+  const out=deals.filter((deal)=>deal.from===key),into=deals.filter((deal)=>deal.to===key);
+  return {
+    key,paysOut:sum(out),receives:sum(into),
+    paysUndisclosed:out.filter((deal)=>deal.amountUsd===null).length,receivesUndisclosed:into.filter((deal)=>deal.amountUsd===null).length,
+    paysUpTo:out.some((deal)=>deal.upTo&&deal.amountUsd!==null),receivesUpTo:into.some((deal)=>deal.upTo&&deal.amountUsd!==null),
+    deals:[...out,...into].toSorted((a,b)=>(b.amountUsd??-1)-(a.amountUsd??-1)||b.announced.localeCompare(a.announced)),
+  };
+}
+
 /** Deals with a disclosed amount, largest first. */
 export const dealsBySize=(deals:readonly Deal[])=>deals.filter((deal)=>deal.amountUsd!==null).toSorted((a,b)=>b.amountUsd!-a.amountUsd!);
 
