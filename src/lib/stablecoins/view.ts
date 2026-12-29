@@ -110,6 +110,14 @@ export function usdCompact(value:number):string{
   if(abs>=1e6)return `${sign}$${(abs/1e6).toFixed(0)}M`;
   return `${sign}$${Math.round(abs).toLocaleString("en-US")}`;
 }
+/** Where a price sits in the peg band, $1 ± PEG_BAND: 0 at $0.99 or below, 0.5 at $1, 1 at $1.01 or above. For the
+ *  peg gauge; a price outside the band sits at the end it passed. */
+export const pegPosition=(price:number)=>Math.min(1,Math.max(0,(price-(1-PEG_BAND))/(2*PEG_BAND)));
+/** Each value as a percentage of the largest one, for bars drawn side by side. */
+export function shareOfLargest(values:readonly number[]):number[]{
+  const max=Math.max(0,...values);
+  return values.map((value)=>max>0?Math.max(0,value)/max*100:0);
+}
 export const signedPercent=(value:number|null,digits=1)=>value===null?"—":`${value>0?"+":value<0?"−":"±"}${Math.abs(value).toFixed(digits)}%`;
 
 /** The last `days` days of the history (oldest first), e.g. the widget's 90-day sparkline. */

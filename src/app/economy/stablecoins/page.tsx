@@ -8,16 +8,14 @@ import {PageHero} from "@/components/layout/page-hero";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {BeginnerBrief} from "@/components/guidance/beginner-brief";
 import {EconomyTabs} from "@/components/economy/economy-tabs";
-import {ShareBar,SupplyChart} from "@/components/economy/stablecoin-charts";
+import {PegGauge,ShareBar,SupplyChart,coinColor} from "@/components/economy/stablecoin-charts";
+import {NewsDeskLink} from "@/components/news/news-desk-link";
 import {CHAIN_ONLY_COINS,NOT_COVERED,STABLECOIN_CHAINS,STABLECOIN_COINS,STABLECOIN_SOURCE} from "@/lib/data/providers/stablecoins";
 import {FEDERAL_REGISTER_SOURCE,agencyLabel,ruleStage} from "@/lib/data/providers/federal-register";
 import {loadStablecoinPage} from "@/lib/stablecoins/live";
 import {buildStablecoinBrief} from "@/lib/stablecoins/brief";
-import {CHAIN_ONLY_KEYS,PEG_BAND,signedPercent,usdCompact} from "@/lib/stablecoins/view";
+import {CHAIN_ONLY_KEYS,PEG_BAND,shareOfLargest,signedPercent,usdCompact} from "@/lib/stablecoins/view";
 import {ATTESTATIONS,ATTESTATIONS_LEFT_OUT,RULES_ELSEWHERE} from "@/lib/stablecoins/reference";
-import {byDay} from "@/lib/frontier/entity-news";
-import {splitHeadline} from "@/lib/headline";
-import {StoryLink} from "@/components/news/story-link";
 
 export const metadata:Metadata=pageMetadata({title:"Stablecoins",description:"Stablecoin supply by coin and chain, peg watch, issuers' attestation pages, the rules being written for them, and the news, from public sources.",path:"/economy/stablecoins"});
 export const dynamic="force-dynamic";
@@ -30,15 +28,15 @@ const TD="py-3 pr-4 align-top";
 export default async function StablecoinsPage(){
   const now=new Date();
   const today=now.toISOString().slice(0,10);
-  const {view,viewError,rules,rulesError,news,agents}=await loadStablecoinPage(now);
+  const {view,viewError,rules,rulesError}=await loadStablecoinPage(now);
   const brief=buildStablecoinBrief(view);
   const change=(days:7|30|365)=>view.changes.find((c)=>c.days===days)!;
   const coinKeys=STABLECOIN_COINS.map((coin)=>coin.key);
   const chainOnly=CHAIN_ONLY_COINS.map((coin)=>coin.key==="USDE"?"USDe":coin.key);
   const staleSeries=view.coins.filter((coin)=>coin.price?.stale).length+(view.stale?1:0);
   const shares=view.coins.flatMap((coin)=>coin.share===null?[]:[{key:coin.key,share:coin.share}]);
-  const days=byDay(news.stories.slice(0,40));
   const fmtCoin=(key:string)=>key==="USDE"?"USDe":key;
+  const chainBars=shareOfLargest([...view.chains.map((chain)=>chain.total),...(view.otherChains?[view.otherChains.value]:[])]);
 
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy/stablecoins","WebPage")}/>
@@ -50,6 +48,7 @@ export default async function StablecoinsPage(){
         :view.total?<>{STABLECOIN_SOURCE.name} · {view.total.date} · 7 days {signedPercent(change(7).percent)} · {coinKeys.length} coins in full, {chainOnly.length} on Ethereum only · {staleSeries} stale</>:viewError??"No stablecoin supply is stored yet."}
       visual={<div className="hero-inset"><p className="eyebrow !text-inverse-muted">Supply, last 12 months</p><div className="mt-4"><SupplyChart points={view.history}/></div></div>}/>
 
+    <NewsDeskLink href="/news?topic=economy" topic="Stablecoin" label="Jobs & economy news"/>
     <BeginnerBrief brief={brief}/>
 
     <section aria-labelledby="coverage" className="card px-6 py-6 md:px-10">
@@ -62,16 +61,13 @@ export default async function StablecoinsPage(){
       <SectionHeading index="01" eyebrow="Supply" title="Supply by coin"/>
       {view.coins.some((coin)=>coin.supply!==null)?<div className="card p-6 md:p-8">
         <ShareBar items={shares} label="Share of covered supply"/>
-        <div className="mt-6 overflow-x-auto"><table className="w-full text-sm">
-          <thead className="border-b hairline"><tr><th className={TH}>Coin</th><th className={`${TH} hidden sm:table-cell`}>Issuer</th><th className={`${TH} text-right`}>Supply</th><th className={`${TH} text-right`}>Share</th><th className={`${TH} text-right`}>Price</th></tr></thead>
-          <tbody className="divide-y divide-[var(--line)]">{view.coins.map((coin)=><tr key={coin.key}>
-            <td className={TD}><span className="font-medium">{coin.key}</span> <span className="hidden text-muted sm:inline">{coin.name}</span></td>
-            <td className={`${TD} hidden text-muted sm:table-cell`}>{coin.issuer}</td>
-            <td className={`${TD} number text-right`}>{coin.supply===null?"—":usdCompact(coin.supply)}</td>
-            <td className={`${TD} number text-right`}>{coin.share===null?"—":`${coin.share.toFixed(1)}%`}</td>
-            <td className={`${TD} number text-right ${coin.offPeg?"text-rust":""}`}>{coin.price?`$${coin.price.value.toFixed(4)}`:"—"}{coin.price?.stale&&<span className="eyebrow ml-2 !text-rust">stale</span>}</td>
-          </tr>)}</tbody>
-        </table></div>
+        <ul className="mt-6 grid gap-2 sm:grid-cols-3">{view.coins.map((coin,index)=><li key={coin.key} className="subcard relative overflow-hidden px-5 py-5">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{background:coinColor(index)}}/>
+          <p className="flex items-baseline justify-between gap-3"><span className="display text-[1.9rem] leading-none">{coin.key}</span><span className="number text-[15px] text-muted">{coin.share===null?"—":`${coin.share.toFixed(1)}%`}</span></p>
+          <p className="mt-1.5 text-[13px] text-muted">{coin.name} · {coin.issuer}</p>
+          <p className="number mt-5 text-[2.4rem] leading-none tracking-[-.03em]">{coin.supply===null?"—":usdCompact(coin.supply)}</p>
+          <p className="mt-2 text-[13px] text-muted">Supply · price <span className={`number ${coin.offPeg?"text-rust":"text-ink"}`}>{coin.price?`$${coin.price.value.toFixed(4)}`:"—"}</span>{coin.price?.stale&&<span className="eyebrow ml-2 !text-rust">stale</span>}</p>
+        </li>)}</ul>
         <p className="t-source mt-4">{STABLECOIN_SOURCE.name} · supply {view.total?.date??"—"} · prices {view.peg.priceDate??"—"}</p>
       </div>:<p className="card p-6 text-sm text-muted">{viewError?"Supply could not be loaded right now.":"No supply has been stored yet; nothing is shown in its place."}</p>}
     </section>
@@ -79,11 +75,12 @@ export default async function StablecoinsPage(){
     <section className="page-section">
       <SectionHeading index="02" eyebrow="Where they live" title="By chain"/>
       {view.chains.length>0?<div className="card p-6 md:p-8"><div className="overflow-x-auto"><table className="w-full text-sm">
-        <thead className="border-b hairline"><tr><th className={TH}>Chain</th><th className={`${TH} text-right`}>Covered supply</th><th className={TH}>Coins</th></tr></thead>
+        <thead className="border-b hairline"><tr><th className={TH}>Chain</th><th className={`${TH} text-right`}>Covered supply</th><th className={`${TH} hidden w-[22%] md:table-cell`}><span className="sr-only">Bar</span></th><th className={TH}>Coins</th></tr></thead>
         <tbody className="divide-y divide-[var(--line)]">
-          {view.chains.map((chain)=><tr key={chain.key}><td className={`${TD} font-medium`}>{chain.name}</td><td className={`${TD} number text-right`}>{usdCompact(chain.total)}</td>
+          {view.chains.map((chain,index)=><tr key={chain.key}><td className={`${TD} font-medium`}>{chain.name}</td><td className={`${TD} number text-right`}>{usdCompact(chain.total)}</td>
+            <td className={`${TD} hidden md:table-cell`}><span aria-hidden className="mt-1.5 block h-2 rounded-full bg-[var(--hue-1)]" style={{width:`${Math.max(chainBars[index],1.5)}%`}}/></td>
             <td className={`${TD} text-muted`}>{chain.holdings.map((h)=>`${fmtCoin(h.coin)} ${usdCompact(h.supply)}${CHAIN_ONLY_KEYS.has(h.coin)?"*":""}`).join(" · ")}</td></tr>)}
-          {view.otherChains&&<tr><td className={`${TD} text-muted`}>Other chains</td><td className={`${TD} number text-right text-muted`}>{usdCompact(view.otherChains.value)}</td><td className={`${TD} text-muted`}>USDT and USDC on chains the source does not split out, such as {list([...NOT_COVERED.chains])}</td></tr>}
+          {view.otherChains&&<tr><td className={`${TD} text-muted`}>Other chains</td><td className={`${TD} number text-right text-muted`}>{usdCompact(view.otherChains.value)}</td><td className={`${TD} hidden md:table-cell`}><span aria-hidden className="mt-1.5 block h-2 rounded-full bg-chip" style={{width:`${Math.max(chainBars[view.chains.length]??0,1.5)}%`}}/></td><td className={`${TD} text-muted`}>USDT and USDC on chains the source does not split out, such as {list([...NOT_COVERED.chains])}</td></tr>}
         </tbody>
       </table></div>
       <p className="mt-4 text-[13px] leading-5 text-muted">* {list(chainOnly)} are counted on Ethereum only and are not part of the supply total above. DAI is not split by chain in this data.</p>
@@ -97,6 +94,11 @@ export default async function StablecoinsPage(){
         {view.peg.checked===0?<p className="text-sm text-muted">No current price is stored, so the peg is not checked.</p>
           :view.peg.off.length?<ul className="space-y-2">{view.peg.off.map((coin)=><li key={coin.key} className="text-[15px]"><span className="text-rust">{coin.key} at ${coin.price!.value.toFixed(4)}</span> <span className="text-muted">on {coin.price!.date}, {STABLECOIN_SOURCE.name}</span></li>)}</ul>
           :<p className="text-[15px]">All {view.peg.checked} tracked coins within {Math.round(PEG_BAND*100)}¢ of $1 at the latest daily price ({view.peg.priceDate}).</p>}
+        {view.peg.checked>0&&<ul className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-3">{view.coins.flatMap((coin)=>coin.price?[<li key={coin.key}>
+          <p className="flex items-baseline justify-between gap-3 text-[14px]"><span className="font-medium">{coin.key}</span><span className={`number ${coin.offPeg?"text-rust":""}`}>${coin.price.value.toFixed(4)}</span></p>
+          <div className="mt-2"><PegGauge price={coin.price.value} off={coin.offPeg}/></div>
+          <p className="mono mt-1 flex justify-between text-[10.5px] text-muted"><span>${(1-PEG_BAND).toFixed(2)}</span><span>$1.00</span><span>${(1+PEG_BAND).toFixed(2)}</span></p>
+        </li>]:[])}</ul>}
         <p className="mt-4 text-[13px] leading-5 text-muted">One reference price a day, not a live feed. A move outside $0.99–$1.01 that lasts may become a candidate record, through the same verification as any other record; nothing is filed automatically.</p>
       </div>
     </section>
@@ -142,27 +144,6 @@ export default async function StablecoinsPage(){
           </tr>)}</tbody>
         </table></div>
       </div>
-    </section>
-
-    <section className="page-section">
-      <SectionHeading index="06" eyebrow="Agents and payments" title="Money meets software agents"/>
-      {agents.length===0?<p className="card p-6 text-sm text-muted">No stored headline in the last 90 days is about stablecoins in agent payments or payment networks.</p>
-        :<ul className="card divide-y divide-[var(--line)] px-6 md:px-8">{agents.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="py-4">
-          <StoryLink id={story.id} className="text-[15px] leading-6 hover:underline">{headline}</StoryLink>
-          <p className="meta mt-1">{publisher??story.sourceName} · {dayLabel(story.publishedAt)}</p>
-        </li>;})}</ul>}
-      <p className="meta mt-3 px-1">Headlines naming stablecoins or Coinbase, filtered for x402, AI agents, Stripe and Bridge, Visa, Mastercard, PayPal and payments.</p>
-    </section>
-
-    <section className="page-section">
-      <SectionHeading eyebrow="News" title="Stablecoin news" aside={<Link href="/tracker/stablecoins" className="pill pill-sm shrink-0 text-muted hover:text-ink">Tracker page →</Link>}/>
-      {news.error?<p className="card p-6 text-sm text-muted">News could not be loaded right now.</p>
-        :days.length===0?<p className="card p-6 text-sm text-muted">No stored headline names stablecoins in the last 90 days.</p>
-        :<div className="card px-6 py-2 md:px-8">{days.slice(0,7).map(({day,stories})=><div key={day} className="border-b hairline py-4 last:border-0">
-          <p className="eyebrow">{dayLabel(day)}</p>
-          <ul className="mt-2 space-y-2">{stories.map((story)=>{const {headline,publisher}=splitHeadline(story.title,story.sourceName);return <li key={story.id} className="text-[15px] leading-6"><StoryLink id={story.id} className="hover:underline">{headline}</StoryLink> <span className="meta">{publisher??story.sourceName}</span></li>;})}</ul>
-        </div>)}</div>}
-      {news.feeds.stale&&<p className="meta mt-3 text-rust">Stale: the news feeds have missed a scheduled run.</p>}
     </section>
 
     <aside className="card px-6 py-6 text-sm leading-6 text-muted md:px-10">

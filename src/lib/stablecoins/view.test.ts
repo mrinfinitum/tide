@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {TOTAL_SUPPLY_SYMBOL,chainSymbol,priceSymbol,supplySymbol} from "@/lib/data/providers/stablecoins";
 import type {SeriesPoint} from "@/lib/data/dashboard/series-metrics";
-import {buildStablecoinView,isStaleDate,onOrBefore,recentHistory,signedPercent,usdCompact} from "./view";
+import {buildStablecoinView,isStaleDate,onOrBefore,pegPosition,recentHistory,shareOfLargest,signedPercent,usdCompact} from "./view";
 
 const NOW=new Date("2026-12-26T12:00:00Z");
 /** Daily points ending 2026-12-25, newest first; value(i) with i=0 the newest. */
@@ -80,5 +80,20 @@ describe("stablecoin view",()=>{
     expect(recent[0].date).toBe("2026-09-26");
     expect(recent.at(-1)!.date).toBe("2026-12-25");
     expect(recentHistory([],90)).toEqual([]);
+  });
+});
+
+describe("peg gauge and bars",()=>{
+  it("places a price in the peg band",()=>{
+    expect(pegPosition(1)).toBeCloseTo(0.5);
+    expect(pegPosition(0.995)).toBeCloseTo(0.25);
+    expect(pegPosition(1.01)).toBeCloseTo(1);
+    expect(pegPosition(0.97)).toBe(0);
+    expect(pegPosition(1.2)).toBe(1);
+  });
+  it("sizes bars against the largest value",()=>{
+    expect(shareOfLargest([50,100,25])).toEqual([50,100,25]);
+    expect(shareOfLargest([0,0])).toEqual([0,0]);
+    expect(shareOfLargest([])).toEqual([]);
   });
 });

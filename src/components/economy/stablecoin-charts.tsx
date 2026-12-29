@@ -1,5 +1,5 @@
 import {sparkGeometry} from "@/lib/data/dashboard/sparklines";
-import {usdCompact} from "@/lib/stablecoins/view";
+import {PEG_BAND,pegPosition,usdCompact} from "@/lib/stablecoins/view";
 
 const COIN_COLORS=["var(--hue-1)","var(--hue-3)","var(--hue-5)","var(--hue-2)","var(--hue-4)"];
 export const coinColor=(index:number)=>COIN_COLORS[index%COIN_COLORS.length];
@@ -29,4 +29,15 @@ export function ShareBar({items,label}:{items:{key:string;share:number}[];label:
     </div>
     <figcaption aria-hidden className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">{items.map((item,i)=><span key={item.key} className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{background:coinColor(i)}}/>{item.key} <span className="number text-muted">{item.share.toFixed(1)}%</span></span>)}</figcaption>
   </figure>;
+}
+
+/** A coin's latest price on the peg band, $1 ± 1¢: the middle line is $1, the ends are the band's edges. The position
+ *  is computed in lib (pegPosition); a price outside the band sits at the end it passed, drawn in rust. */
+export function PegGauge({price,off}:{price:number;off:boolean}){
+  const lo=(1-PEG_BAND).toFixed(2),hi=(1+PEG_BAND).toFixed(2);
+  return <div role="img" aria-label={`$${price.toFixed(4)} on a band from $${lo} to $${hi}`} className="relative h-6 w-full">
+    <span aria-hidden className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[color-mix(in_srgb,var(--ink)_16%,transparent)]"/>
+    <span aria-hidden className="absolute inset-y-0 left-1/2 w-px bg-[color-mix(in_srgb,var(--ink)_45%,transparent)]"/>
+    <span aria-hidden className={`absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-[var(--surface)] ${off?"bg-rust":"bg-[var(--verified)]"}`} style={{left:`${pegPosition(price)*100}%`}}/>
+  </div>;
 }
