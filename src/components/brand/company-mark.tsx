@@ -11,6 +11,8 @@ const ALIASES:Record<string,string>={
   amazon:"amazon","amazon web services":"amazon",aws:"amazon",
   apple:"apple",tesla:"tesla",xai:"xai",spacex:"spacex",coinbase:"coinbase",cloudflare:"cloudflare",
   alibaba:"alibaba",tencent:"tencent",bytedance:"bytedance",deepseek:"deepseek-co",mistral:"mistral",
+  // Logo only: not a Tracker entity, fetched through LOGO_ONLY in scripts/fetch-entity-images.ts.
+  intel:"intel",
 };
 
 /** The entity slug for a company name, or null when the site has no entity for it. */

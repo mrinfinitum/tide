@@ -443,6 +443,19 @@
       "artist": "Eladkarmel",
       "retrievedAt": "2026-12-28T03:52:54.232Z"
     },
+    "intel": {
+      "src": "/entities/intel.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 62,
+      "wikidata": "Q248",
+      "file": "Intel logo 2023.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Intel_logo_2023.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Intel",
+      "retrievedAt": "2026-12-29T04:22:08.507Z"
+    },
     "jeff-bezos": {
       "src": "/entities/jeff-bezos.jpg",
       "kind": "portrait",
