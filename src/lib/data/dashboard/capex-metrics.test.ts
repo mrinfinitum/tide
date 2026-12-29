@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {capexCompanyMetric,capexTotalMetric,trailingFour,type CapexPoint} from "./capex-metrics";
+import {capexByCompany,capexCompanyMetric,capexTotalMetric,trailingFour,type CapexPoint} from "./capex-metrics";
 import {quarterlyCapex,type CapexFact} from "@/lib/data/providers/sec-capex";
 
 const NOW=new Date("2026-12-26T00:00:00Z");
@@ -39,6 +39,11 @@ describe("quarterlyCapex",()=>{
 });
 
 describe("capex cards",()=>{
+  it("ranks each company's last four quarters and leaves out a company without four",()=>{
+    const rows=capexByCompany([{ticker:"A",name:"A"},{ticker:"B",name:"B"},{ticker:"C",name:"C"}],[quarters([10,10,10,10]),quarters([20,20,20,20]),quarters([5,5,5])],NOW);
+    expect(rows.map((row)=>[row.name,row.ttm])).toEqual([["B",80*B],["A",40*B]]);
+    expect(rows[0].stale).toBe(false);
+  });
   it("sums four consecutive quarters and refuses a gap",()=>{
     expect(trailingFour(quarters([10,9,8,7,6,5,4,3]))).toBe(34*B);
     expect(trailingFour(quarters([10,9,8,7,6,5,4,3]),4)).toBe(18*B);

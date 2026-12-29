@@ -23,7 +23,7 @@ import {changeSpark,levelSpark,seriesSpark,spreadSpark,yoySpark} from "@/lib/dat
 import {weeklyMovers,yoyHistory,type Mover} from "@/lib/economy/movers";
 import {MOVER_SPECS,MOVER_YOY_SPECS} from "@/lib/economy/mover-catalog";
 import {STABLECOIN_SUPPLY_SYMBOL,stablecoinShareMetric} from "@/lib/stablecoins/m2-share";
-import {capexCompanyMetric,capexTotalMetric} from "@/lib/data/dashboard/capex-metrics";
+import {capexByCompany,capexCompanyMetric,capexTotalMetric,type CapexByCompany} from "@/lib/data/dashboard/capex-metrics";
 import {CAPEX_COMPANIES,capexSymbol} from "@/lib/data/providers/sec-capex";
 
 type Histories = Map<string, StoredFredObservation[]>;
@@ -161,14 +161,14 @@ async function specMetrics(specs:readonly (SeriesSpec&{symbol:string})[],since:s
   return specs.flatMap((spec)=>{const metric=seriesMetric(spec,histories.get(spec.symbol),now);return metric?[metric]:[];});
 }
 
-export async function loadAiEconomy():Promise<{capex:MetricDatum[];industry:MetricDatum[]}>{
+export async function loadAiEconomy():Promise<{capex:MetricDatum[];industry:MetricDatum[];byCompany:CapexByCompany[]}>{
   const symbols=CAPEX_COMPANIES.map((company)=>capexSymbol(company.ticker));
   const [{histories},industry]=await Promise.all([getFredHistoriesCached(symbols,"2023-01-01"),specMetrics(AI_SPECS,"2024-01-01")]);
   const now=new Date();
   const perCompany=CAPEX_COMPANIES.map((company)=>histories.get(capexSymbol(company.ticker)));
   const companies=CAPEX_COMPANIES.flatMap((company,i)=>{const metric=capexCompanyMetric(company,perCompany[i],now);return metric?[metric]:[];});
   const total=capexTotalMetric(perCompany,now);
-  return {capex:total?[total,...companies]:companies,industry};
+  return {capex:total?[total,...companies]:companies,industry,byCompany:capexByCompany(CAPEX_COMPANIES,perCompany,now)};
 }
 
 export const loadPowerMetrics=()=>specMetrics(POWER_SPECS,"2024-01-01");

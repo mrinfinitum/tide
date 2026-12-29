@@ -1,6 +1,9 @@
 import type {Metadata} from "next";
 import {WeeklyBriefLink} from "@/components/layout/weekly-brief-link";
 import {AppShell} from "@/components/layout/app-shell";
+import {AiNewsFeed} from "@/components/ai/ai-news-feed";
+import {loadAiIndustryNews} from "@/lib/data/providers/ai-news";
+import {SectionHeading} from "@/components/ui/section-heading";
 import Link from "next/link";
 import {NewsBento,NewsCards,NewsEmpty,NewsFront,NewsHeadlines,NewsSort,hasNewsImage} from "@/components/news/news-desk";
 import {NEWS_DESK_LIMIT,loadNewsDeskData} from "@/lib/threat/live";
@@ -26,7 +29,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const requestedPage=Number(Array.isArray(params.page)?params.page[0]:params.page);
   const now=new Date();
   // Only stories the classifier tagged as threat signals: the feeds also carry shopping deals and other noise.
-  const {rows,feeds,tagger,error}=await loadNewsDeskData(now,{relevantOnly:true});
+  const [{rows,feeds,tagger,error},announcements]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true}),loadAiIndustryNews()]);
   const visible=filterDeskRows(rows,filters);
   // Stories linked straight to the publisher carry its photo and summary, so they make the cards; headline-only stories
   // found through Google News go in the compact list below them.
@@ -63,6 +66,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
       </div>}
     <p className="mt-5 text-xs leading-5 text-muted">Each story opens a page with its summary and tags, and links to the original publisher. Photos are the ones each publisher attached in its own feed, shown at a smaller size; the one in the header is shown in a blue tint. Stories without one are shown as text alone, never with a stand-in picture. Stories found through Google News come with a headline and nothing else, so they are listed under More headlines. {tagger.kind==="claude"?"Summaries come from the source or from Claude’s neutral one-line summary. Tags are machine-generated and can be wrong; open a story to see why it was tagged.":"Summaries come from the source. Tags come from free keyword rules that match phrases in the headline and summary. They miss context and can be wrong; open a story to see exactly which phrases matched."}</p>
     </section>
+    {page===1&&<section className="page-section" id="from-the-companies"><SectionHeading eyebrow="From the companies" title="What the AI companies are announcing"/><AiNewsFeed items={announcements}/><p className="meta mt-4 px-1">Posts and pictures come directly from the OpenAI, Google AI, Microsoft AI and NVIDIA news feeds; OpenAI&rsquo;s feed sends no pictures. These are the companies&rsquo; own announcements, not Frontier Drift&rsquo;s view.</p></section>}
     <WeeklyBriefLink topic="The stories that mattered"/>
   </AppShell>;
 }

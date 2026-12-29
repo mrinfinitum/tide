@@ -57,3 +57,17 @@ export function capexTotalMetric(histories:readonly (readonly CapexPoint[]|undef
     trend:stale?"Stale":yoy===null?"Latest year":yoy>0?"Spending more":"Spending less",direction:stale||yoy===null?"flat":yoy>0?"up":"down",tone:"neutral",
     source:"SEC filings",observedAt:newest,freshness:stale?"stale":"fresh"};
 }
+
+export interface CapexByCompany{ticker:string;name:string;/** Dollars over the latest four reported quarters. */ttm:number;quarterEnded:string;stale:boolean}
+
+/** Each company's spending over its latest four reported quarters, largest first, for the AI capital header's bars.
+ *  A company without four consecutive quarters is left out rather than shown short. */
+export function capexByCompany(companies:readonly {ticker:string;name:string}[],histories:readonly (readonly CapexPoint[]|undefined)[],now:Date):CapexByCompany[]{
+  return companies.flatMap((company,i)=>{
+    const history=histories[i];
+    const ttm=history?trailingFour(history):null;
+    if(!history||ttm===null)return [];
+    const quarterEnded=history[0].observationDate;
+    return [{ticker:company.ticker,name:company.name,ttm,quarterEnded,stale:isStale(new Date(`${quarterEnded}T00:00:00Z`),now,CAPEX_MAX_AGE_DAYS*DAY)}];
+  }).sort((a,b)=>b.ttm-a.ttm);
+}
