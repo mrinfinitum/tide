@@ -248,10 +248,12 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
 
 /** One story as a card, the same shape for every story: a 16:10 frame, then the headline, the summary, a "Read more"
  *  cue, the severity line and topics, and the publisher with its time. The frame holds the publisher's own photo from
- *  its feed; a story without one gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture.
+ *  its feed; a story without one gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture,
+ *  or with noPhotoPanel off, the text card below instead.
  *  High-severity stories carry a 3px rust rule under the frame and the "High-severity threat signal" label. */
 export function StoryCard({row,now,extra,noPhotoPanel=true}:{row:NewsDeskRow;now:number;extra?:React.ReactNode;noPhotoPanel?:boolean}){
   const s=story(row);
+  if(!s.image&&!noPhotoPanel)return <TextCard row={row} now={now} extra={extra}/>;
   return <li className="card group relative flex flex-col overflow-hidden">
     {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
       :noPhotoPanel&&<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 md:p-6`}>
@@ -273,6 +275,31 @@ export function StoryCard({row,now,extra,noPhotoPanel=true}:{row:NewsDeskRow;now
       <TopicTags row={row} limit={2}/>
       {extra}
       <div className="mt-auto flex items-center justify-between gap-3 pt-5"><SourceLine publisher={s.publisher} row={row} now={now}/><Share row={row} headline={s.headline}/></div>
+    </div>
+  </li>;
+}
+
+/** A story without a publisher photo, built for text alone: a header with its topic (and severity), the headline set
+ *  large, a subtext line with the publisher and time, then the brief, which is the story's summary (the feed's own, the
+ *  publisher page's description, or the classifier's neutral line), set off by a rule. No picture area at all. */
+function TextCard({row,now,extra}:{row:NewsDeskRow;now:number;extra?:React.ReactNode}){
+  const s=story(row);
+  return <li className="card group relative flex flex-col overflow-hidden">
+    {s.severity>=3&&<span aria-hidden className="h-[3px] bg-rust"/>}
+    <div className="flex flex-1 flex-col p-5 md:p-6">
+      <p className="flex items-center justify-between gap-3 border-b hairline pb-3">
+        <span className={`eyebrow kicker ${DESK_BLUE} truncate`}>{topicOf(row)}</span>
+        {s.severity>=3&&<span className="shrink-0 text-[12px] font-medium text-rust">High severity</span>}
+      </p>
+      <h3 className="display mt-4 line-clamp-4 text-[clamp(1.3rem,1.7vw,1.55rem)] leading-[1.15] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3>
+      <p className="mt-2.5 truncate text-[13px] text-muted"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden> · </span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time></p>
+      {s.summary&&<p className="mt-4 line-clamp-4 border-l-2 border-[color-mix(in_srgb,var(--desk-ink)_45%,transparent)] pl-3.5 text-[14.5px] leading-6 text-muted text-pretty">{s.summary}</p>}
+      <TopicTags row={row} limit={2} className="mt-4"/>
+      {extra}
+      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+        <p aria-hidden className="text-[14px] font-medium text-ink">Read more <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></p>
+        <Share row={row} headline={s.headline}/>
+      </div>
     </div>
   </li>;
 }
