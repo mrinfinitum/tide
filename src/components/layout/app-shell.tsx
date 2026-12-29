@@ -6,6 +6,7 @@ import {LogoLockup} from "@/components/brand/logo";
 import {AutoRefresh} from "./auto-refresh";
 import {ThemeToggle} from "./theme-toggle";
 import {MobileNav} from "./mobile-nav";
+import {GlobalSearch} from "./global-search";
 import {HeaderAutoHide} from "./header-auto-hide";
 import {FOOTER_GROUPS,PRIMARY_NAV} from "@/lib/frontier/nav";
 import {COPYRIGHT_LINE,LEGAL_LINKS} from "@/lib/frontier/legal";
@@ -49,6 +50,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
               <Link href="/releases#machine-readable">API</Link>
               <Link href="/releases">Latest release</Link>
             </div>
+            <GlobalSearch/>
             {ACCOUNTS_ON&&<AccountButton/>}
             <ThemeToggle/>
           </div>

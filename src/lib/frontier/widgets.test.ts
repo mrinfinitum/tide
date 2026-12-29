@@ -76,7 +76,7 @@ describe("optimiseBoard", () => {
     expect(serializeBoard(optimiseBoard(board))).toBe("t-mine:3,news:2,threat:1,t-all:1,records:1,scenes:1,release:2,agents:1");
   });
   it("leaves an ordered board as it is and gives every widget a priority", () => {
-    const ordered = parseBoard("threat:1,records:1,search:1,release:1");
+    const ordered = parseBoard("threat:1,records:1,lounge:1,release:1");
     expect(optimiseBoard(ordered)).toEqual(ordered);
     expect(WIDGETS.every((widget) => widget.id in WIDGET_PRIORITY)).toBe(true);
   });
@@ -104,7 +104,7 @@ describe("optimiseBoard fills every row", () => {
     "news:4,threat:1,records:1",
     "threat:1",
     "threat:2,news:2,records:2,agents:2,scenes:2",
-    "records:1,forecast:1,threat:1,stablecoins:1,kardashev:1,story:1,road:1,news:1,scenes:1,latest:1,search:1,agents:1,t-all:1,t-mine:1",
+    "records:1,forecast:1,threat:1,stablecoins:1,kardashev:1,story:1,road:1,news:1,scenes:1,latest:1,agents:1,t-all:1,t-mine:1",
   ];
   it.each([2, 3, 4, 5])("leaves no blank cells on a %i-column grid", (cols) => {
     for (const raw of boards) {

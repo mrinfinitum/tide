@@ -22,9 +22,7 @@ import {FORECAST_HORIZONS,FORECASTS,forecastsFor} from "@/lib/frontier/forecasts
 import {LOUNGE_NOTICE,formatLoungeTime} from "@/lib/frontier/lounge";
 import {listLoungeCheckIns} from "@/lib/frontier/lounge-store";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
-import {RECENT_RECORD_YEARS,RECORD_YEARS,facet,filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
-import {filterLabel} from "@/lib/frontier/filters";
-import {evidenceTotals} from "@/lib/frontier/records-insights";
+import {RECENT_RECORD_YEARS,RECORD_YEARS,filterRecords,latestRecords,latestRelease,recordsByMonth} from "@/lib/frontier/records";
 import {SITE_DESCRIPTION,SITE_NAME,absoluteUrl} from "@/lib/frontier/site";
 import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
 import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} from "@/lib/frontier/timeline";
@@ -98,9 +96,6 @@ export default async function Observatory(){
   const verified=filterRecords(records,{status:"verified"});
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
-  // Failure modes across verified records, commonest first, for the search card's quick filters.
-  const allModes=facet(verified,"mode");
-  const commonModes=allModes.slice(0,10);
   const jar=await cookies();
   const trackersRaw=jar.get(TRACKERS_COOKIE)?.value, watchRaw=jar.get(WATCH_COOKIE)?.value;
   const trackers=resolveTrackers(trackersRaw,{watch:watchRaw,focus:jar.get(TRACKER_FOCUS_COOKIE)?.value});
@@ -350,34 +345,6 @@ export default async function Observatory(){
         </div>
       </section>:undefined,
 
-      search:<div className={`${TILE} ${WIDE}`}>
-        <div className={SIDE}>
-        <h2 id="search-h" className={TITLE}>Search the index</h2>
-        <p className={DESC}>Search {records.length} records by agent, model or failure mode.</p>
-        <form action="/records#list" method="get" role="search" aria-labelledby="search-h" className="mt-5 flex shrink-0 gap-2">
-          <label htmlFor="home-q" className="sr-only">Search records</label>
-          <input id="home-q" name="q" type="search" placeholder="Agent, model, failure…" className="min-w-0 flex-1 rounded-[10px] bg-raised px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:shadow-[inset_0_0_0_1px_var(--ink)]"/>
-          <button type="submit" data-no-drag className="pill pill-active cursor-pointer">Search</button>
-        </form>
-        {/* Wide, the space under the box holds the commonest failure modes as one-click filters, counted from the records. */}
-        {commonModes.length>0&&<div className="mt-5 hidden min-h-0 flex-1 flex-col wide:flex">
-          <p className="t-status shrink-0 text-muted">Most common failure modes</p>
-          <ul className="mt-2.5 flex min-h-0 flex-wrap content-start gap-1.5 overflow-hidden">{commonModes.map((mode)=><li key={mode.value}>
-            <Link href={`/records?mode=${encodeURIComponent(mode.value)}`} data-no-drag className="pill pill-sm inline-flex items-center gap-1.5 text-muted hover:text-ink">{filterLabel("mode",mode.value)}<span className="mono text-[11px] opacity-70">{mode.count}</span></Link>
-          </li>)}</ul>
-        </div>}
-        <Link href="/records" className={`${FOOT} group hover:text-ink`}>Browse all records <Arrow/></Link>
-        </div>
-        <div className={SIDE}>
-        {/* Wide, the figures sit on the card's floor, level with the footer, instead of floating mid-card. */}
-        <dl className="mt-auto grid shrink-0 grid-cols-2 gap-3 pt-4 wide:grid-cols-1 wide:gap-0 wide:divide-y wide:divide-[var(--line)] wide:pt-0 wider:grid-cols-3 wider:divide-x wider:divide-y-0">
-          {([[verified.length,"Verified records"],[evidenceTotals(verified).sources,"Sources cited"],[allModes.length,"Failure modes seen"]] as const).map(([value,label],i)=><div key={label} className={`${i===2?"hidden wide:flex":"flex"} flex-col wide:flex-row wide:items-baseline wide:justify-between wide:gap-4 wide:py-3 wider:flex-col wider:items-start wider:justify-start wider:gap-0 wider:px-5 wider:py-0 wider:first:pl-0`}>
-            <dt className="order-2 mt-1.5 text-[11px] text-muted wide:mt-0 wide:text-[13px] wider:mt-2">{label}</dt>
-            <dd className="number order-1 text-[clamp(1.5rem,8cqi,2.2rem)] leading-none wide:text-[clamp(1.8rem,min(5cqi,14cqh),3.2rem)] wider:text-[clamp(2.2rem,min(4.5cqi,20cqh),4.2rem)]">{value}</dd>
-          </div>)}
-        </dl>
-        </div>
-      </div>,
       agents:<div className={TILE}>
         <h2 className={TITLE}>Built to be read by agents too</h2>
         <ul className={`${CLIP} mt-4 grid content-start gap-2.5 text-[13px] wide:grid-cols-2 wide:content-evenly wide:gap-x-8 wider:grid-cols-3`}>

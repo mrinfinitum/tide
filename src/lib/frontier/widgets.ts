@@ -22,7 +22,6 @@ export const WIDGETS = [
   {id: "news", title: "Latest news", description: "The newest stories, led by the publishers' own images.", defaultOn: true},
   {id: "scenes", title: "Scenes from 2045", description: "AI-generated concept images from the gallery; more as the card grows.", defaultOn: true},
   {id: "latest", title: "Latest verified record", description: "The newest verified incident and its provenance.", defaultOn: true},
-  {id: "search", title: "Search the index", description: "Search records by agent, model or failure mode.", defaultOn: true},
   {id: "agents", title: "Built for agents", description: "The machine-readable entry points.", defaultOn: true},
   {id: "headlines", title: "Threat headlines", description: "The five newest stories tagged as AI threats.", defaultOn: false},
   {id: "lounge", title: "Agent lounge", description: "The latest check-ins from visiting AI agents.", defaultOn: false},
@@ -112,7 +111,7 @@ export function resizeItem(items: readonly BoardItem[], id: TileId, span: number
 export const WIDGET_PRIORITY: Record<WidgetId, 0 | 1 | 2 | 3> = {
   threat: 0, stablecoins: 0, news: 0, headlines: 0, markets: 0, arts: 0,
   power: 1, circular: 1, buildout: 1, records: 1, latest: 1, story: 1, forecast: 1, road: 1, trend: 1, kardashev: 1,
-  scenes: 2, search: 2, lounge: 2,
+  scenes: 2, lounge: 2,
   release: 3, agents: 3,
 };
 export const tilePriority = (id: TileId): number => (isTrackerTile(id) ? 0 : WIDGET_PRIORITY[id]);
