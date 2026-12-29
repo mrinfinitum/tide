@@ -1,5 +1,6 @@
 import type {CSSProperties} from "react";
-import {TIMELINE_END,TIMELINE_ERAS,TIMELINE_START,timelineLanes,trackPercent} from "@/lib/frontier/timeline";
+import {FORECAST_START,MAINSTREAM_MARKER,TIMELINE_END,TIMELINE_ERAS,timelineLanes,trackPercent as track} from "@/lib/frontier/timeline";
+import {decimalYear} from "@/lib/frontier/trends";
 import {chapterHue,type Forecast} from "@/lib/frontier/forecasts";
 
 export interface TimelineCrossing {
@@ -11,16 +12,23 @@ export interface TimelineCrossing {
   stale?: boolean;
 }
 
+const TIMELINE_START = FORECAST_START;
+const trackPercent = (year: number) => track(year, TIMELINE_START);
 const YEARS = Array.from({length: TIMELINE_END - TIMELINE_START + 1}, (_, i) => TIMELINE_START + i);
-const COLUMN: Record<number, CSSProperties> = {2030: {gridColumn: "6 / 11"}, 2035: {gridColumn: "11 / 16"}, 2045: {gridColumn: "16 / 21"}};
+/** One grid column per year; each forecast spans the five years up to its horizon, signals the years before 2030. */
+const SPAN = TIMELINE_END - TIMELINE_START;
+const col = (year: number) => year - TIMELINE_START + 1;
+const COLUMN: Record<number, CSSProperties> = {2030: {gridColumn: `${col(2030)} / ${col(2035)}`}, 2035: {gridColumn: `${col(2035)} / ${col(2040)}`}, 2045: {gridColumn: `${col(2040)} / ${col(2045)}`}};
+const LAUNCH = decimalYear(MAINSTREAM_MARKER.date.slice(0, 7));
 
 function monthName(year: number) {
   const month = Math.min(11, Math.floor((year % 1) * 12));
   return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][month]} ${Math.floor(year)}`;
 }
 
-/** The 2025–2045 track: sourced signals (teal), forecasts (amber) and where fitted trends cross a threshold (diamonds). */
-export function HorizonTimeline({forecasts, now, crossings = []}: {forecasts: readonly Forecast[]; now: number; crossings?: readonly TimelineCrossing[]}) {
+/** The 2022–2045 track: ChatGPT's launch, verified incidents since (teal ticks), sourced signals (teal), forecasts
+ *  (amber) and where fitted trends cross a threshold (diamonds). */
+export function HorizonTimeline({forecasts, now, crossings = [], incidents = []}: {forecasts: readonly Forecast[]; now: number; crossings?: readonly TimelineCrossing[]; incidents?: readonly {id: string; title: string; year: number}[]}) {
   const lanes = timelineLanes(forecasts).filter((lane) => lane.forecasts.length);
   const nowPct = trackPercent(now);
   return <figure className="card overflow-hidden" aria-label={`Timeline from ${TIMELINE_START} to ${TIMELINE_END}: signals, forecasts and trend crossings. The same data is in the table below.`}>
@@ -36,15 +44,30 @@ export function HorizonTimeline({forecasts, now, crossings = []}: {forecasts: re
           {/* Eras over a verified-to-scenario gradient */}
           <div className="relative h-8">
             {TIMELINE_ERAS.map((era) => <p key={era.label} className="eyebrow absolute top-0 truncate pr-2" style={{left: `${trackPercent(era.from)}%`, width: `${trackPercent(era.to) - trackPercent(era.from)}%`}}>
-              {era.label} <span className="text-dim">{era.from}–{String(era.to - 1).slice(2)}</span>
+              {era.label}{era.to - era.from >= 4 && <> <span className="text-dim">{era.from}–{String(era.to - 1).slice(2)}</span></>}
             </p>)}
           </div>
-          <div aria-hidden className="relative h-1.5 rounded-full bg-[linear-gradient(90deg,var(--verified)_0%,var(--verified)_9%,var(--scenario)_26%,color-mix(in_srgb,var(--scenario)_35%,transparent)_100%)]">
+          <div aria-hidden className="relative h-1.5 rounded-full" style={{background: `linear-gradient(90deg, var(--verified) 0%, var(--verified) ${nowPct}%, var(--scenario) ${Math.min(100, nowPct + 14)}%, color-mix(in srgb, var(--scenario) 35%, transparent) 100%)`}}>
             <span className="absolute -top-[3px] h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--surface)] bg-[var(--verified)]" style={{left: `${nowPct}%`}}/>
           </div>
           <div className="relative mt-2 h-5">
-            {YEARS.map((year) => <span key={year} aria-hidden={year % 5 !== 0} className={`mono absolute -translate-x-1/2 text-[11px] ${year % 5 === 0 ? "text-ink" : "text-transparent"} ${year === TIMELINE_START ? "!translate-x-0" : ""} ${year === TIMELINE_END ? "!-translate-x-full" : ""}`} style={{left: `${trackPercent(year)}%`}}>{year % 5 === 0 ? year : "·"}</span>)}
+            {YEARS.map((year) => <span key={year} aria-hidden={year % 5 !== 0 && year !== TIMELINE_START} className={`mono absolute -translate-x-1/2 text-[11px] ${year % 5 === 0 || year === TIMELINE_START ? "text-ink" : "text-transparent"} ${year === TIMELINE_START ? "!translate-x-0" : ""} ${year === TIMELINE_END ? "!-translate-x-full" : ""}`} style={{left: `${trackPercent(year)}%`}}>{year % 5 === 0 || year === TIMELINE_START ? year : "·"}</span>)}
             <span className="mono absolute top-5 -translate-x-1/2 whitespace-nowrap rounded bg-[var(--surface)] px-1 text-[10px] text-verified" style={{left: `${nowPct}%`}}>Now · {monthName(now)}</span>
+          </div>
+
+          {/* ChatGPT's launch, and every verified incident since, by month */}
+          <div className="relative mt-9 h-20">
+            <a href={MAINSTREAM_MARKER.source.url} target="_blank" rel="noreferrer" title={`${MAINSTREAM_MARKER.what} ${MAINSTREAM_MARKER.source.name}`} className="group absolute top-0 flex items-start gap-2" style={{left: `${trackPercent(LAUNCH)}%`}}>
+              <span aria-hidden className="h-20 w-0.5 rounded bg-[var(--scenario)]"/>
+              <span className="text-[12px] leading-tight"><span className="group-hover:underline">{MAINSTREAM_MARKER.label}</span><span className="mono mt-0.5 block text-[10px] text-muted">30 Nov 2022</span></span>
+            </a>
+            {incidents.length > 0 && <>
+              <p className="eyebrow absolute top-10 whitespace-nowrap" style={{left: `calc(${trackPercent(LAUNCH)}% + 0.75rem)`}}>{incidents.length} verified incidents</p>
+              <ul aria-label="Verified incidents since ChatGPT's launch" className="absolute inset-x-0 top-[3.75rem] h-4">
+                {incidents.map((incident) => <li key={incident.id}><a href={`/records/${incident.id}`} title={`${incident.id} · ${incident.title}`} aria-label={`${incident.id}: ${incident.title}`}
+                  className="absolute top-0 block h-4 w-1.5 -translate-x-1/2 rounded-full bg-[var(--verified)] opacity-80 transition-opacity hover:opacity-100" style={{left: `${trackPercent(incident.year)}%`}}/></li>)}
+              </ul>
+            </>}
           </div>
 
           {/* Where fitted trends cross a threshold */}
@@ -65,8 +88,8 @@ export function HorizonTimeline({forecasts, now, crossings = []}: {forecasts: re
           {/* One lane per chapter */}
           {lanes.map((lane) => <section key={lane.key} aria-label={lane.title} className="relative mt-7 border-t hairline pt-4">
             <p className={`eyebrow mb-3 inline-flex items-center gap-2 ${chapterHue(lane.key as Forecast["theme"])}`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/><span className="hue-text">{lane.number}</span> {lane.title}</p>
-            <div className="grid grid-flow-row-dense grid-cols-[repeat(20,minmax(0,1fr))] gap-y-3">
-              <ul className="flex flex-wrap content-start gap-x-3 gap-y-1.5 pr-4" style={{gridColumn: "1 / 6"}}>
+            <div className="grid grid-flow-row-dense gap-y-3" style={{gridTemplateColumns: `repeat(${SPAN}, minmax(0, 1fr))`}}>
+              <ul className="flex flex-wrap content-start gap-x-3 gap-y-1.5 pr-4" style={{gridColumn: `1 / ${col(2030)}`}}>
                 {lane.signals.map(({signal, short, year, beforeTrack}) => <li key={signal.key}>
                   <a href={`#signal-${signal.key}`} title={`${signal.title} · ${signal.publisher}, ${signal.published}`} className="group inline-flex items-center gap-1.5 text-[12px] leading-5">
                     <span aria-hidden className="h-2 w-2 rounded-full bg-[var(--verified)] shadow-[0_0_8px_color-mix(in_srgb,var(--verified)_60%,transparent)]"/>
@@ -91,6 +114,7 @@ export function HorizonTimeline({forecasts, now, crossings = []}: {forecasts: re
           <span className="inline-flex items-center gap-2"><span aria-hidden className="h-2 w-2 rounded-full bg-[var(--verified)]"/>Signal · shipped, sourced</span>
           <span className="inline-flex items-center gap-2"><span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-[var(--scenario)]"/>Forecast · prediction, placed at its horizon year</span>
           {crossings.length > 0 && <span className="inline-flex items-center gap-2"><span aria-hidden className="h-2.5 w-2.5 rotate-45 border-2 border-[var(--ink)]"/>Trend crossing · extrapolated</span>}
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="h-3 w-1.5 rounded-full bg-[var(--verified)]"/>Verified incident · from Records</span>
           <span className="inline-flex items-center gap-2"><span aria-hidden className="h-3 w-px bg-[var(--verified)]"/>Today</span>
         </div>
       </div>

@@ -11,7 +11,7 @@ import {CountdownDial} from "@/components/frontier/countdown-dial";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
 import {FORECASTS,FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOPIC_LABELS,forecastsFor,signalsByMaturity,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
-import {currentTimeMs,decimalYearAt} from "@/lib/frontier/timeline";
+import {currentTimeMs,decimalYearAt,incidentMarks} from "@/lib/frontier/timeline";
 import {TREND_SERIES,timelineCrossings} from "@/lib/frontier/trend-data";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {OUTSIDE_KIND_LABELS,outsideForecastsByYear} from "@/lib/frontier/outside-forecasts";
@@ -36,7 +36,7 @@ const HERO_SCENE=scene("ring-city");
 const CONTENTS=[
   {group:"The answer",items:[{href:"#pick-a-year",label:"Pick a year"},{href:"#every-forecast",label:"Every forecast, by year"}]},
   {group:"The forecasts",items:FORECAST_THEMES.map((theme)=>({href:`#theme-${theme.key}`,label:theme.title,number:theme.number}))},
-  {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#others",label:"What others expect"},{href:"#radar",label:"On the radar"},{href:"#early-signs",label:"Early signs"},{href:"#timeline",label:"Timeline, 2025 to 2045"}]},
+  {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#others",label:"What others expect"},{href:"#radar",label:"On the radar"},{href:"#early-signs",label:"Early signs"},{href:"#timeline",label:"Timeline, 2022 to 2045"}]},
   {group:"Also here",items:[{href:"#scenarios",label:"Scenario records"},{href:"#signals",label:"Sources"}]},
 ] as {group:string;items:{href:string;label:string;number?:string}[]}[];
 const HORIZON_NOTES:Record<number,string>={2030:"The near term",2035:"Ten years out",2045:"The long horizon"};
@@ -60,7 +60,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
 
   return <AppShell active="horizon">
     <JsonLd data={sectionGraph("/horizon-2045","WebPage")}/>
-    <PageHero tone="amber" eyebrow="Forecast · 2026 → 2045" title="Forecast to 2045"
+    <PageHero tone="amber" eyebrow="Forecast · 2022 → 2045" title="Forecast to 2045"
       lede={<p>How the web changes as agents start negotiating for people and proof outlives the servers it came from. Each forecast names its signals and what would prove it wrong. Predictions, not observations.</p>}
       stats={[{value:all.length,label:topic?`${TOPIC_LABELS[topic]} forecasts`:"Forecasts"},{value:chapterCount,label:"Chapters"},{value:SIGNALS.length,label:"Sourced signals"}]}
       actions={<nav aria-label="Filter forecasts by topic" className="flex flex-wrap gap-1.5">
@@ -90,7 +90,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </nav>}
 
     {!topic&&<section className="pt-10" aria-labelledby="pick-a-year">
-      <div className="mb-6"><h2 id="pick-a-year" className="h-section">Pick a year</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Drag through the years to see which forecasts should be true by then, where each sourced trend points, and what others expect that year. Anything after today is a projection.</p></div>
+      <div className="mb-6"><h2 id="pick-a-year" className="h-section">Pick a year</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Drag back to 2022, when ChatGPT took AI mainstream, to see what was measured and the verified incidents of each year; drag forward to see which forecasts should be true by then, where each sourced trend points, and what others expect. Anything after today is a projection.</p></div>
       <YearSlider views={yearViews(nowMs)} thisYear={Math.floor(now)}/>
     </section>}
 
@@ -186,8 +186,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     </section>}
 
     <section className="pt-16" aria-labelledby="timeline">
-      <div className="mb-6 border-t hairline pt-8"><h2 id="timeline" className="h-section">Timeline, 2025 to 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Every forecast on one line, with the standards and launches already behind it and the years the trends above cross notable marks.</p></div>
-      <HorizonTimeline forecasts={all} now={now} crossings={topic?[]:timelineCrossings(nowMs)}/>
+      <div className="mb-6 border-t hairline pt-8"><h2 id="timeline" className="h-section">Timeline, 2022 to 2045</h2><p className="mt-3 max-w-2xl leading-7 text-muted">From ChatGPT&apos;s launch to 2045: the verified incidents since, every forecast on one line, the standards and launches already behind them, and the years the trends above cross notable marks.</p></div>
+      <HorizonTimeline forecasts={all} now={now} crossings={topic?[]:timelineCrossings(nowMs)} incidents={topic?[]:incidentMarks(verified.map((r)=>r.record))}/>
       <details className="mt-2 card p-5">
         <summary className="cursor-pointer text-sm text-muted">Timeline as a table</summary>
         <div className="mt-4 overflow-x-auto">

@@ -2,12 +2,38 @@ import {describe,expect,it} from "vitest";
 import {FORECASTS} from "./forecasts";
 import {OUTSIDE_FORECASTS} from "./outside-forecasts";
 import {SLIDER_FIRST,SLIDER_LAST,yearViews} from "./year-view";
+import {filterRecords,latestRecords} from "./records";
 
 const NOW=Date.UTC(2026,11,28);
 
 describe("year views",()=>{
   const views=yearViews(NOW);
-  it("covers every year from 2026 to 2045",()=>{
+  it("starts in 2022, the year ChatGPT launched, citing OpenAI's own announcement",()=>{
+    expect(SLIDER_FIRST).toBe(2022);
+    const first=views[0];
+    expect(first.milestones).toHaveLength(1);
+    expect(first.milestones[0].date).toBe("2022-11-30");
+    expect(first.milestones[0].source.url).toMatch(/^https:\/\/openai\.com\//);
+    expect(views.filter((v)=>v.milestones.length)).toHaveLength(1);
+  });
+  it("shows past years as measurements only, never projections",()=>{
+    for(const view of views.filter((v)=>v.year<2026)){
+      for(const trend of view.trends){
+        expect(trend.kind,`${view.year} ${trend.key}`).toBe("measured");
+        expect(trend.range).toBeNull();
+        if(trend.asOf!==null)expect(trend.asOf).toBeLessThan(view.year);
+      }
+    }
+  });
+  it("lists each year's verified incidents, every one exactly once",()=>{
+    const verified=filterRecords(latestRecords(),{status:"verified"}).map((r)=>r.record);
+    for(const view of views){
+      const expected=verified.filter((r)=>r.occurred_at.startsWith(String(view.year))).map((r)=>r.id).sort();
+      expect(view.incidents.map((i)=>i.id).sort(),String(view.year)).toEqual(expected);
+    }
+    expect(views.find((v)=>v.year===2024)!.incidents.length).toBeGreaterThan(0);
+  });
+  it("covers every year from 2022 to 2045",()=>{
     expect(views.map((v)=>v.year)).toEqual(Array.from({length:SLIDER_LAST-SLIDER_FIRST+1},(_,i)=>SLIDER_FIRST+i));
   });
   it("counts forecasts due by each year, and all of them by 2045",()=>{
