@@ -11,15 +11,17 @@ import {splitHeadline} from "@/lib/headline";
 import {storySummary} from "@/lib/news/story-summary";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 
-function Chip({href,active,children}:{href:string;active:boolean;children:React.ReactNode}){
-  return <Link scroll={false} href={`/news${href}`} transitionTypes={[SHUFFLE]} aria-current={active?"true":undefined} className={`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`}>{children}</Link>;
+function Chip({href,active,inverse=false,children}:{href:string;active:boolean;inverse?:boolean;children:React.ReactNode}){
+  const look=inverse?`inline-flex items-center gap-[.45em] rounded-[8px] px-[.75em] py-[.3em] text-[12px] leading-[1.35] whitespace-nowrap transition-colors ${active?"bg-white text-[#0d0e0f]":"bg-white/[.07] text-white/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,.14)] hover:text-white"}`
+    :`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`;
+  return <Link scroll={false} href={`/news${href}`} transitionTypes={[SHUFFLE]} aria-current={active?"true":undefined} className={look}>{children}</Link>;
 }
 
 /** The category chips, with how many stories each holds. Every choice is a link, so it works without JavaScript and
  *  can be shared. */
 function CategoryChips({filters,counts,total}:{filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number}){
-  return <><Chip href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-60">{total}</span></Chip>
-    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-60">{counts[topic.key]}</span></Chip>)}</>;
+  return <><Chip inverse href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-60">{total}</span></Chip>
+    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip inverse key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-60">{counts[topic.key]}</span></Chip>)}</>;
 }
 
 /** A story's categories as small links that open the news desk filtered to each. They sit above the card's own link. */
@@ -123,27 +125,10 @@ function SourceMono({publisher,row,now,className="",tone="default"}:{publisher:s
 
 const HighSeverity=({className="mt-2"}:{className?:string})=><p className={`inline-flex items-center gap-1.5 text-[12px] font-semibold text-rust ${className}`}><span aria-hidden className="size-1.5 rounded-full bg-rust"/>High severity</p>;
 
-/** Where a story has no photo: the publisher's initial on a ruled tile, marked "No photo". Never a stand-in picture.
- *  High-severity stories get a rust tile. */
-function TypeTile({row,publisher,large=false,className=""}:{row:NewsDeskRow;publisher:string;large?:boolean;className?:string}){
-  const severe=maxSeverity(row)>=3;
-  return <span aria-hidden className={`desk-lines relative flex flex-col justify-between overflow-hidden ${severe?"bg-[color-mix(in_srgb,var(--rust)_12%,var(--surface))]":"bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]"} ${large?"p-6 md:p-8":"p-3.5"} ${className}`}>
-    <span className={`display leading-[.8] ${large?"text-[clamp(5rem,11vw,9rem)]":"text-[clamp(2.6rem,4vw,3.75rem)]"} ${severe?"text-rust":"text-[var(--desk-ink)]"}`}>{publisher.trim().charAt(0).toUpperCase()}</span>
-    <span className="mono text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
-  </span>;
+/** The publisher's photo in the desk's tint. A story without one gets no frame at all: no tile, no stand-in. */
+function Frame({image,sizes,eager=false,className}:{image:string|null;sizes:string;eager?:boolean;className:string}){
+  return image?<StoryPicture src={image} sizes={sizes} eager={eager} tint className={className}/>:null;
 }
-
-/** The story's frame: the publisher's photo in the desk's tint, else the type tile. */
-function Frame({row,image,publisher,sizes,large=false,eager=false,className}:{row:NewsDeskRow;image:string|null;publisher:string;sizes:string;large?:boolean;eager?:boolean;className:string}){
-  return image?<StoryPicture src={image} sizes={sizes} eager={eager} tint className={className}/>:<TypeTile row={row} publisher={publisher} large={large} className={className}/>;
-}
-
-/** Faint rings behind the title. Decoration only. */
-const Rings=()=><svg aria-hidden viewBox="0 0 900 560" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 size-full text-[var(--desk-ink)]">
-  <g fill="none" stroke="currentColor" strokeOpacity=".09" transform="rotate(-8 450 300)">
-    <ellipse cx="450" cy="300" rx="520" ry="150" strokeWidth="40"/><ellipse cx="450" cy="300" rx="420" ry="96" strokeWidth="2"/><ellipse cx="450" cy="300" rx="600" ry="220" strokeWidth="2"/>
-  </g>
-</svg>;
 
 const WEEKDAY=(day:string)=>new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"});
 
@@ -153,12 +138,12 @@ function WeekCard({days,className=""}:{days:readonly DayVolume[];className?:stri
   const total=days.reduce((sum,day)=>sum+day.total,0);
   const severe=days.reduce((sum,day)=>sum+day.severe,0);
   const peak=Math.max(1,...days.map((day)=>day.total));
-  return <figure className={`flex flex-col justify-between gap-6 rounded-panel bg-[var(--desk-blue)] p-6 text-white md:p-8 ${className}`}>
-    <span className="w-fit rounded-full bg-white/90 px-3 py-1 text-[12px] font-medium text-[#15161c]">This week</span>
+  return <figure className={`glow-panel glow-soft hero-frame glow-blue flex flex-col justify-between gap-6 rounded-panel p-6 md:p-8 ${className}`}>
+    <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">This week</p>
     <div className="flex items-end justify-between gap-6">
       <div className="min-w-0">
         <p className="number text-[clamp(3.6rem,6vw,4.75rem)] leading-[.85]">{total.toLocaleString("en-US")}</p>
-        <p className="mt-3 max-w-[15rem] text-[14px] leading-[1.45] text-white/85">stories, {severe} with a high-severity threat signal</p>
+        <p className="mt-3 max-w-[15rem] text-[14px] leading-[1.45] text-inverse-muted">stories, {severe} with a high-severity threat signal</p>
       </div>
       <div aria-hidden className="shrink-0">
         <div className="flex h-24 items-end gap-1.5">
@@ -167,16 +152,16 @@ function WeekCard({days,className=""}:{days:readonly DayVolume[];className?:stri
             return <div key={day.day} title={`${day.day}${day.partial?" (so far)":""}: ${day.total} stories, ${day.severe} high severity`} className="flex h-full w-3.5 flex-col justify-end gap-[2px] sm:w-4">
               {day.total===0?<span className="block h-[2px] rounded-full bg-white/35"/>:<>
                 <span className="block" style={{flexGrow:peak-day.total}}/>
-                {rest>0&&<span className={`block min-h-[2px] rounded-t-[4px] ${day.partial?"bg-[repeating-linear-gradient(135deg,rgba(255,255,255,.55)_0_2px,transparent_2px_5px)]":"bg-white/40"}`} style={{flexGrow:rest}}/>}
-                {day.severe>0&&<span className={`block min-h-[2px] bg-[#ffa3ad] ${rest>0?"":"rounded-t-[4px]"}`} style={{flexGrow:day.severe}}/>}
+                {rest>0&&<span className={`block min-h-[2px] rounded-t-[4px] ${day.partial?"bg-[repeating-linear-gradient(135deg,rgba(255,255,255,.55)_0_2px,transparent_2px_5px)]":"bg-white/30"}`} style={{flexGrow:rest}}/>}
+                {day.severe>0&&<span className={`block min-h-[2px] bg-[#ff6b7d] ${rest>0?"":"rounded-t-[4px]"}`} style={{flexGrow:day.severe}}/>}
               </>}
             </div>;
           })}
         </div>
-        <div className="mt-1.5 flex gap-1.5 text-center text-[10px] text-white/70">{days.map((day)=><span key={day.day} className="w-3.5 sm:w-4">{day.partial?"•":WEEKDAY(day.day).charAt(0)}</span>)}</div>
+        <div className="mt-1.5 flex gap-1.5 text-center text-[10px] text-inverse-muted">{days.map((day)=><span key={day.day} className="w-3.5 sm:w-4">{day.partial?"•":WEEKDAY(day.day).charAt(0)}</span>)}</div>
       </div>
     </div>
-    <figcaption className="text-[12px] leading-5 text-white/75">Stories per UTC day, oldest to today (still filling). <span className="whitespace-nowrap"><span aria-hidden className="mr-1 inline-block size-2 rounded-[2px] bg-[#ffa3ad]"/>High severity</span></figcaption>
+    <figcaption className="text-[12px] leading-5 text-inverse-muted">Stories per UTC day, oldest to today (still filling). <span className="whitespace-nowrap"><span aria-hidden className="mr-1 inline-block size-2 rounded-[2px] bg-[#ff6b7d]"/>High severity</span></figcaption>
     <div className="sr-only"><table><caption>Stories per UTC day, with how many carry a high-severity threat signal</caption>
       <thead><tr><th scope="col">Day</th><th scope="col">Stories</th><th scope="col">High severity</th></tr></thead>
       <tbody>{days.map((day)=><tr key={day.day}><th scope="row">{day.day}{day.partial?" (so far)":""}</th><td>{day.total}</td><td>{day.severe}</td></tr>)}</tbody>
@@ -192,22 +177,21 @@ function FeatureCard({row,now}:{row:NewsDeskRow;now:number}){
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#0a0e28]/90 via-[#0a0e28]/35 to-transparent"/>
     <p className="text-[12px] font-semibold text-white/85">{topicOf(row)}</p>
     <h2 className="mt-2 line-clamp-3 text-[clamp(1.3rem,1.9vw,1.6rem)] leading-[1.12] font-light tracking-[-.025em] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
-    {s.severity>=3&&<p className="mt-2 text-[12px] font-semibold text-[#ffa3ad]">High severity</p>}
+    {s.severity>=3&&<p className="mt-2 text-[12px] font-semibold text-[#ff8a9a]">High severity</p>}
     <SourceMono publisher={s.publisher} row={row} now={now} tone="inverse" className="mt-3"/>
   </article></CardMotion>;
 }
 
-/** The header of the desk, laid out as a bento: the title and category chips large on the page's surface, then the
- *  week's count in the desk's blue and, when the window holds a second photo story, that story. */
+/** The header of the desk, laid out as a bento in the same dark blue panel as every other header: the title and
+ *  category chips, then the week's count and, when the window holds a second photo story, that story. */
 export function NewsBento({eyebrow,lede,note,filters,counts,total,days,feature,now}:{eyebrow:string;lede:React.ReactNode;note?:React.ReactNode;filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number;days:readonly DayVolume[];feature:NewsDeskRow|null;now:number}){
   return <section aria-label="News desk" className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-    <header className="card relative flex min-h-[26rem] flex-col items-center justify-center overflow-hidden px-5 py-14 text-center sm:px-10 lg:row-span-2 lg:min-h-[34rem]">
-      <Rings/>
-      <p className="eyebrow kicker relative [--kicker:var(--desk-ink)]">{eyebrow}</p>
-      <h1 className="display relative mt-5 text-[clamp(3.4rem,9vw,7.5rem)] leading-[.95] text-[var(--desk-ink)]">News desk</h1>
-      <div className="relative mt-5 max-w-xl text-[17px] leading-7 text-muted md:text-[18px]">{lede}</div>
-      {note&&<p className="relative mt-3 text-[13px] font-medium text-rust">{note}</p>}
-      <nav aria-label="Categories" className="relative mt-8 flex max-w-2xl flex-wrap justify-center gap-1.5"><CategoryChips filters={filters} counts={counts} total={total}/></nav>
+    <header className="glow-panel glow-soft hero-frame glow-blue flex min-w-0 flex-col justify-center rounded-panel px-6 py-10 md:px-10 md:py-12 lg:row-span-2">
+      <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">{eyebrow}</p>
+      <h1 className="display mt-4 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1]">News desk</h1>
+      <div className="mt-4 max-w-xl text-[17px] leading-7 text-pretty text-inverse-muted">{lede}</div>
+      {note&&<p className="mt-3 text-[13px] font-medium text-[#ff8a9a]">{note}</p>}
+      <nav aria-label="Categories" className="mt-8 flex max-w-2xl flex-wrap gap-1.5"><CategoryChips filters={filters} counts={counts} total={total}/></nav>
     </header>
     {days.length>0&&<WeekCard days={days} className={feature?"":"lg:row-span-2"}/>}
     {feature&&<FeatureCard row={feature} now={now}/>}
@@ -222,21 +206,21 @@ export function NewsFront({lead,leadIsNewest,next,now}:{lead:NewsDeskRow;leadIsN
     <h2 id="just-in" className="display px-1 text-[clamp(2.1rem,3.6vw,3rem)] leading-none">Just in</h2>
     <div className={`mt-6 grid gap-10 ${next.length?"lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-11":""}`}>
       <CardMotion id={`story-${lead.id}`}><article className="group relative">
-        <Frame row={lead} image={s.image} publisher={s.publisher} sizes="(min-width: 1280px) 700px, 100vw" large eager className="aspect-[16/10] rounded-[20px]"/>
-        <div className="mt-5 flex flex-wrap items-center gap-x-2"><TopicLabel row={lead}/>{!leadIsNewest&&<span className="eyebrow text-[var(--desk-ink)]">· Newest with a photo</span>}</div>
+        <Frame image={s.image} sizes="(min-width: 1280px) 700px, 100vw" eager className="mb-5 aspect-[16/10] rounded-[20px]"/>
+        <div className="flex flex-wrap items-center gap-x-2"><TopicLabel row={lead}/>{!leadIsNewest&&<span className="eyebrow text-[var(--desk-ink)]">· Newest with a photo</span>}</div>
         <h3 className="display mt-3 text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.06]"><Link href={storyHref(lead)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h3>
         {s.summary&&<p className="mt-3 line-clamp-3 max-w-2xl text-[16px] leading-7 text-muted">{s.summary}</p>}
         {s.severity>=3&&<HighSeverity className="mt-3"/>}
         <div className="mt-4 flex items-center justify-between gap-3"><SourceMono publisher={s.publisher} row={lead} now={now}/><Share row={lead} headline={s.headline} className="relative z-10"/></div>
       </article></CardMotion>
-      {next.length>0&&<ol aria-label="Next newest" className="hairline lg:border-l lg:pl-11">{next.map((row)=>{const n=story(row);return <CardMotion key={row.id} id={`story-${row.id}`}><li className="group relative grid grid-cols-[minmax(0,1fr)_6.5rem] gap-4 border-t hairline py-5 first:border-t-0 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_10.5rem] sm:gap-6">
+      {next.length>0&&<ol aria-label="Next newest" className="hairline lg:border-l lg:pl-11">{next.map((row)=>{const n=story(row);return <CardMotion key={row.id} id={`story-${row.id}`}><li className={`group relative grid gap-4 border-t hairline py-5 first:border-t-0 first:pt-0 last:pb-0 sm:gap-6 ${n.image?"grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-[minmax(0,1fr)_10.5rem]":""}`}>
         <div className="min-w-0">
           <TopicLabel row={row}/>
           <h3 className="mt-2 line-clamp-4 text-[19px] leading-[1.2] font-light tracking-[-.02em] text-balance sm:text-[22px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{n.headline}</Link></h3>
           {n.severity>=3&&<HighSeverity/>}
           <SourceMono publisher={n.publisher} row={row} now={now} className="mt-3"/>
         </div>
-        <Frame row={row} image={n.image} publisher={n.publisher} sizes="168px" className="aspect-[4/3] self-start rounded-[14px]"/>
+        <Frame image={n.image} sizes="168px" className="aspect-[4/3] self-start rounded-[14px]"/>
       </li></CardMotion>;})}</ol>}
     </div>
   </section>;
@@ -285,9 +269,9 @@ export function StoryGrid({children}:{children:React.ReactNode}){
 function DeskCard({row,now}:{row:NewsDeskRow;now:number}){
   const s=story(row);
   // Phones list stories with a small frame on the right; from tablet width each is a column card in the grid.
-  return <li className="group relative grid grid-cols-[minmax(0,1fr)_6.5rem] items-start gap-4 border-t hairline pt-6 first:border-t-0 first:pt-0 sm:flex sm:flex-col sm:gap-0 sm:border-t-0 sm:pt-0">
-    <Frame row={row} image={s.image} publisher={s.publisher} sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 104px" className="order-last aspect-[4/3] w-full shrink-0 rounded-[14px] sm:order-none"/>
-    <div className="flex min-w-0 flex-1 flex-col sm:mt-4">
+  return <li className={`group relative items-start gap-4 border-t hairline pt-6 first:border-t-0 first:pt-0 sm:flex sm:flex-col sm:gap-0 sm:border-t-0 sm:pt-0 ${s.image?"grid grid-cols-[minmax(0,1fr)_6.5rem]":"flex flex-col"}`}>
+    <Frame image={s.image} sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 104px" className="order-last mb-4 aspect-[4/3] w-full shrink-0 rounded-[14px] sm:order-none"/>
+    <div className="flex min-w-0 flex-1 flex-col">
       <TopicLabel row={row}/>
       <h3 className="mt-2 line-clamp-4 text-[17px] leading-[1.22] tracking-[-.015em] text-balance sm:text-[19px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h3>
       {s.severity>=3&&<HighSeverity/>}

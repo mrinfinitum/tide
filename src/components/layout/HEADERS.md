@@ -70,11 +70,11 @@ beside it.
 
 ## 6. The one exception: the News desk
 
-`/news` does not use `PageHero`. Its header is a bento (`NewsBento` in `src/components/news/news-desk.tsx`): the
-title and category chips large on the page's surface, the week's story count in the desk's own blue
-(`--desk-blue`), and the second-newest recent photo story. It is a reading page first, so the header leads straight
-into the stories. The same rules still hold there: real data only, no AI-generated or stand-in pictures (the one
-picture is a publisher's own photo from its feed), and a text alternative for the chart.
+`/news` does not use `PageHero`. Its header is a bento (`NewsBento` in `src/components/news/news-desk.tsx`) built
+from the same dark blue panel (`glow-panel glow-soft hero-frame glow-blue`): the title, lede and category chips,
+a second panel with the week's story count, and the second-newest recent photo story. It is a reading page first,
+so the header leads straight into the stories. The same rules hold there: real data only, no AI-generated or
+stand-in pictures (the one picture is a publisher's own photo from its feed), and a text alternative for the chart.
 
 ## Checklist before shipping a header
 

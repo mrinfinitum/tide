@@ -616,10 +616,9 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
 @media (max-width: 39.99rem) { .zoom-pill[data-default~="phone"] { background: #fff; color: #000; } }
 @media (min-width: 40rem) { .zoom-pill[data-default~="wide"] { background: #fff; color: #000; } }
 
-/* News desk: its own blue, for the title, category labels and the type tiles that stand in where a story has no photo. */
+/* News desk: its own blue, for category labels on the page and the tint on publisher photos. */
 :root { --desk-ink: #9aabff; --desk-blue: #3d55c4; }
 :root[data-theme="light"] { --desk-ink: #2a3d97; }
-.desk-lines { background-image: repeating-linear-gradient(0deg, transparent 0 11px, color-mix(in srgb, var(--desk-ink) 11%, transparent) 11px 12px); }
 /* The Latest grid: equal columns, with a hairline centred in each gap and none at the start of a row. */
 @media (min-width: 640px) {
   .desk-grid { column-gap: 2.5rem; }
