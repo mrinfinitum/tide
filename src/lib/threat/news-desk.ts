@@ -176,11 +176,13 @@ export interface DeskFront<Row> {
  * goes to the newest story that has one, but only if it is within LEAD_PHOTO_WINDOW_MS of the newest story; older
  * photo stories never jump the queue. Each story appears in exactly one place.
  */
-export function deskFront<Row extends DeskRowLike>(newest:readonly Row[],hasPhoto:(row:Row)=>boolean,justIn=3):DeskFront<Row>{
+export function deskFront<Row extends DeskRowLike>(newest:readonly Row[],hasPhoto:(row:Row)=>boolean,justIn=3,photoLeads=true):DeskFront<Row>{
   const top=newest[0];
   if(!top)return {lead:null,leadIsNewest:true,feature:null,next:[],rest:[]};
   const cutoff=Date.parse(top.publishedAt)-LEAD_PHOTO_WINDOW_MS;
-  const [first=null,second=null]=newest.filter((row)=>hasPhoto(row)&&Date.parse(row.publishedAt)>=cutoff);
+  const photos=newest.filter((row)=>hasPhoto(row)&&Date.parse(row.publishedAt)>=cutoff);
+  // With photoLeads off, the newest story always leads and the newest recent photo story after it is the feature.
+  const [first=null,second=null]=photoLeads?photos:[top,photos.find((row)=>row!==top)??null];
   const lead=first??top;
   const remaining=newest.filter((row)=>row!==lead&&row!==second);
   return {lead,leadIsNewest:lead===top,feature:second,next:remaining.slice(0,justIn),rest:remaining.slice(justIn)};

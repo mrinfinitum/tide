@@ -122,4 +122,14 @@ describe("deskFront",()=>{
   it("handles an empty desk",()=>{
     expect(deskFront([],hasPhoto)).toEqual({lead:null,leadIsNewest:true,feature:null,next:[],rest:[]});
   });
+  it("can keep the newest story as the lead, featuring the newest photo story after it",()=>{
+    const newest=[row("a",0),row("b",1,true),row("c",2),row("d",3,true),row("e",4)];
+    const front=deskFront(newest,hasPhoto,2,false);
+    expect(front.lead?.id).toBe("a");
+    expect(front.leadIsNewest).toBe(true);
+    expect(front.feature?.id).toBe("b");
+    expect(front.next.map((r)=>r.id)).toEqual(["c","d"]);
+    expect(front.rest.map((r)=>r.id)).toEqual(["e"]);
+    expect(deskFront([row("a",0,true),row("b",1,true)],hasPhoto,3,false).feature?.id).toBe("b");
+  });
 });

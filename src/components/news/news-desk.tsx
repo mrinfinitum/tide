@@ -17,6 +17,15 @@ function Chip({href,active,inverse=false,children}:{href:string;active:boolean;i
   return <Link scroll={false} href={`/news${href}`} transitionTypes={[SHUFFLE]} aria-current={active?"true":undefined} className={look}>{children}</Link>;
 }
 
+function FilterRow({label,children}:{label:string;children:React.ReactNode}){
+  return <div className="grid gap-2 sm:grid-cols-[6.5rem_1fr] sm:items-baseline"><p className="meta">{label}</p><div className="flex flex-wrap gap-1.5">{children}</div></div>;
+}
+
+/** The sort, in the card that used to hold the categories too (they now sit in the header). Every choice is a link. */
+export function NewsSort({filters}:{filters:DeskFilters}){
+  return <div className="card px-5 py-4 md:px-6"><FilterRow label="Sort by">{DESK_SORTS.map((sort)=><Chip key={sort} href={deskQuery(filters,{sort})} active={filters.sort===sort}>{DESK_SORT_LABELS[sort]}</Chip>)}</FilterRow></div>;
+}
+
 /** The category chips, with how many stories each holds. Every choice is a link, so it works without JavaScript and
  *  can be shared. */
 function CategoryChips({filters,counts,total}:{filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number}){
@@ -110,24 +119,9 @@ const topicOf=(row:NewsDeskRow)=>storyTopics(row)[0]?.label??"News";
 /** The page's own color, for kicker dots on light surfaces. */
 const DESK_BLUE="[--kicker:#2f7fe0]";
 
-/** A story's first category as a small label that opens the desk filtered to it. It sits above the card's own link. */
-function TopicLabel({row,className=""}:{row:NewsDeskRow;className?:string}){
-  const topic=storyTopics(row)[0];
-  const label="eyebrow text-[var(--desk-ink)]";
-  if(!topic)return <p className={`${label} ${className}`}>News</p>;
-  return <p className={className}><Link href={`/news?topic=${topic.key}`} transitionTypes={[SHUFFLE]} className={`${label} relative z-10 hover:underline`}>{topic.label}</Link></p>;
-}
-
 /** Publisher and time in the site's mono, the quiet foot of every desk story. */
 function SourceMono({publisher,row,now,className="",tone="default"}:{publisher:string;row:NewsDeskRow;now:number;className?:string;tone?:"default"|"inverse"}){
   return <p className={`mono text-[11px] tracking-[.01em] ${tone==="inverse"?"text-white/75":"text-muted"} ${className}`}><span className={tone==="inverse"?"text-white":"text-ink"}>{publisher}</span><span aria-hidden> · </span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time></p>;
-}
-
-const HighSeverity=({className="mt-2"}:{className?:string})=><p className={`inline-flex items-center gap-1.5 text-[12px] font-semibold text-rust ${className}`}><span aria-hidden className="size-1.5 rounded-full bg-rust"/>High severity</p>;
-
-/** The publisher's photo in the desk's tint. A story without one gets no frame at all: no tile, no stand-in. */
-function Frame({image,sizes,eager=false,className}:{image:string|null;sizes:string;eager?:boolean;className:string}){
-  return image?<StoryPicture src={image} sizes={sizes} eager={eager} tint className={className}/>:null;
 }
 
 const WEEKDAY=(day:string)=>new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"});
@@ -198,32 +192,55 @@ export function NewsBento({eyebrow,lede,note,filters,counts,total,days,feature,n
   </section>;
 }
 
-/** "Just in": the lead large, with its photo when it has one, and the next newest stacked beside it. When a newer
- *  story without a photo was passed over for the lead, the lead says it is the newest with a photo. */
-export function NewsFront({lead,leadIsNewest,next,now}:{lead:NewsDeskRow;leadIsNewest:boolean;next:readonly NewsDeskRow[];now:number}){
-  const s=story(lead);
-  return <section aria-labelledby="just-in" className="pt-14 md:pt-20">
-    <h2 id="just-in" className="display px-1 text-[clamp(2.1rem,3.6vw,3rem)] leading-none">Just in</h2>
-    <div className={`mt-6 grid gap-10 ${next.length?"lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-11":""}`}>
-      <CardMotion id={`story-${lead.id}`}><article className="group relative">
-        <Frame image={s.image} sizes="(min-width: 1280px) 700px, 100vw" eager className="mb-5 aspect-[16/10] rounded-[20px]"/>
-        <div className="flex flex-wrap items-center gap-x-2"><TopicLabel row={lead}/>{!leadIsNewest&&<span className="eyebrow text-[var(--desk-ink)]">· Newest with a photo</span>}</div>
-        <h3 className="display mt-3 text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.06]"><Link href={storyHref(lead)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h3>
-        {s.summary&&<p className="mt-3 line-clamp-3 max-w-2xl text-[16px] leading-7 text-muted">{s.summary}</p>}
-        {s.severity>=3&&<HighSeverity className="mt-3"/>}
-        <div className="mt-4 flex items-center justify-between gap-3"><SourceMono publisher={s.publisher} row={lead} now={now}/><Share row={lead} headline={s.headline} className="relative z-10"/></div>
-      </article></CardMotion>
-      {next.length>0&&<ol aria-label="Next newest" className="hairline lg:border-l lg:pl-11">{next.map((row)=>{const n=story(row);return <CardMotion key={row.id} id={`story-${row.id}`}><li className={`group relative grid gap-4 border-t hairline py-5 first:border-t-0 first:pt-0 last:pb-0 sm:gap-6 ${n.image?"grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-[minmax(0,1fr)_10.5rem]":""}`}>
+/** The front of the desk: the newest story large on the page's light surface (so it never reads as part of the dark
+ *  header above), and beside it the next few newest as a numbered "Also just in" list. With a publisher photo, the lead
+ *  shows it with a frosted panel over its foot; without one it is set in type alone. */
+export function NewsFront({lead,next,now}:{lead:NewsDeskRow;next:readonly NewsDeskRow[];now:number}){
+  return <section aria-label="Latest stories" className={`card overflow-hidden ${next.length?"lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]":""}`}>
+    <CardMotion id={`story-${lead.id}`}><LeadBody row={lead} now={now}/></CardMotion>
+    {next.length>0&&<aside aria-labelledby="just-in" className="border-t hairline p-6 md:p-8 lg:border-t-0 lg:border-l">
+      <h2 id="just-in" className={`eyebrow kicker ${DESK_BLUE}`}>Also just in</h2>
+      <ol className="mt-3">{next.map((row,index)=>{const s=story(row);return <li key={row.id} className="group relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t hairline py-4 first:border-t-0 last:pb-0">
+        <span aria-hidden className="mono pt-0.5 text-[12px] text-muted">{String(index+2).padStart(2,"0")}</span>
         <div className="min-w-0">
-          <TopicLabel row={row}/>
-          <h3 className="mt-2 line-clamp-4 text-[19px] leading-[1.2] font-light tracking-[-.02em] text-balance sm:text-[22px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{n.headline}</Link></h3>
-          {n.severity>=3&&<HighSeverity/>}
-          <SourceMono publisher={n.publisher} row={row} now={now} className="mt-3"/>
+          <p className="line-clamp-3 text-[16px] leading-snug font-semibold tracking-[-.01em] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>{s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-rust">High severity</span></>}</p>
         </div>
-        <Frame image={n.image} sizes="168px" className="aspect-[4/3] self-start rounded-[14px]"/>
-      </li></CardMotion>;})}</ol>}
-    </div>
+      </li>;})}</ol>
+    </aside>}
   </section>;
+}
+
+function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
+  const s=story(row);
+  const photo=displayableNewsImage(row.imageUrl);
+  if(!photo)return <article className="group relative flex h-full flex-col p-6 md:p-10">
+    {s.severity>=3&&<span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rust"/>}
+    <p className="relative"><span className={`eyebrow kicker ${DESK_BLUE}`}>Latest · {topicOf(row)}</span></p>
+    <h2 className="display relative mt-8 max-w-3xl text-[clamp(1.85rem,3.3vw,2.9rem)] leading-[1.06] text-balance md:mt-14"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+    {s.summary&&<p className="relative mt-4 line-clamp-3 max-w-2xl text-[17px] leading-7 text-muted">{s.summary}</p>}
+    <TopicTags row={row} className="mt-5"/>
+    <div className="relative mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-8">
+      <SourceLine publisher={s.publisher} row={row} now={now}/>
+      {s.severity>=3&&<HighRisk/>}
+      <Share row={row} headline={s.headline} className="ml-auto"/>
+    </div>
+  </article>;
+  return <article className="group relative h-full min-h-full overflow-hidden bg-raised">
+    <StoryPicture src={photo} sizes="(min-width: 1280px) 760px, 100vw" eager className="aspect-[4/5] h-full sm:aspect-[16/10]"/>
+    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"/>
+    <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:p-7">
+      <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Latest · {topicOf(row)}</p>
+      <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.6vw,2.3rem)] leading-[1.08] text-white"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+      {s.summary&&<p className="mt-3 line-clamp-2 max-w-3xl text-[14px] leading-6 text-white/80 md:text-[15px]">{s.summary}</p>}
+      <TopicTags row={row} tone="inverse"/>
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-white/80">
+        <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
+        {s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-[#ff8a9a]">High-severity threat signal</span></>}
+        <Share row={row} headline={s.headline} tone="inverse" className="ml-auto"/>
+      </div>
+    </div>
+  </article>;
 }
 
 /** A stable 0..2 from the story id, to vary where the no-photo tile's glow sits. Decoration only. */
@@ -264,20 +281,12 @@ export function StoryGrid({children}:{children:React.ReactNode}){
   return <ul className="grid gap-2 sm:auto-rows-fr sm:grid-cols-2 xl:grid-cols-3">{children}</ul>;
 }
 
-/** Everything after the front: the sort, then the story cards in one grid, or for the category and publisher sorts a
- *  headed grid per group. A story without a photo is a card of text alone, with no paper panel. */
-export function NewsLatest({groups,now,filters,count,children}:{groups:readonly {key:string;label:string|null;stories:NewsDeskRow[]}[];now:number;filters:DeskFilters;count:string;children?:React.ReactNode}){
-  return <section aria-labelledby="latest" className="pt-14 md:pt-20">
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1">
-      <div><h2 id="latest" className="display text-[clamp(2.1rem,3.6vw,3rem)] leading-none">Latest</h2><p className="meta mt-2">{count}</p></div>
-      <div role="group" aria-label="Sort by" className="flex flex-wrap items-center gap-1.5"><span className="meta mr-1">Sort</span>{DESK_SORTS.map((sort)=><Chip key={sort} href={deskQuery(filters,{sort})} active={filters.sort===sort}>{DESK_SORT_LABELS[sort]}</Chip>)}</div>
-    </div>
-    {groups.map(({key,label,stories})=><div key={key} className={label?"pt-10":"pt-6"}>
-      {label&&<div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h3 className="h-section">{label}</h3><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>}
-      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><CardMotion key={row.id} id={`story-${row.id}`}><StoryCard row={row} now={now} noPhotoPanel={false}/></CardMotion>)}</ul>
-    </div>)}
-    {children}
-  </section>;
+/** The stories after the lead: one grid, or for the category and publisher sorts a headed grid per group. */
+export function NewsCards({groups,now}:{groups:readonly {key:string;label:string|null;stories:NewsDeskRow[]}[];now:number}){
+  return <div>{groups.map(({key,label,stories})=><section key={key} aria-labelledby={label?`group-${key}`:undefined} aria-label={label?undefined:"More stories"} className={label?"pt-8 first:pt-6":"pt-2"}>
+    {label&&<div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h2 id={`group-${key}`} className="h-section">{label}</h2><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>}
+    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><CardMotion key={row.id} id={`story-${row.id}`}><StoryCard row={row} now={now} noPhotoPanel={false}/></CardMotion>)}</ul>
+  </section>)}</div>;
 }
 
 /** The full story: picture, headline, summary, threat tags and why, and the link to the publisher. */
