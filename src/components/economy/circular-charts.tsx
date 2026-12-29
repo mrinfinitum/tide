@@ -47,7 +47,7 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
   const logoIn=(key:string,x:number,y:number,maxW:number,maxH:number)=>{const logo=logos[key];if(!logo)return null;const fit=Math.min(maxW/logo.width,maxH/logo.height);const w=logo.width*fit,h=logo.height*fit;return <image href={logo.src} x={x-w/2} y={y-h/2} width={w} height={h} preserveAspectRatio="xMidYMid meet"/>;};
   const pill=(x:number,y:number,text:string,anchor:"start"|"end"|"middle")=>{const w=text.length*8.4+16;const left=anchor==="start"?x:anchor==="end"?x-w:x-w/2;return <g><rect x={left} y={y-12} width={w} height={23} rx={6} className="fill-[var(--chip)]"/><text x={left+w/2} y={y+4.5} textAnchor="middle" className="fill-[var(--muted)] text-[12.5px] font-medium uppercase tracking-wider">{text}</text></g>;};
   return <figure className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,19.5rem)] lg:items-start">
-    <svg viewBox={`${-SIDE} 0 ${SIZE+2*SIDE} ${SIZE}`} className="block h-auto w-full" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}
+    <svg viewBox={`${-SIDE} 0 ${SIZE+2*SIDE} ${SIZE}`} className="mx-auto block h-auto w-full max-w-[34rem] lg:self-center" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}
       onClick={(event)=>{if(event.target===event.currentTarget)clearAll();}}>
       <defs>
         <filter id="node-lift" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#000" floodOpacity="0.35"/></filter>
