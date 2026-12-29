@@ -32,11 +32,10 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
   const company=new Map(companies.map((item)=>[item.key,item]));
   const [hover,setHover]=useState<string|null>(null);
   const [pinned,setPinned]=useState<string|null>(null);
-  const [hoverCompany,setHoverCompany]=useState<string|null>(null);
   const [pinnedCompany,setPinnedCompany]=useState<string|null>(null);
   const active=hover??pinned;
   const shown=deals.find((deal)=>deal.id===active);
-  const focusCompany=hoverCompany??pinnedCompany;
+  const focusCompany=pinnedCompany;
   const summary=focusCompany?companyDeals(focusCompany,deals):undefined;
   const lit=(deal:Deal)=>active?deal.id===active:focusCompany?deal.from===focusCompany||deal.to===focusCompany:true;
   const pickCompany=(key:string)=>{setPinned(null);setPinnedCompany((now)=>now===key?null:key);};
@@ -59,9 +58,8 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
           className="cursor-pointer outline-none"/>
       </g>;})}
       {nodes.map((node)=>{const item=company.get(node.key)!;const logo=logos[node.key];
-        // A company is a button: point at it to pick out its deals, click or press Enter to keep its card open.
+        // A company is a button: click or press Enter to open its card and pick out its deals. No hover: it flickered.
         const hoverProps={role:"button",tabIndex:0,"aria-pressed":pinnedCompany===node.key,"aria-label":`${item.name}: show its deals`,className:"cursor-pointer outline-none",
-          onMouseEnter:()=>setHoverCompany(node.key),onMouseLeave:()=>setHoverCompany(null),onFocus:()=>setHoverCompany(node.key),onBlur:()=>setHoverCompany(null),
           onClick:()=>pickCompany(node.key),onKeyDown:(event:React.KeyboardEvent)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();pickCompany(node.key);}if(event.key==="Escape")clearAll();}};
         if(node.hub)return <g key={node.key} {...hoverProps}>
           <circle cx={node.x} cy={node.y} r={HUB} className="fill-[var(--raised)]" stroke="var(--ink)" strokeOpacity={focusCompany===node.key?0.9:0.35} strokeWidth={1.5}/>
