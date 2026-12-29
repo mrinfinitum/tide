@@ -154,3 +154,34 @@ export function dailyVolume(rows:readonly DeskRowLike[],now:Date,days=7):DayVolu
   }
   return out;
 }
+
+/** How far behind the newest story a photo story may be and still lead the desk. */
+export const LEAD_PHOTO_WINDOW_MS=36*3_600_000;
+
+export interface DeskFront<Row> {
+  /** The story set large at the front: the newest story with a publisher photo from the last 36 hours, else the newest. */
+  lead:Row|null;
+  /** False when a newer story without a photo was passed over for the lead, so the page can say so. */
+  leadIsNewest:boolean;
+  /** The next photo story in the same window, shown in the header. */
+  feature:Row|null;
+  /** The newest of the remaining stories, listed beside the lead. */
+  next:Row[];
+  /** Everything else, still newest first. */
+  rest:Row[];
+}
+
+/**
+ * Lays out the front of the desk from stories already sorted newest first. Publisher photos are rare, so the lead
+ * goes to the newest story that has one, but only if it is within LEAD_PHOTO_WINDOW_MS of the newest story; older
+ * photo stories never jump the queue. Each story appears in exactly one place.
+ */
+export function deskFront<Row extends DeskRowLike>(newest:readonly Row[],hasPhoto:(row:Row)=>boolean,justIn=3):DeskFront<Row>{
+  const top=newest[0];
+  if(!top)return {lead:null,leadIsNewest:true,feature:null,next:[],rest:[]};
+  const cutoff=Date.parse(top.publishedAt)-LEAD_PHOTO_WINDOW_MS;
+  const [first=null,second=null]=newest.filter((row)=>hasPhoto(row)&&Date.parse(row.publishedAt)>=cutoff);
+  const lead=first??top;
+  const remaining=newest.filter((row)=>row!==lead&&row!==second);
+  return {lead,leadIsNewest:lead===top,feature:second,next:remaining.slice(0,justIn),rest:remaining.slice(justIn)};
+}

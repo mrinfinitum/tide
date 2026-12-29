@@ -615,3 +615,18 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
 /* Timeline zoom (TimelineZoom): before the reader picks, the default view's button is lit for the screen size. */
 @media (max-width: 39.99rem) { .zoom-pill[data-default~="phone"] { background: #fff; color: #000; } }
 @media (min-width: 40rem) { .zoom-pill[data-default~="wide"] { background: #fff; color: #000; } }
+
+/* News desk: its own blue, for the title, category labels and the type tiles that stand in where a story has no photo. */
+:root { --desk-ink: #9aabff; --desk-blue: #3d55c4; }
+:root[data-theme="light"] { --desk-ink: #2a3d97; }
+.desk-lines { background-image: repeating-linear-gradient(0deg, transparent 0 11px, color-mix(in srgb, var(--desk-ink) 11%, transparent) 11px 12px); }
+/* The Latest grid: equal columns, with a hairline centred in each gap and none at the start of a row. */
+@media (min-width: 640px) {
+  .desk-grid { column-gap: 2.5rem; }
+  .desk-grid > li::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1.25rem; border-left: 1px solid var(--hairline); }
+  .desk-grid > li:nth-child(2n+1)::before { content: none; }
+}
+@media (min-width: 1280px) {
+  .desk-grid > li:nth-child(2n+1)::before { content: ""; }
+  .desk-grid > li:nth-child(4n+1)::before { content: none; }
+}

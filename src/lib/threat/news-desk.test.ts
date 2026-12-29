@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {NEWS_TOPICS,TOPIC_COVERAGE,countTopics,dailyVolume,deskQuery,filterDeskRows,groupDeskRows,maxSeverity,parseDeskFilters,sortDeskRows,storyTopics} from "./news-desk";
+import {LEAD_PHOTO_WINDOW_MS,NEWS_TOPICS,TOPIC_COVERAGE,countTopics,dailyVolume,deskFront,deskQuery,filterDeskRows,groupDeskRows,maxSeverity,parseDeskFilters,sortDeskRows,storyTopics} from "./news-desk";
 
 const story=(id:string,publishedAt:string,title:string,sourceName:string,signals:{category:string;severity:number}[],domains:string[]=[],status="classified")=>
   ({id,publishedAt,title,sourceName,classification:{status,relevant:signals.length>0,domains,signals}});
@@ -90,5 +90,36 @@ describe("dailyVolume",()=>{
   });
   it("leaves out stories outside the range",()=>{
     expect(dailyVolume(stories,now,3).reduce((sum,day)=>sum+day.total,0)).toBe(2);
+  });
+});
+
+describe("deskFront",()=>{
+  const at=(hoursAgo:number)=>new Date(Date.parse("2026-12-28T12:00:00Z")-hoursAgo*3_600_000).toISOString();
+  const row=(id:string,hoursAgo:number,photo=false)=>({id,publishedAt:at(hoursAgo),classification:null,photo});
+  const hasPhoto=(r:{photo:boolean})=>r.photo;
+  const newest=[row("a",0),row("b",2,true),row("c",3),row("d",5,true),row("e",6),row("f",7),row("g",8)];
+  it("leads with the newest photo story and features the next one",()=>{
+    const front=deskFront(newest,hasPhoto,3);
+    expect(front.lead?.id).toBe("b");
+    expect(front.leadIsNewest).toBe(false);
+    expect(front.feature?.id).toBe("d");
+    expect(ids(front.next)).toEqual(["a","c","e"]);
+    expect(ids(front.rest)).toEqual(["f","g"]);
+  });
+  it("places every story exactly once",()=>{
+    const front=deskFront(newest,hasPhoto,3);
+    const all=[front.lead,front.feature,...front.next,...front.rest].filter((r)=>r!==null).map((r)=>r.id).sort();
+    expect(all).toEqual(ids(newest).sort());
+  });
+  it("never lets a photo older than the window jump ahead",()=>{
+    const hours=LEAD_PHOTO_WINDOW_MS/3_600_000;
+    const front=deskFront([row("a",0),row("b",1),row("old",hours+1,true)],hasPhoto,3);
+    expect(front.lead?.id).toBe("a");
+    expect(front.leadIsNewest).toBe(true);
+    expect(front.feature).toBeNull();
+    expect(ids(front.next)).toEqual(["b","old"]);
+  });
+  it("handles an empty desk",()=>{
+    expect(deskFront([],hasPhoto)).toEqual({lead:null,leadIsNewest:true,feature:null,next:[],rest:[]});
   });
 });

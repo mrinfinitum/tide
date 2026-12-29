@@ -68,6 +68,14 @@ The first block after the header must not look like the header. Use a light surf
 glow panel. The news desk's front page is the model: a light card, the lead story set in type, and "Also just in"
 beside it.
 
+## 6. The one exception: the News desk
+
+`/news` does not use `PageHero`. Its header is a bento (`NewsBento` in `src/components/news/news-desk.tsx`): the
+title and category chips large on the page's surface, the week's story count in the desk's own blue
+(`--desk-blue`), and the second-newest recent photo story. It is a reading page first, so the header leads straight
+into the stories. The same rules still hold there: real data only, no AI-generated or stand-in pictures (the one
+picture is a publisher's own photo from its feed), and a text alternative for the chart.
+
 ## Checklist before shipping a header
 
 - [ ] Built with `PageHero`; tone chosen from the list above.
