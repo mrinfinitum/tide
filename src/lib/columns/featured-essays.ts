@@ -20,6 +20,9 @@ export interface FeaturedEssay {
 }
 
 export const FEATURED_ESSAYS: readonly FeaturedEssay[] = [
+  {title: "Is Scott Aaronson a “raging doofus”?", author: "Gary Marcus", publication: "Marcus on AI", url: "https://garymarcus.substack.com/p/is-scott-aaronson-a-raging-doofus", published: "2026-12-29",
+    summary: "Defends his questions about the AI-assisted Riemann proof against Scott Aaronson's attack, notes that Aaronson later called AI-written proofs badly written, and argues that his alarm about encryption being broken was premature.",
+    retrieved_at: "2026-12-29T14:32:49Z", content_hash: "0e021ee2323490c076dab2a563457dc6dbfd54fb35321959855097d0483499b6"},
   {title: "Anthropic has lost the plot", author: "Gary Marcus", publication: "Marcus on AI", url: "https://garymarcus.substack.com/p/anthropic-has-lost-the-plot", published: "2026-12-28",
     summary: "Argues that Anthropic has grown arrogant, pointing to reports, mostly posts on X, about a tracking test in Claude Desktop, scientists' accounts being banned and the terms of a biology program. A reply he quotes says the test was aimed at resellers and is off.",
     retrieved_at: "2026-12-28T14:37:41Z", content_hash: "e46bd780860425895c75b5ed6ca9f0564d906524e562580a427995fba3a1cd44"},
