@@ -10,7 +10,7 @@ import {SectionHeading} from "@/components/ui/section-heading";
 import {MetricGrid} from "@/components/indicators/metric-grid";
 import {NewsDeskLink} from "@/components/news/news-desk-link";
 import {PillarBalanceCard} from "@/components/economy/pillar-balance";
-import {GridGauge} from "@/components/energy/grid-gauge";
+import {GridGauge,gridSourceNote} from "@/components/energy/grid-gauge";
 import {ElectricityMix} from "@/components/energy/electricity-mix";
 import {AllEnergy} from "@/components/energy/all-energy";
 import {PowerBills} from "@/components/energy/power-bills";
@@ -61,7 +61,7 @@ export default async function EnergyPage(){
       lede={<p>Energy is the power behind AI and future tech, and where its money ends up. Follow it from what AI builders spend, through the grid and the fuels that feed it, to the electricity bill. Official series only; a series with no stored reading is left out.</p>}
       stats={[{value:capex?.value??"—",label:"AI builders' spending, 12 mo"},{value:builds.length,label:"AI data center programs tracked"},{value:`${mix[0].lowCarbon.toFixed(0)}%`,label:`World power low-carbon, ${mix[0].year}`}]}
       actions={<Link href="/kardashev" className="pill pill-sm !text-inverse-text hover:!text-white">Humanity on the Kardashev scale: Type {formatRating(kardashev.latest.rating)} →</Link>}
-      note={<span>{metrics.length} official indicators below{stale>0?<span className="!text-[#ff8a9a]">; {stale} {stale===1?"is":"are"} stale and marked</span>:""}.</span>}
+      note={stale>0?<span className="!text-[#ff8a9a]">{stale} of {metrics.length} official indicators below {stale===1?"is":"are"} stale and marked.</span>:undefined}
       visual={<GridGauge grid={hub.grid} mix={mix[1]}/>}/>
 
     <NewsDeskLink href="/news" topic="Energy" label="News desk"/>
@@ -119,6 +119,6 @@ export default async function EnergyPage(){
 
     <WeeklyBriefLink topic="AI power deals and data center builds"/>
 
-    <p className="meta px-1 pt-2">Sources: FRED (Federal Reserve Bank of St. Louis), republishing the Bureau of Labor Statistics, the Energy Information Administration, the Census Bureau, the Federal Reserve and the IMF; company capital spending from SEC filings. Not financial advice.</p>
+    <p className="meta px-1 pt-2">{gridSourceNote(hub.grid)}Sources: FRED (Federal Reserve Bank of St. Louis), republishing the Bureau of Labor Statistics, the Energy Information Administration, the Census Bureau, the Federal Reserve and the IMF; company capital spending from SEC filings. Not financial advice.</p>
   </AppShell>;
 }
