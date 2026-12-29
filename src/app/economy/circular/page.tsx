@@ -37,7 +37,7 @@ export default function CircularDealsPage(){
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy/circular","WebPage")}/>
     <EconomyTabs active="circular"/>
-    <PageHero collage="circular" tone="blue" eyebrow="Economics · Money that comes back" title="Circular deals"
+    <PageHero tone="blue" eyebrow="Economics · Money that comes back" title="Circular deals"
       lede={<p>Chip makers and clouds invest in AI labs, and the labs commit to spend that money back on the same chips and cloud. Sales and valuations rise on both sides, while the risk stays inside a small circle of companies. Every deal below is from the companies&apos; own announcements and SEC filings.</p>}
       stats={[{value:usdShort(totals.investment),label:"Invested, guaranteed or pledged"},{value:usdShort(totals.spending),label:"Committed back on chips and cloud"},{value:binding.length,label:"Binding deals"}]}
       note={<>Disclosed figures only, mostly &ldquo;up to&rdquo; amounts paid out over years, not money already spent. Checked {shortDate(DEALS_CHECKED_AT)}.</>}

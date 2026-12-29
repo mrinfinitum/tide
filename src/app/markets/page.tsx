@@ -25,7 +25,7 @@ export default async function MarketsPage() {
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/markets","WebPage")}/>
     <EconomyTabs active="markets"/>
-    <PageHero tone="blue" collage="markets" eyebrow="Live signals · Cross-asset conditions" title="Markets"
+    <PageHero tone="blue" eyebrow="Live signals · Cross-asset conditions" title="Markets"
       lede={<p>Risk participation, credit stress, rates, the broad dollar, and volatility translated into explainable market conditions.</p>}
       stats={[{value:riskScore?.score??"—",label:"Risk appetite"},{value:financialScore?.score??"—",label:"Financial conditions"},{value:marketMetrics.length,label:"Live signals"}]}
       note={`Market state · ${riskScore?.state??"Unavailable"}. Scores run 0–100; each lists the signals behind it below.`}/>

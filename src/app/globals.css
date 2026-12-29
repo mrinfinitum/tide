@@ -342,12 +342,6 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .news-paper-1::before { -webkit-mask-image: radial-gradient(110% 100% at 0% 0%, #000 0%, transparent 55%); mask-image: radial-gradient(110% 100% at 0% 0%, #000 0%, transparent 55%); }
 .news-paper-2::before { -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 55%); mask-image: linear-gradient(200deg, #000 0%, transparent 55%); }
 
-/* The header collage's halftone field: page-colored dots fading out from one corner. */
-.collage-halftone {
-  background-image: radial-gradient(color-mix(in srgb, var(--glow-a) 70%, white) 1.2px, transparent 1.6px); background-size: 9px 9px; opacity: .45;
-  -webkit-mask-image: radial-gradient(closest-side, #000 0%, transparent 100%); mask-image: radial-gradient(closest-side, #000 0%, transparent 100%);
-}
-
 /* Navigation and hero text laid over the home page photograph: always dark, in both themes, with
    translucent trays so the image shows through. */
 .on-image {

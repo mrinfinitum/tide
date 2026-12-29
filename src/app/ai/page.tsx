@@ -40,7 +40,7 @@ export default async function AiPage(){
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/ai","WebPage")}/>
     <EconomyTabs active="ai"/>
-    <PageHero collage="ai" tone="blue" eyebrow="Live signals · AI capital" title="AI capital"
+    <PageHero tone="blue" eyebrow="Live signals · AI capital" title="AI capital"
       lede={<p>Follow AI capital commitments, data-center construction, spending priorities, industry news, and how AI-heavy stocks are priced against the broad market.</p>}
       stats={[{value:aiCapitalProjects.length,label:"Sourced programs"},{value:insight.underway,label:"Underway"},{value:`${liveIndexes}/${indexData.view.indexes.length}`,label:"Indexes live"}]}
       visual={<div className="hero-inset">

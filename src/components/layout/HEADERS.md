@@ -32,7 +32,6 @@ In order:
    `sm`, and as label-and-value rows on phones. Never put a decorative number here.
 5. **Actions** (optional): one or two pills or a search form.
 6. **Note** (optional): when the data was checked, and anything stale, in rust (`#ff8a9a`).
-7. **Collage strip**: only when the right side holds a chart (see 4).
 
 ## 3. The right column: one visual
 
@@ -50,38 +49,11 @@ Use one of these, in this order of preference:
   - labels its units;
   - has a text alternative (an `sr-only` table, or an SVG `<title>`);
   - has a one-line caption saying what it counts.
-- **A collage.** For a page whose data has no headline picture, `collage="<page>"` layers three or four
-  AI-generated 2045 scenes on the right. They are cut into an arch, a circle, a tilted card and a pill, tinted
-  toward the tone colour, with a halftone field and an orbit line.
-- **Nothing.** Legal and settings pages get the compact header, with words only.
+- **Nothing.** A page without an instrument gets the compact header, with words only.
 
-## 4. Imagery and its label (the collage)
+No header carries pictures: no AI-generated images, no collage and no strip of images.
 
-- Images come only from the 2045 gallery's live wall (`GALLERY_SCENES` in `src/lib/frontier/gallery.ts`), never
-  from its retired scenes, which were pure invention. The gallery records:
-  - each image's prompt;
-  - the model and date that made it;
-  - the real project it illustrates, with sources.
-
-  Pick scenes per page in `HERO_COLLAGES` (`src/lib/frontier/hero-collage.ts`). The tests check that every scene
-  exists, records how it was made, and appears on only one page, so neighbouring pages look different.
-- Every collage says so in its own caption: "Concept images of 2045, AI-generated". It names each scene, and each
-  name links to the scene's gallery entry. Never use a collage without that caption, never crop the caption off,
-  and never hide it on phones.
-- Choose scenes that belong to the page's subject:
-  - energy scenes for Energy;
-  - payments and compute for Markets.
-
-  If the gallery has nothing that fits, make the scene for the gallery first, with its prompt and sources. Never
-  borrow an unrelated one.
-- Never use an AI image on a page whose point is that nothing on it is imagined. That means Records, record pages,
-  the Threat index, the Taxonomy and the Releases. Use an instrument there. The News desk gets none either, because its
-  stories are never given a stand-in picture.
-- Never use another maker's work (for example, a tool's sample output) as header art.
-- With an instrument on the right, the collage becomes the small strip under the text: three cut-outs, with the
-  same caption and links.
-
-## 5. Phones (below `lg`)
+## 4. Phones (below `lg`)
 
 - One column: the words, then the visual. A page whose chart is the headline can set `leadVisual` to put it above
   the title (the tracker ring).
@@ -90,7 +62,7 @@ Use one of these, in this order of preference:
   shrinking the chart.
 - Nothing scrolls sideways at 320px. Check with the overflow sweep at 320, 375, 768, 1024 and 1440.
 
-## 6. What follows the header
+## 5. What follows the header
 
 The first block after the header must not look like the header. Use a light surface (`card`), not another dark
 glow panel. The news desk's front page is the model: a light card, the lead story set in type, and "Also just in"
@@ -100,7 +72,6 @@ beside it.
 
 - [ ] Built with `PageHero`; tone chosen from the list above.
 - [ ] Eyebrow, title and lede within the limits above; stats are real figures with units.
-- [ ] One visual: an instrument (data from `src/lib`, tested, with a text alternative) or a collage (gallery
-      scenes, with the AI-generated caption and links).
+- [ ] At most one visual: an instrument (data from `src/lib`, tested, with a text alternative). No pictures.
 - [ ] Stale data is marked in rust.
 - [ ] Checked at 1440 and 375 in light and dark, with no sideways scroll at 320.
