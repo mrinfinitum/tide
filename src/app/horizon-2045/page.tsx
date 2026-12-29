@@ -34,12 +34,15 @@ const HERO_SCENE=scene("ring-city");
 
 // Reading order: the answer first, then the reasoning, then the evidence, then the fiction and the sources.
 const CONTENTS=[
-  {group:"The answer",items:[{href:"#short-version",label:"The short version"},{href:"#pick-a-year",label:"Pick a year"}]},
+  {group:"The answer",items:[{href:"#pick-a-year",label:"Pick a year"},{href:"#every-forecast",label:"Every forecast, by year"}]},
   {group:"The forecasts",items:FORECAST_THEMES.map((theme)=>({href:`#theme-${theme.key}`,label:theme.title,number:theme.number}))},
   {group:"The evidence",items:[{href:"#trends",label:"Where the curves point"},{href:"#others",label:"What others expect"},{href:"#radar",label:"On the radar"},{href:"#early-signs",label:"Early signs"},{href:"#timeline",label:"Timeline, 2025 to 2045"}]},
   {group:"Also here",items:[{href:"#scenarios",label:"Scenario records"},{href:"#signals",label:"Sources"}]},
 ] as {group:string;items:{href:string;label:string;number?:string}[]}[];
 const HORIZON_NOTES:Record<number,string>={2030:"The near term",2035:"Ten years out",2045:"The long horizon"};
+/** How many of three bars a forecast's present-day signals fill, and the short word beside them. */
+const SIGNAL_BARS:Record<"low"|"medium"|"high",number>={low:1,medium:2,high:3};
+const CONFIDENCE_SHORT:Record<"low"|"medium"|"high",string>={low:"Weak signals",medium:"Some signals",high:"Strong signals"};
 
 const isTopic=(value:string|undefined):value is ForecastTopic=>FORECAST_TOPICS.includes(value as ForecastTopic);
 
@@ -86,26 +89,36 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
       </div>)}
     </nav>}
 
-    {!topic&&<section className="pt-10" aria-labelledby="short-version">
-      <div className="mb-6"><h2 id="short-version" className="h-section">The short version</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{all.length} forecasts, sorted by when each should be true. Follow one to read the reasoning, the signals behind it and what would prove it wrong.</p></div>
-      <div className="grid gap-2 lg:grid-cols-3">{FORECAST_HORIZONS.map((horizon)=>{
+    {!topic&&<section className="pt-10" aria-labelledby="pick-a-year">
+      <div className="mb-6"><h2 id="pick-a-year" className="h-section">Pick a year</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Drag through the years to see which forecasts should be true by then, where each sourced trend points, and what others expect that year. Anything after today is a projection.</p></div>
+      <YearSlider views={yearViews(nowMs)} thisYear={Math.floor(now)}/>
+    </section>}
+
+    {!topic&&<section className="pt-10" aria-labelledby="every-forecast">
+      <div className="mb-6"><h2 id="every-forecast" className="h-section">Every forecast, by year</h2><p className="mt-3 max-w-2xl leading-7 text-muted">{all.length} forecasts, grouped by the year each should be true. The colour is its chapter; the bars show how strong the present-day signals for it are. Open one to read the reasoning, the signals behind it and what would prove it wrong.</p></div>
+      <div className="space-y-8">{FORECAST_HORIZONS.map((horizon)=>{
         const items=all.filter((forecast)=>forecast.horizon===horizon);
-        return <div key={horizon} className="card flex flex-col p-6 md:p-7">
-          <p className="number text-[2.2rem] leading-none tracking-[-.04em]">By {horizon}</p>
-          <p className="eyebrow mt-2">{HORIZON_NOTES[horizon]}</p>
-          <ol className="mt-5 space-y-4">{items.map((forecast)=><li key={forecast.id} className={chapterHue(forecast.theme)}>
-            <a href={`#${forecast.id}`} className="group flex gap-3">
-              <span aria-hidden className="hue-dot mt-[.55rem] h-2 w-2 shrink-0 rounded-full"/>
-              <span className="min-w-0"><span className="block text-[16px] leading-snug group-hover:underline">{forecast.claim}</span><span className="mono mt-1 block text-[11px] text-muted">{forecast.id} · {CONFIDENCE[forecast.confidence]}</span></span>
+        return <div key={horizon}>
+          <div className="mb-3 flex items-baseline gap-3 px-1">
+            <p className="number text-[2rem] leading-none tracking-[-.04em]">By {horizon}</p>
+            <p className="eyebrow">{HORIZON_NOTES[horizon]} · {items.length} forecasts</p>
+          </div>
+          <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{items.map((forecast)=><li key={forecast.id} className={`${chapterHue(forecast.theme)} flex`}>
+            <a href={`#${forecast.id}`} className="card group relative flex w-full flex-col overflow-hidden p-5 transition-shadow hover:shadow-[inset_0_0_0_1px_var(--hairline-strong)]">
+              <span aria-hidden className="hue-dot absolute inset-x-0 top-0 h-1"/>
+              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.12em]" style={{color:"var(--hue-ink)"}}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{themeTitle(forecast.theme)}</span>
+              <span className="mt-3 block text-[17px] leading-snug tracking-[-.01em] group-hover:underline">{forecast.claim}</span>
+              <span className="mt-auto flex items-center justify-between gap-3 pt-5">
+                <span className="mono text-[11px] text-muted">{forecast.id}</span>
+                <span className="flex items-center gap-2 text-[11px] text-muted" title={CONFIDENCE[forecast.confidence]}>
+                  <span aria-hidden className="flex items-end gap-[3px]">{[1,2,3].map((bar)=><span key={bar} className={`w-[5px] rounded-[2px] ${bar<=SIGNAL_BARS[forecast.confidence]?"hue-dot":"bg-[var(--hairline-strong)]"}`} style={{height:`${4+bar*3}px`}}/>)}</span>
+                  {CONFIDENCE_SHORT[forecast.confidence]}
+                </span>
+              </span>
             </a>
           </li>)}</ol>
         </div>;
       })}</div>
-    </section>}
-
-    {!topic&&<section className="pt-10" aria-labelledby="pick-a-year">
-      <div className="mb-6"><h2 id="pick-a-year" className="h-section">Pick a year</h2><p className="mt-3 max-w-2xl leading-7 text-muted">Drag through the years to see which forecasts should be true by then, where each sourced trend points, and what others expect that year. Anything after today is a projection.</p></div>
-      <YearSlider views={yearViews(nowMs)} thisYear={Math.floor(now)}/>
     </section>}
 
     {FORECAST_THEMES.map((theme)=>{

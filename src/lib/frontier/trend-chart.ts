@@ -42,6 +42,8 @@ export interface TrendSeries {
   caveat: string;
   /** How often the sources publish new figures, which sets when the chart is stale. */
   cadence: TrendCadence;
+  /** A faster or slower recent pace that the source itself reports, shown beside the fitted rate. `source` indexes `sources`. */
+  recentPace?: {text: string; source: number};
 }
 
 export const PROJECT_TO = 2045;
@@ -75,14 +77,18 @@ function superscriptPower(value: number) {
 export function formatTick(unit: TrendUnit, value: number): string {
   if (unit === "percent") return `${Math.round(value)}%`;
   if (unit === "flop") return `10${superscript(Math.round(Math.log10(value)))}`;
-  if (value < 1) return `${sig(value * 60)}s`;
-  if (value < 60) return `${sig(value)}m`;
+  if (value < 1) return `${sig(value * 60)} sec`;
+  if (value < 60) return `${sig(value)} min`;
   const hours = value / 60;
-  if (hours < 1000) return `${sig(hours)}h`;
-  // Large spans as compact hour counts: 1.7kh, 1.7Mh, 1.7Bh, 1.7Th.
+  if (hours < 1000) return `${sig(hours)} ${hours === 1 ? "hr" : "hrs"}`;
+  // Large spans as compact hour counts: 1k hrs, 1M hrs, 1B hrs, 1T hrs.
   const [scale, suffix] = hours < 1e6 ? [1e3, "k"] : hours < 1e9 ? [1e6, "M"] : hours < 1e12 ? [1e9, "B"] : [1e12, "T"];
-  return `${sig(hours / scale)}${suffix}h`;
+  return `${sig(hours / scale)}${suffix} hrs`;
 }
+
+/** Gridlines for a time axis in minutes: a second, a minute, an hour, then each thousandfold step in hours, so every
+ *  label is a round amount of time instead of a power of ten in minutes (1.7 hours, 1,667 hours). */
+export const TIME_TICKS_MINUTES: readonly number[] = [1 / 60, 1, 60, 60e3, 60e6, 60e9, 60e12];
 
 export function fitSeries(series: TrendSeries): TrendFit {
   const fitted = series.observations.filter((o) => !o.excluded);
@@ -164,7 +170,9 @@ export function buildTrendChart(series: TrendSeries, opts: {width?: number; heig
   const xTicks = [start, ...Array.from({length: 10}, (_, i) => Math.ceil(start / 5) * 5 + i * 5)].filter((year, i, all) => year <= PROJECT_TO && all.indexOf(year) === i && (year === start || year - start >= 3))
     .map((year) => ({x: toX(year), label: String(year)}));
   let yTicks: {y: number; label: string}[];
-  if (log) {
+  if (log && series.unit === "minutes") {
+    yTicks = TIME_TICKS_MINUTES.filter((value) => value >= series.floor && value <= ceiling).map((value) => ({y: toY(value), label: formatTick(series.unit, value)}));
+  } else if (log) {
     const lo = Math.ceil(Math.log10(series.floor)), hi = Math.floor(Math.log10(ceiling));
     const step = Math.max(1, Math.ceil((hi - lo) / 6));
     yTicks = Array.from({length: Math.floor((hi - lo) / step) + 1}, (_, i) => 10 ** (lo + i * step)).map((value) => ({y: toY(value), label: formatTick(series.unit, value)}));

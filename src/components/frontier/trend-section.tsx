@@ -26,6 +26,7 @@ function TrendCard({series, now, nowMs}: {series: TrendSeries; now: number; nowM
           <h3 className="text-xl leading-snug tracking-[-.02em] md:text-2xl">{series.title}</h3>
           <p className="mono text-[13px] text-scenario">{desktop.rate}</p>
         </div>
+        {series.recentPace&&<p className="mono mt-1 text-[12px] text-muted">{series.recentPace.text} · <a href={series.sources[series.recentPace.source].uri} target="_blank" rel="noreferrer" className="underline underline-offset-2">source</a></p>}
         <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted">{series.question}</p>
         <FreshnessLine freshness={freshness}/>
         <div className="mt-5">

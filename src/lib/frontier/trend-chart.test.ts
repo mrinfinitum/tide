@@ -23,9 +23,21 @@ describe("formatValue",()=>{
     expect(formatValue("percent",51.04)).toBe("51%");
     expect(formatValue("percent",4.27)).toBe("4.3%");
     expect(formatTick("flop",1e26)).toBe("10²⁶");
-    expect(formatTick("minutes",120)).toBe("2h");
-    expect(formatTick("minutes",60*1.7e6)).toBe("1.7Mh");
-    expect(formatTick("minutes",60*1.7e9)).toBe("1.7Bh");
+    expect(formatTick("minutes",1/60)).toBe("1 sec");
+    expect(formatTick("minutes",1)).toBe("1 min");
+    expect(formatTick("minutes",60)).toBe("1 hr");
+    expect(formatTick("minutes",120)).toBe("2 hrs");
+    expect(formatTick("minutes",60e3)).toBe("1k hrs");
+    expect(formatTick("minutes",60e6)).toBe("1M hrs");
+    expect(formatTick("minutes",60e9)).toBe("1B hrs");
+  });
+});
+
+describe("time axis",()=>{
+  it("puts a minutes axis on round amounts of time, inside its range",()=>{
+    const ticks=buildTrendChart({...doubling,unit:"minutes",floor:0.01,ceiling:1e6},{now:2026.97}).yTicks.map((t)=>t.label);
+    expect(ticks.slice(0,4)).toEqual(["1 sec","1 min","1 hr","1k hrs"]);
+    for(const label of ticks)expect(label).toMatch(/^1[kMBT]? (sec|min|hrs?)$/);
   });
 });
 

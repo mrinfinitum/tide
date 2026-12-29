@@ -24,6 +24,8 @@ export const TREND_SERIES: readonly TrendSeries[] = [
     ],
     caveat: "Measured on METR's software tasks, not all work. A 50% success rate is not reliability. METR stopped updating this series in September 2026 because models had outgrown its tasks. Its November 2026 update moved to a harder task set, where the best public models reach up to about 27 hours, doubling roughly every 3.6 months; those figures use different tasks, so they are not plotted on this line.",
     cadence: {kind: "rolling", days: 90, note: "METR has stopped this series and now reports on a harder task set; check each quarter for a new release."},
+    // METR's own fit on the same file: doubling_time_in_days.from_2023_on.point_estimate = 128.744 (95% CI 104–158).
+    recentPace: {text: "since 2023, METR's own fit: ×2 every 4 months", source: 0},
     sources: [
       {title: "Time Horizon 1.1 benchmark results (YAML)", publisher: "METR", uri: "https://metr.org/assets/benchmark_results_1_1.yaml", published: "2026-09", retrieved_at: RETRIEVED, content_hash: "aae31902b0519a4da73e16643915e5e8aca13cd3315c3aac893ce3d6dfe92ad9"},
       {title: "Task-completion time horizons of frontier AI models", publisher: "METR", uri: "https://metr.org/time-horizons/", published: "2026-09", retrieved_at: RETRIEVED, content_hash: "d05c77bf906a0e37bb9e3c8de2b32067a6ffe071a432699e8935515fd541c61a"},
