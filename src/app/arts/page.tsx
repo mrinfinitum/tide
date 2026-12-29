@@ -5,6 +5,7 @@ import {PageHero} from "@/components/layout/page-hero";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {NewsDeskLink} from "@/components/news/news-desk-link";
 import {ToolDirectory} from "@/components/arts/tool-directory";
+import {ArtsRing} from "@/components/arts/arts-ring";
 import {ARTS_CHECKED_AT,ARTS_TOOLS} from "@/lib/arts/tools";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
@@ -25,7 +26,8 @@ export default async function ArtsPage(){
     <PageHero tone="violet" eyebrow="Live signals · Generative media" title="Arts and generative AI"
       lede={<p>The tools that make images, video, music and voices, and who makes them. Each tool links to its maker&apos;s own public examples, so you see the work where it is published.</p>}
       stats={[{value:String(live.length),label:"Tools tracked"},{value:String(listed.length),label:"With a listed parent"},{value:String(closed.length),label:closed.length===1?`Shut down: ${closed[0].name}`:"Shut down"}]}
-      note={<span>Links, listings and notices checked {checked}. Nothing made with these tools is copied onto this site.</span>}/>
+      note={<span>Links, listings and notices checked {checked}. Nothing made with these tools is copied onto this site.</span>}
+      visual={<ArtsRing/>}/>
 
     <NewsDeskLink href="/news?topic=arts" topic="Arts" label="Arts news"/>
 

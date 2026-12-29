@@ -1,5 +1,7 @@
 import type {ReactNode} from "react";
 import {statParts} from "./stat-parts";
+import {HeroCollage,HeroCollageStrip} from "./hero-collage";
+import type {HeroCollageKey} from "@/lib/frontier/hero-collage";
 
 export type HeroTone="teal"|"amber"|"violet"|"blue"|"green";
 const TONE:Record<HeroTone,string>={teal:"glow-teal",amber:"glow-amber",violet:"glow-violet",blue:"glow-blue",green:"glow-green"};
@@ -10,11 +12,17 @@ export type HeroStat={value:ReactNode;label:string};
  * The page header: a dark panel with a soft wash in the page's color (a calmer cousin of the threat index's
  * glow), the title and a short lede on the left and, where the page has one, its own visual on the right.
  * Stat tiles are for pages whose numbers are the point; pages without a visual get the compact form.
+ * collage: AI-generated gallery scenes, labeled as such: layered on the right when the page has no chart there, else a
+ * small strip under the text.
  * leadVisual: shown above the title on phones and tablets only, like the threat index's gauge, for a page whose
  * chart is its headline. The page hides its own copy of that chart inside `visual` below lg.
  */
-export function PageHero({tone,eyebrow,title,lede,stats,actions,note,visual,leadVisual,id}:{tone:HeroTone;eyebrow:string;title:ReactNode;lede:ReactNode;stats?:HeroStat[];actions?:ReactNode;note?:ReactNode;visual?:ReactNode;leadVisual?:ReactNode;id?:string}){
-  const compact=!visual;
+export function PageHero({tone,eyebrow,title,lede,stats,actions,note,visual,leadVisual,collage,id}:{tone:HeroTone;eyebrow:string;title:ReactNode;lede:ReactNode;stats?:HeroStat[];actions?:ReactNode;note?:ReactNode;visual?:ReactNode;leadVisual?:ReactNode;collage?:HeroCollageKey;id?:string}){
+  // The collage of AI-generated scenes takes the right side when the page has no chart there; next to a chart it is a
+  // small strip under the text (see HEADERS.md).
+  const strip=collage&&visual?<HeroCollageStrip page={collage}/>:null;
+  const right=visual??(collage?<HeroCollage page={collage}/>:undefined);
+  const compact=!right;
   return <header id={id} className={`glow-panel glow-soft hero-frame ${TONE[tone]} grid items-center gap-10 rounded-panel px-6 md:px-10 ${compact?"py-9 md:py-11":"py-10 md:py-12 lg:grid-cols-[1.05fr_.95fr]"}`}>
     {leadVisual&&<div className="min-w-0 lg:hidden">{leadVisual}</div>}
     <div className="min-w-0">
@@ -24,8 +32,9 @@ export function PageHero({tone,eyebrow,title,lede,stats,actions,note,visual,lead
       {stats&&stats.length>0&&<HeroStats stats={stats}/>}
       {actions&&<div className="mt-7 flex flex-wrap items-center gap-2">{actions}</div>}
       {note&&<p className="meta mt-5 !text-inverse-muted">{note}</p>}
+      {strip}
     </div>
-    {visual&&<div className="min-w-0">{visual}</div>}
+    {right&&<div className="min-w-0">{right}</div>}
   </header>;
 }
 

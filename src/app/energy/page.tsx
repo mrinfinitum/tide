@@ -49,7 +49,7 @@ export default async function EnergyPage(){
   const capex=card("capex-total"),price=card("power-price");
   return <AppShell active="energy">
     <JsonLd data={sectionGraph("/energy","WebPage")}/>
-    <PageHero tone="blue" eyebrow="Live signals · The power behind AI" title="Energy"
+    <PageHero tone="blue" collage="energy" eyebrow="Live signals · The power behind AI" title="Energy"
       lede={<p>Energy is the power behind AI and future tech, and where its money ends up. Follow it from what AI builders spend, through the grid and the fuels that feed it, to the electricity bill. Official series only; a series with no stored reading is left out.</p>}
       stats={[{value:capex?.value??"—",label:"AI builders' spending, 12 mo"},{value:price?.value??"—",label:"US home electricity"},{value:`${mix[0].lowCarbon.toFixed(0)}%`,label:`World power low-carbon, ${mix[0].year}`}]}
       actions={<Link href="/kardashev" className="pill pill-sm !text-inverse-text hover:!text-white">Humanity on the Kardashev scale: Type {formatRating(kardashev.latest.rating)} →</Link>}
