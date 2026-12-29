@@ -41,30 +41,44 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
   const lit=(deal:Deal)=>active?deal.id===active:focusCompany?deal.from===focusCompany||deal.to===focusCompany:true;
   const pickCompany=(key:string)=>{setPinned(null);setPinnedCompany((now)=>now===key?null:key);};
   const clearAll=()=>{setPinned(null);setPinnedCompany(null);};
+  // With a deal or company in focus, the companies outside it fade back.
+  const inFocus=new Set(shown?[shown.from,shown.to]:summary?[summary.key,...summary.deals.flatMap((deal)=>[deal.from,deal.to])]:[]);
+  const faded=(key:string)=>inFocus.size>0&&!inFocus.has(key);
   const logoIn=(key:string,x:number,y:number,maxW:number,maxH:number)=>{const logo=logos[key];if(!logo)return null;const fit=Math.min(maxW/logo.width,maxH/logo.height);const w=logo.width*fit,h=logo.height*fit;return <image href={logo.src} x={x-w/2} y={y-h/2} width={w} height={h} preserveAspectRatio="xMidYMid meet"/>;};
   const pill=(x:number,y:number,text:string,anchor:"start"|"end"|"middle")=>{const w=text.length*8.4+16;const left=anchor==="start"?x:anchor==="end"?x-w:x-w/2;return <g><rect x={left} y={y-12} width={w} height={23} rx={6} className="fill-[var(--chip)]"/><text x={left+w/2} y={y+4.5} textAnchor="middle" className="fill-[var(--muted)] text-[12.5px] font-medium uppercase tracking-wider">{text}</text></g>;};
   return <figure className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,19.5rem)] lg:items-start">
     <svg viewBox={`${-SIDE} 0 ${SIZE+2*SIDE} ${SIZE}`} className="block h-auto w-full" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}
       onClick={(event)=>{if(event.target===event.currentTarget)clearAll();}}>
-      <defs>{(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={KIND_COLOR[kind]}/></marker>)}</defs>
+      <defs>
+        <filter id="node-lift" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="6" stdDeviation="7" floodColor="#000" floodOpacity="0.35"/></filter>
+        <radialGradient id="hub-fill" cx="50%" cy="30%" r="75%"><stop offset="0%" stopColor="var(--ink)" stopOpacity="0.1"/><stop offset="100%" stopColor="var(--ink)" stopOpacity="0.015"/></radialGradient>
+        {(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={KIND_COLOR[kind]}/></marker>)}
+      </defs>
       {/* The outer track the suppliers sit on. */}
-      <circle cx={cx} cy={cy} r={RING} fill="none" stroke="var(--line)" strokeWidth={12} opacity={0.7}/>
+      <circle cx={cx} cy={cy} r={RING} fill="none" stroke="var(--line)" strokeWidth={14} opacity={0.45}/>
+      <circle cx={cx} cy={cy} r={RING} fill="none" stroke="var(--ink)" strokeWidth={1} strokeDasharray="2 7" opacity={0.18}/>
       {edges.map((edge)=>{const on=lit(edge.deal),here=edge.deal.id===active;return <g key={edge.deal.id}>
-        <path d={edge.d} fill="none" stroke={KIND_COLOR[edge.deal.kind]} strokeWidth={here?edge.width+1.5:edge.width} strokeLinecap="round" strokeDasharray={edge.deal.amountUsd===null?"5 4":undefined} markerEnd={`url(#arrow-${edge.deal.kind})`} opacity={on?(here?1:0.85):0.12} className="transition-opacity duration-150"/>
+        <path d={edge.d} fill="none" stroke={KIND_COLOR[edge.deal.kind]} strokeWidth={here?edge.width+1.5:edge.width} strokeLinecap="round" strokeDasharray={edge.deal.amountUsd===null?"5 4":undefined} markerEnd={`url(#arrow-${edge.deal.kind})`} opacity={on?(here||focusCompany?1:0.72):0.08} className="transition-[opacity,stroke-width] duration-200 ease-out"/>
         {/* A wider invisible stroke is the target, so thin deals are easy to point at or tap. */}
         <path d={edge.d} fill="none" stroke="transparent" strokeWidth={Math.max(16,edge.width+12)} tabIndex={0} role="button" aria-pressed={pinned===edge.deal.id}
           aria-label={`${company.get(edge.deal.from)?.name} ${KIND_LABEL[edge.deal.kind].toLowerCase()} ${company.get(edge.deal.to)?.name}: ${edge.deal.what}, ${amount(edge.deal)}`}
           onMouseEnter={()=>setHover(edge.deal.id)} onMouseLeave={()=>setHover(null)} onFocus={()=>setHover(edge.deal.id)} onBlur={()=>setHover(null)}
           onClick={()=>setPinned((now)=>now===edge.deal.id?null:edge.deal.id)} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setPinned((now)=>now===edge.deal.id?null:edge.deal.id);}if(event.key==="Escape")setPinned(null);}}
-          className="cursor-pointer outline-none"/>
+          className="cursor-pointer outline-none focus-visible:stroke-[var(--ink)] focus-visible:[stroke-opacity:.22]"/>
       </g>;})}
       {nodes.map((node)=>{const item=company.get(node.key)!;const logo=logos[node.key];
         // A company is a button: point at it to pick out its deals, click or press Enter to keep its card open.
-        const hoverProps={role:"button",tabIndex:0,"aria-pressed":pinnedCompany===node.key,"aria-label":`${item.name}: show its deals`,className:"cursor-pointer outline-none",
+        const hoverProps={role:"button",tabIndex:0,"aria-pressed":pinnedCompany===node.key,"aria-label":`${item.name}: show its deals`,className:"group/node cursor-pointer outline-none transition-opacity duration-200",
           onMouseEnter:()=>setHoverCompany(node.key),onMouseLeave:()=>setHoverCompany(null),onFocus:()=>setHoverCompany(node.key),onBlur:()=>setHoverCompany(null),
           onClick:()=>pickCompany(node.key),onKeyDown:(event:React.KeyboardEvent)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();pickCompany(node.key);}if(event.key==="Escape")clearAll();}};
-        if(node.hub)return <g key={node.key} {...hoverProps}>
-          <circle cx={node.x} cy={node.y} r={HUB} className="fill-[var(--raised)]" stroke="var(--ink)" strokeOpacity={focusCompany===node.key?0.9:0.35} strokeWidth={1.5}/>
+        const ring=(r:number)=><>
+          <circle cx={node.x} cy={node.y} r={r+7} fill="none" stroke="var(--ink)" strokeWidth={1.5} opacity={pinnedCompany===node.key?0.55:0} className="transition-opacity duration-200"/>
+          <circle cx={node.x} cy={node.y} r={r+7} fill="none" stroke="var(--ink)" strokeWidth={2} strokeDasharray="3 4" className="opacity-0 group-focus-visible/node:opacity-80"/>
+        </>;
+        if(node.hub)return <g key={node.key} {...hoverProps} opacity={faded(node.key)?0.35:1}>
+          {ring(HUB)}
+          <circle cx={node.x} cy={node.y} r={HUB} className="fill-[var(--raised)]" filter="url(#node-lift)"/>
+          <circle cx={node.x} cy={node.y} r={HUB} fill="url(#hub-fill)" stroke="var(--ink)" strokeOpacity={focusCompany===node.key?0.8:0.28} strokeWidth={1.5} className="transition-[stroke-opacity] duration-200"/>
           {logo
             ?<><rect x={node.x-40} y={node.y-34} width={80} height={40} rx={10} fill="#ffffff"/>{logoIn(node.key,node.x,node.y-14,64,26)}</>
             :<text x={node.x} y={node.y-8} textAnchor="middle" className="fill-[var(--ink)] text-[17px] font-medium">{item.name}</text>}
@@ -72,8 +86,9 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
         </g>;
         const right=Math.cos(node.angle)>-0.2,top=Math.sin(node.angle)<-0.9;
         const lx=node.x+(right?NODE+12:-(NODE+12));
-        return <g key={node.key} {...hoverProps}>
-          <circle cx={node.x} cy={node.y} r={NODE} fill={logo?"#ffffff":"var(--raised)"} stroke={focusCompany===node.key?"var(--ink)":"var(--canvas)"} strokeWidth={2}/>
+        return <g key={node.key} {...hoverProps} opacity={faded(node.key)?0.35:1}>
+          {ring(NODE)}
+          <circle cx={node.x} cy={node.y} r={NODE} fill={logo?"#ffffff":"var(--raised)"} stroke={focusCompany===node.key?"var(--ink)":"var(--canvas)"} strokeWidth={2} filter="url(#node-lift)"/>
           {logo?logoIn(node.key,node.x,node.y,44,26):<text x={node.x} y={node.y+4} textAnchor="middle" className="fill-[var(--ink)] text-[9.5px] font-semibold">{item.name}</text>}
           {top
             ?<><text x={lx} y={node.y-5} textAnchor="start" className="fill-[var(--ink)] text-[19px] font-medium">{item.name}</text>{pill(lx,node.y+18,item.role,"start")}</>
@@ -81,13 +96,22 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
         </g>;})}
     </svg>
     <figcaption aria-live="polite" className="rounded-[18px] bg-[var(--raised)] p-6 shadow-[inset_0_0_0_1px_var(--line)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:min-h-[26rem] lg:overflow-y-auto md:p-7">
+      <div key={shown?.id??summary?.key??"intro"} className="motion-safe:animate-[menu-in_.22s_ease-out]">
       {shown?<DealCard deal={shown} pinned={Boolean(pinned)&&!hover} company={company} marks={marks} onClose={()=>setPinned(null)} backTo={pinnedCompany?company.get(pinnedCompany)?.name:undefined}/>
         :summary?<CompanyCard summary={summary} company={company} marks={marks} pinned={pinnedCompany===summary.key} onClose={()=>setPinnedCompany(null)} onPick={(id)=>setPinned(id)} onHover={setHover}/>
         :<>
           <p className="eyebrow">The deal card</p>
           <p className="mt-3 text-[22px] font-medium leading-snug tracking-[-.01em]">Pick a company or an arrow.</p>
-          <p className="mt-3 text-[15px] leading-7 text-muted">Click a company to see what it pays out, what it takes in and each of its deals. Each arrow runs from the company paying to the one receiving; point at one to read the deal, or tap it to keep it here. Dashed arrows have no disclosed figure.</p>
+          <p className="mt-3 text-[15px] leading-7 text-muted">A company shows what it pays out, what it takes in and each of its deals. An arrow runs from the company paying to the one receiving.</p>
+          <ul className="mt-5 space-y-2 text-[13px]">
+            {(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><li key={kind} className="flex items-center gap-3"><svg aria-hidden width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" stroke={KIND_COLOR[kind]} strokeWidth="3" strokeLinecap="round"/></svg>{kind==="investment"?"Money in: stakes, warrants, guarantees":"Money committed back: chips and cloud"}</li>)}
+            <li className="flex items-center gap-3"><svg aria-hidden width="34" height="8"><line x1="1" y1="4" x2="33" y2="4" stroke="var(--muted)" strokeWidth="2" strokeDasharray="5 4"/></svg>No figure disclosed</li>
+          </ul>
+          <p className="eyebrow mt-6">Start with a company</p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">{[...hubs.map((hub)=>hub.key),...ring].map((key)=><button key={key} type="button" onClick={()=>pickCompany(key)}
+            className="pill pill-sm text-muted hover:text-ink">{company.get(key)?.name}</button>)}</div>
         </>}
+      </div>
     </figcaption>
   </figure>;
 }
@@ -108,7 +132,7 @@ function DealCard({deal,pinned,company,marks,onClose,backTo}:{deal:Deal;pinned:b
       <p className="number mt-5 text-[clamp(2.2rem,4vw,3rem)] leading-none tracking-[-.02em]" style={{color:KIND_COLOR[deal.kind]}}>
         {deal.amountUsd===null?<span className="text-[1.4rem] text-muted">No figure disclosed</span>:<>{deal.upTo&&<span className="mr-2 align-middle text-[1.1rem] text-muted">Up to</span>}{usdShort(deal.amountUsd)}</>}
       </p>
-      <p className="mt-4 text-[16px] leading-7">{deal.what}{deal.horizon?`, over ${deal.horizon}`:""}.</p>
+      <p className="mt-4 text-[16px] leading-7">{deal.what}{deal.horizon?(deal.horizon.startsWith("to ")?`, running ${deal.horizon}`:`, over ${deal.horizon}`):""}.</p>
       {deal.note&&<p className="mt-2 text-[14px] leading-6 text-muted">{deal.note}</p>}
       <p className="mt-4 text-[13px] text-muted">Announced {dealDate(deal.announced)}</p>
       <p className="mt-2 rounded-[10px] bg-[var(--chip)] px-3 py-2 text-[13.5px] leading-5"><span className="text-muted">Status: </span>{deal.status}</p>
