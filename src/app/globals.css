@@ -314,6 +314,15 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
     linear-gradient(180deg, #0d0d0e 0%, var(--glow-base) 100%);
 }
 
+/* A darker header for a page whose visual needs the contrast (the circular deals ring): the wash is half as strong
+   and the base nearly black. */
+.glow-soft.glow-deep {
+  background:
+    radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--glow-a) 13%, transparent) 0%, transparent 70%),
+    radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, var(--glow-b) 5%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, #08080a 0%, #090c10 100%);
+}
+
 /* News story with no publisher photo: the page-header glow plus a fading dot grid, so the tile reads as type on
    a pattern, never as a picture of the story. Children sit above the grid with position:relative. */
 .news-cover::before {

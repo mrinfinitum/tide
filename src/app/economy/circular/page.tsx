@@ -38,7 +38,7 @@ export default function CircularDealsPage(){
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy/circular","WebPage")}/>
     <EconomyTabs active="circular"/>
-    <PageHero tone="blue" eyebrow="Economics · Money that comes back" title="Circular deals"
+    <PageHero tone="blue" deep eyebrow="Economics · Money that comes back" title="Circular deals"
       lede={<p>Chip makers and clouds invest in AI labs, and the labs commit to spend that money back on the same chips and cloud. Sales and valuations rise on both sides, while the risk stays inside a small circle of companies. Every deal below is from the companies&apos; own announcements and SEC filings.</p>}
       stats={[{value:binding.length,label:"Binding deals"},{value:companiesInDeals(binding),label:"Companies in them"},{value:usdShort(nv.equityPurchases.nineMonths2026),label:"Stakes Nvidia bought, 9 mo to Oct 2026"}]}
       note={<>Disclosed figures only, mostly &ldquo;up to&rdquo; amounts paid out over years, not money already spent. Nvidia&apos;s figure is from its <a href={nv.equityPurchases.source.url} target="_blank" rel="noreferrer" className="underline">10-Q, {shortDate(nv.equityPurchases.source.publishedAt)}</a>. Checked {shortDate(DEALS_CHECKED_AT)}.</>}
