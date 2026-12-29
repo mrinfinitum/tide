@@ -9,6 +9,7 @@ import {AppShell} from "@/components/layout/app-shell";
 import {PageHero} from "@/components/layout/page-hero";
 import {CountdownDial} from "@/components/frontier/countdown-dial";
 import {GALLERY_SCENES} from "@/lib/frontier/gallery";
+import {forecastArt} from "@/lib/frontier/forecast-art";
 import {FORECASTS,FORECAST_HORIZONS,FORECAST_THEMES,chapterHue,FORECAST_TOPICS,SIGNALS,TOPIC_LABELS,forecastsFor,signalsByMaturity,type ForecastTopic} from "@/lib/frontier/forecasts";
 import {filterRecords,latestRecords} from "@/lib/frontier/records";
 import {currentTimeMs,decimalYearAt,incidentMarks} from "@/lib/frontier/timeline";
@@ -104,8 +105,16 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
             <p className="eyebrow">{HORIZON_NOTES[horizon]} · {items.length} forecasts</p>
           </div>
           <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{items.map((forecast)=><li key={forecast.id} className={`${chapterHue(forecast.theme)} flex`}>
-            <a href={`#${forecast.id}`} className="card group relative flex w-full flex-col overflow-hidden p-5 transition-shadow hover:shadow-[inset_0_0_0_1px_var(--hairline-strong)]">
-              <span aria-hidden className="hue-dot absolute inset-x-0 top-0 h-1"/>
+            {(()=>{const picture=forecastArt(forecast.id);return <a href={`#${forecast.id}`} className="card group relative flex w-full flex-col overflow-hidden transition-shadow hover:shadow-[inset_0_0_0_1px_var(--hairline-strong)]">
+              {picture?.image
+                ?<span className="relative block aspect-[16/9] overflow-hidden bg-raised">
+                  <Image src={picture.image.src} alt={`AI illustration: ${picture.alt}`} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent"/>
+                  <span className="absolute bottom-2 right-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[10px] tracking-[.04em] text-white/85 backdrop-blur-sm">AI illustration</span>
+                  <span aria-hidden className="hue-dot absolute inset-x-0 bottom-0 h-1"/>
+                </span>
+                :<span aria-hidden className="hue-dot absolute inset-x-0 top-0 h-1"/>}
+              <span className="flex flex-1 flex-col p-5">
               <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.12em]" style={{color:"var(--hue-ink)"}}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{themeTitle(forecast.theme)}</span>
               <span className="mt-3 block text-[17px] leading-snug tracking-[-.01em] group-hover:underline">{forecast.claim}</span>
               <span className="mt-auto flex items-center justify-between gap-3 pt-5">
@@ -115,7 +124,8 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
                   {CONFIDENCE_SHORT[forecast.confidence]}
                 </span>
               </span>
-            </a>
+              </span>
+            </a>;})()}
           </li>)}</ol>
         </div>;
       })}</div>

@@ -37,7 +37,7 @@ export function YearSlider({views,thisYear,initial=2030}:{views:YearView[];thisY
           <p className="mt-1 text-[15px] leading-snug text-white">{m.what}</p>
           <a href={m.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[12px] text-inverse-muted underline hover:text-white">{m.source.name}</a>
         </div>)}
-        <p className="number mt-3 text-[2.4rem] leading-none text-white">{view.incidents.length}<span className="text-base text-inverse-muted"> verified {view.incidents.length===1?"incident":"incidents"}</span></p>
+        <p className="number mt-3 text-[2.4rem] leading-none text-white">{view.incidents.length}<span className="ml-2 text-base font-normal tracking-normal text-inverse-muted">verified {view.incidents.length===1?"incident":"incidents"}</span></p>
         {view.incidents.length?<ul className="mt-4 space-y-2">{view.incidents.slice(0,6).map((r)=><li key={r.id}><Link href={`/records/${r.id}`} className="flex gap-2 text-[14px] leading-snug text-white/90 hover:underline">
           <span className="mono shrink-0 text-[11px] text-verified">{r.occurred.slice(0,7)}</span><span>{r.title}</span>
         </Link></li>)}</ul>:<p className="mt-4 text-sm text-inverse-muted">None on our records for this year.</p>}
@@ -45,7 +45,7 @@ export function YearSlider({views,thisYear,initial=2030}:{views:YearView[];thisY
       </section>
       :<section aria-label={`Forecasts due by ${year}`}>
         <h3 className="eyebrow text-inverse-muted">Should be true by {year}</h3>
-        <p className="number mt-2 text-[2.4rem] leading-none text-white">{view.dueBy.length}<span className="text-base text-inverse-muted"> of our forecasts</span></p>
+        <p className="number mt-2 text-[2.4rem] leading-none text-white">{view.dueBy.length}<span className="ml-2 text-base font-normal tracking-normal text-inverse-muted">of our forecasts</span></p>
         {view.dueBy.length?<ul className="mt-4 space-y-2">{view.dueBy.slice(-8).reverse().map((f)=><li key={f.id}><a href={`#${f.id}`} className="flex gap-2 text-[14px] leading-snug text-white/90 hover:underline">
           <span className={`mono shrink-0 text-[11px] ${f.horizon===year?"text-[#f2b33d]":"text-inverse-muted"}`}>{f.id}</span><span>{f.claim}</span>
         </a></li>)}</ul>:<p className="mt-4 text-sm text-inverse-muted">None yet. Our first forecasts fall due in 2030.</p>}

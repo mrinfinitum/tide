@@ -12,6 +12,7 @@ import {FOOTER_GROUPS,PRIMARY_NAV} from "@/lib/frontier/nav";
 import {COPYRIGHT_LINE,LEGAL_LINKS} from "@/lib/frontier/legal";
 import {turnstileSiteKey} from "@/lib/account/turnstile";
 import {NewsletterSignup} from "@/components/newsletter/newsletter-signup";
+import {NEWSLETTER_CONSENT,NEWSLETTER_HEADING} from "@/lib/newsletter/messages";
 
 // Primary navigation: see lib/frontier/nav.ts.
 const links = PRIMARY_NAV;
@@ -59,7 +60,19 @@ export function AppShell({children, active, overlay = false}: {children: React.R
       </header>
       <main id="main" className={overlay ? "flex flex-col gap-2 pt-3" : "flex flex-col gap-2"}>{children}</main>
       <footer className="card mt-3 p-6 text-sm md:p-10">
-        {NEWSLETTER_ON && <div className="mb-10"><NewsletterSignup turnstileSiteKey={turnstileSiteKey()}/></div>}
+        {NEWSLETTER_ON ? <div className="mb-10"><NewsletterSignup turnstileSiteKey={turnstileSiteKey()}/></div>
+          // Until the list is switched on, the same place says so plainly and links to the Brief's page. No form: an
+          // address left here would never get a reply.
+          : <section aria-labelledby="newsletter-heading" className="mb-10 grid gap-4 border-b hairline pb-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-10">
+            <div>
+              <h2 id="newsletter-heading" className="text-[17px] tracking-[-.01em] text-ink">{NEWSLETTER_HEADING}</h2>
+              <p className="mt-1.5 max-w-xl text-[13px] leading-6 text-muted">{NEWSLETTER_CONSENT}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-[var(--chip)] px-3 py-1.5 text-[13px] text-muted">Sign-up opens soon</span>
+              <Link href="/brief" className="group inline-flex items-center gap-1.5 text-[13px] text-ink underline-offset-2 hover:underline">About the Brief <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span></Link>
+            </div>
+          </section>}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:grid-cols-[1.4fr_repeat(6,minmax(0,1fr))]">
           <div className="col-span-2 md:col-span-3 xl:col-span-1">
             <LogoLockup size={22}/>
