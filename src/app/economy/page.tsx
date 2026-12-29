@@ -16,6 +16,7 @@ import {NewsDeskLink} from "@/components/news/news-desk-link";
 import {gridColumns,pillarAnchor,pillarBalance} from "@/lib/economy/balance";
 import {EconomyRing,PillarBalanceCard} from "@/components/economy/pillar-balance";
 import {ECONOMY_GUIDE} from "@/lib/economy/indicator-guide";
+import {LeadMetricPanel} from "@/components/indicators/lead-metric-panel";
 
 export const metadata:Metadata=pageMetadata({title:"Economics",description:"The money behind AI and whether it is reaching the real economy: jobs, prices, rates, money and housing from official sources, and what changed this week.",path:"/economy"});
 
@@ -28,17 +29,20 @@ export default async function EconomyPage() {
   const core=Object.entries(hub.core);
   const money=hub.stablecoinShare?[...hub.money,hub.stablecoinShare]:hub.money;
   // Pillars after the five core ones, in the spec's order; an empty pillar is left out rather than shown blank.
-  const extra=([["AI in the economy",hub.aiEconomy,"What these would show if AI were reaching jobs, output and prices; none of them claims it is."],["Money and liquidity",money,null],["Housing",hub.housing,null]] as const).filter(([,list])=>list.length>0);
-  const metrics=[...core.flatMap(([,list])=>list),...extra.flatMap(([,list])=>list)];
+  // AI in the economy comes first: it is what the page is about. The five core pillars follow, then money and housing.
+  const AI_PILLAR="AI in the economy";
+  const extra=([["Money and liquidity",money],["Housing",hub.housing]] as const).filter(([,list])=>list.length>0);
+  const metrics=[...hub.aiEconomy,...core.flatMap(([,list])=>list),...extra.flatMap(([,list])=>list)];
   const stale=metrics.filter((metric)=>metric.freshness==="stale").length;
-  const pillars=pillarBalance([...core,...extra.map(([group,list])=>[group,list] as const)]);
+  const lead=hub.aiEconomy.length>0?1:0;
+  const pillars=pillarBalance([...(lead?[[AI_PILLAR,hub.aiEconomy] as const]:[]),...core,...extra.map(([group,list])=>[group,list] as const)]);
   // The header describes the page; the current reading is the brief's, computed from the indicators below.
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy","WebPage")}/>
     <EconomyTabs active="economy"/>
     <PageHero tone="blue" eyebrow="Live signals · The money behind AI" title="Economics"
       lede={<p>The AI industry and the companies that touch it: where its money comes from, where it goes, and whether it is reaching jobs, prices, rates and housing. Official sources only; rate of change matters more than any single level, and only series with a stored observation are shown.</p>}
-      stats={[{value:metrics.length,label:"Indicators"},{value:core.length+extra.length,label:"Pillars"},{value:stale,label:"Stale"}]}
+      stats={[{value:metrics.length,label:"Indicators"},{value:lead+core.length+extra.length,label:"Pillars"},{value:stale,label:"Stale"}]}
       note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}
       visual={<EconomyRing pillars={pillars}/>}/>
 
@@ -65,11 +69,15 @@ export default async function EconomyPage() {
 
     {core.length===0&&<p id="full-dashboard" className="card p-6 text-muted">No economic series have a stored observation right now, so nothing is shown in their place.</p>}
     <div id="full-dashboard" className="scroll-mt-24">
-    {core.map(([group, list], index) => <section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24"><SectionHeading index={`0${index + 1}`} eyebrow="Economic pillar" title={group}/><MetricGrid guides={ECONOMY_GUIDE} metrics={list} columns={gridColumns(list.length)}/></section>)}
-    {extra.map(([group,list,lede],index)=><section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24">
-      <SectionHeading index={`0${core.length+index+1}`} eyebrow="Economic pillar" title={group}
+    {lead>0&&<section id={pillarAnchor(AI_PILLAR)} className="page-section scroll-mt-24">
+      <SectionHeading index="01" eyebrow="Economic pillar" title={AI_PILLAR} aside={<Link href="/ai" className="pill pill-sm shrink-0 text-muted hover:text-ink">AI capital →</Link>}/>
+      <p className="-mt-2 mb-5 max-w-2xl text-sm leading-6 text-muted">What these would show if AI were reaching jobs, output and prices; none of them claims it is.</p>
+      <LeadMetricPanel metrics={hub.aiEconomy} guides={ECONOMY_GUIDE} kicker="Where AI would show first" empty=""/>
+    </section>}
+    {core.map(([group, list], index) => <section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24"><SectionHeading index={`0${lead + index + 1}`} eyebrow="Economic pillar" title={group}/><MetricGrid guides={ECONOMY_GUIDE} metrics={list} columns={gridColumns(list.length)}/></section>)}
+    {extra.map(([group,list],index)=><section key={group} id={pillarAnchor(group)} className="page-section scroll-mt-24">
+      <SectionHeading index={`0${lead+core.length+index+1}`} eyebrow="Economic pillar" title={group}
         aside={group==="Money and liquidity"?<Link href="/economy/stablecoins" className="pill pill-sm shrink-0 text-muted hover:text-ink">Stablecoins →</Link>:undefined}/>
-      {lede&&<p className="-mt-2 mb-5 max-w-2xl text-sm leading-6 text-muted">{lede}</p>}
       <MetricGrid guides={ECONOMY_GUIDE} metrics={[...list]} columns={gridColumns(list.length)}/>
     </section>)}
     </div>

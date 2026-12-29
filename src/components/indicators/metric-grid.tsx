@@ -41,7 +41,7 @@ export function MetricGrid({ metrics, columns = 4, guides, logos = false }: { me
   );
 }
 
-function GuideNotes({ guide, source }: { guide: IndicatorGuide; source: React.ReactNode }) {
+export function GuideNotes({ guide, source }: { guide: IndicatorGuide; source: React.ReactNode }) {
   return <details className="group border-t border-[var(--hairline)] pt-3 text-sm">
     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
       {source}<span className="flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-muted hover:text-[var(--ink)]">About<span className="sr-only"> this indicator</span><span aria-hidden className="transition-transform group-open:rotate-180">⌄</span></span>
