@@ -623,3 +623,14 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
 /* Arts: its own violet, for each medium's line under its name. */
 :root { --arts-ink: #b7a8ff; }
 :root[data-theme="light"] { --arts-ink: #4a2fc0; }
+
+/* Markets: four move levels (src/lib/markets/move-level.ts). The dark header panel keeps the bright set in both themes;
+   the light set is darkened to at least 4.5:1 on light cards. */
+:root, .glow-panel { --mv-favourable: #4ade80; --mv-quiet: #facc15; --mv-unfavourable: #fb923c; --mv-sharp: #ff6b7d; }
+:root[data-theme="light"] { --mv-favourable: #0f6b32; --mv-quiet: #7a5c00; --mv-unfavourable: #a14a00; --mv-sharp: #b8102e; }
+:root[data-theme="light"] .glow-panel { --mv-favourable: #4ade80; --mv-quiet: #facc15; --mv-unfavourable: #fb923c; --mv-sharp: #ff6b7d; }
+/* The Markets ticker: the latest official readings, drifting left; still when the reader prefers less motion. */
+@keyframes ticker-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker-drift 70s linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; flex-wrap: wrap; width: auto; } .ticker-copy { display: none; } }

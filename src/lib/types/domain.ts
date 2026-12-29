@@ -1,4 +1,5 @@
 import type { Direction, Tone } from "./dashboard";
+import type { MoveReading } from "@/lib/markets/move-level";
 
 export type Timeframe = "1D" | "7D" | "30D" | "90D";
 export type Freshness = "fresh" | "stale" | "unavailable";
@@ -17,6 +18,8 @@ export interface MetricDatum {
   observedAt?: string;
   /** Twelve months of the quantity the card shows, oldest first (see lib/data/dashboard/sparklines.ts). */
   spark?: {points:{date:string;value:number}[];label:string};
+  /** Markets only: how the latest three-month move reads next to the series' own history (lib/markets/move-level.ts). */
+  move?: MoveReading;
 }
 
 export interface ScoreContribution {

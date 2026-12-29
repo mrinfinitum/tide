@@ -9,6 +9,7 @@ import { interpretInflation, interpretLabor, interpretLiquidity } from "@/lib/sc
 import {getFredHistoriesCached} from "@/lib/data/cached-reads";
 import type {StoredFredObservation} from "@/lib/data/repositories/fred-observations";
 import { calculateLiveScores } from "@/lib/scoring/live-scores";
+import {moveLevel} from "@/lib/markets/move-level";
 import { sourcedGroups, sourcedOnly } from "@/lib/data/dashboard/sourced";
 import type { CalculatedScore } from "@/lib/scoring/engine";
 import {getLatestBtcSpot} from "@/lib/data/dashboard/bitcoin-live";
@@ -241,5 +242,14 @@ export async function loadMarketPageData(): Promise<{metrics:MetricDatum[];riskS
   const credit=latest(histories,"BAMLH0A0HYM2");const credit3m=absAt(histories,"BAMLH0A0HYM2",66);if(credit)updateMetric(metrics,"hy",{value:`${Math.round(credit.value*100)} bp`,change:`${formatBp(credit3m)} 3M`,trend:(credit3m??0)<0?"Easing":"Widening",...trendFromChange(credit3m,false),...source(credit)});
   const oil=latest(histories,"DCOILWTICO");const oil3m=pctAt(histories,"DCOILWTICO",66);if(oil)updateMetric(metrics,"oil",{value:`$${formatNumber(oil.value,2)}`,change:`${formatPercent(oil3m)} 3M`,trend:(oil3m??0)>0?"Rising":"Falling",...trendFromChange(oil3m,true),...source(oil)});
   const copper=latest(histories,"PCOPPUSDM");const copper3m=pctAt(histories,"PCOPPUSDM",3);if(copper)updateMetric(metrics,"copper",{value:`$${Math.round(copper.value).toLocaleString("en-US")}/t`,change:`${formatPercent(copper3m)} 3M`,trend:(copper3m??0)>0?"Improving":"Weakening",...trendFromChange(copper3m,true),...source(copper)});
+  // Each series' move level and twelve-month line, measured exactly as its 3M change above (same offset, same kind
+  // of change, same favourable direction as its tone).
+  const moves:[id:string,symbol:string,offset:number,kind:"percent"|"absolute",upIsGood:boolean,label:string,scale?:(value:number)=>number][]=[
+    ["spx","SP500",66,"percent",true,"S&P 500, daily close"],["ndx","NASDAQCOM",66,"percent",true,"Nasdaq Composite, daily close"],
+    ["vix","VIXCLS",66,"absolute",false,"VIX, daily close"],["hy","BAMLH0A0HYM2",66,"absolute",false,"High-yield spread, basis points",(value)=>value*100],
+    ["dgs2","DGS2",66,"absolute",false,"2-year Treasury yield %"],["dgs10","DGS10",66,"absolute",false,"10-year Treasury yield %"],["real-yield","DFII10",66,"absolute",false,"10-year real yield %"],
+    ["dxy","DTWEXBGS",66,"percent",false,"Broad dollar index"],["oil","DCOILWTICO",66,"percent",true,"WTI oil, $ a barrel"],["copper","PCOPPUSDM",3,"percent",true,"Copper, $ a tonne, monthly"],
+  ];
+  for(const [id,symbol,offset,kind,upIsGood,label,scale] of moves){const history=histories.get(symbol);const move=moveLevel(history?.map((point)=>point.value)??[],offset,kind,upIsGood);updateMetric(metrics,id,{...(move?{move}:{}),spark:levelSpark(history,`${label}, last 12 months`,scale)??undefined});}
   const scores=calculateLiveScores(histories);return {metrics:sourcedOnly(metrics),riskScore:scores.risk??null,financialScore:scores.financial??null};
 }
