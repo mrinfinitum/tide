@@ -1,6 +1,6 @@
 import type {NextConfig} from "next";
 import {FEED_IMAGE_HOSTS} from "./src/lib/future-feed/image-hosts";
-import {NEWS_IMAGE_HOSTS} from "./src/lib/news/image-hosts";
+import {NEWS_IMAGE_ROUTE} from "./src/lib/news/image-hosts";
 
 const isDev=process.env.NODE_ENV==="development";
 // The one host search engines should index. Every other host (the vercel.app alias, previews) sends noindex.
@@ -30,10 +30,13 @@ const csp=[
 
 const nextConfig:NextConfig={
   poweredByHeader:false,
-  // News images and 2045 feed images (src/lib/future-feed/image-hosts.ts): publisher and open-source images, resized and served first-party by /_next/image. Only listed hosts
-  // and paths are fetched, redirects are not followed, and results are cached for a week.
+  // 2045 feed images (src/lib/future-feed/image-hosts.ts) are resized and served first-party by /_next/image from their listed hosts
+  // and paths. News images come through this site's own route (/api/news-image, which checks NEWS_IMAGE_HOSTS) and are resized the same
+  // way; that list outgrew Next.js's limit of 50 remotePatterns. Local images must have no query string, except the news image route's.
+  // Redirects are not followed, and results are cached for a week.
   images:{
-    remotePatterns:[...NEWS_IMAGE_HOSTS,...FEED_IMAGE_HOSTS].map(({hostname,pathname})=>({protocol:"https" as const,hostname,port:"",pathname})),
+    remotePatterns:FEED_IMAGE_HOSTS.map(({hostname,pathname})=>({protocol:"https" as const,hostname,port:"",pathname})),
+    localPatterns:[{pathname:NEWS_IMAGE_ROUTE},{pathname:"/**",search:""}],
     maximumRedirects:0,
     minimumCacheTTL:604800,
     qualities:[75],

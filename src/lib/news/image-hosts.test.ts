@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {displayableNewsImage} from "./image-hosts";
+import {allowedNewsImage,displayableNewsImage} from "./image-hosts";
 
 describe("displayableNewsImage",()=>{
   it("allows listed publisher image paths, with or without a query",()=>{
@@ -35,5 +35,25 @@ describe("displayableNewsImage",()=>{
     expect(displayableNewsImage("https://i.guim.co.uk:8443/img/a.jpg")).toBeNull();
     expect(displayableNewsImage(null)).toBeNull();
     expect(displayableNewsImage("not a url")).toBeNull();
+  });
+});
+
+describe("the first-party image route",()=>{
+  it("points pages at this site's own route, with the publisher URL encoded",()=>{
+    const src="https://i.guim.co.uk/img/media/abc/master/1.jpg?width=700&s=x";
+    expect(displayableNewsImage(src)).toBe(`/api/news-image?src=${encodeURIComponent(src)}`);
+    expect(allowedNewsImage(src)).toBe(src);
+  });
+  it("allows the security publishers added on 2026-12-28, at their paths only",()=>{
+    for(const url of [
+      "https://blogger.googleusercontent.com/img/b/R29vZ2xl/abc/s1600/ai.jpg",
+      "https://eu-images.contentstack.com/v3/assets/blt1/blt2/a.jpg",
+      "https://www.bleepstatic.com/content/hl-images/2026/12/28/japan.jpg",
+      "https://cms.therecord.media/uploads/U_of_Arizona_5e12a8de27.jpg",
+      "https://static01.nyt.com/images/2026/12/28/multimedia/a.jpg",
+      "https://static.politico.com/97/12/42d25ab244728cca20b79195ebe5/a.jpg",
+    ])expect(allowedNewsImage(url),url).not.toBeNull();
+    expect(allowedNewsImage("https://blogger.googleusercontent.com/other/a.jpg")).toBeNull();
+    expect(allowedNewsImage("https://user:pw@i.guim.co.uk/img/a.jpg")).toBeNull();
   });
 });

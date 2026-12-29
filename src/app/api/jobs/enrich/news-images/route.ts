@@ -10,7 +10,7 @@ export const maxDuration=60;
 /** Stories from the last two weeks are looked at; older ones keep whatever picture and summary they have. Each page
  *  is read at most once, so the wider window costs only the pages not read yet. */
 const WINDOW_DAYS=14;
-const BATCH=90;
+const BATCH=150;
 
 // Reads the publisher's article page for recent stories whose feed gave no picture or no usable summary, and stores
 // the page's own preview image (og:image) and description (og:description) with the time it was read. Runs after

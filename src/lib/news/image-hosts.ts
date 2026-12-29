@@ -1,7 +1,8 @@
-// Publisher image servers whose feed images the news pages may show. They are fetched and resized by this
-// site's own image optimizer (/_next/image), so visitors' browsers never contact the publishers, and the
-// optimizer refuses any other host. next.config.ts builds remotePatterns from this list; the page checks
-// each image against it, and a story whose image is from anywhere else is shown without one.
+// Publisher image servers whose feed images the news pages may show. Each picture is fetched by this site's own
+// image route (/api/news-image, which refuses any host or path not listed here) and resized by its image optimizer
+// (/_next/image), so visitors' browsers never contact the publishers. The page checks each image against this list,
+// and a story whose image is from anywhere else is shown without one. (The list outgrew Next.js's limit of 50
+// remotePatterns, so the check lives in the route instead of next.config.ts.)
 export const NEWS_IMAGE_HOSTS:readonly {hostname:string;pathname:string;publisher:string}[]=[
   {hostname:"cdn.arstechnica.net",pathname:"/wp-content/**",publisher:"Ars Technica"},
   {hostname:"platform.theverge.com",pathname:"/wp-content/**",publisher:"The Verge"},
@@ -46,6 +47,26 @@ export const NEWS_IMAGE_HOSTS:readonly {hostname:string;pathname:string;publishe
   {hostname:"cdn.benzinga.com",pathname:"/files/**",publisher:"Benzinga"},
   {hostname:"cdn.decrypt.co",pathname:"/wp-content/**",publisher:"Decrypt"},
   {hostname:"cdn.sanity.io",pathname:"/images/6oftkxoa/**",publisher:"The Defiant"},
+  // Stored this week but refused (checked 2026-12-28): each publisher's own image server and path.
+  {hostname:"www.theglobeandmail.com",pathname:"/resizer/**",publisher:"The Globe and Mail"},
+  {hostname:"cdn.theatlantic.com",pathname:"/thumbor/**",publisher:"The Atlantic"},
+  {hostname:"static01.nyt.com",pathname:"/images/**",publisher:"The New York Times"},
+  {hostname:"variety.com",pathname:"/wp-content/**",publisher:"Variety"},
+  {hostname:"thehill.com",pathname:"/wp-content/**",publisher:"The Hill"},
+  {hostname:"fortune.com",pathname:"/img-assets/**",publisher:"Fortune"},
+  {hostname:"ca-times.brightspotcdn.com",pathname:"/dims4/**",publisher:"Los Angeles Times"},
+  {hostname:"static.politico.com",pathname:"/**",publisher:"Politico"},
+  {hostname:"img.etimg.com",pathname:"/thumb/**",publisher:"The Economic Times"},
+  // Security publishers added 2026-12-28 (src/lib/threat/sources.ts): from their feeds or their article pages.
+  {hostname:"blogger.googleusercontent.com",pathname:"/img/**",publisher:"The Hacker News"},
+  {hostname:"eu-images.contentstack.com",pathname:"/v3/**",publisher:"Dark Reading"},
+  {hostname:"www.csoonline.com",pathname:"/wp-content/**",publisher:"CSO Online"},
+  {hostname:"www.bleepstatic.com",pathname:"/content/**",publisher:"BleepingComputer"},
+  {hostname:"cms.therecord.media",pathname:"/uploads/**",publisher:"The Record"},
+  {hostname:"www.securityweek.com",pathname:"/wp-content/**",publisher:"SecurityWeek"},
+  {hostname:"cyberscoop.com",pathname:"/wp-content/**",publisher:"CyberScoop"},
+  {hostname:"img.helpnetsecurity.com",pathname:"/wp-content/**",publisher:"Help Net Security"},
+  {hostname:"assets.infosecurity-magazine.com",pathname:"/webpage/**",publisher:"Infosecurity Magazine"},
 ];
 
 function matches(pattern:string,path:string){
@@ -53,12 +74,21 @@ function matches(pattern:string,path:string){
   return path.startsWith(prefix);
 }
 
-/** The URL when the news pages may show it, otherwise null. */
-export function displayableNewsImage(url:string|null|undefined):string|null{
+/** The first-party path that serves news pictures (src/app/api/news-image/route.ts). */
+export const NEWS_IMAGE_ROUTE="/api/news-image";
+
+/** The publisher's URL when it is on the list (https, default port, a listed host and path), otherwise null. */
+export function allowedNewsImage(url:string|null|undefined):string|null{
   if(!url)return null;
   try{
     const parsed=new URL(url);
-    if(parsed.protocol!=="https:"||parsed.port)return null;
-    return NEWS_IMAGE_HOSTS.some((host)=>host.hostname===parsed.hostname&&matches(host.pathname,parsed.pathname))?url:null;
+    if(parsed.protocol!=="https:"||parsed.port||parsed.username||parsed.password)return null;
+    return NEWS_IMAGE_HOSTS.some((host)=>host.hostname===parsed.hostname&&matches(host.pathname,parsed.pathname))?parsed.href:null;
   }catch{return null;}
+}
+
+/** The address a page uses to show the picture (this site's own image route), or null when it may not be shown. */
+export function displayableNewsImage(url:string|null|undefined):string|null{
+  const allowed=allowedNewsImage(url);
+  return allowed?`${NEWS_IMAGE_ROUTE}?src=${encodeURIComponent(allowed)}`:null;
 }

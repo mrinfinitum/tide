@@ -85,6 +85,22 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"toms-hardware",name:"Tom's Hardware",kind:"press",format:"xml",url:"https://www.tomshardware.com/feeds/all",requiresAiMention:true,maxItems:50},
   {slug:"digital-trends",name:"Digital Trends",kind:"press",format:"xml",url:"https://www.digitaltrends.com/feed/",requiresAiMention:true,maxItems:30},
   {slug:"the-next-web",name:"The Next Web",kind:"press",format:"xml",url:"https://thenextweb.com/feed",requiresAiMention:true,maxItems:20},
+  // Security publishers' own feeds: most news desk stories are security stories that otherwise arrive only as
+  // headline-only Google News links. Checked 2026-12-28: each feed was current and carried AI stories that week. The
+  // Hacker News, Dark Reading, CSO Online, Wired and The Verge send a photo with each story; the rest link straight
+  // to the article, whose own preview photo the news-images job reads.
+  {slug:"the-hacker-news",name:"The Hacker News",kind:"press",format:"xml",url:"https://feeds.feedburner.com/TheHackersNews",requiresAiMention:true,maxItems:30},
+  {slug:"dark-reading",name:"Dark Reading",kind:"press",format:"xml",url:"https://www.darkreading.com/rss.xml",requiresAiMention:true,maxItems:30},
+  {slug:"cso-online",name:"CSO Online",kind:"press",format:"xml",url:"https://www.csoonline.com/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"wired-security",name:"Wired",kind:"press",format:"xml",url:"https://www.wired.com/feed/category/security/latest/rss",requiresAiMention:true,maxItems:20},
+  {slug:"the-verge-policy",name:"The Verge",kind:"press",format:"xml",url:"https://www.theverge.com/rss/policy/index.xml",requiresAiMention:true,maxItems:20},
+  {slug:"techcrunch-security",name:"TechCrunch",kind:"press",format:"xml",url:"https://techcrunch.com/category/security/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"bleepingcomputer",name:"BleepingComputer",kind:"press",format:"xml",url:"https://www.bleepingcomputer.com/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"the-record",name:"The Record",kind:"press",format:"xml",url:"https://therecord.media/feed",requiresAiMention:true,maxItems:20},
+  {slug:"securityweek",name:"SecurityWeek",kind:"press",format:"xml",url:"https://www.securityweek.com/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"cyberscoop",name:"CyberScoop",kind:"press",format:"xml",url:"https://cyberscoop.com/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"help-net-security",name:"Help Net Security",kind:"press",format:"xml",url:"https://www.helpnetsecurity.com/feed/",requiresAiMention:true,maxItems:20},
+  {slug:"infosecurity-magazine",name:"Infosecurity Magazine",kind:"press",format:"xml",url:"https://www.infosecurity-magazine.com/rss/news/",requiresAiMention:true,maxItems:40},
   // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
   {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators

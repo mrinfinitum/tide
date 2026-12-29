@@ -240,6 +240,16 @@ export function parseArmageddonBriefing(html:string):ParsedFeedItem[]{
 }
 
 // Strip tracking parameters so the same story from one outlet deduplicates on URL.
+/** How far past the fetch time a story's date may be: clock differences and time zones, not a story from the future. */
+export const FUTURE_TOLERANCE_MS=6*60*60*1000;
+
+/** False for a story dated after the moment it was fetched (beyond FUTURE_TOLERANCE_MS): a feed's date error,
+ *  which would otherwise keep the story at the top of every newest-first list. Such stories are left out. */
+export function notFromTheFuture(publishedAt:string,fetchedAt:string):boolean{
+  const published=Date.parse(publishedAt),fetched=Date.parse(fetchedAt);
+  return Number.isFinite(published)&&Number.isFinite(fetched)&&published<=fetched+FUTURE_TOLERANCE_MS;
+}
+
 export function canonicalUrl(value:string):string{
   try{
     const url=new URL(value);

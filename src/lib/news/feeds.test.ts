@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {canonicalUrl,parseGdeltArticles,parseXmlFeed} from "./feeds";
+import {canonicalUrl,notFromTheFuture,parseGdeltArticles,parseXmlFeed} from "./feeds";
 
 describe("parseXmlFeed",()=>{
   it("parses RSS items and drops entries without a link or date",()=>{
@@ -85,5 +85,17 @@ describe("decodeFeed",()=>{
     const latin=new Uint8Array([...new TextEncoder().encode('<?xml version="1.0" encoding="ISO-8859-1"?><t>caf'),0xe9,...new TextEncoder().encode("</t>")]).buffer;
     expect(decodeFeed(latin,"text/xml")).toContain("café");
     expect(decodeFeed(new TextEncoder().encode("<t>café</t>").buffer as ArrayBuffer,"application/rss+xml; charset=utf-8")).toContain("café");
+  });
+});
+
+describe("notFromTheFuture",()=>{
+  const fetchedAt="2026-12-28T12:00:00.000Z";
+  it("keeps stories dated before the fetch or within the tolerance",()=>{
+    expect(notFromTheFuture("2026-12-28T11:00:00.000Z",fetchedAt)).toBe(true);
+    expect(notFromTheFuture("2026-12-28T17:00:00.000Z",fetchedAt)).toBe(true);
+  });
+  it("drops stories dated well after the fetch, and unreadable dates",()=>{
+    expect(notFromTheFuture("2027-02-09T14:00:00.000Z",fetchedAt)).toBe(false);
+    expect(notFromTheFuture("not a date",fetchedAt)).toBe(false);
   });
 });

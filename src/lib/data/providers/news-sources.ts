@@ -1,6 +1,6 @@
 import "server-only";
 import {isSexualizedContent} from "@/lib/content/sexual-content";
-import {canonicalUrl,decodeFeed,parseArmageddonBriefing,parseGdeltArticles,parseXmlFeed,type ParsedFeedItem} from "@/lib/news/feeds";
+import {canonicalUrl,decodeFeed,notFromTheFuture,parseArmageddonBriefing,parseGdeltArticles,parseXmlFeed,type ParsedFeedItem} from "@/lib/news/feeds";
 import {mentionsAi} from "@/lib/threat/relevance";
 import {NEWS_SOURCES,type NewsSourceDefinition} from "@/lib/threat/sources";
 import type {NewsItemWrite} from "@/lib/data/repositories/news";
@@ -65,6 +65,7 @@ export async function fetchAllNewsSources(fetchedAt:string,sources:readonly News
       const items=parsed
         .filter((item)=>!source.requiresAiMention||mentionsAi(item.title,item.summary))
         .filter((item)=>!isSexualizedContent(item.title,item.summary))
+        .filter((item)=>notFromTheFuture(item.publishedAt,fetchedAt))
         .sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt))
         .slice(0,source.maxItems)
         .map((item):NewsItemWrite=>({url:canonicalUrl(item.url),sourceSlug:source.slug,sourceName:item.publisher?`${source.name} · ${item.publisher}`:source.name,sourceKind:source.kind,title:item.title.slice(0,500),summary:item.summary||null,publishedAt:item.publishedAt,availableAt:fetchedAt,imageUrl:item.image??null}));
