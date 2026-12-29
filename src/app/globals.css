@@ -287,6 +287,10 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .glow-panel {
   --ink: #f4f4f4; --muted: #b9bcc1; --line: rgba(255,255,255,.14); --canvas: #0b0b0b; --surface: #121212; --raised: #1b1b1b;
   --inverse-text: #f4f4f4; --inverse-muted: #b9bcc1; --inverse-negative: #ff8a9a;
+  /* Pills and trays inside the panel stay dark too, or the light theme's pale chip shows white text on white. */
+  --chip: rgba(255,255,255,.07); --chip-active: rgba(255,255,255,.17); --dim: #8f9399;
+  --hairline: rgba(255,255,255,.1); --hairline-strong: rgba(255,255,255,.22);
+  color-scheme: dark;
   color: var(--inverse-text);
   background:
     radial-gradient(90% 70% at 85% 110%, color-mix(in srgb, var(--glow-a, var(--accent-from)) 55%, transparent) 0%, transparent 60%),

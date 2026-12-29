@@ -96,7 +96,7 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
         </g>;})}
     </svg>
     <figcaption aria-live="polite" className="rounded-[18px] bg-[var(--raised)] p-6 shadow-[inset_0_0_0_1px_var(--line)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:min-h-[26rem] lg:overflow-y-auto md:p-7">
-      <div key={shown?.id??summary?.key??"intro"} className={shown||summary?"motion-safe:animate-[menu-in_.22s_ease-out]":undefined}>
+      <div key={shown?.id??summary?.key??"intro"}>
       {shown?<DealCard deal={shown} pinned={Boolean(pinned)&&!hover} company={company} marks={marks} onClose={()=>setPinned(null)} backTo={pinnedCompany?company.get(pinnedCompany)?.name:undefined}/>
         :summary?<CompanyCard summary={summary} company={company} marks={marks} pinned={pinnedCompany===summary.key} onClose={()=>setPinnedCompany(null)} onPick={(id)=>setPinned(id)} onHover={setHover}/>
         :<>
