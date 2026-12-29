@@ -54,8 +54,8 @@ export const FORECAST_ART: ForecastArt[] = [
     "A long corridor of doors in 2030 where a line of service robots pass a glowing key hand to hand, and each door down the corridor is wider than the last, the final one opening onto a vault"),
   art("FC-2035-05", "A footbridge whose far end has crumbled away, a citation plaque still pointing across",
     "A misty canyon in 2035 with an elegant footbridge whose far end has crumbled away into fog, a brass plaque at the near end still pointing confidently across the gap, a person stopping at the edge"),
-  art("FC-2045-04", "A hall of mirrors reflecting one statement endlessly, with a single original document under glass",
-    "Year 2045, a dark hall of mirrors where one glowing sentence is reflected endlessly into the distance, while in the foreground a single original paper document rests under a glass case with a lamp over it"),
+  art("FC-2045-04", "A hall of mirrors reflecting one light endlessly, with a single original document under glass",
+    "Year 2045, a dark hall of mirrors where a single glowing ribbon of light is reflected endlessly into the distance, while in the foreground one original paper document, its surface blank and seen at a low angle, rests under a glass case with a lamp over it"),
   // 05 · Machines become software
   art("FC-2030-05", "Crates of batteries and magnets under customs seals at a port",
     "A container port at dusk in 2030 where stacked crates of batteries, rare-earth magnets and power chips are held behind a customs barrier with glowing seals, an inspector with a tablet, cranes in the background"),
