@@ -1,53 +1,66 @@
+import Image from "next/image";
 import Link from "next/link";
 import {EntityAvatar} from "@/components/frontier/entity-avatar";
-import {ARTS_KINDS,toolsOfKind,type ArtsTool} from "@/lib/arts/tools";
-import {CoverArt,ToolCover} from "./tool-cover";
+import {ARTS_KINDS,toolsOfKind,type ArtsKind,type ArtsTool} from "@/lib/arts/tools";
+import {ARTS_HERITAGE_CHECKED_AT,heritageOf} from "@/lib/arts/heritage";
 
 const day=(iso:string)=>new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 
-function ToolCard({tool}:{tool:ArtsTool}){
-  return <li className="card flex flex-col overflow-hidden">
-    <ToolCover tool={tool}/>
-    <div className="flex flex-1 flex-col p-6">
-    <div className="flex items-center gap-3">
-      <EntityAvatar slug={tool.entity} name={tool.maker}/>
-      <div className="min-w-0">
-        <h3 className="truncate text-lg leading-6 tracking-[-.02em]">{tool.name}</h3>
-        <p className="truncate text-[13px] text-muted">{tool.maker}</p>
-      </div>
+/** Each medium's picture gets its own frame: an arch for image, a long pill (a strip of film) for video, a disc for
+ *  sound. Decoration only; the picture inside is the credited public-domain work. */
+const FRAME:Record<ArtsKind,string>={
+  image:"aspect-[4/5] max-w-[26rem] rounded-t-full rounded-b-[24px]",
+  video:"aspect-[2/1] rounded-full",
+  music:"aspect-square max-w-[24rem] rounded-full",
+};
+
+/** One tool as a row: the maker's mark, the name, what it makes, a listing or shutdown notice, and its links. */
+function ToolRow({tool}:{tool:ArtsTool}){
+  return <li className="grid grid-cols-[4rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t hairline py-6 last:border-b sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:gap-x-5">
+    <span className="pt-0.5"><EntityAvatar slug={tool.entity} name={tool.maker}/></span>
+    <div className="min-w-0">
+      <h3 className={`display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-none ${tool.discontinued?"text-muted line-through decoration-1":""}`}>{tool.name}</h3>
+      <p className="mt-1.5 text-[13px] text-muted">{tool.maker}{tool.discontinued?" · shut down":""}</p>
+      <p className="mt-3 max-w-md text-[15px] leading-6 text-pretty">{tool.makes}</p>
+      {tool.listing&&<a href={tool.listing.source.url} target="_blank" rel="noreferrer" className="tag mt-3 hover:text-ink" title={`${tool.listing.source.name}, ${day(tool.listing.source.publishedAt)}`}>Listed · {tool.listing.company} {tool.listing.exchange}: {tool.listing.ticker}</a>}
+      {tool.discontinued&&<p className="mt-3 max-w-md text-[13px] leading-5 text-muted">{tool.discontinued.text} <a href={tool.discontinued.source.url} target="_blank" rel="noreferrer" className="text-link">{tool.discontinued.source.name}</a></p>}
     </div>
-    <p className="mt-4 text-[15px] leading-6 text-pretty">{tool.makes}</p>
-    {(tool.discontinued||tool.listing)&&<div className="mt-4 flex flex-wrap gap-2">
-      {tool.discontinued&&<span className="tag !text-rust">Discontinued</span>}
-      {tool.listing?<a href={tool.listing.source.url} target="_blank" rel="noreferrer" className="tag hover:text-ink" title={`${tool.listing.source.name}, ${day(tool.listing.source.publishedAt)}`}>
-        Listed · {tool.listing.company} {tool.listing.exchange}: {tool.listing.ticker}</a>:null}
-    </div>}
-    {tool.discontinued&&<p className="mt-3 text-[13px] leading-5 text-muted">{tool.discontinued.text} <a href={tool.discontinued.source.url} target="_blank" rel="noreferrer" className="text-link">{tool.discontinued.source.name}</a></p>}
-    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-5 text-[13px]">
-      {tool.examples?<a href={tool.examples.url} target="_blank" rel="noreferrer" className="text-link">Public examples: {tool.examples.label}</a>
-        :<span className="text-muted">No public examples: closed</span>}
-      <Link href={`/tracker/${tool.entity}`} className="group inline-flex items-center gap-2 text-muted hover:text-ink">Tracker <span aria-hidden className="mono transition-transform group-hover:translate-x-1">⟶</span></Link>
-    </div>
+    <div className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] sm:col-start-3 sm:flex-col sm:items-end sm:gap-y-1.5 sm:text-right">
+      {tool.examples?<a href={tool.examples.url} target="_blank" rel="noreferrer" className="text-link whitespace-nowrap">{tool.examples.label}</a>
+        :<span className="text-muted whitespace-nowrap">No examples: closed</span>}
+      <Link href={`/tracker/${tool.entity}`} className="group inline-flex items-center gap-1.5 whitespace-nowrap text-muted hover:text-ink">Tracker <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span></Link>
     </div>
   </li>;
 }
 
-/** The tools grouped as image, video, and music and voice, each linking to its maker's own public examples. Each card's
- *  cover is a pattern this site draws (see ToolCover), never something made with the tool. */
-export function ToolDirectory(){
-  return <div className="grid gap-10">{ARTS_KINDS.map((kind,index)=><section key={kind.key} aria-labelledby={`arts-${kind.key}`}>
-    {/* The medium's banner: its own pattern, wide, with the name set large over it. */}
-    <div className="relative mb-2 overflow-hidden rounded-panel bg-[#0e0c16] text-white">
-      <div aria-hidden className="absolute inset-0"><CoverArt seed={`medium-${kind.key}`} kind={kind.key} panels={4}/></div>
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/25 to-transparent"/>
-      <div className="relative flex min-h-[11rem] flex-col justify-end gap-2 p-6 md:min-h-[14rem] md:p-8">
-        <p className="mono text-[11px] tracking-[.12em] text-white/70 uppercase">{String(index+1).padStart(2,"0")} · {toolsOfKind(kind.key).length} tools</p>
-        <h3 id={`arts-${kind.key}`} className="display scroll-mt-24 text-[clamp(2.2rem,5vw,3.6rem)] leading-[1]">{kind.title}</h3>
-        <p className="max-w-md text-[15px] leading-6 text-white/80">{kind.summary}</p>
-      </div>
+/** A medium's picture: the public-domain work in the medium's frame, with its credit and a link to its Commons page. */
+function Heritage({kind}:{kind:ArtsKind}){
+  const work=heritageOf(kind);
+  if(!work)return null;
+  return <figure className="mt-8">
+    <div className={`relative w-full overflow-hidden bg-raised shadow-[0_30px_60px_-34px_rgba(0,0,0,.45)] ${FRAME[kind]}`}>
+      <Image src={work.image} alt={`${work.title}, ${work.maker}, ${work.date}`} fill sizes="(min-width: 1024px) 34vw, 90vw" className="object-cover" style={{objectPosition:work.focus}}/>
     </div>
-    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{toolsOfKind(kind.key).map((tool)=><ToolCard key={tool.key} tool={tool}/>)}</ul>
-  </section>)}
-    <p className="meta px-1">Banners and card covers are abstract patterns this site draws from each name, in the style of its medium. None is made with the tool; to see what a tool makes, follow its public examples.</p>
+    <figcaption className="meta mt-3 max-w-[26rem] text-[12px] leading-5">{work.maker}, <i>{work.title}</i>, {work.date}. {work.licence}; {work.via}, via <a href={work.page} target="_blank" rel="noreferrer" className="text-link">Wikimedia Commons</a>.</figcaption>
+  </figure>;
+}
+
+/** The tools by medium, one spread each: the medium named large with a public-domain work from before generative AI,
+ *  and beside it the medium's tools as rows, each linking to its maker's own public examples. Spreads alternate sides. */
+export function ToolDirectory(){
+  return <div>{ARTS_KINDS.map((kind,index)=>{
+    const tools=toolsOfKind(kind.key);
+    const flip=index%2===1;
+    return <section key={kind.key} aria-labelledby={`arts-${kind.key}`} className="grid gap-10 border-t hairline py-14 first:border-t-0 md:py-20 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-16">
+      <div className={`min-w-0 ${flip?"lg:order-2":""}`}>
+        <p className="mono text-[11px] tracking-[.1em] text-muted uppercase">{String(index+1).padStart(2,"0")} · {tools.length} tools</p>
+        <h2 id={`arts-${kind.key}`} className="display mt-3 scroll-mt-24 text-[clamp(3rem,7vw,6rem)] leading-[.92]">{kind.title}</h2>
+        <p className="mt-3 max-w-sm text-[clamp(1.1rem,1.6vw,1.35rem)] leading-snug font-light text-[var(--arts-ink)]">{kind.summary}</p>
+        <Heritage kind={kind.key}/>
+      </div>
+      <ul className={`min-w-0 self-end ${flip?"lg:order-1":""}`}>{tools.map((tool)=><ToolRow key={tool.key} tool={tool}/>)}</ul>
+    </section>;
+  })}
+    <p className="meta border-t hairline px-1 pt-6">Each medium&apos;s picture is a public-domain work made long before generative AI, credited where it appears; the Commons pages were checked {day(ARTS_HERITAGE_CHECKED_AT)}. Nothing made with these tools is copied onto this site: to see what a tool makes, follow its public examples.</p>
   </div>;
 }
