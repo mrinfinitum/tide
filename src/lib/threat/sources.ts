@@ -75,6 +75,16 @@ export const NEWS_SOURCES:readonly NewsSourceDefinition[]=[
   {slug:"the-hill-technology",name:"The Hill",kind:"press",format:"xml",url:"https://thehill.com/policy/technology/feed/",requiresAiMention:true,maxItems:20},
   {slug:"atlantic-technology",name:"The Atlantic",kind:"press",format:"xml",url:"https://www.theatlantic.com/feed/channel/technology/",requiresAiMention:true,maxItems:20},
   {slug:"globe-and-mail-tech",name:"The Globe and Mail",kind:"press",format:"xml",url:"https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/business/technology/",requiresAiMention:true,maxItems:30},
+  // Outlets that most often sat behind headline-only Google News links on the news desk, or that cover the same
+  // stories with their own photos. Checked 2026-12-28: each feed was current, gave a photo and a summary with every
+  // story and carried AI stories that week. General feeds keep only stories that mention AI.
+  {slug:"pymnts-ai",name:"PYMNTS",kind:"press",format:"xml",url:"https://www.pymnts.com/category/artificial-intelligence-2/feed/",requiresAiMention:false,maxItems:20},
+  {slug:"india-today-tech",name:"India Today",kind:"press",format:"xml",url:"https://www.indiatoday.in/rss/1206688",requiresAiMention:true,maxItems:30},
+  {slug:"the-hindu-tech",name:"The Hindu",kind:"press",format:"xml",url:"https://www.thehindu.com/sci-tech/technology/feeder/default.rss",requiresAiMention:true,maxItems:60},
+  {slug:"abc-news-tech",name:"ABC News",kind:"press",format:"xml",url:"https://abcnews.go.com/abcnews/technologyheadlines",requiresAiMention:true,maxItems:30},
+  {slug:"toms-hardware",name:"Tom's Hardware",kind:"press",format:"xml",url:"https://www.tomshardware.com/feeds/all",requiresAiMention:true,maxItems:50},
+  {slug:"digital-trends",name:"Digital Trends",kind:"press",format:"xml",url:"https://www.digitaltrends.com/feed/",requiresAiMention:true,maxItems:30},
+  {slug:"the-next-web",name:"The Next Web",kind:"press",format:"xml",url:"https://thenextweb.com/feed",requiresAiMention:true,maxItems:20},
   // arXiv API: "Thank you to arXiv for use of its open access interoperability." Research is mostly forecasts and evaluations, so the tagger scores most papers as warnings or speculation.
   {slug:"arxiv-ai-safety",name:"arXiv · AI safety research",kind:"press",format:"xml",url:"https://export.arxiv.org/api/query?search_query=abs:%22AI%20safety%22%20OR%20abs:%22AI%20governance%22%20OR%20abs:%22AI%20control%22&sortBy=submittedDate&sortOrder=descending&max_results=50",requiresAiMention:false,maxItems:50},
   // Breaking & global aggregators

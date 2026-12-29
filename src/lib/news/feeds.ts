@@ -75,7 +75,11 @@ function httpsImage(value:unknown):string|null{
   const url=validUrl(value.trim().replace(/&amp;|&#0*38;|&#x0*26;/gi,"&"));
   if(!url||!url.startsWith("https://")||NOT_A_PICTURE.test(url))return null;
   // BBC feeds list only a 240px thumbnail; the same photo is published at 976px on the same path.
-  return url.replace(/^(https:\/\/ichef\.bbci\.co\.uk\/ace\/standard)\/240\//,"$1/976/");
+  // PYMNTS and Digital Trends link a copy shrunk to about 450px through WordPress's resizer; without the resize the
+  // same address gives the full picture.
+  return url.replace(/^(https:\/\/ichef\.bbci\.co\.uk\/ace\/standard)\/240\//,"$1/976/")
+    .replace(/^(https:\/\/www\.pymnts\.com\/wp-content\/uploads\/[^?#]+)\?w=\d+$/,"$1")
+    .replace(/^(https:\/\/i0\.wp\.com\/cdn\.dtmg\.xyz\/[^?#]+)\?resize=\d+%2C\d+&ssl=1$/,"$1?ssl=1");
 }
 
 function mediaImage(record:Record<string,unknown>):string|null{

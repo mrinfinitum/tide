@@ -52,6 +52,8 @@ describe("feed images",()=>{
     expect(parseXmlFeed(rss(`<content:encoded><![CDATA[<img src="https://cdn.example.com/a.jpg?quality=90&#038;w=800"/>]]></content:encoded>`))[0].image).toBe("https://cdn.example.com/a.jpg?quality=90&w=800");
     expect(parseXmlFeed(rss(`<enclosure url="https://res.cloudinary.com/x/image/upload/d_fallback.jpg,w_800/v1/legacy/d41d8cd98f00b204e9800998ecf8427e" type="image/jpeg"/>`))[0].image).toBeUndefined();
     expect(parseXmlFeed(rss(`<media:thumbnail width="240" url="https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/x/live/y.jpg"/>`))[0].image).toBe("https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/x/live/y.jpg");
+    expect(parseXmlFeed(rss(`<media:content medium="image" url="https://www.pymnts.com/wp-content/uploads/2026/12/a.jpeg?w=457"/>`))[0].image).toBe("https://www.pymnts.com/wp-content/uploads/2026/12/a.jpeg");
+    expect(parseXmlFeed(rss(`<media:content medium="image" url="https://i0.wp.com/cdn.dtmg.xyz/uploads/2026/12/b.jpg?resize=440%2C292&amp;ssl=1"/>`))[0].image).toBe("https://i0.wp.com/cdn.dtmg.xyz/uploads/2026/12/b.jpg?ssl=1");
   });
   it("reads GDELT social images",()=>{
     const [item]=parseGdeltArticles({articles:[{url:"https://example.com/a",title:"T",seendate:"20261222T143000Z",socialimage:"https://example.com/i.jpg"}]});
