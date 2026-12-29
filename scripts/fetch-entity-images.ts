@@ -84,6 +84,8 @@ const REFUSED:Record<string,string>={
  *  they get their own mark instead of a monogram without becoming Tracker profiles. */
 const LOGO_ONLY:readonly {slug:string;wikidata:readonly string[];group:"companies"}[]=[
   {slug:"intel",wikidata:["Q248"],group:"companies"},
+  {slug:"amd",wikidata:["Q128896"],group:"companies"},
+  {slug:"coreweave",wikidata:["Q121875386"],group:"companies"},
 ];
 
 const refresh=process.argv.includes("--refresh");

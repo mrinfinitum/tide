@@ -102,23 +102,25 @@ export function companiesInDeals(deals:readonly Deal[]):number{
   return new Set(deals.flatMap((deal)=>[deal.from,deal.to])).size;
 }
 
-export interface RingNode{key:string;x:number;y:number;angle:number;hub?:boolean}
+/** A company on the network: `size` is its circle's radius, where arrows stop. */
+export interface RingNode{key:string;x:number;y:number;angle:number;hub?:boolean;size?:number}
 export interface RingEdge{deal:Deal;d:string;width:number;labelX:number;labelY:number}
 
 /** Companies placed evenly on a circle, the first at the top, clockwise. */
-export function ringNodes(keys:readonly string[],cx:number,cy:number,r:number):RingNode[]{
-  return keys.map((key,i)=>{const angle=-Math.PI/2+(2*Math.PI*i)/keys.length;return {key,x:cx+r*Math.cos(angle),y:cy+r*Math.sin(angle),angle};});
+export function ringNodes(keys:readonly string[],cx:number,cy:number,r:number,size?:number):RingNode[]{
+  return keys.map((key,i)=>{const angle=-Math.PI/2+(2*Math.PI*i)/keys.length;return {key,x:cx+r*Math.cos(angle),y:cy+r*Math.sin(angle),angle,size};});
 }
 
 /** The AI labs in the middle, on a small inner circle, at the angles given (degrees, 0 = 3 o'clock, clockwise), so
  *  every supplier on the outer ring has a short arrow to each lab it deals with. */
-export function hubNodes(hubs:readonly {key:string;angle:number}[],cx:number,cy:number,r:number):RingNode[]{
-  return hubs.map(({key,angle})=>{const a=(angle*Math.PI)/180;return {key,x:cx+r*Math.cos(a),y:cy+r*Math.sin(a),angle:a,hub:true};});
+export function hubNodes(hubs:readonly {key:string;angle:number}[],cx:number,cy:number,r:number,size?:number):RingNode[]{
+  return hubs.map(({key,angle})=>{const a=(angle*Math.PI)/180;return {key,x:cx+r*Math.cos(a),y:cy+r*Math.sin(a),angle:a,hub:true,size};});
 }
 
 /** One curved arrow per deal between ring nodes. Two-way pairs bend to opposite sides so both stay visible; width
- *  grows with the square root of the amount (deals with no figure get the thinnest line). `inset` stops short of the node. */
-export function ringEdges(nodes:readonly RingNode[],deals:readonly Deal[],{inset=26,minWidth=1.5,maxWidth=12}:{inset?:number;minWidth?:number;maxWidth?:number}={}):RingEdge[]{
+ *  grows with the square root of the amount (deals with no figure get the thinnest line). Each end stops `inset` short of
+ *  a node, or `gap` beyond its circle when the node has a size. */
+export function ringEdges(nodes:readonly RingNode[],deals:readonly Deal[],{inset=26,gap=6,minWidth=1.5,maxWidth=12}:{inset?:number;gap?:number;minWidth?:number;maxWidth?:number}={}):RingEdge[]{
   const at=new Map(nodes.map((node)=>[node.key,node]));
   const largest=Math.max(1,...deals.map((deal)=>deal.amountUsd??0));
   const seen=new Map<string,number>();
@@ -129,7 +131,8 @@ export function ringEdges(nodes:readonly RingNode[],deals:readonly Deal[],{inset
     const nth=seen.get(pairKey)??0;seen.set(pairKey,nth+1);
     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
     const ux=dx/len,uy=dy/len;
-    const sx=a.x+ux*inset,sy=a.y+uy*inset,ex=b.x-ux*inset,ey=b.y-uy*inset;
+    const ia=a.size===undefined?inset:a.size+gap,ib=b.size===undefined?inset:b.size+gap;
+    const sx=a.x+ux*ia,sy=a.y+uy*ia,ex=b.x-ux*ib,ey=b.y-uy*ib;
     // Bend to the left of the direction of travel, so A→B and B→A separate; repeat deals on one pair bend further.
     const bend=len*(0.16+0.08*nth);
     const mx=(sx+ex)/2-uy*bend,my=(sy+ey)/2+ux*bend;

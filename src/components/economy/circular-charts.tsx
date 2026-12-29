@@ -6,7 +6,7 @@ import {useState,type ReactNode} from "react";
 export type CompanyMarks=Readonly<Record<string,ReactNode>>;
 /** Logo files for the SVG network, keyed by company: drawn inside the node instead of the name. */
 export type NodeLogos=Readonly<Record<string,{src:string;width:number;height:number}>>;
-import {hubNodes,ringEdges,ringNodes,usdShort,type Deal,type DealCompany,type DealLoop,type FlowKind} from "@/lib/economy/circular-deals";
+import {dealDate,hubNodes,ringEdges,ringNodes,usdShort,type Deal,type DealCompany,type DealLoop,type FlowKind} from "@/lib/economy/circular-deals";
 
 /** Investment in blue, spending back in orange: the site's first two identity hues, validated as a pair. */
 export const KIND_COLOR:Record<FlowKind,string>={investment:"var(--hue-1)",spending:"var(--hue-2)"};
@@ -18,52 +18,91 @@ export function KindLegend(){
   return <p aria-hidden className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">{(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><span key={kind} className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{background:KIND_COLOR[kind]}}/>{kind==="investment"?"Investment: stakes, warrants, backstops":"Spending back: chips and cloud"}</span>)}</p>;
 }
 
-/** The companies on a ring, one arrow per deal from payer to payee; line width grows with the amount. Hover or focus an
- *  arrow to read the deal. The deal table below the chart carries the same facts with sources. */
-/** Room either side of the ring for the names set beside the left and right nodes. */
-const SIDE=80;
+/** The AI labs as large circles in the middle, the chip makers and clouds as logos on an outer ring, one arrow per deal
+ *  from payer to payee; line width grows with the amount. Point at, focus or tap an arrow and its deal fills the card
+ *  beside the chart; a tap pins it. The deal table below carries the same facts. */
+const SIDE=86,SIZE=640,RING=250,NODE=30,HUB=62,HUB_RING=92;
 
-export function DealRing({companies,ring,hubs,deals,logos={}}:{companies:readonly DealCompany[];ring:readonly string[];hubs:readonly {key:string;angle:number}[];deals:readonly Deal[];logos?:NodeLogos}){
-  const size=560,cx=size/2,cy=size/2;
-  const nodes=[...ringNodes(ring,cx,cy,size/2-70),...hubNodes(hubs,cx,cy,92)];
-  const edges=ringEdges(nodes,deals,{inset:32,maxWidth:9});
-  const name=new Map(companies.map((company)=>[company.key,company]));
-  const [active,setActive]=useState<string|null>(null);
-  const shown=edges.find((edge)=>edge.deal.id===active)?.deal;
-  return <figure>
-    <svg viewBox={`${-SIDE} 0 ${size+2*SIDE} ${size}`} className="mx-auto block h-auto w-full max-w-[980px]" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}>
-      <defs>{(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={KIND_COLOR[kind]}/></marker>)}</defs>
-      {edges.map((edge)=>{const on=active===edge.deal.id,dim=active!==null&&!on;return <g key={edge.deal.id}>
-        <path d={edge.d} fill="none" stroke={KIND_COLOR[edge.deal.kind]} strokeWidth={edge.width} strokeLinecap="round" markerEnd={`url(#arrow-${edge.deal.kind})`} opacity={dim?0.18:on?1:0.8}/>
-        {/* A wider invisible stroke is the hover target, so thin deals are easy to point at. */}
-        <path d={edge.d} fill="none" stroke="transparent" strokeWidth={Math.max(16,edge.width+10)} tabIndex={0} role="button"
-          aria-label={`${name.get(edge.deal.from)?.name} ${KIND_LABEL[edge.deal.kind].toLowerCase()} ${name.get(edge.deal.to)?.name}: ${edge.deal.what}, ${amount(edge.deal)}`}
-          onMouseEnter={()=>setActive(edge.deal.id)} onMouseLeave={()=>setActive(null)} onFocus={()=>setActive(edge.deal.id)} onBlur={()=>setActive(null)} className="cursor-pointer outline-none"/>
+const sourceDate=(iso:string)=>dealDate(iso.slice(0,10));
+
+export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companies:readonly DealCompany[];ring:readonly string[];hubs:readonly {key:string;angle:number}[];deals:readonly Deal[];logos?:NodeLogos;marks?:CompanyMarks}){
+  const cx=SIZE/2,cy=SIZE/2;
+  const nodes=[...ringNodes(ring,cx,cy,RING,NODE),...hubNodes(hubs,cx,cy,HUB_RING,HUB)];
+  const edges=ringEdges(nodes,deals,{gap:7,maxWidth:7,minWidth:1.6}).toSorted((a,b)=>b.width-a.width);
+  const company=new Map(companies.map((item)=>[item.key,item]));
+  const [hover,setHover]=useState<string|null>(null);
+  const [pinned,setPinned]=useState<string|null>(null);
+  const [focusCompany,setFocusCompany]=useState<string|null>(null);
+  const active=hover??pinned;
+  const shown=deals.find((deal)=>deal.id===active);
+  const lit=(deal:Deal)=>active?deal.id===active:focusCompany?deal.from===focusCompany||deal.to===focusCompany:true;
+  const logoIn=(key:string,x:number,y:number,maxW:number,maxH:number)=>{const logo=logos[key];if(!logo)return null;const fit=Math.min(maxW/logo.width,maxH/logo.height);const w=logo.width*fit,h=logo.height*fit;return <image href={logo.src} x={x-w/2} y={y-h/2} width={w} height={h} preserveAspectRatio="xMidYMid meet"/>;};
+  const pill=(x:number,y:number,text:string,anchor:"start"|"end"|"middle")=>{const w=text.length*8.4+16;const left=anchor==="start"?x:anchor==="end"?x-w:x-w/2;return <g><rect x={left} y={y-12} width={w} height={23} rx={6} className="fill-[var(--chip)]"/><text x={left+w/2} y={y+4.5} textAnchor="middle" className="fill-[var(--muted)] text-[12.5px] font-medium uppercase tracking-wider">{text}</text></g>;};
+  return <figure className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,19.5rem)] lg:items-start">
+    <svg viewBox={`${-SIDE} 0 ${SIZE+2*SIDE} ${SIZE}`} className="block h-auto w-full" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}
+      onClick={(event)=>{if(event.target===event.currentTarget)setPinned(null);}}>
+      <defs>{(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={KIND_COLOR[kind]}/></marker>)}</defs>
+      {/* The outer track the suppliers sit on. */}
+      <circle cx={cx} cy={cy} r={RING} fill="none" stroke="var(--line)" strokeWidth={12} opacity={0.7}/>
+      {edges.map((edge)=>{const on=lit(edge.deal),here=edge.deal.id===active;return <g key={edge.deal.id}>
+        <path d={edge.d} fill="none" stroke={KIND_COLOR[edge.deal.kind]} strokeWidth={here?edge.width+1.5:edge.width} strokeLinecap="round" strokeDasharray={edge.deal.amountUsd===null?"5 4":undefined} markerEnd={`url(#arrow-${edge.deal.kind})`} opacity={on?(here?1:0.85):0.12} className="transition-opacity duration-150"/>
+        {/* A wider invisible stroke is the target, so thin deals are easy to point at or tap. */}
+        <path d={edge.d} fill="none" stroke="transparent" strokeWidth={Math.max(16,edge.width+12)} tabIndex={0} role="button" aria-pressed={pinned===edge.deal.id}
+          aria-label={`${company.get(edge.deal.from)?.name} ${KIND_LABEL[edge.deal.kind].toLowerCase()} ${company.get(edge.deal.to)?.name}: ${edge.deal.what}, ${amount(edge.deal)}`}
+          onMouseEnter={()=>setHover(edge.deal.id)} onMouseLeave={()=>setHover(null)} onFocus={()=>setHover(edge.deal.id)} onBlur={()=>setHover(null)}
+          onClick={()=>setPinned((now)=>now===edge.deal.id?null:edge.deal.id)} onKeyDown={(event)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setPinned((now)=>now===edge.deal.id?null:edge.deal.id);}if(event.key==="Escape")setPinned(null);}}
+          className="cursor-pointer outline-none"/>
       </g>;})}
-      {nodes.map((node)=>{const company=name.get(node.key)!;const right=!node.hub&&Math.cos(node.angle)>0.2,left=!node.hub&&Math.cos(node.angle)<-0.2;
-        const logo=logos[node.key];const fit=logo?Math.min(42/logo.width,28/logo.height):0;const logoW=logo?logo.width*fit:0,logoH=logo?logo.height*fit:0;
-        const lx=node.hub?node.x:node.x+Math.cos(node.angle)*40,ly=node.hub?node.y+30:node.y+Math.sin(node.angle)*40;
-        return <g key={node.key}>
+      {nodes.map((node)=>{const item=company.get(node.key)!;const logo=logos[node.key];
+        const hoverProps={onMouseEnter:()=>setFocusCompany(node.key),onMouseLeave:()=>setFocusCompany(null)};
+        if(node.hub)return <g key={node.key} {...hoverProps}>
+          <circle cx={node.x} cy={node.y} r={HUB} className="fill-[var(--raised)]" stroke="var(--ink)" strokeOpacity={focusCompany===node.key?0.9:0.35} strokeWidth={1.5}/>
           {logo
-            // A logo node: the mark on a white disc, with the name (and, on the ring, the role) set beside it.
-            ?<><circle cx={node.x} cy={node.y} r={26} fill="#ffffff" stroke={node.hub?"var(--ink)":"var(--canvas)"} strokeWidth={node.hub?2:2}/>
-              <image href={logo.src} x={node.x-logoW/2} y={node.y-logoH/2} width={logoW} height={logoH} preserveAspectRatio="xMidYMid meet"/>
-              {node.hub
-                ?<text x={node.x} y={node.y+44} textAnchor="middle" className="fill-[var(--ink)] text-[13px] font-semibold">{company.name}</text>
-                :<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-12:-2)} textAnchor={right?"start":left?"end":"middle"}>
-                  <tspan className="fill-[var(--ink)] text-[13px] font-semibold">{company.name}</tspan>
-                  <tspan x={lx} dy={14} className="fill-[var(--muted)] text-[10.5px] uppercase tracking-wider">{company.role}</tspan>
-                </text>}</>
-            :<><circle cx={node.x} cy={node.y} r={26} fill={node.hub?"var(--chip-active,var(--raised))":"var(--raised)"} stroke={node.hub?"var(--ink)":"var(--canvas)"} strokeWidth={node.hub?1.5:2}/>
-              <text x={node.x} y={node.y+4} textAnchor="middle" className="fill-[var(--ink)] text-[11px] font-medium">{company.name.length>9?company.name.slice(0,8)+"…":company.name}</text>
-              {!node.hub&&<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-2:4)} textAnchor={right?"start":left?"end":"middle"} className="fill-[var(--muted)] text-[10.5px] uppercase tracking-wider">{company.role}</text>}</>}
+            ?<><rect x={node.x-40} y={node.y-34} width={80} height={40} rx={10} fill="#ffffff"/>{logoIn(node.key,node.x,node.y-14,64,26)}</>
+            :<text x={node.x} y={node.y-8} textAnchor="middle" className="fill-[var(--ink)] text-[17px] font-medium">{item.name}</text>}
+          {pill(node.x,node.y+26,item.role,"middle")}
+        </g>;
+        const right=Math.cos(node.angle)>-0.2,top=Math.sin(node.angle)<-0.9;
+        const lx=node.x+(right?NODE+12:-(NODE+12));
+        return <g key={node.key} {...hoverProps}>
+          <circle cx={node.x} cy={node.y} r={NODE} fill={logo?"#ffffff":"var(--raised)"} stroke={focusCompany===node.key?"var(--ink)":"var(--canvas)"} strokeWidth={2}/>
+          {logo?logoIn(node.key,node.x,node.y,44,26):<text x={node.x} y={node.y+4} textAnchor="middle" className="fill-[var(--ink)] text-[9.5px] font-semibold">{item.name}</text>}
+          {top
+            ?<><text x={lx} y={node.y-5} textAnchor="start" className="fill-[var(--ink)] text-[19px] font-medium">{item.name}</text>{pill(lx,node.y+18,item.role,"start")}</>
+            :<><text x={lx} y={node.y-5} textAnchor={right?"start":"end"} className="fill-[var(--ink)] text-[19px] font-medium">{item.name}</text>{pill(lx,node.y+18,item.role,right?"start":"end")}</>}
         </g>;})}
     </svg>
-    <figcaption className="mt-5 min-h-[3.5rem] text-center text-[15px] leading-7" aria-live="polite">
-      {shown?<><span className="font-medium">{name.get(shown.from)?.name} → {name.get(shown.to)?.name}</span>: {shown.what}, <span className="number">{amount(shown)}</span>{shown.horizon?` over ${shown.horizon}`:""} · <span className="text-muted">{shown.status}</span></>
-        :<span className="text-muted">Point at an arrow to read the deal. Each arrow runs from the company paying to the one receiving.</span>}
-    </figcaption>
+    <DealCard deal={shown} pinned={Boolean(pinned)&&!hover} company={company} marks={marks} onClose={()=>setPinned(null)}/>
   </figure>;
+}
+
+/** The deal in focus, large: who pays whom, how much, what for, where it stands and the sources. */
+function DealCard({deal,pinned,company,marks,onClose}:{deal?:Deal;pinned:boolean;company:ReadonlyMap<string,DealCompany>;marks:CompanyMarks;onClose:()=>void}){
+  return <figcaption aria-live="polite" className="rounded-[18px] bg-[var(--raised)] p-6 shadow-[inset_0_0_0_1px_var(--line)] lg:sticky lg:top-24 lg:min-h-[26rem] md:p-7">
+    {deal?<>
+      <div className="flex items-center justify-between gap-3">
+        <p className="inline-flex items-center gap-2 text-[13px] font-medium"><span className="h-2.5 w-2.5 rounded-full" style={{background:KIND_COLOR[deal.kind]}}/>{deal.kind==="investment"?"Investment":"Spending back"}</p>
+        {pinned&&<button type="button" onClick={onClose} className="text-[12px] text-muted underline underline-offset-2 hover:text-ink">Unpin</button>}
+      </div>
+      <p className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[22px] font-medium leading-tight tracking-[-.01em]">
+        <span className="inline-flex items-center gap-2.5">{marks[deal.from]}{company.get(deal.from)?.name}</span>
+        <span aria-label="to" className="text-muted">→</span>
+        <span className="inline-flex items-center gap-2.5">{marks[deal.to]}{company.get(deal.to)?.name}</span>
+      </p>
+      <p className="number mt-5 text-[clamp(2.2rem,4vw,3rem)] leading-none tracking-[-.02em]" style={{color:KIND_COLOR[deal.kind]}}>
+        {deal.amountUsd===null?<span className="text-[1.4rem] text-muted">No figure disclosed</span>:<>{deal.upTo&&<span className="mr-2 align-middle text-[1.1rem] text-muted">Up to</span>}{usdShort(deal.amountUsd)}</>}
+      </p>
+      <p className="mt-4 text-[16px] leading-7">{deal.what}{deal.horizon?`, over ${deal.horizon}`:""}.</p>
+      {deal.note&&<p className="mt-2 text-[14px] leading-6 text-muted">{deal.note}</p>}
+      <p className="mt-4 text-[13px] text-muted">Announced {dealDate(deal.announced)}</p>
+      <p className="mt-2 rounded-[10px] bg-[var(--chip)] px-3 py-2 text-[13.5px] leading-5"><span className="text-muted">Status: </span>{deal.status}</p>
+      <ul className="mt-4 space-y-1 border-t border-[var(--line)] pt-4 text-[13px]">{deal.sources.map((source)=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">{source.name}</a>{source.publishedAt&&<span className="text-muted"> · {sourceDate(source.publishedAt)}</span>}</li>)}</ul>
+    </>:<>
+      <p className="eyebrow">The deal card</p>
+      <p className="mt-3 text-[22px] font-medium leading-snug tracking-[-.01em]">Point at an arrow to read the deal.</p>
+      <p className="mt-3 text-[15px] leading-7 text-muted">Each arrow runs from the company paying to the one receiving. Tap or press Enter on an arrow to keep its deal here. Point at a company to pick out its deals. Dashed arrows have no disclosed figure.</p>
+    </>}
+  </figcaption>;
 }
 
 /** Each loop as a pair of bars: what the investor put in, and what the recipient committed to spend back with it. */

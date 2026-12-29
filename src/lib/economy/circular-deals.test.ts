@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {citationProblem} from "@/lib/sources/citations";
-import {bindingDeals,companiesInDeals,companyFlows,flowShares,dealDate,dealLoops,dealsBySize,ringEdges,ringNodes,totalsByKind,usdShort,type Deal} from "./circular-deals";
+import {bindingDeals,companiesInDeals,companyFlows,flowShares,dealDate,dealLoops,dealsBySize,hubNodes,ringEdges,ringNodes,totalsByKind,usdShort,type Deal} from "./circular-deals";
 import {CIRCULARITY_WARNINGS,DEALS,DEALS_CHECKED_AT,DEAL_COMPANIES,HUB_COMPANIES,NVIDIA_TOP_CUSTOMERS,RING_COMPANIES} from "./circular-deals-data";
 
 const d=(id:string,from:string,to:string,kind:Deal["kind"],amountUsd:number|null,extra:Partial<Deal>={}):Deal=>({id,from,to,kind,what:"x",amountUsd,upTo:false,announced:"2026-01-01",status:"s",binding:true,confirmation:"reported",sources:[],...extra});
@@ -41,6 +41,14 @@ describe("deal maths",()=>{
     expect(edges).toHaveLength(2);
     expect(edges[0].d).not.toBe(edges[1].d);
     expect(edges[0].width).toBeGreaterThan(edges[1].width);
+  });
+  it("stops an arrow just outside a sized node's circle, and `inset` short of an unsized one",()=>{
+    const nodes=[...ringNodes(["a"],0,0,100),...hubNodes([{key:"h",angle:90}],0,0,0,40)];
+    const [edge]=ringEdges(nodes,[d("1","a","h","investment",10)],{inset:20,gap:5});
+    const [,sx,sy]=edge.d.match(/^M(-?[\d.]+) (-?[\d.]+)/)!.map(Number);
+    const [ex,ey]=edge.d.trim().split(" ").slice(-2).map(Number);
+    expect(Math.hypot(sx-0,sy+100)).toBeCloseTo(20,0);
+    expect(Math.hypot(ex,ey)).toBeCloseTo(45,0);
   });
 });
 

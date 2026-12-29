@@ -51,8 +51,8 @@ export const DEAL_COMPANIES:readonly DealCompany[]=[
 
 /** The suppliers and clouds on the outer ring, clockwise from the top, and the AI labs in the middle near the companies
  *  they deal with most: OpenAI by Microsoft, Oracle and CoreWeave; Anthropic by Google and Amazon; Meta by AMD. */
-export const RING_COMPANIES=["nvidia","microsoft","oracle","coreweave","amd","google","amazon"] as const;
-export const HUB_COMPANIES=[{key:"openai",angle:-20},{key:"anthropic",angle:200},{key:"meta",angle:90}] as const;
+export const RING_COMPANIES=["amd","microsoft","amazon","google","oracle","coreweave","nvidia"] as const;
+export const HUB_COMPANIES=[{key:"openai",angle:-90},{key:"anthropic",angle:150},{key:"meta",angle:30}] as const;
 
 const deal=(d:Omit<Deal,"binding"|"confirmation">&Partial<Pick<Deal,"binding"|"confirmation">>):Deal=>({binding:true,confirmation:"reported",...d});
 

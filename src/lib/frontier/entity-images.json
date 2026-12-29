@@ -53,6 +53,19 @@
       "artist": "Amazon.com, Inc., Koto, and NaN (typeface creator)",
       "retrievedAt": "2026-12-25T13:51:33.953Z"
     },
+    "amd": {
+      "src": "/entities/amd.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 38,
+      "wikidata": "Q128896",
+      "file": "AMD Logo.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:AMD_Logo.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "Advanced Micro Devices, Inc.",
+      "retrievedAt": "2026-12-29T04:34:15.562Z"
+    },
     "andrej-karpathy": {
       "src": "/entities/andrej-karpathy.png",
       "kind": "portrait",
@@ -234,6 +247,19 @@
       "licenseUrl": null,
       "artist": "Coinbase",
       "retrievedAt": "2026-12-25T13:51:50.530Z"
+    },
+    "coreweave": {
+      "src": "/entities/coreweave.png",
+      "kind": "logo",
+      "width": 160,
+      "height": 22,
+      "wikidata": "Q121875386",
+      "file": "CoreWeave logo.svg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:CoreWeave_logo.svg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "artist": "CoreWeave, Inc.",
+      "retrievedAt": "2026-12-29T04:34:16.247Z"
     },
     "dario-amodei": {
       "src": "/entities/dario-amodei.jpg",
