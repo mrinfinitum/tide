@@ -14,6 +14,8 @@ import {ElectricityMix} from "@/components/energy/electricity-mix";
 import {AllEnergy} from "@/components/energy/all-energy";
 import {PowerBills} from "@/components/energy/power-bills";
 import {DataCentersAndBills} from "@/components/energy/data-centers-and-bills";
+import {AiDemandPanel} from "@/components/energy/ai-demand-panel";
+import {DataCenterBuilds} from "@/components/energy/data-center-builds";
 import {primaryEnergyView} from "@/lib/energy/primary-energy";
 import {mixView} from "@/lib/energy/electricity-mix";
 import {loadEnergyHub} from "@/lib/data/dashboard/live-overlays";
@@ -46,19 +48,37 @@ export default async function EnergyPage(){
   const kardashev=humanityKardashev();
   const mix=[mixView("world"),mixView("us")];
   const card=(id:string)=>metrics.find((metric)=>metric.id===id);
-  const capex=card("capex-total"),price=card("power-price");
+  const capex=card("capex-total");
+  // AI demand leads the page; the other pillars follow lower down.
+  const demand=pillars.find((pillar)=>pillar.group==="AI demand");
+  const otherPillars=pillars.filter((pillar)=>pillar!==demand);
+  // The data center programs (the chip factory is not one).
+  const builds=aiCapitalProjects.filter((project)=>project.id!=="terafab");
   return <AppShell active="energy">
     <JsonLd data={sectionGraph("/energy","WebPage")}/>
     <PageHero tone="blue" collage="energy" eyebrow="Live signals · The power behind AI" title="Energy"
       lede={<p>Energy is the power behind AI and future tech, and where its money ends up. Follow it from what AI builders spend, through the grid and the fuels that feed it, to the electricity bill. Official series only; a series with no stored reading is left out.</p>}
-      stats={[{value:capex?.value??"—",label:"AI builders' spending, 12 mo"},{value:price?.value??"—",label:"US home electricity"},{value:`${mix[0].lowCarbon.toFixed(0)}%`,label:`World power low-carbon, ${mix[0].year}`}]}
+      stats={[{value:capex?.value??"—",label:"AI builders' spending, 12 mo"},{value:builds.length,label:"AI data center programs tracked"},{value:`${mix[0].lowCarbon.toFixed(0)}%`,label:`World power low-carbon, ${mix[0].year}`}]}
       actions={<Link href="/kardashev" className="pill pill-sm !text-inverse-text hover:!text-white">Humanity on the Kardashev scale: Type {formatRating(kardashev.latest.rating)} →</Link>}
       note={<span>{metrics.length} official indicators below{stale>0?<span className="!text-[#ff8a9a]">; {stale} {stale===1?"is":"are"} stale and marked</span>:""}.</span>}
       visual={<GridGauge grid={hub.grid} mix={mix[1]}/>}/>
 
     <NewsDeskLink href="/news" topic="Energy" label="News desk"/>
 
-    <PowerBills now={now}/>
+    <section id={pillarAnchor("AI demand")} className="page-section scroll-mt-24">
+      <SectionHeading index="01" eyebrow="AI demand" title="What AI is pulling from the grid" aside={<Link href="/ai" className="pill pill-sm shrink-0 text-muted hover:text-ink">AI capital →</Link>}/>
+      <p className="-mt-2 mb-5 max-w-2xl text-sm leading-6 text-muted">{demand?.lede??"The money pulling on the grid: what the largest AI builders spend on data centers, and the industries those buildings hold."}</p>
+      <AiDemandPanel metrics={demand?.metrics??[]}/>
+    </section>
+
+    <section id="data-centers" className="page-section scroll-mt-24">
+      <SectionHeading index="02" eyebrow="Data centers" title="The AI campuses being built"/>
+      <DataCenterBuilds projects={builds}/>
+      <p className="meta mt-4 px-1">Spending figures are each company&apos;s own announcements and can overlap across programs. Each card shows when its source was published and last checked.</p>
+    </section>
+
+    <section className="page-section"><SectionHeading index="03" eyebrow="Power for data centers" title="The power deals behind AI"/><EnergyPipeline projects={energyInfrastructureProjects}/><p className="meta mt-4 px-1">Commercial terms are shown only when publicly disclosed. Capacity figures can describe portfolios or potential programs and should not be summed as operating generation.</p></section>
+
     <div className="mt-2"><DataCentersAndBills/></div>
 
     <ElectricityMix views={mix}/>
@@ -85,16 +105,16 @@ export default async function EnergyPage(){
 
     {pillars.length===0&&<p className="card p-6 text-muted">No energy series have a stored observation right now, so nothing is shown in their place.</p>}
     <div id="full-dashboard" className="scroll-mt-24">
-      {pillars.map((pillar,index)=><section key={pillar.group} id={pillarAnchor(pillar.group)} className="page-section scroll-mt-24">
-        <SectionHeading index={`0${index+1}`} eyebrow="Energy pillar" title={pillar.group}
-          aside={pillar.group==="AI demand"?<Link href="/ai" className="pill pill-sm shrink-0 text-muted hover:text-ink">AI capital →</Link>:undefined}/>
+      {otherPillars.map((pillar,index)=><section key={pillar.group} id={pillarAnchor(pillar.group)} className="page-section scroll-mt-24">
+        <SectionHeading index={`0${index+4}`} eyebrow="Energy pillar" title={pillar.group}/>
         <p className="-mt-2 mb-5 max-w-2xl text-sm leading-6 text-muted">{pillar.lede}</p>
         <MetricGrid metrics={pillar.metrics} columns={gridColumns(pillar.metrics.length)}/>
       </section>)}
     </div>
 
-    <section className="page-section"><SectionHeading index={`0${pillars.length+1}`} eyebrow="Capacity buildout" title="Power projects supporting AI"/><EnergyPipeline projects={energyInfrastructureProjects}/><p className="meta mt-4 px-1">Commercial terms are shown only when publicly disclosed. Capacity figures can describe portfolios or potential programs and should not be summed as operating generation.</p></section>
-    <section className="page-section"><SectionHeading index={`0${pillars.length+2}`} eyebrow="What this means" title="Economy and crypto"/><EnergyImpact insight={insight}/></section>
+    <section id="household-power" className="page-section scroll-mt-24"><PowerBills now={now}/></section>
+
+    <section className="page-section"><SectionHeading index={`0${otherPillars.length+4}`} eyebrow="What this means" title="Economy and crypto"/><EnergyImpact insight={insight}/></section>
 
     <p className="meta px-1 pt-2">Sources: FRED (Federal Reserve Bank of St. Louis), republishing the Bureau of Labor Statistics, the Energy Information Administration, the Census Bureau, the Federal Reserve and the IMF; company capital spending from SEC filings. Not financial advice.</p>
   </AppShell>;
