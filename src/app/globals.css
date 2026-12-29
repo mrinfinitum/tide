@@ -619,13 +619,3 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
 /* News desk: its own blue, for category labels on the page and the tint on publisher photos. */
 :root { --desk-ink: #9aabff; --desk-blue: #3d55c4; }
 :root[data-theme="light"] { --desk-ink: #2a3d97; }
-/* The Latest grid: equal columns, with a hairline centred in each gap and none at the start of a row. */
-@media (min-width: 640px) {
-  .desk-grid { column-gap: 2.5rem; }
-  .desk-grid > li::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1.25rem; border-left: 1px solid var(--hairline); }
-  .desk-grid > li:nth-child(2n+1)::before { content: none; }
-}
-@media (min-width: 1280px) {
-  .desk-grid > li:nth-child(2n+1)::before { content: ""; }
-  .desk-grid > li:nth-child(4n+1)::before { content: none; }
-}

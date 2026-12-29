@@ -233,11 +233,11 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
  *  cue, the severity line and topics, and the publisher with its time. The frame holds the publisher's own photo from
  *  its feed; a story without one gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture.
  *  High-severity stories carry a 3px rust rule under the frame and the "High-severity threat signal" label. */
-export function StoryCard({row,now,extra}:{row:NewsDeskRow;now:number;extra?:React.ReactNode}){
+export function StoryCard({row,now,extra,noPhotoPanel=true}:{row:NewsDeskRow;now:number;extra?:React.ReactNode;noPhotoPanel?:boolean}){
   const s=story(row);
   return <li className="card group relative flex flex-col overflow-hidden">
     {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
-      :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 md:p-6`}>
+      :noPhotoPanel&&<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 md:p-6`}>
         <p className="relative flex items-center justify-between gap-3">
           <span className={`eyebrow kicker ${DESK_BLUE}`}>{topicOf(row)}</span>
           <span className="mono text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
@@ -264,33 +264,17 @@ export function StoryGrid({children}:{children:React.ReactNode}){
   return <ul className="grid gap-2 sm:auto-rows-fr sm:grid-cols-2 xl:grid-cols-3">{children}</ul>;
 }
 
-/** One story in the Latest grid: the frame, its category, the headline, severity and source. The full summary,
- *  tags and why it was tagged are on the story's own page. */
-function DeskCard({row,now}:{row:NewsDeskRow;now:number}){
-  const s=story(row);
-  // Phones list stories with a small frame on the right; from tablet width each is a column card in the grid.
-  return <li className={`group relative items-start gap-4 border-t hairline pt-6 first:border-t-0 first:pt-0 sm:flex sm:flex-col sm:gap-0 sm:border-t-0 sm:pt-0 ${s.image?"grid grid-cols-[minmax(0,1fr)_6.5rem]":"flex flex-col"}`}>
-    <Frame image={s.image} sizes="(min-width: 1280px) 22vw, (min-width: 640px) 45vw, 104px" className="order-last mb-4 aspect-[4/3] w-full shrink-0 rounded-[14px] sm:order-none"/>
-    <div className="flex min-w-0 flex-1 flex-col">
-      <TopicLabel row={row}/>
-      <h3 className="mt-2 line-clamp-4 text-[17px] leading-[1.22] tracking-[-.015em] text-balance sm:text-[19px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h3>
-      {s.severity>=3&&<HighSeverity/>}
-      <SourceMono publisher={s.publisher} row={row} now={now} className="mt-auto pt-3"/>
-    </div>
-  </li>;
-}
-
-/** Everything after the front, on a raised band: the sort, then one grid, or for the category and publisher sorts a
- *  headed grid per group. */
+/** Everything after the front: the sort, then the story cards in one grid, or for the category and publisher sorts a
+ *  headed grid per group. A story without a photo is a card of text alone, with no paper panel. */
 export function NewsLatest({groups,now,filters,count,children}:{groups:readonly {key:string;label:string|null;stories:NewsDeskRow[]}[];now:number;filters:DeskFilters;count:string;children?:React.ReactNode}){
-  return <section aria-labelledby="latest" className="mt-14 rounded-panel bg-raised px-5 py-8 md:mt-20 md:px-8 md:py-10">
-    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+  return <section aria-labelledby="latest" className="pt-14 md:pt-20">
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1">
       <div><h2 id="latest" className="display text-[clamp(2.1rem,3.6vw,3rem)] leading-none">Latest</h2><p className="meta mt-2">{count}</p></div>
       <div role="group" aria-label="Sort by" className="flex flex-wrap items-center gap-1.5"><span className="meta mr-1">Sort</span>{DESK_SORTS.map((sort)=><Chip key={sort} href={deskQuery(filters,{sort})} active={filters.sort===sort}>{DESK_SORT_LABELS[sort]}</Chip>)}</div>
     </div>
-    {groups.map(({key,label,stories})=><div key={key} className={label?"pt-10":"pt-8"}>
-      {label&&<div className="mb-5 flex items-baseline justify-between gap-4 border-b hairline pb-3"><h3 className="h-section">{label}</h3><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>}
-      <ul className="desk-grid grid gap-y-6 sm:grid-cols-2 sm:gap-y-10 xl:grid-cols-4">{stories.map((row)=><CardMotion key={row.id} id={`story-${row.id}`}><DeskCard row={row} now={now}/></CardMotion>)}</ul>
+    {groups.map(({key,label,stories})=><div key={key} className={label?"pt-10":"pt-6"}>
+      {label&&<div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h3 className="h-section">{label}</h3><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>}
+      <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><CardMotion key={row.id} id={`story-${row.id}`}><StoryCard row={row} now={now} noPhotoPanel={false}/></CardMotion>)}</ul>
     </div>)}
     {children}
   </section>;
