@@ -26,9 +26,9 @@ function labelled(ticks:readonly {x:number;dashed?:boolean}[]):Set<number>{
  */
 export function RecordTimeline({views,version}:{views:TimelineView[];version:string}){
   const all=views.find((view)=>view.key==="all");
-  return <figure className="hero-inset md:p-6">
+  return <figure className="w-full">
     <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <span className="eyebrow !text-inverse-muted">Every incident on one line</span>
+      <span className="text-[10.5px] font-medium uppercase tracking-[.14em] text-inverse-muted">Every incident on one line</span>
       <span className="mono text-[11px] text-inverse-muted">higher = more severe</span>
     </figcaption>
     <TimelineZoom phoneDefault={PHONE_TIMELINE_VIEW} wideDefault="all" panels={views.map((view)=>({key:view.key,label:view.label,count:view.count,node:<Plot view={view} version={version}/>}))}/>
