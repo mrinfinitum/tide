@@ -126,3 +126,31 @@ export function groupDeskRows<Row extends SortableRow>(rows:readonly Row[],sort:
 
 /** Every threat type and area maps to exactly one category (except "other"), so no tag is left out. Checked in tests. */
 export const TOPIC_COVERAGE={threats:THREAT_CATEGORIES,domains:NEWS_DOMAINS.filter((domain)=>domain!=="other")};
+
+export interface DayVolume {
+  /** The UTC calendar day, YYYY-MM-DD. */
+  day:string;
+  /** Stories published that day. */
+  total:number;
+  /** Of those, stories with at least one high-severity threat signal (severity 3 or 4). */
+  severe:number;
+  /** True for the current UTC day, which is still filling. */
+  partial:boolean;
+}
+
+/**
+ * Stories per UTC day for the `days` calendar days ending on `now`'s day, oldest first, with how many carry a
+ * high-severity signal. Days with no stories are kept as zeroes; stories outside the range are not counted.
+ */
+export function dailyVolume(rows:readonly DeskRowLike[],now:Date,days=7):DayVolume[]{
+  const today=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+  const out:DayVolume[]=Array.from({length:days},(_,i)=>({day:new Date(today-(days-1-i)*86_400_000).toISOString().slice(0,10),total:0,severe:0,partial:i===days-1}));
+  const index=new Map(out.map((entry,i)=>[entry.day,i]));
+  for(const row of rows){
+    const i=index.get(row.publishedAt.slice(0,10));
+    if(i===undefined)continue;
+    out[i].total++;
+    if(maxSeverity(row)>=3)out[i].severe++;
+  }
+  return out;
+}

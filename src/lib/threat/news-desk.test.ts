@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {NEWS_TOPICS,TOPIC_COVERAGE,countTopics,deskQuery,filterDeskRows,groupDeskRows,maxSeverity,parseDeskFilters,sortDeskRows,storyTopics} from "./news-desk";
+import {NEWS_TOPICS,TOPIC_COVERAGE,countTopics,dailyVolume,deskQuery,filterDeskRows,groupDeskRows,maxSeverity,parseDeskFilters,sortDeskRows,storyTopics} from "./news-desk";
 
 const story=(id:string,publishedAt:string,title:string,sourceName:string,signals:{category:string;severity:number}[],domains:string[]=[],status="classified")=>
   ({id,publishedAt,title,sourceName,classification:{status,relevant:signals.length>0,domains,signals}});
@@ -74,5 +74,21 @@ describe("news desk sorting",()=>{
   it("keeps newest and highest risk as one unheaded list",()=>{
     expect(groupDeskRows(stories,"risk")).toEqual([{key:"all",label:null,stories}]);
     expect(groupDeskRows([],"newest")).toEqual([]);
+  });
+});
+
+describe("dailyVolume",()=>{
+  const now=new Date("2026-12-26T15:00:00Z");
+  it("counts stories per UTC day, oldest first, with today marked partial",()=>{
+    const volume=dailyVolume([...stories,untagged],now,7);
+    expect(volume.map((day)=>day.day)).toEqual(["2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26"]);
+    expect(volume.map((day)=>day.total)).toEqual([1,0,0,1,1,1,1]);
+    expect(volume.map((day)=>day.partial)).toEqual([false,false,false,false,false,false,true]);
+  });
+  it("counts high-severity stories (3 or above) separately",()=>{
+    expect(dailyVolume(stories,now,7).map((day)=>day.severe)).toEqual([1,0,0,0,0,0,0]);
+  });
+  it("leaves out stories outside the range",()=>{
+    expect(dailyVolume(stories,now,3).reduce((sum,day)=>sum+day.total,0)).toBe(2);
   });
 });
