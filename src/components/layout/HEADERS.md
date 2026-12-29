@@ -57,13 +57,14 @@ Use one of these, in this order of preference:
 
 ## 4. Imagery and its label (the collage)
 
-- Images come only from the 2045 gallery (`src/lib/frontier/gallery.ts`). The gallery records:
+- Images come only from the 2045 gallery's live wall (`GALLERY_SCENES` in `src/lib/frontier/gallery.ts`), never
+  from its retired scenes, which were pure invention. The gallery records:
   - each image's prompt;
   - the model and date that made it;
   - the real project it illustrates, with sources.
 
   Pick scenes per page in `HERO_COLLAGES` (`src/lib/frontier/hero-collage.ts`). The tests check that every scene
-  exists and records how it was made.
+  exists, records how it was made, and appears on only one page, so neighbouring pages look different.
 - Every collage says so in its own caption: "Concept images of 2045, AI-generated". It names each scene, and each
   name links to the scene's gallery entry. Never use a collage without that caption, never crop the caption off,
   and never hide it on phones.
@@ -73,8 +74,9 @@ Use one of these, in this order of preference:
 
   If the gallery has nothing that fits, make the scene for the gallery first, with its prompt and sources. Never
   borrow an unrelated one.
-- Never use an AI image on a page whose point is that nothing on it is imagined. That means Records, record pages
-  and the Threat index. Use an instrument there.
+- Never use an AI image on a page whose point is that nothing on it is imagined. That means Records, record pages,
+  the Threat index, the Taxonomy and the Releases. Use an instrument there. The News desk gets none either, because its
+  stories are never given a stand-in picture.
 - Never use another maker's work (for example, a tool's sample output) as header art.
 - With an instrument on the right, the collage becomes the small strip under the text: three cut-outs, with the
   same caption and links.

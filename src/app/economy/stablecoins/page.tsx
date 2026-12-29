@@ -43,7 +43,7 @@ export default async function StablecoinsPage(){
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy/stablecoins","WebPage")}/>
     <EconomyTabs active="stablecoins"/>
-    <PageHero tone="teal" eyebrow="Live signals · Where money meets software agents" title="Stablecoins"
+    <PageHero collage="stablecoins" tone="teal" eyebrow="Live signals · Where money meets software agents" title="Stablecoins"
       lede={<p>Dollar tokens that software agents and payment networks use to move money. Their supply, whether they hold their peg, who attests to the reserves, and the rules being written for them. No prices are forecast here.</p>}
       stats={[{value:view.total?usdCompact(view.total.value):"—",label:`${coinKeys.join(" + ")} supply`},{value:signedPercent(change(30).percent),label:"30 days"},{value:signedPercent(change(365).percent),label:"1 year"}]}
       note={view.total&&view.stale?<span className="!text-[#ff8a9a]">Stale: the newest supply figure is from {view.total.date}, more than two days old.</span>

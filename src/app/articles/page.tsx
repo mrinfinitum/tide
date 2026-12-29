@@ -36,7 +36,7 @@ export default async function ColumnsPage({searchParams}:{searchParams:Promise<{
 
   return <AppShell active="articles">
     <JsonLd data={sectionGraph("/articles","CollectionPage")}/>
-    <PageHero tone="violet" eyebrow={`Articles · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Articles"
+    <PageHero collage="articles" tone="violet" eyebrow={`Articles · ${COLUMN_WRITERS.length} writers · opinion, not reporting`} title="Articles"
       lede={<p>What the people building AI and the people who write about it are arguing this week, from lab leaders to skeptics. Each card is a short excerpt; the article itself is on the writer&apos;s own site.</p>}
       note={<span className="meta block">{page.stale?<span className="!text-rust">Stale: </span>:null}{page.lastRun?.completedAt?`Feeds checked ${feedAge(page.lastRun.completedAt,asOfMs)}`:"Feeds not checked yet"}</span>}/>
 

@@ -14,6 +14,10 @@ describe("header collages", () => {
       }
     }
   });
+  it("never repeats a scene across headers, so neighbouring pages look different", () => {
+    const all = Object.values(HERO_COLLAGES).flat();
+    expect(new Set(all).size).toBe(all.length);
+  });
   it("uses each scene once per header", () => {
     for (const slugs of Object.values(HERO_COLLAGES)) expect(new Set(slugs).size).toBe(slugs.length);
   });

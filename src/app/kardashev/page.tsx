@@ -24,7 +24,7 @@ export default function KardashevPage(){
   ];
   return <AppShell active="energy">
     <JsonLd data={sectionGraph("/kardashev","WebPage")}/>
-    <PageHero tone="blue" eyebrow="Energy · Civilisation scale" title="Kardashev scale"
+    <PageHero collage="kardashev" tone="blue" eyebrow="Energy · Civilisation scale" title="Kardashev scale"
       lede={<p>The Kardashev scale rates a civilization by how much power it uses. Humanity is not yet Type I. Its rating here is calculated with Carl Sagan&apos;s formula from measured world energy use, and it moves only when that energy use does.</p>}
       stats={[{value:formatRating(k.latest.rating),label:`Humanity, ${k.latest.year}`},{value:`${Math.round(k.timesToTypeI)}×`,label:"Power needed for Type I"},{value:k.yearsToTypeI===null?"—":`~${Math.round(k.yearsToTypeI)}`,label:"Years at recent growth"}]}
       visual={<KardashevDial rating={k.latest.rating} year={k.latest.year}/>}/>

@@ -37,7 +37,7 @@ export default async function FeedPage({searchParams}:{searchParams:Promise<{sou
 
   return <AppShell active="horizon">
     <JsonLd data={sectionGraph("/horizon-2045/feed","CollectionPage")}/>
-    <PageHero tone="amber" eyebrow={`The 2045 feed · ${total.toLocaleString("en-US")} pictures`} title="The 2045 feed"
+    <PageHero collage="feed" tone="amber" eyebrow={`The 2045 feed · ${total.toLocaleString("en-US")} pictures`} title="The 2045 feed"
       lede={<p>Concept art, renders and photos of tomorrow&apos;s machines, gathered from open sources as they are posted. Each picture belongs to its maker; follow it to the original.</p>}
       note={<FeedStatus lastRunAt={feed.lastRun?.completedAt??null} stale={feed.stale} asOfMs={asOfMs}/>}/>
 

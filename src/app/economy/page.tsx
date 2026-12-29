@@ -36,7 +36,7 @@ export default async function EconomyPage() {
   return <AppShell active="economy">
     <JsonLd data={sectionGraph("/economy","WebPage")}/>
     <EconomyTabs active="economy"/>
-    <PageHero tone="blue" eyebrow="Live signals · The money behind AI" title="Economics"
+    <PageHero collage="economy" tone="blue" eyebrow="Live signals · The money behind AI" title="Economics"
       lede={<p>The AI industry and the companies that touch it: where its money comes from, where it goes, and whether it is reaching jobs, prices, rates and housing. Official sources only; rate of change matters more than any single level, and only series with a stored observation are shown.</p>}
       stats={[{value:metrics.length,label:"Indicators"},{value:core.length+extra.length,label:"Pillars"},{value:stale,label:"Stale"}]}
       note={stale>0?<span className="!text-[#ff8a9a]">{stale} {stale===1?"indicator is":"indicators are"} stale and marked below.</span>:undefined}

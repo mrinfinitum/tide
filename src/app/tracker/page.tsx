@@ -60,7 +60,7 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   </div>;
   return <AppShell active="tracker">
     <JsonLd data={sectionGraph("/tracker","CollectionPage")}/>
-    <PageHero tone="violet" eyebrow={`Tracker · last ${windowDays} days`} title="Tracker"
+    <PageHero collage="tracker" tone="violet" eyebrow={`Tracker · last ${windowDays} days`} title="Tracker"
       lede={<p>Who this week&apos;s AI headlines name, and how often.</p>}
       stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
       note={error||feeds.stale?<span className="!text-[#ff8a9a]">{error?"Tracker data is unavailable right now; nothing is shown in its place.":"Stale: news feeds have missed a scheduled run."}</span>:undefined}
