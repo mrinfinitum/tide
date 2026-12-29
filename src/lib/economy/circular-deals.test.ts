@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {citationProblem} from "@/lib/sources/citations";
-import {bindingDeals,companyFlows,dealDate,dealLoops,dealsBySize,ringEdges,ringNodes,totalsByKind,usdShort,type Deal} from "./circular-deals";
+import {bindingDeals,companiesInDeals,companyFlows,flowShares,dealDate,dealLoops,dealsBySize,ringEdges,ringNodes,totalsByKind,usdShort,type Deal} from "./circular-deals";
 import {CIRCULARITY_WARNINGS,DEALS,DEALS_CHECKED_AT,DEAL_COMPANIES,HUB_COMPANIES,NVIDIA_TOP_CUSTOMERS,RING_COMPANIES} from "./circular-deals-data";
 
 const d=(id:string,from:string,to:string,kind:Deal["kind"],amountUsd:number|null,extra:Partial<Deal>={}):Deal=>({id,from,to,kind,what:"x",amountUsd,upTo:false,announced:"2026-01-01",status:"s",binding:true,confirmation:"reported",sources:[],...extra});
@@ -20,6 +20,13 @@ describe("deal maths",()=>{
     const flows=companyFlows([{key:"o",name:"O",role:"AI lab"}],deals);
     expect(flows[0]).toEqual({key:"o",received:135e9,committed:250e9});
     expect(totalsByKind(deals)).toEqual({investment:140e9,spending:250e9});
+  });
+  it("splits the disclosed money into shares that add to one, and counts the companies",()=>{
+    const shares=flowShares({investment:140e9,spending:250e9});
+    expect(shares.investment).toBeCloseTo(140/390,10);
+    expect(shares.investment+shares.spending).toBeCloseTo(1,10);
+    expect(flowShares({investment:0,spending:0})).toEqual({investment:0,spending:0});
+    expect(companiesInDeals(deals)).toBe(5);
   });
   it("sorts deals with a figure by size",()=>expect(dealsBySize(deals).map((x)=>x.id)).toEqual(["e","b","a","g"]));
   it("drops non-binding deals",()=>expect(bindingDeals([d("loi","n","o","investment",100e9,{binding:false}),deals[0]]).map((x)=>x.id)).toEqual(["a"]));

@@ -91,6 +91,17 @@ export function totalsByKind(deals:readonly Deal[]):Record<FlowKind,number>{
   return {investment:sum(deals.filter((deal)=>deal.kind==="investment")),spending:sum(deals.filter((deal)=>deal.kind==="spending"))};
 }
 
+/** Each kind's share of all disclosed money, for the header's loop: two arcs drawn on one scale. Zero when nothing is disclosed. */
+export function flowShares(totals:Record<FlowKind,number>):Record<FlowKind,number>{
+  const all=totals.investment+totals.spending;
+  return all>0?{investment:totals.investment/all,spending:totals.spending/all}:{investment:0,spending:0};
+}
+
+/** Companies that appear in at least one of the deals, as payer or payee. */
+export function companiesInDeals(deals:readonly Deal[]):number{
+  return new Set(deals.flatMap((deal)=>[deal.from,deal.to])).size;
+}
+
 export interface RingNode{key:string;x:number;y:number;angle:number;hub?:boolean}
 export interface RingEdge{deal:Deal;d:string;width:number;labelX:number;labelY:number}
 

@@ -20,6 +20,9 @@ export function KindLegend(){
 
 /** The companies on a ring, one arrow per deal from payer to payee; line width grows with the amount. Hover or focus an
  *  arrow to read the deal. The deal table below the chart carries the same facts with sources. */
+/** Room either side of the ring for the names set beside the left and right nodes. */
+const SIDE=80;
+
 export function DealRing({companies,ring,hubs,deals,logos={}}:{companies:readonly DealCompany[];ring:readonly string[];hubs:readonly {key:string;angle:number}[];deals:readonly Deal[];logos?:NodeLogos}){
   const size=560,cx=size/2,cy=size/2;
   const nodes=[...ringNodes(ring,cx,cy,size/2-70),...hubNodes(hubs,cx,cy,92)];
@@ -28,7 +31,7 @@ export function DealRing({companies,ring,hubs,deals,logos={}}:{companies:readonl
   const [active,setActive]=useState<string|null>(null);
   const shown=edges.find((edge)=>edge.deal.id===active)?.deal;
   return <figure>
-    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block h-auto w-full max-w-[560px]" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}>
+    <svg viewBox={`${-SIDE} 0 ${size+2*SIDE} ${size}`} className="mx-auto block h-auto w-full max-w-[980px]" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}>
       <defs>{(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={KIND_COLOR[kind]}/></marker>)}</defs>
       {edges.map((edge)=>{const on=active===edge.deal.id,dim=active!==null&&!on;return <g key={edge.deal.id}>
         <path d={edge.d} fill="none" stroke={KIND_COLOR[edge.deal.kind]} strokeWidth={edge.width} strokeLinecap="round" markerEnd={`url(#arrow-${edge.deal.kind})`} opacity={dim?0.18:on?1:0.8}/>
@@ -46,17 +49,17 @@ export function DealRing({companies,ring,hubs,deals,logos={}}:{companies:readonl
             ?<><circle cx={node.x} cy={node.y} r={26} fill="#ffffff" stroke={node.hub?"var(--ink)":"var(--canvas)"} strokeWidth={node.hub?2:2}/>
               <image href={logo.src} x={node.x-logoW/2} y={node.y-logoH/2} width={logoW} height={logoH} preserveAspectRatio="xMidYMid meet"/>
               {node.hub
-                ?<text x={node.x} y={node.y+43} textAnchor="middle" className="fill-[var(--ink)] text-[11.5px] font-medium">{company.name}</text>
+                ?<text x={node.x} y={node.y+44} textAnchor="middle" className="fill-[var(--ink)] text-[13px] font-semibold">{company.name}</text>
                 :<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-12:-2)} textAnchor={right?"start":left?"end":"middle"}>
-                  <tspan className="fill-[var(--ink)] text-[11.5px] font-medium">{company.name}</tspan>
-                  <tspan x={lx} dy={13} className="fill-[var(--muted)] text-[9.5px] uppercase tracking-wider">{company.role}</tspan>
+                  <tspan className="fill-[var(--ink)] text-[13px] font-semibold">{company.name}</tspan>
+                  <tspan x={lx} dy={14} className="fill-[var(--muted)] text-[10.5px] uppercase tracking-wider">{company.role}</tspan>
                 </text>}</>
             :<><circle cx={node.x} cy={node.y} r={26} fill={node.hub?"var(--chip-active,var(--raised))":"var(--raised)"} stroke={node.hub?"var(--ink)":"var(--canvas)"} strokeWidth={node.hub?1.5:2}/>
               <text x={node.x} y={node.y+4} textAnchor="middle" className="fill-[var(--ink)] text-[11px] font-medium">{company.name.length>9?company.name.slice(0,8)+"…":company.name}</text>
-              {!node.hub&&<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-2:4)} textAnchor={right?"start":left?"end":"middle"} className="fill-[var(--muted)] text-[10px] uppercase tracking-wider">{company.role}</text>}</>}
+              {!node.hub&&<text x={lx} y={ly+(Math.sin(node.angle)>0.5?10:Math.sin(node.angle)<-0.5?-2:4)} textAnchor={right?"start":left?"end":"middle"} className="fill-[var(--muted)] text-[10.5px] uppercase tracking-wider">{company.role}</text>}</>}
         </g>;})}
     </svg>
-    <figcaption className="mt-4 min-h-[3.5rem] text-center text-sm leading-6" aria-live="polite">
+    <figcaption className="mt-5 min-h-[3.5rem] text-center text-[15px] leading-7" aria-live="polite">
       {shown?<><span className="font-medium">{name.get(shown.from)?.name} → {name.get(shown.to)?.name}</span>: {shown.what}, <span className="number">{amount(shown)}</span>{shown.horizon?` over ${shown.horizon}`:""} · <span className="text-muted">{shown.status}</span></>
         :<span className="text-muted">Point at an arrow to read the deal. Each arrow runs from the company paying to the one receiving.</span>}
     </figcaption>

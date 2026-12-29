@@ -6,11 +6,12 @@ import {SectionHeading} from "@/components/ui/section-heading";
 import {EconomyTabs} from "@/components/economy/economy-tabs";
 import {DealRing,DealSizeBars,KindLegend,LoopBars,TopCustomerBars,KIND_COLOR,type CompanyMarks,type NodeLogos} from "@/components/economy/circular-charts";
 import {CompanyMark} from "@/components/brand/company-mark";
+import {MoneyLoop} from "@/components/economy/money-loop";
 import {EntityImageCredits,entityImage} from "@/components/frontier/entity-avatar";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {sectionGraph} from "@/lib/frontier/structured-data";
-import {bindingDeals,dealDate,dealLoops,dealsBySize,totalsByKind,usdShort,type Deal} from "@/lib/economy/circular-deals";
+import {bindingDeals,companiesInDeals,dealDate,dealLoops,dealsBySize,totalsByKind,usdShort,type Deal} from "@/lib/economy/circular-deals";
 import {ANTHROPIC_COMMITMENTS,CIRCULARITY_WARNINGS,DEALS,DEALS_CHECKED_AT,DEAL_COMPANIES,HUB_COMPANIES,NVIDIA_AS_INVESTOR,NVIDIA_TOP_CUSTOMERS,RING_COMPANIES} from "@/lib/economy/circular-deals-data";
 
 export const metadata:Metadata=pageMetadata({title:"Circular deals",description:"Circular financing in AI: chip makers and clouds invest in AI labs that commit to spend the money back on their chips and cloud. Every deal sourced to the companies' own announcements and SEC filings.",path:"/economy/circular"});
@@ -39,12 +40,9 @@ export default function CircularDealsPage(){
     <EconomyTabs active="circular"/>
     <PageHero tone="blue" eyebrow="Economics · Money that comes back" title="Circular deals"
       lede={<p>Chip makers and clouds invest in AI labs, and the labs commit to spend that money back on the same chips and cloud. Sales and valuations rise on both sides, while the risk stays inside a small circle of companies. Every deal below is from the companies&apos; own announcements and SEC filings.</p>}
-      stats={[{value:usdShort(totals.investment),label:"Invested, guaranteed or pledged"},{value:usdShort(totals.spending),label:"Committed back on chips and cloud"},{value:binding.length,label:"Binding deals"}]}
-      note={<>Disclosed figures only, mostly &ldquo;up to&rdquo; amounts paid out over years, not money already spent. Checked {shortDate(DEALS_CHECKED_AT)}.</>}
-      visual={<div className="hero-inset"><p className="eyebrow !text-inverse-muted">Nvidia, as investor</p>
-        <p className="number mt-4 text-5xl">{usdShort(nv.equityPurchases.nineMonths2026)}</p>
-        <p className="mt-2 text-sm text-inverse-muted">of equity bought in the nine months to Oct 2026, up from {usdShort(nv.equityPurchases.nineMonths2025)} a year earlier. It also guarantees up to {usdShort(nv.guarantees.total)} for others, {usdShort(nv.guarantees.sbEnergy)} of it for OpenAI&apos;s data-center leases.</p>
-        <p className="meta mt-4 !text-inverse-muted"><a href={nv.equityPurchases.source.url} target="_blank" rel="noreferrer" className="underline">Nvidia 10-Q, {shortDate(nv.equityPurchases.source.publishedAt)}</a></p></div>}/>
+      stats={[{value:binding.length,label:"Binding deals"},{value:companiesInDeals(binding),label:"Companies in them"},{value:usdShort(nv.equityPurchases.nineMonths2026),label:"Stakes Nvidia bought, 9 mo to Oct 2026"}]}
+      note={<>Disclosed figures only, mostly &ldquo;up to&rdquo; amounts paid out over years, not money already spent. Nvidia&apos;s figure is from its <a href={nv.equityPurchases.source.url} target="_blank" rel="noreferrer" className="underline">10-Q, {shortDate(nv.equityPurchases.source.publishedAt)}</a>. Checked {shortDate(DEALS_CHECKED_AT)}.</>}
+      visual={<MoneyLoop totals={totals} deals={binding.length}/>}/>
 
     <section className="page-section">
       <SectionHeading index="01" eyebrow="The money loop" title="Who pays whom"/>
@@ -75,11 +73,19 @@ export default function CircularDealsPage(){
           <TopCustomerBars quarters={NVIDIA_TOP_CUSTOMERS.quarters}/>
           <p className="meta mt-5">{NVIDIA_TOP_CUSTOMERS.note} Nvidia&apos;s filings also say one AI research and deployment company contributed a meaningful share by buying cloud services from its customers. Sources: Nvidia 10-Qs, {[...new Set(NVIDIA_TOP_CUSTOMERS.quarters.map((q)=>q.source.url))].map((url,i)=><a key={url} href={url} target="_blank" rel="noreferrer" className="underline">{i?", ":""}{NVIDIA_TOP_CUSTOMERS.quarters.find((q)=>q.source.url===url)!.source.publishedAt}</a>)}.</p>
         </div>
+        <div className="grid gap-2">
+        <div className="card p-6 md:p-8">
+          <p className="eyebrow">Nvidia, as investor</p>
+          <p className="number mt-4 text-4xl">{usdShort(nv.equityPurchases.nineMonths2026)}</p>
+          <p className="mt-2 text-sm leading-6 text-muted">of equity bought in the nine months to Oct 2026, up from {usdShort(nv.equityPurchases.nineMonths2025)} a year earlier. It also guarantees up to {usdShort(nv.guarantees.total)} for others, {usdShort(nv.guarantees.sbEnergy)} of it for OpenAI&apos;s data-center leases.</p>
+          <p className="meta mt-4"><a href={nv.equityPurchases.source.url} target="_blank" rel="noreferrer" className="underline">Nvidia 10-Q, {shortDate(nv.equityPurchases.source.publishedAt)}</a></p>
+        </div>
         <div className="card p-6 md:p-8">
           <p className="eyebrow">An AI lab&apos;s side</p>
           <p className="number mt-4 text-4xl">{usdShort(ANTHROPIC_COMMITMENTS.commitments)}</p>
           <p className="mt-2 text-sm leading-6 text-muted">Anthropic&apos;s fixed or minimum compute commitments as of Sep 30, 2026, running one to 20 years. Its revenue was {usdShort(ANTHROPIC_COMMITMENTS.revenue9m)} in the first nine months of 2026, and {usdShort(ANTHROPIC_COMMITMENTS.revenue2025)} in all of 2025.</p>
           <p className="meta mt-4"><a href={ANTHROPIC_COMMITMENTS.source.url} target="_blank" rel="noreferrer" className="underline">Anthropic prospectus, {shortDate(ANTHROPIC_COMMITMENTS.source.publishedAt)}</a></p>
+        </div>
         </div>
       </div>
     </section>
