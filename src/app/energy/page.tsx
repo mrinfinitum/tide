@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import {WeeklyBriefLink} from "@/components/layout/weekly-brief-link";
 import Link from "next/link";
 import {EnergyImpact} from "@/components/energy/energy-impact";
 import {EnergyPipeline} from "@/components/energy/energy-pipeline";
@@ -115,6 +116,8 @@ export default async function EnergyPage(){
     <section id="household-power" className="page-section scroll-mt-24"><PowerBills now={now}/></section>
 
     <section className="page-section"><SectionHeading index={`0${otherPillars.length+4}`} eyebrow="What this means" title="Economy and crypto"/><EnergyImpact insight={insight}/></section>
+
+    <WeeklyBriefLink topic="AI power deals and data center builds"/>
 
     <p className="meta px-1 pt-2">Sources: FRED (Federal Reserve Bank of St. Louis), republishing the Bureau of Labor Statistics, the Energy Information Administration, the Census Bureau, the Federal Reserve and the IMF; company capital spending from SEC filings. Not financial advice.</p>
   </AppShell>;

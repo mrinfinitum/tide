@@ -1,4 +1,5 @@
 import {Fragment} from "react";
+import {WeeklyBriefLink} from "@/components/layout/weekly-brief-link";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {RecordRow} from "@/components/frontier/record-row";
@@ -161,5 +162,6 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
       </>
         :<div className="card p-8"><p>No records match these filters.</p><p className="mt-2 text-sm text-muted">Records are only added with sources; nothing is filled in to make a list look complete.</p></div>}
     </section>
+    <WeeklyBriefLink topic="New and updated incident records"/>
   </AppShell>;
 }

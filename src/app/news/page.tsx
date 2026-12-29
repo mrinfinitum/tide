@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import {WeeklyBriefLink} from "@/components/layout/weekly-brief-link";
 import {AppShell} from "@/components/layout/app-shell";
 import Link from "next/link";
 import {NewsBento,NewsCards,NewsEmpty,NewsFront,NewsSort,hasNewsImage} from "@/components/news/news-desk";
@@ -55,5 +56,6 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
       </div>}
     <p className="mt-5 text-xs leading-5 text-muted">Each story opens a page with its summary and tags, and links to the original publisher. Photos are the ones each publisher attached in its own feed, shown at a smaller size; the one in the header is shown in a blue tint. Stories without one are shown as text alone, never with a stand-in picture. {tagger.kind==="claude"?"Summaries come from the source or from Claude’s neutral one-line summary. Tags are machine-generated and can be wrong; open a story to see why it was tagged.":"Summaries come from the source. Tags come from free keyword rules that match phrases in the headline and summary. They miss context and can be wrong; open a story to see exactly which phrases matched."}</p>
     </section>
+    <WeeklyBriefLink topic="The stories that mattered"/>
   </AppShell>;
 }
