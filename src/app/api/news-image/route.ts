@@ -1,12 +1,13 @@
 import {allowedNewsImage} from "@/lib/news/image-hosts";
+import {ACCEPTED_LABEL,rasterImageType} from "@/lib/news/image-type";
 
 // Serves one publisher's news picture from this site, so visitors' browsers never contact the publisher. Only images on
 // the allow-list (src/lib/news/image-hosts.ts) are fetched: any other host or path is refused before a request is made.
-// Redirects are not followed, only raster images are passed on, and the size is capped. The image optimizer
+// Redirects are not followed, the size is capped, and only bytes that are a raster image (checked by signature, not by
+// the publisher's label) are passed on. The image optimizer
 // (/_next/image) resizes what this returns, and both layers cache it.
 
 const MAX_BYTES=10*1024*1024;
-const TYPES=/^image\/(jpeg|png|webp|gif|avif)$/;
 const USER_AGENT="TIDE AI threat research dashboard";
 
 const refuse=(status:number,message:string)=>new Response(message,{status,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=300"}});
@@ -20,7 +21,7 @@ export async function GET(request:Request){
   }catch{return refuse(502,"The publisher's image could not be fetched");}
   if(!upstream.ok||!upstream.body)return refuse(502,`The publisher answered ${upstream.status}`);
   const type=(upstream.headers.get("content-type")??"").split(";")[0].trim().toLowerCase();
-  if(!TYPES.test(type))return refuse(502,"The publisher did not send a raster image");
+  if(!ACCEPTED_LABEL.test(type))return refuse(502,"The publisher did not send a raster image");
   const declared=Number(upstream.headers.get("content-length"));
   if(Number.isFinite(declared)&&declared>MAX_BYTES)return refuse(502,"The image is too large");
 
@@ -37,8 +38,10 @@ export async function GET(request:Request){
   const body=new Uint8Array(total);
   let offset=0;
   for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.byteLength;}
+  const detected=rasterImageType(body);
+  if(!detected)return refuse(502,"The publisher did not send a raster image");
   return new Response(body,{headers:{
-    "content-type":type,
+    "content-type":detected,
     "cache-control":"public, max-age=86400, s-maxage=604800",
     "x-content-type-options":"nosniff",
     "content-security-policy":"default-src 'none'",
