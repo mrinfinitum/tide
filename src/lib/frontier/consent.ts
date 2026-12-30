@@ -9,7 +9,7 @@ export function parseConsent(raw:string|undefined|null):Consent|null{
   return raw==="granted"||raw==="denied"?raw:null;
 }
 
-export const GTM_ID="GTM-53LTV5R7";
+export const GTM_ID="GTM-N49TVH4R";
 /** The snippet that starts Google Tag Manager; shared by the server render and the in-page accept. */
 export const GTM_INIT=`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`;
 export const GTM_SRC=`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
