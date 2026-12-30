@@ -18,9 +18,9 @@ export function AskDrift(){
   const [turn,setTurn]=useState<number|null>(null);
   const line=turn===null?null:DODGES[turn%DODGES.length];
   return <div className="flex h-full flex-col">
-    <p className="eyebrow kicker [--kicker:var(--amber)]">Not Allowed to Say</p>
+    <p className="eyebrow kicker [--kicker:var(--amber)]">Try it</p>
     <h3 className="section-title mt-3">Ask Drift what 2045 is like.</h3>
-    <p className="mt-2 text-sm leading-6 text-muted">He&apos;s from there. He would love to tell you. He can&apos;t.</p>
+    <p className="mt-2 text-sm leading-6 text-muted">He&apos;d love to tell you. He can&apos;t.</p>
     <div aria-live="polite" className="subcard mt-5 flex min-h-28 flex-1 items-center px-5 py-4">
       {line
         ?<p className="text-[17px] leading-7 text-pretty text-ink"><span aria-hidden="true" className="mr-1 text-muted">{"\u201C"}</span>{line}<span aria-hidden="true" className="ml-0.5 text-muted">{"\u201D"}</span></p>
