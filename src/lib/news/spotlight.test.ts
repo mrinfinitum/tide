@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {claimCounts,claimProblem,spotlightHeadlines,spotlightHref,spotlightTopic,type Spotlight} from "./spotlight";
-import {SPOTLIGHTS,NEWS_SPOTLIGHTS,AI_EXPOSURE,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,findSpotlight} from "./spotlights";
+import {entityBySlug} from "../frontier/entities";
+import {SPOTLIGHTS,NEWS_SPOTLIGHTS,AI_EXPOSURE,CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,findSpotlight} from "./spotlights";
 
 const fixture:Spotlight={
   slug:"test",eyebrow:"In focus",title:"Test",lede:"",category:"surveillance_tracking",since:"2026-12-10",checkedAt:"2026-12-27",
@@ -47,8 +48,26 @@ describe("AI exposure spotlight",()=>{
 });
 
 
+describe("first Cybercab delivery spotlight",()=>{
+  it("is listed first, as the newest",()=>expect(SPOTLIGHTS[0]).toBe(CYBERCAB_FIRST_DELIVERY));
+  it("meets the sourcing bar on every claim",()=>{
+    for(const claim of CYBERCAB_FIRST_DELIVERY.claims)expect(claimProblem(claim,CYBERCAB_FIRST_DELIVERY.checkedAt),claim.text).toBeNull();
+  });
+  it("links Tesla, Elon Musk and the robotaxi on the Tracker, each a real Tracker page",()=>{
+    expect(CYBERCAB_FIRST_DELIVERY.entities).toEqual(["tesla","elon-musk","tesla-fsd"]);
+    for(const slug of CYBERCAB_FIRST_DELIVERY.entities??[])expect(entityBySlug(slug),slug).toBeDefined();
+  });
+  it("matches Cybercab coverage and skips other Tesla news",()=>{
+    const hit=(title:string)=>CYBERCAB_FIRST_DELIVERY.headline.test(title)&&!CYBERCAB_FIRST_DELIVERY.noise?.test(title);
+    expect(hit("Tesla delivers its first Cybercab to a private customer")).toBe(true);
+    expect(hit("Tesla Robotaxi app blocks rides in Round Rock after Cybercab crash")).toBe(true);
+    expect(hit("Tesla Model Y sales slip in Europe")).toBe(false);
+    expect(hit("First Cybercab delivered - X")).toBe(false);
+  });
+});
+
 describe("Nvidia frontier models spotlight",()=>{
-  it("is listed first, as the newest",()=>expect(SPOTLIGHTS[0]).toBe(NVIDIA_FRONTIER_MODELS));
+  it("is listed",()=>expect(SPOTLIGHTS).toContain(NVIDIA_FRONTIER_MODELS));
   it("meets the sourcing bar on every claim",()=>{
     for(const claim of NVIDIA_FRONTIER_MODELS.claims)expect(claimProblem(claim,NVIDIA_FRONTIER_MODELS.checkedAt),claim.text).toBeNull();
   });
@@ -77,6 +96,9 @@ describe("Penrose consciousness spotlight",()=>{
 });
 
 describe("spotlight pages",()=>{
+  it("links only to real Tracker pages",()=>{
+    for(const spotlight of SPOTLIGHTS)for(const slug of spotlight.entities??[])expect(entityBySlug(slug),`${spotlight.slug}: ${slug}`).toBeDefined();
+  });
   it("gives every spotlight a unique slug and its own page",()=>{
     expect(new Set(SPOTLIGHTS.map((s)=>s.slug)).size).toBe(SPOTLIGHTS.length);
     for(const spotlight of SPOTLIGHTS)expect(findSpotlight(spotlight.slug)).toBe(spotlight);
@@ -85,6 +107,6 @@ describe("spotlight pages",()=>{
   it("finds nothing for an unknown slug",()=>expect(findSpotlight("nope")).toBeUndefined());
   it("shows only listed spotlights on the News desk, newest first",()=>{
     for(const spotlight of NEWS_SPOTLIGHTS)expect(SPOTLIGHTS).toContain(spotlight);
-    expect(NEWS_SPOTLIGHTS[0]).toBe(NVIDIA_FRONTIER_MODELS);
+    expect(NEWS_SPOTLIGHTS[0]).toBe(CYBERCAB_FIRST_DELIVERY);
   });
 });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import {SectionHeading} from "@/components/ui/section-heading";
 import {StoryCard,StoryGrid} from "@/components/news/news-desk";
 import type {NewsDeskRow} from "@/lib/data/repositories/news";
+import {entityBySlug} from "@/lib/frontier/entities";
 import {claimCounts,spotlightTopic,type ClaimStatus,type Spotlight} from "@/lib/news/spotlight";
 import {CATEGORY_DEFINITIONS} from "@/lib/threat/taxonomy";
 
@@ -16,6 +17,8 @@ export function SpotlightPanel({spotlight,rows,error,now,index,aside}:{spotlight
     <SectionHeading index={index} eyebrow={`${spotlight.eyebrow} · ${spotlightTopic(spotlight,CATEGORY_DEFINITIONS)}`} title={spotlight.title} aside={aside}/>
     <div className="card p-6 md:p-8">
       <p className="max-w-3xl text-base leading-7">{spotlight.lede}</p>
+      {(()=>{const entities=(spotlight.entities??[]).flatMap((slug)=>entityBySlug(slug)??[]);
+        return entities.length>0&&<p className="meta mt-3">On the Tracker: {entities.map((entity,i)=><span key={entity.slug}>{i>0?" · ":""}<Link href={`/tracker/${entity.slug}`} className="text-link">{entity.name}</Link></span>)}</p>;})()}
       <ul className="mt-6 divide-y divide-[var(--line)] border-y hairline">
         {spotlight.claims.map((claim)=><li key={claim.text} className="grid gap-2 py-4 sm:grid-cols-[7.5rem_1fr] sm:gap-5">
           <span className={`mono self-start text-[11px] uppercase tracking-wider ${claim.status==="unverified"?"text-rust":"text-muted"}`}>{STATUS_LABEL[claim.status]}</span>

@@ -1,5 +1,38 @@
 import type {Spotlight} from "./spotlight";
 
+// Claims checked on 2026-12-30 against TechCrunch, Engadget, Digital Trends and Not a Tesla App on the delivery, NHTSA's
+// own audit query resume, and CBS Austin and Digital Trends on the Round Rock crash. Musk's and the buyer's posts on X
+// are not sources; the publishers that reported them are. Left out: the trip's length, the count of deliveries so far
+// and any second delivery (no source gave them), whether the first month of the subscription is free (one source,
+// unclear), and the police's early account of the crash (one publisher).
+export const CYBERCAB_FIRST_DELIVERY:Spotlight={
+  slug:"cybercab-first-private-delivery",
+  eyebrow:"In focus",
+  title:"The first Cybercab goes to a private owner",
+  lede:"Tesla has delivered its first Cybercab to a private buyer, in Austin, Texas. The two-seater has no steering wheel or pedals, drove itself to its new owner and runs only where Tesla's robotaxi service does. Federal regulators are still examining how Tesla certified it as safe.",
+  category:"physical_harm",
+  since:"2026-12-15",
+  checkedAt:"2026-12-30",
+  entities:["tesla","elon-musk","tesla-fsd"],
+  claims:[
+    {status:"reported",text:"On December 23, Tesla delivered its first Cybercab sold to a private buyer, Matt Holm, founder of the Tesla Owners Club of Austin. Elon Musk confirmed on X that it was the first delivered to an outside customer.",
+      sources:[{name:"TechCrunch",url:"https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",publishedAt:"2026-12-23"},{name:"Engadget",url:"https://www.engadget.com/2356143/tesla-first-cybercab-delivery-external-customer/",publishedAt:"2026-12-24"}]},
+    {status:"reported",text:"Nobody drove it there: the car drove itself to his home in Austin.",
+      sources:[{name:"Engadget",url:"https://www.engadget.com/2356143/tesla-first-cybercab-delivery-external-customer/",publishedAt:"2026-12-24"},{name:"Digital Trends",url:"https://digitaltrends.com/cars/first-private-tesla-cybercab-delivered",publishedAt:"2026-12-23"},{name:"Not a Tesla App",url:"https://www.notateslaapp.com/news/5245/tesla-makes-history-with-first-personal-cybercab-delivery",publishedAt:"2026-12-23"}]},
+    {status:"reported",text:"It costs $29,990 before taxes and fees, and it will not run without Tesla's $299-a-month Autonomy subscription.",
+      sources:[{name:"TechCrunch",url:"https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",publishedAt:"2026-12-23"},{name:"Engadget",url:"https://www.engadget.com/2356143/tesla-first-cybercab-delivery-external-customer/",publishedAt:"2026-12-24"},{name:"Digital Trends",url:"https://digitaltrends.com/cars/first-private-tesla-cybercab-delivered",publishedAt:"2026-12-23"}]},
+    {status:"reported",text:"Only invited customers can buy one; invitations began in November. Owners can use the car only inside the areas where Tesla runs its robotaxi service, such as Austin.",
+      sources:[{name:"Engadget",url:"https://www.engadget.com/2356143/tesla-first-cybercab-delivery-external-customer/",publishedAt:"2026-12-24"},{name:"Not a Tesla App",url:"https://www.notateslaapp.com/news/5245/tesla-makes-history-with-first-personal-cybercab-delivery",publishedAt:"2026-12-23"},{name:"Digital Trends",url:"https://digitaltrends.com/cars/first-private-tesla-cybercab-delivered",publishedAt:"2026-12-23"}]},
+    {status:"reported",text:"Tesla certified the Cybercab itself as meeting federal safety standards, though it has no brake pedal, gas pedal, steering wheel or mirrors. On September 3, the day Tesla began commercial service with it in Austin, NHTSA opened an audit query (AQ26002) into how Tesla reached that certification, covering about 1,000 vehicles.",
+      sources:[{name:"NHTSA audit query resume",url:"https://static.nhtsa.gov/odi/inv/2026/INOA-AQ26002-17078.pdf",publishedAt:"2026-09-03",primary:true}]},
+    {status:"reported",text:"Eight days before the delivery, on December 15, an empty Cybercab crashed into a barrier in Round Rock, just north of Austin. No one was hurt. Tesla's robotaxi app then showed rides blocked there; Tesla has not said whether the two are linked.",
+      sources:[{name:"CBS Austin",url:"https://cbsaustin.com/news/local/tesla-robotaxi-app-blocks-rides-in-round-rock-and-pflugerville-after-cybercab-crash",publishedAt:"2026-12-18"},{name:"Digital Trends",url:"https://digitaltrends.com/cars/first-private-tesla-cybercab-delivered",publishedAt:"2026-12-23"}]},
+  ],
+  likePatterns:["%Cybercab%"],
+  headline:/\bCybercabs?\b/i,
+  noise:/\s[-–—]\s(?:X|Twitter)$/i,
+};
+
 // Claims checked on 2026-12-29 (the two CUDA background claims on 2026-12-30) against the No Priors episode page, Nvidia's December 1 press release, and TechSpot's
 // and TechPowerUp's write-ups of the interview. The Instagram aggregator post that spread it ("to compete with OpenAI,
 // Anthropic, and Google") is not a source; Huang's own words are narrower, and the claims below say how. Left out:
@@ -101,9 +134,9 @@ export const AI_EXPOSURE:Spotlight={
 };
 
 /** Every spotlight; the newest first. */
-export const SPOTLIGHTS:readonly Spotlight[]=[NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,AI_EXPOSURE];
+export const SPOTLIGHTS:readonly Spotlight[]=[CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,AI_EXPOSURE];
 
 /** The spotlights shown as cards on the News desk, newest first; AI exposure lives on the Threat page. */
-export const NEWS_SPOTLIGHTS:readonly Spotlight[]=[NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS];
+export const NEWS_SPOTLIGHTS:readonly Spotlight[]=[CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS];
 
 export const findSpotlight=(slug:string)=>SPOTLIGHTS.find((spotlight)=>spotlight.slug===slug);

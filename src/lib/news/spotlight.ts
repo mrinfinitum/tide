@@ -24,6 +24,8 @@ export interface Spotlight{
   /** The label shown beside the eyebrow when the story sits under no threat category. */
   topic?:string;
   claims:SpotlightClaim[];
+  /** Tracker slugs of the companies and people the story is about; its page links to each one's Tracker page. */
+  entities?:readonly string[];
   /** Coverage counts from this date (YYYY-MM-DD), so the cards stay on the story as it ages out of the 7-day desk. */
   since:string;
   /** ILIKE patterns that fetch candidate stories (title or summary); `headline` then decides on the title. */
