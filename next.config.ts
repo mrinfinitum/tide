@@ -35,6 +35,11 @@ const nextConfig:NextConfig={
   // way; that list outgrew Next.js's limit of 50 remotePatterns. Local images must have no query string, except the news image route's.
   // Redirects are not followed, and results are cached for a week.
   images:{
+    // Served as-is, not resized by /_next/image: Vercel's image optimization allowance ran out (every resize returned 402
+    // OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED, so pictures were missing site-wide). Local images are already compressed WebP.
+    // News pictures still come through /api/news-image. Remote 2045 feed pictures are not on the img-src list, so the feed shows
+    // them only once optimization is turned back on.
+    unoptimized:true,
     remotePatterns:FEED_IMAGE_HOSTS.map(({hostname,pathname})=>({protocol:"https" as const,hostname,port:"",pathname})),
     localPatterns:[{pathname:NEWS_IMAGE_ROUTE},{pathname:"/**",search:""}],
     maximumRedirects:0,
