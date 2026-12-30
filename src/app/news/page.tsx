@@ -11,9 +11,8 @@ import {countTopics,dailyVolume,deskFront,deskPages,deskQuery,filterDeskRows,gro
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
-import {SpotlightPanel} from "@/components/news/spotlight-panel";
-import {loadSpotlightNews} from "@/lib/news/spotlight-live";
-import {NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS} from "@/lib/news/spotlights";
+import {SpotlightCard} from "@/components/news/spotlight-strip";
+import {loadNewsSpotlights} from "@/lib/news/spotlight-store";
 
 /** Story cards per page, after the lead. */
 const PAGE_SIZE=45;
@@ -32,7 +31,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const requestedPage=Number(Array.isArray(params.page)?params.page[0]:params.page);
   const now=new Date();
   // Only stories the classifier tagged as threat signals: the feeds also carry shopping deals and other noise.
-  const [{rows,feeds,tagger,error},announcements,spotlight,mindSpotlight]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true}),loadAiIndustryNews(),loadSpotlightNews(NVIDIA_FRONTIER_MODELS,now,4),loadSpotlightNews(PENROSE_CONSCIOUSNESS,now,4)]);
+  const [{rows,feeds,tagger,error},announcements,spotlights]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true}),loadAiIndustryNews(),loadNewsSpotlights()]);
   const visible=filterDeskRows(rows,filters);
   // Stories linked straight to the publisher carry its photo and summary, so they make the cards; headline-only stories
   // found through Google News go in the compact list below them.
@@ -55,13 +54,12 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
       filters={filters} counts={countTopics(rows)} total={rows.length} days={rows.length>0?dailyVolume(rows,now):[]} feature={feature} now={now.getTime()}/>
     <section className="pt-8">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
-      {/* A developing story, checked against its sources, above the day's feed. */}
-      {page===1&&<div className="mb-10 [&>section]:!pt-0"><SpotlightPanel spotlight={NVIDIA_FRONTIER_MODELS} rows={spotlight.rows} error={spotlight.error} now={now.getTime()}/></div>}
-      {page===1&&<div className="mb-10 [&>section]:!pt-0"><SpotlightPanel spotlight={PENROSE_CONSCIOUSNESS} rows={mindSpotlight.rows} error={mindSpotlight.error} now={now.getTime()}/></div>}
       <NewsSort filters={filters}/>
       <p className="meta mt-6 mb-3 px-1">{full.length} {full.length===1?"story":"stories"} from publishers’ own feeds{headlines.length>0?`, ${headlines.length} more ${headlines.length===1?"headline":"headlines"}`:""}{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>
       {!lead&&headlines.length===0?<NewsEmpty/>:<div className="space-y-2">
         {page===1&&lead&&<NewsFront lead={lead} next={next} now={now.getTime()}/>}
+        {/* "In focus" stories, checked against their sources, sit with the cards; each opens its full panel. */}
+        {page===1&&spotlights.length>0&&<ul aria-label="In focus" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{spotlights.map((spotlight)=><SpotlightCard key={spotlight.slug} spotlight={spotlight}/>)}</ul>}
         <NewsCards groups={groupDeskRows(shown,filters.sort)} now={now.getTime()}/>
         <NewsHeadlines rows={listed} now={now.getTime()} start={(page-1)*HEADLINES_PER_PAGE}/>
         {pages>1&&<nav aria-label="Pages" className="flex items-center justify-between gap-4 px-1 pt-6">

@@ -102,3 +102,8 @@ export const AI_EXPOSURE:Spotlight={
 
 /** Every spotlight; the newest first. */
 export const SPOTLIGHTS:readonly Spotlight[]=[NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,AI_EXPOSURE];
+
+/** The spotlights shown as cards on the News desk, newest first; AI exposure lives on the Threat page. */
+export const NEWS_SPOTLIGHTS:readonly Spotlight[]=[NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS];
+
+export const findSpotlight=(slug:string)=>SPOTLIGHTS.find((spotlight)=>spotlight.slug===slug);

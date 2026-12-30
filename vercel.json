@@ -11,6 +11,7 @@
     { "path": "/api/jobs/ingest/sec", "schedule": "25 11 * * *" },
     { "path": "/api/jobs/ingest/stablecoins", "schedule": "30 11 * * *" },
     { "path": "/api/jobs/score/threat", "schedule": "10 12 * * *" },
-    { "path": "/api/jobs/score", "schedule": "35 12 * * *" }
+    { "path": "/api/jobs/score", "schedule": "35 12 * * *" },
+    { "path": "/api/jobs/spotlight", "schedule": "45 12 * * *" }
   ]
 }

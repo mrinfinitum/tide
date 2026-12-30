@@ -5,7 +5,7 @@ import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {WidgetBoard} from "@/components/home/widget-board";
 import {SpotlightStrip} from "@/components/news/spotlight-strip";
-import {SPOTLIGHTS} from "@/lib/news/spotlights";
+import {loadNewsSpotlights} from "@/lib/news/spotlight-store";
 import {FittedTrendChart} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
@@ -99,6 +99,8 @@ export default async function Observatory(){
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
   const jar=await cookies();
+  // The newest "In focus" story, for the card under the header.
+  const [inFocus]=await loadNewsSpotlights();
   const trackersRaw=jar.get(TRACKERS_COOKIE)?.value, watchRaw=jar.get(WATCH_COOKIE)?.value;
   const trackers=resolveTrackers(trackersRaw,{watch:watchRaw,focus:jar.get(TRACKER_FOCUS_COOKIE)?.value});
   // Tracker tiles whose tracker was deleted are dropped from the board.
@@ -167,7 +169,7 @@ export default async function Observatory(){
     </header>
 
     {/* The newest "In focus" story, checked against its sources; it opens the full panel on the News desk. */}
-    {SPOTLIGHTS[0]&&<SpotlightStrip spotlight={SPOTLIGHTS[0]}/>}
+    {inFocus&&<SpotlightStrip spotlight={inFocus}/>}
 
     <WidgetBoard key={board.map((item)=>item.id).join(",")} initial={board} trackerSetup={trackerSetup} nodes={onBoard({
       ...Object.fromEntries(trackers.map((t)=>[trackerTileId(t.id),<TrackerTile key={t.id} tracker={t} data={tracker} setup={trackerSetup} starter={isStarter(t,trackersRaw,watchRaw)}/>])),

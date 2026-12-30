@@ -46,6 +46,8 @@ export function spotlightHeadlines<T extends SpotlightHeadlineInput>(spotlight:S
     .slice(0,limit);
 }
 
+/** The page that shows one spotlight in full, with its claims, sources and coverage. */
+export const spotlightHref=(slug:string)=>`/news/in-focus/${slug}`;
 /** The label beside the eyebrow: the threat category's, or the spotlight's own topic. */
 export const spotlightTopic=(spotlight:Spotlight,labels:Record<ThreatCategory,{label:string}>)=>spotlight.category?labels[spotlight.category].label:spotlight.topic??"";
 

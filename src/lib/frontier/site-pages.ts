@@ -53,5 +53,6 @@ export const UNLISTED_PAGES:Readonly<Record<string,string>>={
   "/newsletter/confirm":"Landing page for the newsletter's emailed confirmation link; not for search engines or agents.",
   "/newsletter/unsubscribe":"Landing page for the unsubscribe link in each newsletter; not for search engines or agents.",
   "/account/suggestions":"Private editors' review of forecast suggestions; a 404 for everyone else.",
+  "/account/in-focus":"Private editors' review of the daily In focus drafts; a 404 for everyone else.",
   "/admin":"Private admin view of sign-ups and accounts; a 404 for everyone else.",
 };

@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
-import {claimCounts,claimProblem,spotlightHeadlines,spotlightTopic,type Spotlight} from "./spotlight";
-import {SPOTLIGHTS,AI_EXPOSURE,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS} from "./spotlights";
+import {claimCounts,claimProblem,spotlightHeadlines,spotlightHref,spotlightTopic,type Spotlight} from "./spotlight";
+import {SPOTLIGHTS,NEWS_SPOTLIGHTS,AI_EXPOSURE,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,findSpotlight} from "./spotlights";
 
 const fixture:Spotlight={
   slug:"test",eyebrow:"In focus",title:"Test",lede:"",category:"surveillance_tracking",since:"2026-12-10",checkedAt:"2026-12-27",
@@ -73,5 +73,18 @@ describe("Penrose consciousness spotlight",()=>{
   it("matches coverage and skips unrelated quantum news",()=>{
     for(const title of ["Penrose's theory of consciousness supported by new quantum evidence","Is consciousness quantum? New microtubule study","Orch OR gets a second look"])expect(PENROSE_CONSCIOUSNESS.headline.test(title),title).toBe(true);
     for(const title of ["Google unveils new quantum computing chip","IBM quantum roadmap for 2027"])expect(PENROSE_CONSCIOUSNESS.headline.test(title),title).toBe(false);
+  });
+});
+
+describe("spotlight pages",()=>{
+  it("gives every spotlight a unique slug and its own page",()=>{
+    expect(new Set(SPOTLIGHTS.map((s)=>s.slug)).size).toBe(SPOTLIGHTS.length);
+    for(const spotlight of SPOTLIGHTS)expect(findSpotlight(spotlight.slug)).toBe(spotlight);
+    expect(spotlightHref("nvidia-frontier-models")).toBe("/news/in-focus/nvidia-frontier-models");
+  });
+  it("finds nothing for an unknown slug",()=>expect(findSpotlight("nope")).toBeUndefined());
+  it("shows only listed spotlights on the News desk, newest first",()=>{
+    for(const spotlight of NEWS_SPOTLIGHTS)expect(SPOTLIGHTS).toContain(spotlight);
+    expect(NEWS_SPOTLIGHTS[0]).toBe(NVIDIA_FRONTIER_MODELS);
   });
 });

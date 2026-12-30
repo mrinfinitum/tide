@@ -100,6 +100,7 @@ export default async function AdminPage(){
     <section className="card mt-2 p-6 md:p-8" aria-labelledby="editor-tools">
       <h2 id="editor-tools" className="eyebrow">Editor tools</h2>
       <p className="mt-3"><Link href="/account/suggestions" className="hover:underline">Forecast suggestions</Link> <span className="meta">· stories the scout proposed for the Horizon page</span></p>
+      <p className="mt-3"><Link href="/account/in-focus" className="hover:underline">In focus drafts</Link> <span className="meta">· the daily story panels waiting for approval</span></p>
     </section>
   </AppShell>;
 }
