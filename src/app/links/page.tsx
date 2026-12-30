@@ -4,6 +4,7 @@ import {LogoMark} from "@/components/brand/logo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {ThemeToggle} from "@/components/layout/theme-toggle";
 import {pageMetadata} from "@/lib/frontier/seo";
+import {SOCIAL_PROFILES} from "@/lib/frontier/social";
 import {sectionGraph} from "@/lib/frontier/structured-data";
 
 // The "link in bio" page that the Instagram and X profiles point to. Static links only: no live numbers, no
@@ -17,11 +18,6 @@ const PAGES:{label:string;href:string;note:string}[]=[
   {label:"Forecasts to 2045",href:"/horizon-2045",note:"Four chapters, each with what would prove it wrong"},
   {label:"2045 concept gallery",href:"/gallery",note:"Every image prompt published"},
   {label:"News",href:"/news",note:"The stories behind the threat index"},
-];
-
-const SOCIAL:{label:string;href:string}[]=[
-  {label:"Instagram",href:"https://www.instagram.com/frontier.drift/"},
-  {label:"X",href:"https://x.com/frontier_drift"},
 ];
 
 function Arrow(){
@@ -55,8 +51,8 @@ export default function LinksPage(){
 
       <section aria-labelledby="follow" className="mt-6">
         <h2 id="follow" className="eyebrow text-center">Follow</h2>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          {SOCIAL.map((site)=><a key={site.href} href={site.href} target="_blank" rel="noopener" className="card flex min-h-14 items-center justify-center gap-2 px-4 py-3 text-[16px] font-medium text-ink">
+        <div className="mt-3 flex flex-col gap-2">
+          {SOCIAL_PROFILES.map((site)=><a key={site.href} href={site.href} target="_blank" rel="noopener" className="card flex min-h-14 items-center justify-center gap-2 px-4 py-3 text-[16px] font-medium text-ink">
             {site.label}<span className="sr-only"> (opens in a new tab)</span>
           </a>)}
         </div>

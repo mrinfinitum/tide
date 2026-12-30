@@ -9,6 +9,7 @@ import {MobileNav} from "./mobile-nav";
 import {GlobalSearch} from "./global-search";
 import {HeaderAutoHide} from "./header-auto-hide";
 import {FOOTER_GROUPS,PRIMARY_NAV} from "@/lib/frontier/nav";
+import {SOCIAL_PROFILES} from "@/lib/frontier/social";
 import {COPYRIGHT_LINE,LEGAL_LINKS} from "@/lib/frontier/legal";
 import {turnstileSiteKey} from "@/lib/account/turnstile";
 import {NewsletterSignup} from "@/components/newsletter/newsletter-signup";
@@ -73,7 +74,7 @@ export function AppShell({children, active, overlay = false}: {children: React.R
               <Link href="/brief" className="group inline-flex items-center gap-1.5 text-[13px] text-ink underline-offset-2 hover:underline">About the Brief <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span></Link>
             </div>
           </section>}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:grid-cols-[1.4fr_repeat(6,minmax(0,1fr))]">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 xl:grid-cols-[1.4fr_repeat(7,minmax(0,1fr))]">
           <div className="col-span-2 md:col-span-3 xl:col-span-1">
             <LogoLockup size={22}/>
             <p className="mt-4 max-w-sm text-[13px] leading-6 text-muted">A non-commercial public reference. Verified records cite their sources with retrieval times and hashes; 2045 entries are scenarios and forecasts, never observations. Not financial advice.</p>
@@ -84,6 +85,12 @@ export function AppShell({children, active, overlay = false}: {children: React.R
               <ul className="mt-3 space-y-1">{group.links.map(([label, href]) => <li key={href}><Link href={href} className="inline-block py-1 text-[13px] text-muted hover:text-ink">{label}</Link></li>)}</ul>
             </nav>
           ))}
+          {/* The site's own social profiles: plain links that leave the site, so they open in a new tab like every
+              other outside link. */}
+          <nav aria-label="Follow Frontier Drift">
+            <p className="eyebrow">Follow</p>
+            <ul className="mt-3 space-y-1">{SOCIAL_PROFILES.map((profile) => <li key={profile.href}><a href={profile.href} target="_blank" rel="noopener" className="inline-block py-1 text-[13px] text-muted hover:text-ink">{profile.label}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
+          </nav>
         </div>
         {/* Bottom line: the copyright, then the legal pages (LEGAL_LINKS), the analytics choice and the account link. */}
         <div className="mt-10 flex flex-col gap-3 border-t hairline pt-5 text-[12px] text-muted md:flex-row md:items-center md:justify-between">
