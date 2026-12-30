@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {splitHeadline,summaryEchoesHeadline} from "./headline";
+import {isFeedLinkBoilerplate,splitHeadline,summaryEchoesHeadline} from "./headline";
 
 describe("splitHeadline", () => {
   it("decodes HTML entities a feed left in the title", () => {
@@ -29,5 +29,17 @@ describe("summaryEchoesHeadline", () => {
   it("keeps a real summary", () => {
     expect(summaryEchoesHeadline("Calls to the response unit rose 3,000% in December.","Cloudflare reports a surge")).toBe(false);
     expect(summaryEchoesHeadline(null,"x")).toBe(true);
+  });
+});
+
+describe("isFeedLinkBoilerplate", () => {
+  it("spots a Hacker News link block", () => {
+    expect(isFeedLinkBoilerplate("Article URL: https://example.org/a Comments URL: https://news.ycombinator.com/item?id=1 Points: 349 # Comments: 176")).toBe(true);
+    expect(isFeedLinkBoilerplate("  comments url: https://news.ycombinator.com/item?id=2")).toBe(true);
+  });
+  it("leaves real summaries and empty values alone", () => {
+    expect(isFeedLinkBoilerplate("Mistral says an attacker reached a support system; the article URL: is in the post.")).toBe(false);
+    expect(isFeedLinkBoilerplate(null)).toBe(false);
+    expect(isFeedLinkBoilerplate("")).toBe(false);
   });
 });

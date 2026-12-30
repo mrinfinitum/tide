@@ -7,7 +7,7 @@ import type {NewsDeskRow} from "@/lib/data/repositories/news";
 import {DESK_SORTS,DESK_SORT_LABELS,NEWS_TOPICS,deskQuery,maxSeverity,storyTopics,type DayVolume,type DeskFilters,type NewsTopicKey} from "@/lib/threat/news-desk";
 import {CATEGORY_DEFINITIONS,DOMAIN_LABELS,NEWS_DOMAINS,SEVERITY_LABELS,SOURCE_KIND_LABELS,STAGE_LABELS,THREAT_CATEGORIES,isThreatCategory,type NewsDomain} from "@/lib/threat/taxonomy";
 import {relativeTime,severityClass} from "@/components/threat/format";
-import {splitHeadline} from "@/lib/headline";
+import {isFeedLinkBoilerplate,splitHeadline} from "@/lib/headline";
 import {storySummary} from "@/lib/news/story-summary";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 
@@ -47,7 +47,7 @@ const DOT=["bg-[var(--line)]","bg-muted","bg-ink","bg-rust","bg-rust"];
 /** Everything a story card shows, derived once. */
 function story(row:NewsDeskRow){
   const {headline,publisher,viaAggregator}=splitHeadline(row.title,row.sourceName);
-  const summary=storySummary({headline,neutralSummary:row.classification?.neutralSummary,feedSummary:row.summary,pageDescription:row.pageDescription});
+  const summary=storySummary({headline,neutralSummary:row.classification?.neutralSummary,feedSummary:isFeedLinkBoilerplate(row.summary)?null:row.summary,pageDescription:row.pageDescription});
   return {
     headline,publisher,viaAggregator,
     summary:summary?.text??null,

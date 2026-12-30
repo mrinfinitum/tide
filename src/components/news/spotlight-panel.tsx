@@ -31,7 +31,7 @@ export function SpotlightPanel({spotlight,rows,error,now,index,aside}:{spotlight
     {/* With no stored coverage the claims stand alone: an empty box would only add noise. */}
     {error?<p className="card mt-2 p-6 text-sm text-muted">Coverage could not be loaded right now.</p>
       :rows.length>0&&<>
-        <div className="mt-2"><StoryGrid>{rows.map((row)=><StoryCard key={row.id} row={row} now={now}/>)}</StoryGrid></div>
+        <div className="mt-2"><StoryGrid>{rows.map((row)=><StoryCard key={row.id} row={row} now={now} noPhotoPanel={false}/>)}</StoryGrid></div>
         <p className="meta mt-3 px-1">Coverage since {shortDate(spotlight.since)}, newest first. <Link href="/news" className="text-link">All news →</Link></p>
       </>}
   </section>;

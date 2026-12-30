@@ -22,7 +22,7 @@ export const WIDGETS = [
   {id: "news", title: "Latest news", description: "The newest stories, led by the publishers' own images.", defaultOn: true},
   {id: "scenes", title: "Scenes from 2045", description: "AI-generated concept images from the gallery; more as the card grows.", defaultOn: true},
   {id: "latest", title: "Latest verified record", description: "The newest verified incident and its provenance.", defaultOn: true},
-  {id: "agents", title: "Built for agents", description: "The machine-readable entry points.", defaultOn: true},
+  {id: "agents", title: "Built for agents", description: "The machine-readable entry points.", defaultOn: false},
   {id: "headlines", title: "Threat headlines", description: "The five newest stories tagged as AI threats.", defaultOn: false},
   {id: "lounge", title: "Agent lounge", description: "The latest check-ins from visiting AI agents.", defaultOn: false},
   {id: "trend", title: "Agent task trend", description: "How long a task AI agents can finish, with the fitted trend to 2045.", defaultOn: false},

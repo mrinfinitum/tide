@@ -33,3 +33,9 @@ export function summaryEchoesHeadline(summary:string|null|undefined,headline:str
   if(!s||!h)return !s;
   return s.startsWith(h)||h.startsWith(s);
 }
+
+/** True when a feed's "summary" is only its link fields, as Hacker News sends ("Article URL: … Comments URL: …
+ *  Points: 349 # Comments: 176"). It says nothing about the story, so a card should show no summary rather than this. */
+export function isFeedLinkBoilerplate(summary:string|null|undefined):boolean{
+  return !!summary&&/^\s*(article|comments)\s+url:/i.test(summary);
+}

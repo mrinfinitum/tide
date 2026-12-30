@@ -9,7 +9,7 @@ describe("observatory board", () => {
     expect(ids.filter((id) => !id.startsWith("t-"))).toEqual(WIDGETS.filter((w) => w.defaultOn).map((w) => w.id));
     expect(ids.indexOf("t-all")).toBe(ids.indexOf("threat") + 1);
     expect(ids.indexOf("t-mine")).toBe(ids.indexOf("news") + 1);
-    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["headlines", "lounge", "trend", "release", "markets", "arts", "power", "circular", "buildout"]);
+    expect(availableWidgets(defaultBoard()).map((w) => w.id)).toEqual(["agents", "headlines", "lounge", "trend", "release", "markets", "arts", "power", "circular", "buildout"]);
     expect(WIDGETS.filter((w) => !w.defaultOn).every((w) => !defaultBoard().some((i) => i.id === w.id))).toBe(true);
   });
 

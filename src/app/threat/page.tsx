@@ -29,11 +29,17 @@ export default async function ThreatPage(){
   const moving=index?contributionsByStory(index.contributions,12):[];
   const [movingRows,spotlight]=await Promise.all([loadStoriesById(moving.map((story)=>story.newsItemId)),loadSpotlightNews(AI_EXPOSURE,now,6)]);
   const config=THREAT_INDEX_CONFIG;
+  // Until the daily job has stored a full 30 days, the heading says when the line starts instead.
+  const firstScored=history.find((point)=>point.score!==null);
+  const firstAt=firstScored?Date.parse(firstScored.asOf):NaN;
+  const trendTitle=Number.isFinite(firstAt)&&now.getTime()-firstAt<29.5*864e5
+    ?`Threat Index since ${new Date(firstAt).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"America/Chicago"})}`
+    :"Threat Index over 30 days";
   return <AppShell active="threat">
     <JsonLd data={sectionGraph("/threat","WebPage")}/>
     <ThreatHero index={index} feeds={feeds} error={error} sourceCount={SCORED_SOURCES.length}/>
     {index&&<section className="page-section"><SectionHeading index="01" eyebrow="Threat categories" title="Where the pressure is coming from"/><CategoryGrid components={index.components}/></section>}
-    <section className="page-section"><SectionHeading index="02" eyebrow="Trend" title="Threat Index over 30 days"/><TrendLine points={history}/></section>
+    <section className="page-section"><SectionHeading index="02" eyebrow="Trend" title={trendTitle}/><TrendLine points={history}/></section>
     {index&&<section className="page-section"><SectionHeading index="03" eyebrow="Evidence" title="Stories moving the index" aside={<Link href="/news" className="pill pill-sm hidden sm:inline-flex">All news →</Link>}/><ContributionList stories={moving} rows={movingRows} now={index.asOf?Date.parse(index.asOf):0}/></section>}
     <SpotlightPanel spotlight={AI_EXPOSURE} rows={spotlight.rows} error={spotlight.error} now={now.getTime()}/>
     <section className="page-section"><SectionHeading index="04" eyebrow="Economic exposure" title="Is it showing up in the data?"/><p className="mb-6 max-w-3xl px-1 text-sm leading-6 text-muted">News pressure is a leading signal; official statistics are lagging. These FRED series show whether AI disruption is reaching jobs and markets. TIDE does not attribute their moves to AI.</p><ExposureGrid metrics={exposure}/><p className="meta mt-4 px-1">See <Link href="/ai" className="text-link">AI Capital</Link> and <Link href="/markets" className="text-link">Markets</Link> for the money behind the buildout.</p></section>

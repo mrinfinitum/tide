@@ -25,7 +25,7 @@ export function ContributionList({stories,rows,now}:{stories:readonly StoryTotal
   return <StoryGrid>{stories.map((story,index)=>{
     const row=byId.get(story.newsItemId);
     const extra=<Contribution story={story} rank={index+1}/>;
-    if(row)return <StoryCard key={story.newsItemId} row={row} now={now} extra={extra}/>;
+    if(row)return <StoryCard key={story.newsItemId} row={row} now={now} extra={extra} noPhotoPanel={false}/>;
     return <li key={story.newsItemId} className="card flex flex-col p-5 md:p-6">
       <p className="t-source">{story.sourceName}</p>
       <h3 className="mt-2 text-[17px] leading-snug font-semibold tracking-[-.015em]"><StoryLink id={story.newsItemId} className="hover:underline">{story.title}</StoryLink></h3>
