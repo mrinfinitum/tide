@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {AgentGreeting} from "@/components/frontier/agent-greeting";
 import {AppShell} from "@/components/layout/app-shell";
-import {GALLERY_CONCEPTS, GALLERY_RETIRED_ON, GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryMakers, galleryScenes, retiredScenes, sceneForecasts} from "@/lib/frontier/gallery";
+import {GALLERY_CONCEPTS, GALLERY_SCENES, GALLERY_THEMES, GALLERY_THEME_LABELS, PROJECT_STATUS_LABELS, formatSourceDate, galleryMakers, galleryScenes, sceneForecasts} from "@/lib/frontier/gallery";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -16,7 +16,6 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
   const theme = Array.isArray(raw) ? raw[0] : raw;
   const scenes = galleryScenes(theme);
   const active = scenes.length === GALLERY_SCENES.length ? undefined : theme;
-  const retired = retiredScenes(active);
 
   return <AppShell active="gallery">
     <JsonLd data={sectionGraph("/gallery","CollectionPage")}/>
@@ -99,32 +98,10 @@ export default async function GalleryPage({searchParams}: {searchParams: Promise
       </div>
     </section>}
 
-    {retired.length > 0 && <section aria-labelledby="retired-scenes" className="card px-6 py-8 md:px-12 md:py-10">
-      <p className="eyebrow">Off the wall since {formatSourceDate(GALLERY_RETIRED_ON)}</p>
-      <h2 id="retired-scenes" className="h-section mt-3">Retired scenes</h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">The first version of this page also showed these. They show no real project, so they are no longer part of the wall, but they were published here and shared elsewhere, so each stays with its prompt. They are AI-generated, not photographs, and not based on any real project.</p>
-      <div className="mt-6 grid items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-        {retired.map((scene) => <figure key={scene.slug} id={scene.slug} className="overflow-hidden rounded-[14px] border border-line">
-          <Image src={scene.src} alt={`AI-generated image, not a photograph and not a real project: ${scene.caption}`} width={scene.width} height={scene.height}
-            sizes="(min-width: 1536px) 20vw, (min-width: 1024px) 28vw, (min-width: 640px) 45vw, 90vw" className="aspect-[4/3] w-full object-cover"/>
-          <figcaption className="p-4">
-            <p className="eyebrow">AI-generated · Not a real project · Not a photograph</p>
-            <p className="mt-2 leading-snug">{scene.title}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{scene.caption}</p>
-            <details className="mt-2">
-              <summary className="mono inline-block cursor-pointer py-1 text-[11px] text-muted hover:text-ink">Prompt · {scene.made.model} · {formatSourceDate(scene.created)}</summary>
-              <p className="mt-2 text-xs leading-5 text-muted">Made with {scene.made.tool} using {scene.made.model}.</p>
-              <p className="mono mt-2 text-[11px] leading-5 text-muted">{scene.prompt}</p>
-            </details>
-          </figcaption>
-        </figure>)}
-      </div>
-    </section>}
-
     <section aria-labelledby="about-scenes" className="card grid gap-6 px-6 py-8 md:grid-cols-[1fr_2fr] md:px-12 md:py-10">
       <h2 id="about-scenes" className="h-section">About these images</h2>
       <div className="max-w-2xl space-y-3 text-sm leading-6 text-muted">
-        <p>Every scene is an AI-generated illustration, not a photograph, a forecast or evidence. Each one starts from a real project and imagines how it might look in 2045 if it is built and keeps growing. The real project may be smaller, look different, run late or never be finished; the source on each card says what has actually been announced. The forecast concepts and retired scenes below the wall show no real project, and every one of their cards says so.</p>
+        <p>Every scene is an AI-generated illustration, not a photograph, a forecast or evidence. Each one starts from a real project and imagines how it might look in 2045 if it is built and keeps growing. The real project may be smaller, look different, run late or never be finished; the source on each card says what has actually been announced. The forecast concepts below the wall show no real project, and every one of their cards says so.</p>
         <p>Status means what the source said when we retrieved it: <strong className="font-medium text-ink">{PROJECT_STATUS_LABELS["in-the-works"]}</strong> is under construction or operating and expanding, <strong className="font-medium text-ink">{PROJECT_STATUS_LABELS.planned}</strong> is announced or scheduled but not yet built, and <strong className="font-medium text-ink">{PROJECT_STATUS_LABELS.concept}</strong> is a published design with no construction. The <Link href="/horizon-2045" className="text-link text-ink">forecast to 2045</Link> is where the claims and what would prove them wrong live.</p>
         <p>Made with {galleryMakers().map((maker) => `${maker.tool} using ${maker.model}`).join("; ")}. Each card keeps its tool, model, exact prompt and the date it was made, so anyone can make their own version. Frontier Drift has no tie to any of the projects shown.</p>
       </div>

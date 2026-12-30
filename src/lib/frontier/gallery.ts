@@ -529,8 +529,9 @@ export type RetiredScene = Omit<GalleryScene, "project">;
 /** The date the retired scenes came off the wall. */
 export const GALLERY_RETIRED_ON = "2026-12-25";
 
-// Scenes from the first batch that were pure invention. They are off the wall but stay on the page, with their
-// prompts, because they were published here and elsewhere before the gallery moved to real projects only.
+// Scenes from the first batch that were pure invention. They were published here and elsewhere before the gallery
+// moved to real projects only. They are no longer shown on the page (taken off on 2026-12-29), but each keeps its
+// record, prompt and image file here so what was published stays on the record.
 export const RETIRED_SCENES: RetiredScene[] = [
   {slug: "vertical-farm", title: "A farm forty stories tall", theme: "everyday", src: "/images/2045/vertical-farm.webp", width: 896, height: 1200, created: FIRST_BATCH, made: MAGNIFIC,
     caption: "Crops grown floor by floor in the city, tended by small drones.",
@@ -576,10 +577,10 @@ export function formatSourceDate(date: string | null): string {
   return day ? `${Number(day)} ${name} ${year}` : `${name} ${year}`;
 }
 
-/** Each distinct tool and model used across the gallery, concepts and retired scenes included, in order of first use. */
+/** Each distinct tool and model used for the scenes and concepts on the page, in order of first use. */
 export function galleryMakers(): GalleryMaker[] {
   const seen = new Map<string, GalleryMaker>();
-  for (const {made} of [...GALLERY_SCENES, ...GALLERY_CONCEPTS, ...RETIRED_SCENES]) seen.set(`${made.tool}|${made.model}`, made);
+  for (const {made} of [...GALLERY_SCENES, ...GALLERY_CONCEPTS]) seen.set(`${made.tool}|${made.model}`, made);
   return [...seen.values()];
 }
 
