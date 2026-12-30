@@ -8,6 +8,8 @@ import type {TrackerData} from "@/lib/frontier/tracker-live";
 import type {Tracker} from "@/lib/frontier/trackers-cookie";
 import {splitHeadline} from "@/lib/headline";
 import {StoryLink} from "@/components/news/story-link";
+import {PricesTile} from "@/components/home/prices-tile";
+import type {AssetPrices} from "@/lib/markets/asset-prices";
 
 // One tracker on the home board, as a share ring (the glow panel, like the Threat tile) or as a list of names
 // with their newest headline. Every number comes from the tracker data; nothing is estimated.
@@ -39,9 +41,13 @@ function listItems(activity:readonly EntityActivity[],tracker:Tracker):EntityAct
   return [...chosen,...grouped];
 }
 
-export function TrackerTile({tracker,data,setup,starter=false}:{tracker:Tracker;data:TrackerData|null;setup:TrackerTileSetup;starter?:boolean}){
+export function TrackerTile({tracker,data,setup,starter=false,prices=null,now}:{tracker:Tracker;data:TrackerData|null;setup:TrackerTileSetup;starter?:boolean;prices?:AssetPrices[]|null;now?:string}){
   const titleId=`w-t-${tracker.id}`;
   const edit=<TrackerEditor trackers={setup.trackers} editId={tracker.id} groups={setup.groups} options={setup.options} triggerLabel={starter?"Choose names":"Edit"}/>;
+  if(tracker.view==="prices"){
+    const keys=tracker.picks.assets??[];
+    return <PricesTile titleId={titleId} name={tracker.name} edit={edit} now={now??new Date(0).toISOString()} prices={prices&&keys.flatMap((key)=>prices.filter((asset)=>asset.key===key))}/>;
+  }
   if(!data)return <section aria-labelledby={titleId} className={TILE}><h2 id={titleId} className={TITLE}>{tracker.name}</h2><p className="mt-4 text-[13px] text-muted">The tracker is unavailable right now.</p></section>;
   const everything=followsEverything(tracker.picks);
   const items=focusedActivity(data.activity,tracker.picks);

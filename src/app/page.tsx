@@ -32,6 +32,7 @@ import {timelineCrossings} from "@/lib/frontier/trend-data";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
 import {loadLatestNews,loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
 import {loadTracker} from "@/lib/frontier/tracker-live";
+import {loadTrackerPrices} from "@/lib/data/tracker-prices";
 import {buildTrendCharts} from "@/lib/frontier/trend-chart";
 import {trendSeries} from "@/lib/frontier/trend-data";
 import {trendFreshness} from "@/lib/frontier/trend-freshness";
@@ -107,15 +108,18 @@ export default async function Observatory(){
   const board=parseBoard(jar.get(BOARD_COOKIE)?.value).filter((item)=>!isTrackerTile(item.id)||trackers.some((t)=>trackerTileId(t.id)===item.id));
   const on=(id:TileId)=>board.some((item)=>item.id===id);
   const nowMs=currentTimeMs();
-  const [{index,feeds,error},headlines,lounge,tracker,markets,news,stablecoins,arts]=await Promise.all([
+  // Every coin and ticker followed by a Prices tracker on the board, loaded once.
+  const priceKeys=[...new Set(trackers.filter((t)=>t.view==="prices"&&on(trackerTileId(t.id))).flatMap((t)=>t.picks.assets??[]))];
+  const [{index,feeds,error},headlines,lounge,tracker,markets,news,stablecoins,arts,prices]=await Promise.all([
     loadThreatPosture(),
     on("headlines")?loadThreatHeadlines(5,new Date(nowMs)):null,
     on("lounge")?listLoungeCheckIns(2).catch(()=>null):null,
-    board.some((item)=>isTrackerTile(item.id))?loadTracker(new Date(nowMs)):null,
+    board.some((item)=>isTrackerTile(item.id)&&trackers.some((t)=>t.view!=="prices"&&trackerTileId(t.id)===item.id))?loadTracker(new Date(nowMs)):null,
     on("markets")?loadAiIndexView(new Date(nowMs)):null,
     on("news")?loadLatestNews(40,new Date(nowMs)):null,
     on("stablecoins")?loadStablecoinSummary(new Date(nowMs)):null,
     on("arts")?loadArtsNews(new Date(nowMs),6):null,
+    priceKeys.length?loadTrackerPrices(priceKeys,new Date(nowMs)).catch(()=>null):[],
   ]);
   const live=index?.status==="live"&&index.score!==null?index:null;
   const top=live?.components.toSorted((a,b)=>b.score-a.score).slice(0,3)??[];
@@ -172,7 +176,7 @@ export default async function Observatory(){
     {inFocus&&<SpotlightStrip spotlight={inFocus}/>}
 
     <WidgetBoard key={board.map((item)=>item.id).join(",")} initial={board} trackerSetup={trackerSetup} nodes={onBoard({
-      ...Object.fromEntries(trackers.map((t)=>[trackerTileId(t.id),<TrackerTile key={t.id} tracker={t} data={tracker} setup={trackerSetup} starter={isStarter(t,trackersRaw,watchRaw)}/>])),
+      ...Object.fromEntries(trackers.map((t)=>[trackerTileId(t.id),<TrackerTile key={t.id} tracker={t} data={tracker} setup={trackerSetup} starter={isStarter(t,trackersRaw,watchRaw)} prices={prices} now={new Date(nowMs).toISOString()}/>])),
       records:
       <Link href="/records" className={`${TILE} ${WIDE} group !bg-tint-cool`}>
         <div className={SIDE}>

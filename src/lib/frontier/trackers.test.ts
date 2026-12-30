@@ -12,6 +12,12 @@ describe("trackers cookie",()=>{
     ];
     expect(parseTrackers(serializeTrackers(list))).toEqual(list);
   });
+  it("round-trips a Prices tracker's coins and tickers, and drops unknown ones",()=>{
+    const prices:Tracker={id:"px1",name:"Prices",view:"prices",picks:{groups:[],slugs:[],assets:["coin:btc","stock:AAPL","stock:BRK.B"]}};
+    expect(serializeTrackers([prices])).toBe("px1~prices~Prices~*btc.$AAPL.$BRK_B");
+    expect(parseTrackers(serializeTrackers([prices]))).toEqual([prices]);
+    expect(parseTrackers("px1~prices~P~*btc.*nope.$12.$aapl.$AAPL")).toEqual([{id:"px1",name:"P",view:"prices",picks:{groups:[],slugs:[],assets:["coin:btc","stock:AAPL"]}}]);
+  });
   it("returns null for no cookie and an empty list for none",()=>{
     expect(parseTrackers(undefined)).toBeNull();
     expect(parseTrackers("")).toBeNull();

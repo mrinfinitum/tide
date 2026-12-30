@@ -3,6 +3,7 @@
 // a ring) and My tracker (a starter list, as a list); both come from the older single-tracker and watchlist
 // cookies when a visitor had set those. Pure functions only, so parsing and migration are unit-tested.
 
+import {MAX_ASSETS,assetKey,cleanAssets,isAssetPick,parseAssetPick} from "@/lib/markets/assets";
 import {ENTITIES} from "./entities";
 import {parseTrackerFocus} from "./tracker-focus";
 import {MAX_PICKS,MAX_TRACKERS,MAX_TRACKER_NAME,MAX_TRACKERS_VALUE,type Tracker,type TrackerView} from "./trackers-cookie";
@@ -31,8 +32,10 @@ export function parseTrackers(raw:string|undefined|null):Tracker[]|null{
     if(!ID.test(id)||out.some((t)=>t.id===id))continue;
     const title=cleanName(name);
     if(!title)continue;
-    const focus=parseTrackerFocus(picks);
-    out.push({id,name:title,view:view==="list"?"list":"ring",picks:{groups:focus.groups,slugs:focus.slugs.slice(0,MAX_PICKS)}});
+    const parts=picks.split(".");
+    const focus=parseTrackerFocus(parts.filter((part)=>!isAssetPick(part)).join("."));
+    const assets=cleanAssets(parts.filter(isAssetPick).map(parseAssetPick).filter((a)=>a!==null).map(assetKey)).slice(0,MAX_ASSETS);
+    out.push({id,name:title,view:view==="list"||view==="prices"?view:"ring",picks:{groups:focus.groups,slugs:focus.slugs.slice(0,MAX_PICKS),...(assets.length?{assets}:{})}});
   }
   return out.length?out:null;
 }
@@ -53,4 +56,4 @@ export function resolveTrackers(trackersRaw:string|undefined|null,legacy:{watch?
 export const isStarter=(tracker:Tracker,trackersRaw:string|undefined|null,watchRaw:string|undefined|null)=>
   tracker.id==="mine"&&parseTrackers(trackersRaw)===null&&parseWatchlist(watchRaw,KNOWN).starter;
 
-export const viewLabel=(view:TrackerView)=>view==="ring"?"Overview":"List";
+export const viewLabel=(view:TrackerView)=>view==="ring"?"Overview":view==="list"?"List":"Prices";

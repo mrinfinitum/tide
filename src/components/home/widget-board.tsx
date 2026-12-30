@@ -275,7 +275,7 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
             {offBoard.map((tracker) => <li key={tracker.id}>
               <button type="button" onClick={() => commit(addItem(items, trackerTileId(tracker.id)))} className="subcard flex h-full w-full cursor-pointer items-start gap-3 p-3 text-left hover:bg-chip">
                 <span aria-hidden className="mono mt-px text-[15px] leading-none">+</span>
-                <span><span className="block text-[13px]">{tracker.name}</span><span className="mt-0.5 block text-[12px] leading-4 text-muted">Your tracker, shown as {tracker.view === "ring" ? "an overview" : "a list"}.</span></span>
+                <span><span className="block text-[13px]">{tracker.name}</span><span className="mt-0.5 block text-[12px] leading-4 text-muted">Your tracker, shown as {tracker.view === "ring" ? "an overview" : tracker.view === "list" ? "a list" : "prices"}.</span></span>
               </button>
             </li>)}
             {available.map((widget) => <li key={widget.id}>
@@ -288,7 +288,7 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
           <TrackerEditor trackers={trackers} groups={trackerSetup.groups} options={trackerSetup.options}
             onSaved={(_, id) => commit(addItem(items, trackerTileId(id)))}
             triggerClassName="pill cursor-pointer disabled:cursor-not-allowed disabled:opacity-40" triggerLabel="+ New tracker"/>
-          <p className="text-[12px] text-muted">Follow whole groups, single names or a mix, as an overview or a list. Up to {MAX_TRACKERS} trackers ({trackers.length} now).</p>
+          <p className="text-[12px] text-muted">Follow whole groups, single names or a mix, or the prices of coins and stocks. Up to {MAX_TRACKERS} trackers ({trackers.length} now).</p>
         </div>
       </div>
     </section>}
@@ -360,7 +360,8 @@ export function WidgetBoard({initial, nodes, trackerSetup}: {initial: BoardItem[
             </div>
             {(() => {
               const tracker = trackerFor(item.id);
-              if (!tracker) return null;
+              // A Prices tracker follows coins and tickers, not names, so it has no overview or list to switch to.
+              if (!tracker || tracker.view === "prices") return null;
               return <>
                 <div className="my-2 h-px bg-[var(--line)]"/>
                 <p className="px-2 pb-2 text-[12px] font-medium text-muted">Show as</p>
