@@ -69,8 +69,23 @@ a contact line, the "not tax-deductible" note, and "unlocks nothing".
 
 ## Newsletter and outside writers
 
-- [ ] **N1. Newsletter** is on the site only (`/newsletter`), free. The Substack account set up
-      earlier (images in `docs/substack/`) stays unused. Owner: delete it or leave it dormant.
+- [ ] **N1. Newsletter = a free weekly email from the site** (owner, 2026-12-30). The Substack
+      account set up earlier (images in `docs/substack/`) stays unused. Owner: delete it or leave it
+      dormant. Where it stands in code (2026-12-30):
+      - **Built, switched off:** the sign-up box, the double opt-in confirmation email (plain text,
+        via Resend, no tracking pixels), and the confirm and unsubscribe pages. It turns on only when
+        `NEWSLETTER_ENABLED=1`, `DATABASE_URL`, `EMAIL_HASH_KEY`, `RESEND_API_KEY`, `EMAIL_FROM` and
+        `ACCOUNT_RATE_KEY` are all set.
+      - **Not built:** sending the weekly issue itself. That's a CODE task. Each issue needs a
+        one-click unsubscribe link and a `List-Unsubscribe` header (Gmail and Yahoo require both
+        for bulk senders).
+- [ ] **N1a. Postal address in every issue** (OWNER). CAN-SPAM requires one once an email promotes
+      anything, and a link to `/supporters` counts **[verify]**. Use a PO box or virtual mailbox
+      in the LLC's name, not your home address.
+- [ ] **N1b. Sender domain** (OWNER, in Resend): verify frontierdrift.org with SPF, DKIM and
+      `_dmarc` (`v=DMARC1; p=none;`). Send from an address like `brief@frontierdrift.org`. Resend's
+      free plan has a monthly and daily cap **[verify the current limits]**, so move to a paid plan
+      before the list outgrows it.
 - [ ] **N2. Columnist letters** to Gary Marcus and Ed Zitron are drafted in `docs/outreach/`. The
       owner sends them through each writer's public contact route when ready. Until either writer
       says yes, the site uses only headlines, short credited excerpts and links to their own sites.
