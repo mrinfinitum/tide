@@ -10,8 +10,9 @@ the owner.
 - **Frontier Drift is the site only. It sells nothing and only accepts voluntary contributions.**
   Every page stays free, and paying never unlocks anything or gives the payer a say in what gets
   recorded.
-- The site may link to a free newsletter and to the support page (`/supporters`). It has no pricing
-  pages, paywalls or ads.
+- The site may link to its own free newsletter (`/newsletter`) and to the support page
+  (`/supporters`). It has no pricing pages, paywalls or ads.
+- **No Substack for anything** (owner, 2026-12-30): no newsletter there, no paid tier, no posts.
 - It is called "support", never a "donation" to a charity. Frontier Drift LLC is not a 501(c)(3),
   and payments are not tax-deductible.
 - **Nothing is shared with Qubisign** (the owner's separate paid product, `~/Projects/qubisign`): no
@@ -19,9 +20,8 @@ the owner.
   never rates, ranks or links to Qubisign.
 - Drafts only. The owner sends every email, publishes every post and creates every account.
 
-> **OPEN, needs the owner's decision:** `docs/PAID_BRIEFING_PLAN.md` (written 2026-12-28 21:24) plans
-> a paid Substack tier, *The Frontier Brief*, at $10 a month. That conflicts with "not selling, only
-> accepting contributions". Until the owner decides, no paid tier gets turned on.
+> **Rejected (owner, 2026-12-30):** `docs/PAID_BRIEFING_PLAN.md` (the paid Substack briefing, *The
+> Frontier Brief*, at $10 a month) is not happening. Don't build or announce it.
 
 ## Entity: Frontier Drift LLC (Oklahoma)
 
@@ -69,11 +69,11 @@ a contact line, the "not tax-deductible" note, and "unlocks nothing".
 
 ## Newsletter and outside writers
 
-- [ ] **N1. Substack** is set up (brand images in `docs/substack/`). It's free. See the OPEN item
-      above before turning on any paid tier.
+- [ ] **N1. Newsletter** is on the site only (`/newsletter`), free. The Substack account set up
+      earlier (images in `docs/substack/`) stays unused. Owner: delete it or leave it dormant.
 - [ ] **N2. Columnist letters** to Gary Marcus and Ed Zitron are drafted in `docs/outreach/`. The
-      owner sends them through each writer's public contact route, after 4 or more issues are out.
-      Until either writer says yes, the site uses only headlines, short credited excerpts and links.
+      owner sends them through each writer's public contact route when ready. Until either writer
+      says yes, the site uses only headlines, short credited excerpts and links to their own sites.
 
 ## Done (for the record)
 
