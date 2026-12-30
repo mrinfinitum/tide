@@ -20,6 +20,9 @@ export interface FeaturedEssay {
 }
 
 export const FEATURED_ESSAYS: readonly FeaturedEssay[] = [
+  {title: "Power and (ir)responsibility versus results", author: "Gary Marcus", publication: "Marcus on AI", url: "https://garymarcus.substack.com/p/power-and-irresponsibility-versus", published: "2026-12-30",
+    summary: "Argues that the people at AI companies who talk of AI deciding who lives or dies have not earned that power: he blames their products for more cybercrime and disinformation, and cites studies finding companies get little return from them, even in coding.",
+    retrieved_at: "2026-12-30T15:38:09Z", content_hash: "aa7ec0434717debd97a14f5519f45a0c07335e20733f37b9b2f8eb4043b9bb9d"},
   {title: "Is Scott Aaronson a “raging doofus”?", author: "Gary Marcus", publication: "Marcus on AI", url: "https://garymarcus.substack.com/p/is-scott-aaronson-a-raging-doofus", published: "2026-12-29",
     summary: "Defends his questions about the AI-assisted Riemann proof against Scott Aaronson's attack, notes that Aaronson later called AI-written proofs badly written, and argues that his alarm about encryption being broken was premature.",
     retrieved_at: "2026-12-29T14:32:49Z", content_hash: "0e021ee2323490c076dab2a563457dc6dbfd54fb35321959855097d0483499b6"},
