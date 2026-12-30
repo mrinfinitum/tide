@@ -4,6 +4,8 @@ import {absoluteUrl} from "@/lib/frontier/site";
 import {TAXONOMY_VERSIONS} from "@/lib/frontier/taxonomy";
 import {ENTITIES} from "@/lib/frontier/entities";
 import {SITE_PAGES} from "@/lib/frontier/site-pages";
+import {spotlightHref} from "@/lib/news/spotlight";
+import {SPOTLIGHTS} from "@/lib/news/spotlights";
 
 export default function sitemap():MetadataRoute.Sitemap{
   const pages=SITE_PAGES.map((page)=>({url:absoluteUrl(page.path),changeFrequency:page.changeFrequency}));
@@ -15,5 +17,7 @@ export default function sitemap():MetadataRoute.Sitemap{
   const taxonomy=TAXONOMY_VERSIONS.flatMap((version)=>[{url:absoluteUrl(`/taxonomy/${version.version}`)},...version.entries.map((entry)=>({url:absoluteUrl(`/taxonomy/${version.version}/${entry.slug}`)}))]);
   const frozen=releases().map((release)=>({url:absoluteUrl(`/releases/${release.quarter}`),lastModified:release.frozen_at}));
   const tracked=ENTITIES.map((entity)=>({url:absoluteUrl(`/tracker/${entity.slug}`),changeFrequency:"daily" as const}));
-  return [...pages,...records,...versions,...taxonomy,...frozen,...tracked];
+  // The hand-written "In focus" stories are original reporting, so search engines should find them directly.
+  const inFocus=SPOTLIGHTS.map((spotlight)=>({url:absoluteUrl(spotlightHref(spotlight.slug)),lastModified:spotlight.checkedAt}));
+  return [...pages,...inFocus,...records,...versions,...taxonomy,...frozen,...tracked];
 }
