@@ -20,7 +20,9 @@ export interface Spotlight{
   title:string;
   lede:string;
   /** The threat category it sits under on the Threat page; context only, it changes no score. */
-  category:ThreatCategory;
+  category?:ThreatCategory;
+  /** The label shown beside the eyebrow when the story sits under no threat category. */
+  topic?:string;
   claims:SpotlightClaim[];
   /** Coverage counts from this date (YYYY-MM-DD), so the cards stay on the story as it ages out of the 7-day desk. */
   since:string;
@@ -43,6 +45,9 @@ export function spotlightHeadlines<T extends SpotlightHeadlineInput>(spotlight:S
     .filter((row)=>{const key=headlineKey(row.title);if(seen.has(key))return false;seen.add(key);return true;})
     .slice(0,limit);
 }
+
+/** The label beside the eyebrow: the threat category's, or the spotlight's own topic. */
+export const spotlightTopic=(spotlight:Spotlight,labels:Record<ThreatCategory,{label:string}>)=>spotlight.category?labels[spotlight.category].label:spotlight.topic??"";
 
 /** How many claims are reported and how many only claimed, for the spotlight's summary line. */
 export function claimCounts(spotlight:Spotlight):Record<ClaimStatus,number>{

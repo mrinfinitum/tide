@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
-import {claimCounts,claimProblem,spotlightHeadlines,type Spotlight} from "./spotlight";
-import {SPOTLIGHTS,AI_EXPOSURE} from "./spotlights";
+import {claimCounts,claimProblem,spotlightHeadlines,spotlightTopic,type Spotlight} from "./spotlight";
+import {SPOTLIGHTS,AI_EXPOSURE,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS} from "./spotlights";
 
 const fixture:Spotlight={
   slug:"test",eyebrow:"In focus",title:"Test",lede:"",category:"surveillance_tracking",since:"2026-12-10",checkedAt:"2026-12-27",
@@ -46,3 +46,32 @@ describe("AI exposure spotlight",()=>{
   });
 });
 
+
+describe("Nvidia frontier models spotlight",()=>{
+  it("is listed first, as the newest",()=>expect(SPOTLIGHTS[0]).toBe(NVIDIA_FRONTIER_MODELS));
+  it("meets the sourcing bar on every claim",()=>{
+    for(const claim of NVIDIA_FRONTIER_MODELS.claims)expect(claimProblem(claim,NVIDIA_FRONTIER_MODELS.checkedAt),claim.text).toBeNull();
+  });
+  it("never cites a social post",()=>{
+    for(const claim of NVIDIA_FRONTIER_MODELS.claims)for(const source of claim.sources)expect(source.url).not.toMatch(/instagram|threads\.net|x\.com|twitter/);
+  });
+  it("matches coverage of the plan and skips unrelated Nvidia news",()=>{
+    const titles=["Nvidia's Jensen Huang says the company will be a \"frontier AI model company\" - TechSpot","NVIDIA Plans Top-Tier AI Models, Leaves the Specializing to Partners","Nvidia unveils Nemotron 4 Super open models","Nvidia Plans Frontier AI Models, Rivaling Its Customers"];
+    for(const title of titles)expect(NVIDIA_FRONTIER_MODELS.headline.test(title)&&!NVIDIA_FRONTIER_MODELS.noise?.test(title),title).toBe(true);
+    const skip=["Nvidia stock falls after earnings","GeForce RTX 50-series price hike this week","Huang says Nvidia is building frontier models - X"];
+    for(const title of skip)expect(NVIDIA_FRONTIER_MODELS.headline.test(title)&&!NVIDIA_FRONTIER_MODELS.noise?.test(title),title).toBe(false);
+  });
+});
+
+describe("Penrose consciousness spotlight",()=>{
+  it("is listed",()=>expect(SPOTLIGHTS).toContain(PENROSE_CONSCIOUSNESS));
+  it("meets the sourcing bar on every claim",()=>{
+    for(const claim of PENROSE_CONSCIOUSNESS.claims)expect(claimProblem(claim,PENROSE_CONSCIOUSNESS.checkedAt),claim.text).toBeNull();
+  });
+  it("marks the contested parts unverified",()=>expect(claimCounts(PENROSE_CONSCIOUSNESS).unverified).toBeGreaterThanOrEqual(2));
+  it("shows its own topic, having no threat category",()=>expect(spotlightTopic(PENROSE_CONSCIOUSNESS,{} as never)).toBe("Can machines think?"));
+  it("matches coverage and skips unrelated quantum news",()=>{
+    for(const title of ["Penrose's theory of consciousness supported by new quantum evidence","Is consciousness quantum? New microtubule study","Orch OR gets a second look"])expect(PENROSE_CONSCIOUSNESS.headline.test(title),title).toBe(true);
+    for(const title of ["Google unveils new quantum computing chip","IBM quantum roadmap for 2027"])expect(PENROSE_CONSCIOUSNESS.headline.test(title),title).toBe(false);
+  });
+});
