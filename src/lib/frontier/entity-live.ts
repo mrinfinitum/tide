@@ -1,5 +1,5 @@
 import "server-only";
-import {dayIso,cachedFirstHeadline,cachedHeadlinesLike,cachedLatestRun} from "@/lib/data/cached-reads";
+import {cachedFirstHeadline,cachedHeadlinesInWindow,cachedLatestRun} from "@/lib/data/cached-reads";
 import {freshness,type FeedFreshness} from "@/lib/threat/live";
 import {entityLikePatterns,type EntityDefinition} from "./entities";
 import {chartBuckets,countsPer,storiesNaming,type EntityStory} from "./entity-news";
@@ -24,7 +24,7 @@ export async function loadEntityNews(entity:EntityDefinition,now=new Date()):Pro
   const asOf=now.toISOString();
   const since=new Date(now.getTime()-ENTITY_WINDOW_DAYS*86_400_000).toISOString();
   try{
-    const [rows,run,first]=await Promise.all([cachedHeadlinesLike(entityLikePatterns(entity),dayIso(since),LIMIT),cachedLatestRun("news"),cachedFirstHeadline()]);
+    const [rows,run,first]=await Promise.all([cachedHeadlinesInWindow(entityLikePatterns(entity),ENTITY_WINDOW_DAYS,LIMIT),cachedLatestRun("news"),cachedFirstHeadline()]);
     const stories=storiesNaming(entity.slug,rows.filter((row)=>row.publishedAt>=since).map(({id,url,title,sourceName,publishedAt,summary,imageUrl})=>({id,url,title,sourceName,publishedAt,summary,imageUrl})));
     const collectedFrom=first&&first>since?first:null;
     const {bucketDays,buckets}=chartBuckets(collectedFrom,asOf,ENTITY_WINDOW_DAYS);

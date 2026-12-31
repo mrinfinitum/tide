@@ -17,7 +17,8 @@ import {trackEntities,type TrackedStory} from "@/lib/frontier/entities";
 // ask the same question. Rounding down can only leave out the newest few minutes of rows; it never admits a row
 // that was not yet available at the real time, so it cannot introduce look-ahead.
 
-import {DAY_READ_TTL_SECONDS,READ_TTL_SECONDS} from "@/lib/data/time-bucket";
+import {DAY_READ_TTL_SECONDS,READ_TTL_SECONDS,dayIso} from "@/lib/data/time-bucket";
+import {measuredRead} from "@/lib/data/measured-read";
 import {unpackForIndex} from "@/lib/threat/engine";
 export {bucketIso,dayIso,READ_TTL_SECONDS} from "@/lib/data/time-bucket";
 
@@ -26,8 +27,9 @@ export {bucketIso,dayIso,READ_TTL_SECONDS} from "@/lib/data/time-bucket";
 
 /** A cached copy of a read. Results must be plain JSON (strings, numbers, arrays, objects); failures are not cached. */
 function cachedRead<A extends unknown[],R>(name:string,read:(...args:A)=>Promise<R>,ttl=READ_TTL_SECONDS):(...args:A)=>Promise<R>{
-  return unstable_cache(read,[`db-read:${name}`],{revalidate:ttl,tags:["db-read",`db-read:${name}`]});
+  return unstable_cache(measuredRead(name,read),[`db-read:${name}`],{revalidate:ttl,tags:["db-read",`db-read:${name}`]});
 }
+
 
 // Packed in SQL to what the threat index reads. Callers pass a window start rounded to the day (dayIso): the index
 // filters to its exact window itself, so the extra older rows change nothing.
@@ -47,6 +49,14 @@ export const cachedTrackerActivity=cachedRead("tracker-activity",async(sinceIso:
 /** Headlines matching any pattern since a day-rounded start. Every stored row is already available, so the cache
  *  key leaves out the time of the request (which would make a new entry every hour) and the read uses the fill time. */
 export const cachedHeadlinesLike=cachedRead("headlines-like",(patterns:readonly string[],sinceIso:string,limit:number)=>loadHeadlinesLike(patterns,sinceIso,new Date().toISOString(),limit),DAY_READ_TTL_SECONDS);
+/** Headlines matching any pattern over the last `windowDays` days, newest first. The key holds only the window's
+ *  length, not its start date, so an entry is not re-read when the date rolls over at midnight: it is filled once
+ *  after each news ingest (which marks it stale), from a window that starts a day early so it covers the whole
+ *  window until the next fill. Callers keep only the rows inside their own window. */
+export const cachedHeadlinesInWindow=cachedRead("headlines-window",(patterns:readonly string[],windowDays:number,limit:number)=>{
+  const now=new Date();
+  return loadHeadlinesLike(patterns,dayIso(new Date(now.getTime()-(windowDays+1)*86_400_000).toISOString()),now.toISOString(),limit);
+},2*DAY_READ_TTL_SECONDS);
 export const cachedFirstHeadline=cachedRead("first-headline",()=>firstHeadlineAvailableAt(),3600);
 /** One story rarely changes once classified: kept for 15 minutes. */
 export const cachedNewsStory=cachedRead("news-story",(promptVersion:number,id:string)=>loadNewsStory(promptVersion,id),900);
@@ -71,6 +81,6 @@ export async function getFredHistoriesCached(symbols:readonly string[],since="20
 export const cachedColumns=cachedRead("columns",(input:{asOfIso:string;limit:number;writers?:readonly string[]})=>listColumns(input));
 export const cachedFeedItems=cachedRead("feed-items",(input:{asOfIso:string;limit:number;source?:string;topic?:string})=>listFeedItems(input as Parameters<typeof listFeedItems>[0]));
 export const cachedFeedCounts=cachedRead("feed-counts",()=>countFeedItems());
-export const cachedRegulatoryDocuments=cachedRead("regulatory-documents",(source:string,limit:number)=>listRegulatoryDocuments(source,limit),900);
+export const cachedRegulatoryDocuments=cachedRead("regulatory-documents",(source:string,limit:number)=>listRegulatoryDocuments(source,limit),DAY_READ_TTL_SECONDS);
 /** Approved "In focus" drafts. Approving or rejecting one marks this stale at once (see the editors' actions). */
 export const cachedApprovedDrafts=cachedRead("approved-spotlights",(limit:number)=>listApprovedDrafts(limit),DAY_READ_TTL_SECONDS);
