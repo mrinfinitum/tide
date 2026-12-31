@@ -80,6 +80,7 @@ const FIRST_BATCH = "2026-12-24";
 const SECOND_BATCH = "2026-12-25";
 const THIRD_BATCH = "2026-12-28";
 const MIDJOURNEY_BATCH = "2026-12-29";
+const DECEMBER_30_BATCH = "2026-12-30";
 const RETRIEVED = "2026-12-25T13:56:00Z";
 const RETRIEVED_SECOND = "2026-12-26T00:25:00Z";
 const RETRIEVED_THIRD = "2026-12-28T17:25:00Z";
@@ -116,6 +117,15 @@ export const GALLERY_SCENES: GalleryScene[] = [
     project: {name: "Crusoe AI data center campus, Abilene, Texas", status: "in-the-works",
       note: "Eight buildings, about 4 million square feet and 1.2 GW, cooled by direct-to-chip liquid cooling in a closed loop that recirculates water instead of evaporating it.",
       sources: [{title: "Crusoe expands AI data center campus in Abilene to 1.2 gigawatts", publisher: "Crusoe", uri: "https://www.crusoe.ai/resources/newsroom/crusoe-expands-ai-data-center-campus-in-abilene-to-1-2-gigawatts", published: "2025-03-18", retrieved_at: RETRIEVED, content_hash: "ed2e334afd15e6144522cb7fc7a1f17243700bca9ff64bbbe1a318148919400d"}]}},
+  {slug: "green-steel", title: "Steel made with hydrogen", theme: "energy", src: "/images/2045/green-steel.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "A hydrogen steel plant in the Lapland forest at blue hour, an ore train passing below.",
+    prompt: "telephoto photograph across a snowy pine forest in Swedish Lapland at blue hour in winter, a green steel plant of 2045: long low pale halls, a tall clean hydrogen tower with a thin plume of white steam, rows of electrolyser buildings glowing warm, an electric freight train of ore wagons crossing in the foreground, quiet documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "Stegra green steel plant, Boden (Sweden)", status: "in-the-works",
+      note: "A steel plant under construction in Boden, northern Sweden, where a 690 MW electrolyser will make hydrogen to replace coal in turning iron ore into iron. Stegra expects 2.5 million tonnes of steel a year at first; in April 2026, after rising costs and delays, it raised €1.4 billion to finish building and commissioning it.",
+      sources: [
+        {title: "Stegra lands funding to complete world’s first major green-steel mill", publisher: "Canary Media", uri: "https://www.canarymedia.com/articles/green-steel/stegra-funding-complete-mill", published: "2026-04-14", retrieved_at: "2026-12-31T05:41:04Z", content_hash: "6178c094f51608a40159b4d0869b7a8216fdf68e0ea9587009a4c316198264c3"},
+        {title: "STEGRA: welcoming a new era of green steel production", publisher: "European Climate, Infrastructure and Environment Executive Agency (CINEA)", uri: "https://cinea.ec.europa.eu/featured-projects/stegra-welcoming-new-era-green-steel-production_en", published: null, retrieved_at: "2026-12-31T05:41:03Z", content_hash: "c492fbe0450257aa1c15b06e0c332ca07f19cbff24d03f2e785e3d94eb035792"},
+      ]}},
   {slug: "moon-base", title: "A base at the lunar south pole", theme: "space", src: "/images/2045/moon-base.webp", width: 928, height: 1232, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "White habitat modules on a ridge at the lunar south pole, a rover and two astronauts below.",
     prompt: "telephoto photograph from a crater rim at the lunar south pole, a far-future lunar outpost of smooth white habitat modules and a compact fission reactor on a distant ridge, long low sunlight raking across grey regolith, deep black shadows, a rover and two tiny astronauts for scale, Earth low on the black horizon, soft haze, muted near-monochrome colours, a few warm lights, matter-of-fact documentary photo, film grain --ar 3:4 --style raw --no text, logos --sref https://cdn.midjourney.com/53c72024-f256-474e-9998-e6ef767baf4a/0_0.png",
@@ -146,6 +156,14 @@ export const GALLERY_SCENES: GalleryScene[] = [
         {title: "Press Conference Summary: Summary of Presentation by Pietro Barabaschi, ITER Director-General", publisher: "ITER Organization", uri: "https://iter.org/sites/default/files/media/2024-07/baseline_press_conference_summary_july-2024_b.pdf", published: "2024-07-03", retrieved_at: RETRIEVED, content_hash: "9bcb8cb3350d7c2dfae40f8a1e1573ea1db2f69b75a8084208599ae4f1a4795c"},
         {title: "37th ITER Council press release", publisher: "ITER Organization", uri: "https://www.iter.org/sites/default/files/media/2025-11/ic-37_press_release_final.pdf", published: "2025-11-20", retrieved_at: RETRIEVED, content_hash: "58df675baef8314477a0a47fbcf1f3d088015da74315fc2dfb22b2bc4c2c1103"},
       ]}},
+  {slug: "andes-observatory", title: "Rubin, watching the sky", theme: "space", src: "/images/2045/andes-observatory.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "Rubin's dome open at dusk on a Chilean ridge, with a ring of new domes imagined beside it.",
+    prompt: "telephoto photograph at dusk of a high Andean ridge in Chile, the Vera Rubin Observatory dome open on the summit with a new ring of smaller white telescope domes beside it in 2045, last orange light on the mountains below a deep violet sky, thin clouds filling the valleys, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "NSF–DOE Vera C. Rubin Observatory, Cerro Pachón (Chile)", status: "in-the-works",
+      note: "From a mountaintop in Chile, Rubin began its ten-year Legacy Survey of Space and Time on 30 June 2026. The extra domes in the picture are invented; the observatory has announced no such expansion.",
+      sources: [
+        {title: "Action! NSF–DOE Vera C. Rubin Observatory Begins Capturing the Greatest Cosmic Movie Ever Made", publisher: "Rubin Observatory", uri: "https://rubinobservatory.org/news/action-rubin-lsst-begins", published: "2026-06-30", retrieved_at: "2026-12-31T05:41:07Z", content_hash: "0fb4d14f145cece741cbb396f1ce634e8ceaeafefc124abd0cdaeb510fb73738"},
+      ]}},
   {slug: "autonomous-tractor", title: "Tilling with no one in the cab", theme: "robotics", src: "/images/2045/autonomous-tractor.webp", width: 1024, height: 1024, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "A driverless tractor tilling at dawn, its cab empty, the farm far behind.",
     prompt: "telephoto photograph across flat Midwest farmland at dawn, a far-future driverless tractor with sleek dark bodywork and small camera pods, its cab empty, tilling a vast field with a line of dust behind it, a farmhouse and grain silos small in the distance, low mist, soft haze, muted near-monochrome colours, a few warm lights, matter-of-fact documentary photo, film grain --ar 1:1 --style raw --no text, logos --sref https://cdn.midjourney.com/53c72024-f256-474e-9998-e6ef767baf4a/0_0.png",
@@ -170,6 +188,15 @@ export const GALLERY_SCENES: GalleryScene[] = [
     project: {name: "Waymo driverless ride-hailing", status: "in-the-works",
       note: "Waymo went from 5 to 15 US cities with commercial driverless service in 2026, added more than 1,200 square miles of operating area and now serves six major airports.",
       sources: [{title: "From 5 cities to 15: How Waymo scaled in 2026", publisher: "Waymo", uri: "https://waymo.com/blog/2026/12/2026-year-in-review/", published: "2026-12-22", retrieved_at: RETRIEVED, content_hash: "a5ad39d91cb734ed8a0208c62fab1031284050b16a6e770cbb6dc2053f5920f0"}]}},
+  {slug: "floating-solar", title: "Solar that floats", theme: "energy", src: "/images/2045/floating-solar.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "Floating solar islands follow the shoreline of a misty reservoir; a fishing boat slips down the channel.",
+    prompt: "aerial telephoto photograph of a vast floating solar farm covering a misty tropical reservoir in West Java in 2045, dark blue islands of panels following the shoreline, a small wooden fishing boat in a channel of open water, green terraced hills fading into haze, overcast morning, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "Cirata floating solar plant (Masdar and PLN), West Java", status: "in-the-works",
+      note: "A 145 MW floating solar plant on the Cirata Reservoir in West Java, operating since 2023 and supplying enough power for about 50,000 homes. In April 2025 Masdar and PLN agreed to expand it to a total of 500 MW.",
+      sources: [
+        {title: "Cirata solar plant on track, gaining global attention: UAE's Masdar", publisher: "ANTARA News", uri: "https://mataram.antaranews.com/berita/520765/cirata-solar-plant-on-track-gaining-global-attention-uaes-masdar", published: "2026-01-14", retrieved_at: "2026-12-31T05:42:23Z", content_hash: "f296300a8ffed98018d575046d56f1ad69e6118805c1bab2a08609c1c5043d3c"},
+        {title: "Masdar, PLN NP in deal to expand Cirata floating solar plant in Indonesia by 500MW", publisher: "Gulf News", uri: "https://gulfnews.com/business/energy/masdar-pln-np-in-deal-to-expand-cirata-floating-solar-plant-in-indonesia-by-500mw-1.98348058", published: "2023-09-26", retrieved_at: "2026-12-31T05:41:11Z", content_hash: "3ea64e6171f060cbe72436b7ad8dde181e139e9fb151614f7f3ddc01399e235f"},
+      ]}},
   {slug: "ring-city", title: "A planned city in the desert", theme: "cities", src: "/images/2045/ring-city.webp", width: 1456, height: 816, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "One tall tower and rings of green districts, built from nothing in the desert.",
     prompt: "telephoto photograph from a high desert ridge in the American West at dusk, a colossal far-future planned city rising out of empty desert, one immense slender central tower surrounded by rings of low green terraced districts, solar fields and a single highway leading in, distant mountains, dusty air, soft haze, muted near-monochrome colours, a few warm lights, matter-of-fact documentary photo, film grain --ar 16:9 --style raw --no text, logos --sref https://cdn.midjourney.com/53c72024-f256-474e-9998-e6ef767baf4a/0_0.png",
@@ -196,6 +223,15 @@ export const GALLERY_SCENES: GalleryScene[] = [
       sources: [
         {title: "Can Japan's Maglev Line Project Stay on Track for 2036?", publisher: "Nippon.com", uri: "https://www.nippon.com/en/japan-data/h02838/", published: "2026-07-30", retrieved_at: RETRIEVED, content_hash: "f002129f0fb062dd0cc630a9b6e7f05ef39f9ecfd22b3a0465676c7710dac79f"},
         {title: "Notice Concerning Total Construction Costs for the Chuo Shinkansen Section between Shinagawa and Nagoya", publisher: "Central Japan Railway Company", uri: "https://global.jr-central.co.jp/en/news/_pdf/2025/0008.pdf", published: "2025-10-29", retrieved_at: RETRIEVED, content_hash: "9215d3fc0f5454fa21109541529c956869b4729e06f55ddf6d60fcece2b7e7ff"},
+      ]}},
+  {slug: "vineyard-solar", title: "Shade for the vines", theme: "everyday", src: "/images/2045/vineyard-solar.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "Grape pickers at work under solar panels raised high over the vines.",
+    prompt: "photograph of a vineyard in the south of France in late summer 2045, rows of vines under slim solar panels raised high on tall poles, sunlight falling through in stripes, two workers harvesting grapes into crates, cypress trees and dry hills behind, soft afternoon light, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "Sun'Agri dynamic agrivoltaics in French vineyards", status: "in-the-works",
+      note: "Sun'Agri, a French company, mounts solar panels high over crops and tilts them through the day to shade vines from heat and drought. In one early pilot, 280 panels set 4.2 m above grenache vines covered 600 m² and were moved in real time by the company's software.",
+      sources: [
+        {title: "A good year for solar: Agrivoltaics in vineyards", publisher: "pv magazine", uri: "https://www.pv-magazine.com/2020/03/31/a-good-year-for-solar-agrivoltaics-in-vineyards/", published: "2020-03-31", retrieved_at: "2026-12-31T05:41:13Z", content_hash: "f2f959402d44497062a724e55874fff1f345fa09e9fb1ef14e62d23100a80dc3"},
+        {title: "Sun'Agri, pionnier de l'agrivoltaïsme au service des cultures", publisher: "Sun'Agri", uri: "https://sunagri.fr/en/", published: null, retrieved_at: "2026-12-31T05:41:13Z", content_hash: "1db15cf5835fd8e728c31b357b8201411dd23b46e1a965b7470ed913e3686e38"},
       ]}},
   {slug: "desert-compute", title: "Compute with its own power plant", theme: "energy", src: "/images/2045/desert-compute.webp", width: 1456, height: 816, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "Dark compute halls beside their own power plant on the Texas plains, solar fields around them.",
@@ -226,6 +262,15 @@ export const GALLERY_SCENES: GalleryScene[] = [
       sources: [
         {title: "ARC: Putting fusion energy on the grid", publisher: "Commonwealth Fusion Systems", uri: "https://cfs.energy/technology/arc", published: null, retrieved_at: RETRIEVED, content_hash: "b37c5cb0c6084a731759ae85f92b3aa8c06e136c32806cf387f940deea93e173"},
         {title: "Our latest bet on a fusion-powered future", publisher: "Google", uri: "https://blog.google/outreach-initiatives/sustainability/our-latest-bet-on-a-fusion-powered-future/", published: "2025-06-30", retrieved_at: RETRIEVED, content_hash: "2853aca18c83b771015a754198eeeb8d72bdc087edc577e0f6c223552e9dcc96"},
+      ]}},
+  {slug: "battery-park", title: "Sunset, stored", theme: "energy", src: "/images/2045/battery-park.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "Rows of battery containers in the Nevada desert at sunset, power lines running off into the dust.",
+    prompt: "telephoto photograph across a desert plain in Nevada at sunset in 2045, a grid battery park of hundreds of white storage containers in long precise rows, a substation with tall transmission towers, bare mountains in haze, warm dust in the air, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "Gemini Solar + Storage (Primergy and Quinbrook), Clark County, Nevada", status: "in-the-works",
+      note: "1.8 million solar panels (690 MW AC) on federal land in Clark County, paired with 380 MW of four-hour battery storage, about 1,400 MWh for after sunset. Fully online since July 2024, it can supply about 10% of Nevada's peak power demand.",
+      sources: [
+        {title: "The US's largest co-located solar + battery storage project is online", publisher: "Electrek", uri: "https://electrek.co/2024/07/23/us-largest-co-located-solar-battery-storage-project-is-now-online/", published: "2024-07-23", retrieved_at: "2026-12-31T05:42:22Z", content_hash: "b74bee5cfe6b49310dfa5595896302f97bcdc9830a7a725bf50a9b8f76a08d08"},
+        {title: "1-GWDC Gemini Solar + Storage project now connected to US grid", publisher: "Solar Power World", uri: "https://www.solarpowerworldonline.com/2024/07/1-gwdc-gemini-solar-storage-project-now-connected-to-us-grid/", published: "2024-07-18", retrieved_at: "2026-12-31T05:42:21Z", content_hash: "b33b5129a2ba548d0a231f2e0b7da7229c6b963ae65892f3fd56d5276662e413"},
       ]}},
   {slug: "woven-city", title: "A town built to test how people move", theme: "cities", src: "/images/2045/woven-city.webp", width: 1456, height: 816, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "Tree-lined streets of low timber and glass, Mount Fuji in the haze behind.",
@@ -260,6 +305,15 @@ export const GALLERY_SCENES: GalleryScene[] = [
       sources: [
         {title: "OPG set to revise timeline and cost of first SMR unit", publisher: "World Nuclear News", uri: "https://www.world-nuclear-news.org/articles/opg-to-revise-timeline-and-cost-of-first-smr-unit", published: "2026-11-11", retrieved_at: RETRIEVED_SECOND, content_hash: "0016b16293b1470283f0cea45a36823da480c618e7a2816f6231c89ba830712c"},
         {title: "Darlington New Nuclear Project", publisher: "Canadian Nuclear Safety Commission", uri: "https://www.cnsc-ccsn.gc.ca/eng/reactors/new-reactor-power-plant-projects/new-reactor-power-plant-facilities/darlington-new-nuclear-project/", published: null, retrieved_at: RETRIEVED_SECOND, content_hash: "7436965047ce8252e3d202575c8d327dcdd8017bf47ed33c64a4e2e840163394"},
+      ]}},
+  {slug: "pumped-hydro", title: "A battery made of water", theme: "energy", src: "/images/2045/pumped-hydro.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "A high reservoir in the Snowy Mountains on a frosty morning. The real power station is 800 m underground; the one in the picture is imagined.",
+    prompt: "telephoto photograph across the Snowy Mountains in Australia on a cold clear morning in 2045, a high reservoir held by a curved concrete dam, a pale pumped-hydro powerhouse set into the hillside, twisted snow gums in the foreground, light frost on the grass, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "Snowy 2.0 (Snowy Hydro), New South Wales", status: "in-the-works",
+      note: "Links two existing reservoirs, Tantangara and Talbingo, through 27 km of tunnels to a 2,200 MW power station about 800 m underground, with six reversible turbines that pump water back uphill to store energy. First promised for 2021, it has run years late and billions of dollars over its first budget.",
+      sources: [
+        {title: "About Snowy 2.0", publisher: "Snowy Hydro", uri: "https://www.snowyhydro.com.au/snowy-20/", published: null, retrieved_at: "2026-12-31T05:41:17Z", content_hash: "c40cff2baea2a000c8b0d677bc1d2985e44d2aac92e8ba87f3334c6880da0349"},
+        {title: "Snowy Hydro finally fesses up on delays to Snowy 2.0, and for Kurri Kurri too", publisher: "RenewEconomy", uri: "https://reneweconomy.com.au/snowy-hydro-finally-fesses-up-on-delays-to-snowy-2-0-and-for-kurri-kurri-too/", published: "2023-02-09", retrieved_at: "2026-12-31T05:43:11Z", content_hash: "9cef4ffc0e74aefa0a0b4d0f84a894c6ef9dc3fa8a6bbc012dc691d615762c68"},
       ]}},
   {slug: "space-station", title: "A private station in orbit", theme: "space", src: "/images/2045/space-station.webp", width: 928, height: 1232, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "A single-module station with a domed window, the Earth curving below.",
@@ -297,6 +351,16 @@ export const GALLERY_SCENES: GalleryScene[] = [
       sources: [
         {title: "IBM Sets the Course to Build World's First Large-Scale, Fault-Tolerant Quantum Computer at New IBM Quantum Data Center", publisher: "IBM", uri: "https://newsroom.ibm.com/2025-06-10-IBM-Sets-the-Course-to-Build-Worlds-First-Large-Scale,-Fault-Tolerant-Quantum-Computer-at-New-IBM-Quantum-Data-Center", published: "2025-06-10", retrieved_at: RETRIEVED_THIRD, content_hash: "04ca968558ab1d4ddfaf27d722a70d2f10c55756931e4673c9e552c6c368952a"},
         {title: "Tracking progress on the path to IBM Quantum Starling", publisher: "IBM Quantum", uri: "https://www.ibm.com/quantum/blog/path-to-ibm-quantum-starling", published: "2026-11-11", retrieved_at: RETRIEVED_THIRD, content_hash: "491c06240a88e7c322f4dcbe1cf54dd11a859c33df96fed40484e1e5d6566da7"},
+      ]}},
+  {slug: "sail-port", title: "Sails come back to port", theme: "everyday", src: "/images/2045/sail-port.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "Automated cranes in morning fog and a container ship carrying tall wing sails.",
+    prompt: "telephoto photograph across a harbour in morning fog in 2045, an automated container terminal with rows of tall pale cranes, driverless electric carriers moving between plain stacked containers, a large container ship with tall rigid wing sails moored alongside, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    edits: "A ship name the model had lettered on the hull was painted out.",
+    project: {name: "Oceanbird wing sail (Alfa Laval and Wallenius) and Rotterdam World Gateway", status: "in-the-works",
+      note: "In June 2026 Oceanbird fitted its first wing sail to an in-service ship, the car carrier Tirranna, at Damen Shipyard in Rotterdam; harbour and sea acceptance tests were complete by 1 July. Rotterdam World Gateway runs a highly automated container terminal in the same port. Wing sails on container ships are the picture's invention.",
+      sources: [
+        {title: "Testing Begins for First Wing-Sail Installed on a Car Carrier", publisher: "The Maritime Executive", uri: "https://maritime-executive.com/index.php/article/testing-begins-for-first-wing-sail-installed-on-a-car-carrier", published: "2026-07-02", retrieved_at: "2026-12-31T05:41:43Z", content_hash: "739866ece906a2d5ef202f222c97a4b263a74245c6166cafe1b58765b2350707"},
+        {title: "Rotterdam World Gateway (in Dutch)", publisher: "Rotterdam World Gateway", uri: "https://www.rwg.nl/", published: null, retrieved_at: "2026-12-31T05:41:43Z", content_hash: "0eb01a6da5dbee13fd1c7297f54eefcfcbba9d31fc4f84032ff99ac9bad80fec"},
       ]}},
   {slug: "quantum-safe-payments", title: "Payments signed against quantum attack", theme: "compute", src: "/images/2045/quantum-safe-payments.webp", width: 1024, height: 1024, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "A central bank operator watching payment flows at night over an old city.",
@@ -336,6 +400,15 @@ export const GALLERY_SCENES: GalleryScene[] = [
         {title: "THE LINE: A New Urban Future", publisher: "NEOM", uri: "https://www.neom.com/en-us/regions/theline", published: null, retrieved_at: "2026-12-30T01:19:25Z", content_hash: "44d28993af236c2f78ac5a046702d30b7acb18c59549a667fc3c17621c94f58b"},
         {title: "Saudi’s NEOM halts work on The Line until after 2030", publisher: "Semafor", uri: "https://www.semafor.com/article/05/22/2026/saudis-neom-halts-work-on-the-line-until-after-2030", published: "2026-05-22", retrieved_at: "2026-12-30T01:19:25Z", content_hash: "3b1a559c73761bb24ff0e6c918506395f81a87a5ba7df739aa931d13f74de18a"},
       ]}},
+  {slug: "kelp-farm", title: "A farm at sea", theme: "everyday", src: "/images/2045/kelp-farm.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "Lines of orange buoys run to the horizon as a work boat tends the kelp.",
+    prompt: "telephoto photograph across a grey northern sea in 2045, an offshore kelp farm with long lines of orange buoys in neat rows to the horizon, a small electric work boat hauling up a long rope of brown kelp, gulls overhead, low cloud and soft light, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "Ocean Rainforest offshore kelp farms", status: "in-the-works",
+      note: "Ocean Rainforest grows seaweed on open-ocean lines in the Faroe Islands. In September 2026 it cleared the last major regulatory hurdle for a 2,000-acre kelp farm in federal waters about four miles off Ventura County, California.",
+      sources: [
+        {title: "Final regulatory obstacle removed for 2,000-acre US seaweed farm", publisher: "Fish Farming Expert", uri: "https://www.fishfarmingexpert.com/california-coastal-commission-giant-kelp-ocean-rainforest/final-regulatory-obstacle-removed-for-2000-acre-us-seaweed-farm/2180925", published: "2026-09-14", retrieved_at: "2026-12-31T05:42:20Z", content_hash: "642982873389ec728e15b20e38baecfd21444ee1240fdd86640413127d1bcbee"},
+        {title: "Ocean Rainforest foresees a bright future for ocean plants, and not just in Asia", publisher: "Global Seafood Alliance", uri: "https://www.globalseafood.org/advocate/ocean-rainforest-bright-future-ocean-plants-not-just-asia/", published: "2018-12-17", retrieved_at: "2026-12-31T05:41:45Z", content_hash: "e3390b529ec1af8d5be8fabc55240f1062f8ff0df2537388bb19040ad1edce92"},
+      ]}},
   {slug: "masdar-city", title: "A shaded street in Masdar", theme: "cities", src: "/images/2045/masdar-city.webp", width: 1024, height: 1024, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "A cool pedestrian street of latticed walls and palms, a wind tower at the end, a driverless shuttle passing.",
     prompt: "documentary photograph of a shaded pedestrian street in a far-future desert eco city in Abu Dhabi, low sand-coloured buildings with latticed facades, a tall wind tower, palm trees and quiet walkways, a small driverless pod passing, warm late afternoon light, soft haze, muted near-monochrome colours, a few warm lights, matter-of-fact documentary photo, film grain --ar 1:1 --style raw --no text, logos --sref https://cdn.midjourney.com/53c72024-f256-474e-9998-e6ef767baf4a/0_0.png",
@@ -370,6 +443,14 @@ export const GALLERY_SCENES: GalleryScene[] = [
       sources: [
         {title: "Meta Commits More Than $50 Billion for North Louisiana Project, Becoming One of the Largest Data Centers in History", publisher: "Louisiana Economic Development", uri: "https://www.opportunitylouisiana.gov/news/meta-commits-more-than-50-billion-for-north-louisiana-project-becoming-one-of-the-largest-data-centers-in-history", published: "2026-07-13", retrieved_at: "2026-12-30T01:19:27Z", content_hash: "850bcac75c0c844a5c6c0d163d94b2f2ed3c1e7be24802e43bd2b26896a5ebee"},
         {title: "Meta Hyperion | AI data centers", publisher: "Epoch AI", uri: "https://epoch.ai/data/ai-data-centers/directory/meta-hyperion", published: "2026-11-27", retrieved_at: "2026-12-30T01:19:28Z", content_hash: "f020f4c17d64a52d01c47ef89b9a7305a8f52a0e541f38430f4461cd39bb8286"},
+      ]}},
+  {slug: "cargo-airship", title: "Freight by airship", theme: "everyday", src: "/images/2045/cargo-airship.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "A cargo airship moored over a snowy Arctic town at sunset, lowering a container.",
+    prompt: "telephoto photograph of a long silver cargo airship moored to a tall mast at the edge of a small Arctic town in winter 2045, colourful wooden houses with snow on the roofs, a container being lowered on cables to the snow, low sun and a soft pink sky, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "LCA60T cargo airship (Flying Whales)", status: "planned",
+      note: "A rigid helium airship designed to carry heavy, bulky loads of up to 60 tonnes to hard-to-reach places. When fetched, the company's own Q&A planned assembly of the first airship in early 2027, a first flight in 2027 and commercial operations from 2029.",
+      sources: [
+        {title: "Flying Whales — Q&A", publisher: "Flying Whales", uri: "https://www.flying-whales.com/en/faq/", published: null, retrieved_at: "2026-12-31T05:41:46Z", content_hash: "f8f3227d3ab71867eb2aae6f82d5718c40a6fe5c068432237912f20a17eb2e78"},
       ]}},
   {slug: "fairwater", title: "Two storeys of compute", theme: "compute", src: "/images/2045/fairwater.webp", width: 928, height: 1232, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "Racks on two levels down a hall too long to see the end of, a technician on the walkway above.",
@@ -406,6 +487,14 @@ export const GALLERY_SCENES: GalleryScene[] = [
       sources: [
         {title: "Dogger Bank Wind Farm signs Cadeler contract for second turbine installation vessel", publisher: "Dogger Bank Wind Farm", uri: "https://doggerbank.com/construction/dogger-bank-wind-farm-signs-cadeler-contract-for-second-turbine-installation-vessel/", published: "2026-11-04", retrieved_at: "2026-12-30T01:19:30Z", content_hash: "8cfc35d2828e2f4abe29d0e41117709dd6fe26adf9b8818c25b5ed7bf2e4a774"},
         {title: "World's biggest offshore wind farm battles deadline as turbine troubles weigh", publisher: "Upstream", uri: "https://www.upstreamonline.com/energy-transition/worlds-biggest-offshore-wind-farm-battles-deadline-as-turbine-troubles-weigh/2-1-2061758", published: "2026-10-21", retrieved_at: "2026-12-30T01:19:30Z", content_hash: "491ea4e23158cdde26dfefd5d0dea96d395dccf52b901f346a901e8656b13c27"},
+      ]}},
+  {slug: "mars-greenhouse", title: "A garden on Mars", theme: "space", src: "/images/2045/mars-greenhouse.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+    caption: "Greenhouse domes glowing on a Mars plain at dawn, a rover parked outside.",
+    prompt: "photograph on Mars at dawn, a cluster of low pressurised greenhouse domes half-buried in rust-red ground, green plants glowing through frosted panels, a small rover parked outside, dusty pink sky and distant cliffs, quiet and realistic, imagined 2045 --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    project: {name: "Lunar-Mars Greenhouse (University of Arizona CEAC)", status: "concept",
+      note: "The University of Arizona's Controlled Environment Agriculture Center has developed greenhouse systems to produce food, oxygen and water on the Moon and Mars since 2004, with three rounds of NASA funding between 2008 and 2018. No greenhouse has yet been sent to Mars.",
+      sources: [
+        {title: "CEAC research could help advance technology for upcoming NASA Artemis missions", publisher: "University of Arizona, Biosystems Engineering", uri: "https://be.arizona.edu/news/ceac-research-could-help-advance-technology-upcoming-nasa-artemis-missions", published: "2026-04-20", retrieved_at: "2026-12-31T05:41:47Z", content_hash: "3b95dc6abd12afac32338d0dd2ea027f0d1119c04b603506ea21a009bff82a84"},
       ]}},
   {slug: "mammoth-dac", title: "Pulling carbon from the air", theme: "energy", src: "/images/2045/mammoth-dac.webp", width: 1456, height: 816, created: MIDJOURNEY_BATCH, made: MIDJOURNEY,
     caption: "A wall of fans on an Icelandic lava field, geothermal steam behind.",
