@@ -1,5 +1,45 @@
 import type {Spotlight} from "./spotlight";
 
+// Claims checked on 2026-12-31 against the Korea Herald and Korea JoongAng Daily (both carrying Yonhap's launch report),
+// Al Jazeera, Fortune and the Korea Times. The Instagram aggregator post that spread it ("free AI agents for all 51 million
+// citizens with no usage limits") is not a source. The "unlimited until 2030" plan rests on one wire report, so it is marked
+// unverified; no Ministry of Science and ICT document was found. Left out: age rules and user counts (no two sources agreed).
+export const KOREA_AI_FOR_ALL:Spotlight={
+  slug:"korea-ai-for-all",
+  eyebrow:"In focus",
+  topic:"AI as a public service",
+  title:"South Korea makes AI a free public service",
+  lede:"Since December 15, anyone in South Korea can use one of three government-backed AI agents, by phone call, text message or KakaoTalk, to ask questions or get public-service tasks done. Viral posts say all 51 million citizens get them with no usage limits. The general services are free; the \"no limits\" part rests on one wire report, specialised services may cost money, and early reviews are mixed.",
+  since:"2026-12-14",
+  checkedAt:"2026-12-31",
+  claims:[
+    {status:"reported",text:"On December 15, South Korea launched \"AI for All\", free AI agents open to everyone in the country. The Ministry of Science and ICT leads it with three groups of companies headed by SK Telecom, KT and Kakao. President Lee Jae Myung called it \"an important milestone\" in the country's push to become an AI powerhouse.",
+      sources:[{name:"The Korea Herald (Yonhap)",url:"https://www.koreaherald.com/article/10969618",publishedAt:"2026-12-15"},{name:"Al Jazeera",url:"https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt",publishedAt:"2026-12-17"},{name:"Fortune",url:"https://fortune.com/2026/12/16/south-korea-free-ai-agents-homegrown-models/",publishedAt:"2026-12-16"}]},
+    {status:"reported",text:"There are three agents. SK Telecom's A.ll and KT's eeumcube work by calling or texting a special number, so no app is needed; Kakao's Dr.TalkTalk works inside the KakaoTalk messenger. The aim is to reach older people and others who struggle with apps.",
+      sources:[{name:"The Korea Herald (Yonhap)",url:"https://www.koreaherald.com/article/10969618",publishedAt:"2026-12-15"},{name:"Korea JoongAng Daily (Yonhap)",url:"https://www.koreajoongangdaily.com/business/korea-launches-free-ai-agents-nationwide/13023255",publishedAt:"2026-12-15"},{name:"Al Jazeera",url:"https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt",publishedAt:"2026-12-17"}]},
+    {status:"reported",text:"They do more than chat: they can carry out tasks on a user's behalf, especially public-service ones. Al Jazeera reports users booking train tickets and getting public certificates, with their approval and an identity check.",
+      sources:[{name:"The Korea Herald (Yonhap)",url:"https://www.koreaherald.com/article/10969618",publishedAt:"2026-12-15"},{name:"Al Jazeera",url:"https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt",publishedAt:"2026-12-17"}]},
+    {status:"reported",text:"The agents run on models built in Korea, including Kakao's Kanana and LG's Exaone, rather than on foreign ones such as ChatGPT.",
+      sources:[{name:"Fortune",url:"https://fortune.com/2026/12/16/south-korea-free-ai-agents-homegrown-models/",publishedAt:"2026-12-16"},{name:"The Korea Times",url:"https://www.koreatimes.co.kr/business/tech-science/20260904/korea-to-provide-free-ai-agents-for-all-citizens-through-messenger-texts",publishedAt:"2026-09-04"}]},
+    {status:"reported",text:"The government plans to spend 250 billion won (about $189 million) on the service in 2027.",
+      sources:[{name:"The Korea Herald (Yonhap)",url:"https://www.koreaherald.com/article/10969618",publishedAt:"2026-12-15"},{name:"Al Jazeera",url:"https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt",publishedAt:"2026-12-17"}]},
+    {status:"unverified",text:"That use has no limits. Yonhap reports the government plans free, unlimited use of the general chatbots and the links to government services until at least 2030, while specialised services such as health counselling and education helpers may be charged for. We found no ministry document confirming it.",
+      sources:[{name:"The Korea Herald (Yonhap)",url:"https://www.koreaherald.com/article/10969618",publishedAt:"2026-12-15"},{name:"Korea JoongAng Daily (Yonhap)",url:"https://www.koreajoongangdaily.com/business/korea-launches-free-ai-agents-nationwide/13023255",publishedAt:"2026-12-15"}]},
+    {status:"reported",text:"The launch was rocky. On the first morning, KT's eeumcube and Kakao's Dr.TalkTalk returned errors and blocked searches as traffic surged, and some users found the agents could not do basic tasks.",
+      sources:[{name:"The Korea Herald (Yonhap)",url:"https://www.koreaherald.com/article/10969618",publishedAt:"2026-12-15"},{name:"Al Jazeera",url:"https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt",publishedAt:"2026-12-17"}]},
+    {status:"unverified",text:"The science minister's claim that the agents perform at about 90% of the level of paid foreign AI services. He has not said which services or how they were measured. Artificial Analysis, a benchmarking site, scores the models behind them 8 to 11 on its intelligence index, against 65 for the top-ranked model.",
+      sources:[{name:"Fortune",url:"https://fortune.com/2026/12/16/south-korea-free-ai-agents-homegrown-models/",publishedAt:"2026-12-16"},{name:"Al Jazeera",url:"https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt",publishedAt:"2026-12-17"}]},
+    {status:"reported",text:"Koreans already use AI heavily: ChatGPT's app had 24.7 million monthly users in the country in September, nearly half the population of about 51 million.",
+      sources:[{name:"Fortune",url:"https://fortune.com/2026/12/16/south-korea-free-ai-agents-homegrown-models/",publishedAt:"2026-12-16"},{name:"Al Jazeera",url:"https://www.aljazeera.com/news/2026/12/17/what-is-ai-for-all-south-koreas-free-alternative-to-chatgpt",publishedAt:"2026-12-17"}]},
+  ],
+  likePatterns:["%AI for All%","%Dr.TalkTalk%","%eeumcube%","%Korea%free AI%"],
+  headline:new RegExp([
+    String.raw`\bAI for All\b.*\bKorea`,String.raw`\bKorea\w*\b.*\bAI for All\b`,
+    String.raw`\bKorea\w*\b.*\bfree\b.*\bAI (?:agents?|service)\b`,String.raw`\bDr\.? ?TalkTalk\b`,String.raw`\beeum ?cube\b`,
+  ].join("|"),"i"),
+  noise:/\s[-–—]\s(?:X|Twitter)$/i,
+};
+
 // Claims checked on 2026-12-30 against TechCrunch, Engadget, Digital Trends and Not a Tesla App on the delivery, NHTSA's
 // own audit query resume, and CBS Austin and Digital Trends on the Round Rock crash. Musk's and the buyer's posts on X
 // are not sources; the publishers that reported them are. Left out: the trip's length, the count of deliveries so far
@@ -134,9 +174,9 @@ export const AI_EXPOSURE:Spotlight={
 };
 
 /** Every spotlight; the newest first. */
-export const SPOTLIGHTS:readonly Spotlight[]=[CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,AI_EXPOSURE];
+export const SPOTLIGHTS:readonly Spotlight[]=[KOREA_AI_FOR_ALL,CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,AI_EXPOSURE];
 
 /** The spotlights shown as cards on the News desk, newest first; AI exposure lives on the Threat page. */
-export const NEWS_SPOTLIGHTS:readonly Spotlight[]=[CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS];
+export const NEWS_SPOTLIGHTS:readonly Spotlight[]=[KOREA_AI_FOR_ALL,CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS];
 
 export const findSpotlight=(slug:string)=>SPOTLIGHTS.find((spotlight)=>spotlight.slug===slug);

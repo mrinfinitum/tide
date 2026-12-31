@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {claimCounts,claimProblem,spotlightHeadlines,spotlightHref,spotlightTopic,type Spotlight} from "./spotlight";
 import {entityBySlug} from "../frontier/entities";
-import {SPOTLIGHTS,NEWS_SPOTLIGHTS,AI_EXPOSURE,CYBERCAB_FIRST_DELIVERY,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,findSpotlight} from "./spotlights";
+import {SPOTLIGHTS,NEWS_SPOTLIGHTS,AI_EXPOSURE,CYBERCAB_FIRST_DELIVERY,KOREA_AI_FOR_ALL,NVIDIA_FRONTIER_MODELS,PENROSE_CONSCIOUSNESS,findSpotlight} from "./spotlights";
 
 const fixture:Spotlight={
   slug:"test",eyebrow:"In focus",title:"Test",lede:"",category:"surveillance_tracking",since:"2026-12-10",checkedAt:"2026-12-27",
@@ -48,8 +48,26 @@ describe("AI exposure spotlight",()=>{
 });
 
 
+describe("South Korea AI for All spotlight",()=>{
+  it("is listed first, as the newest",()=>expect(SPOTLIGHTS[0]).toBe(KOREA_AI_FOR_ALL));
+  it("meets the sourcing bar on every claim",()=>{
+    for(const claim of KOREA_AI_FOR_ALL.claims)expect(claimProblem(claim,KOREA_AI_FOR_ALL.checkedAt),claim.text).toBeNull();
+  });
+  it("marks the one-wire \"no limits\" plan and the 90% claim unverified",()=>expect(claimCounts(KOREA_AI_FOR_ALL).unverified).toBe(2));
+  it("shows its own topic, having no threat category",()=>expect(spotlightTopic(KOREA_AI_FOR_ALL,{} as never)).toBe("AI as a public service"));
+  it("matches AI for All coverage and skips other AI news",()=>{
+    const hit=(title:string)=>KOREA_AI_FOR_ALL.headline.test(title)&&!KOREA_AI_FOR_ALL.noise?.test(title);
+    expect(hit("S. Korea rolls out free govt.-backed AI agents for public use")).toBe(true);
+    expect(hit("What is 'AI for All', South Korea's free alternative to ChatGPT?")).toBe(true);
+    expect(hit("Kakao's Dr.TalkTalk blocks searches as traffic surges")).toBe(true);
+    expect(hit("AI for all: why schools need computing classes")).toBe(false);
+    expect(hit("Samsung unveils new AI chip")).toBe(false);
+    expect(hit("South Korea launches free AI agents - X")).toBe(false);
+  });
+});
+
 describe("first Cybercab delivery spotlight",()=>{
-  it("is listed first, as the newest",()=>expect(SPOTLIGHTS[0]).toBe(CYBERCAB_FIRST_DELIVERY));
+  it("is listed",()=>expect(SPOTLIGHTS).toContain(CYBERCAB_FIRST_DELIVERY));
   it("meets the sourcing bar on every claim",()=>{
     for(const claim of CYBERCAB_FIRST_DELIVERY.claims)expect(claimProblem(claim,CYBERCAB_FIRST_DELIVERY.checkedAt),claim.text).toBeNull();
   });
@@ -107,6 +125,6 @@ describe("spotlight pages",()=>{
   it("finds nothing for an unknown slug",()=>expect(findSpotlight("nope")).toBeUndefined());
   it("shows only listed spotlights on the News desk, newest first",()=>{
     for(const spotlight of NEWS_SPOTLIGHTS)expect(SPOTLIGHTS).toContain(spotlight);
-    expect(NEWS_SPOTLIGHTS[0]).toBe(CYBERCAB_FIRST_DELIVERY);
+    expect(NEWS_SPOTLIGHTS[0]).toBe(KOREA_AI_FOR_ALL);
   });
 });
