@@ -231,6 +231,26 @@ export async function loadNewsStories(promptVersion:number,ids:readonly string[]
   return deskRowsOrWithoutPage(promptVersion,"1970-01-01T00:00:00Z",valid.length,false,valid);
 }
 
+/** A relevant story reduced to what the News desk header counts: no summaries, URLs or rationales. */
+export interface DeskVolumeRow {title:string;sourceName:string;publishedAt:string;domains:string[];signals:{category:string;severity:number}[]}
+
+/** Every story the classifier marked relevant since a date, reduced to the fields the desk's day chart, story count
+ *  and topic counts need. The desk itself lists only the newest stories, so these counts come from this read. Hidden
+ *  stories are dropped by title here; the full rule also reads summaries, which this read leaves out to stay small. */
+export async function loadDeskVolume(promptVersion:number,sinceIso:string):Promise<DeskVolumeRow[]>{
+  const rows=await queryRows<{title:string;source_name:string;published_at:Timestamp;domains:unknown;signals:unknown}>(`select n.title,n.source_name,n.published_at,c.domains,
+      (select coalesce(jsonb_agg(jsonb_build_object('category',s->'category','severity',s->'severity')),'[]'::jsonb) from jsonb_array_elements(c.signals) s) as signals
+    from public.news_items n
+    join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1
+    where n.published_at >= $2 and c.status='classified' and c.relevant
+    order by n.published_at desc`,[promptVersion,sinceIso]);
+  const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
+  return rows.filter((row)=>!isSexualizedContent(row.title,null)).map((row)=>({
+    title:row.title,sourceName:row.source_name,publishedAt:databaseTimestampString(row.published_at),domains:strings(row.domains),
+    signals:parseSignals(row.signals).map(({category,severity})=>({category,severity})),
+  }));
+}
+
 async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,columns:DeskColumns,storyIds:readonly string[]|null=null):Promise<NewsDeskRow[]>{
   const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null;page_description:string|null;page_read_at:Timestamp|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,${columns},
       c.status,c.model,c.classified_at,c.relevant,c.stage,c.domains,c.signals,c.entities,c.neutral_summary,c.economic_relevance

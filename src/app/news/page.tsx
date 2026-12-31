@@ -31,7 +31,10 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const requestedPage=Number(Array.isArray(params.page)?params.page[0]:params.page);
   const now=new Date();
   // Only stories the classifier tagged as threat signals: the feeds also carry shopping deals and other noise.
-  const [{rows,feeds,tagger,error},announcements,spotlights]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true}),loadAiIndustryNews(),loadNewsSpotlights()]);
+  const [{rows,volume,feeds,tagger,error},announcements,spotlights]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true}),loadAiIndustryNews(),loadNewsSpotlights()]);
+  // The header counts every relevant story in the window; the list below holds only the newest NEWS_DESK_LIMIT.
+  const counted=volume?volume.map((row)=>({...row,classification:{status:"classified",relevant:true,domains:row.domains,signals:row.signals}})):rows;
+  const countedAll=volume!==null||rows.length<NEWS_DESK_LIMIT;
   const visible=filterDeskRows(rows,filters);
   // Stories linked straight to the publisher carry its photo and summary, so they make the cards; headline-only stories
   // found through Google News go in the compact list below them.
@@ -48,10 +51,10 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const pageHref=(target:number)=>{const base=deskQuery(filters,{});return target===1?`/news${base}`:`/news${base}${base?"&":"?"}page=${target}`;};
   return <AppShell active="news">
     <JsonLd data={sectionGraph("/news","CollectionPage")}/>
-    <NewsBento eyebrow={error?"Temporarily down":`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} stories · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`}
+    <NewsBento eyebrow={error?"Temporarily down":`${counted.length.toLocaleString("en-US")}${countedAll?"":"+"} stories · ${new Set(counted.map((row)=>row.sourceName)).size} publishers · last 7 days`}
       lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems.</p>}
       note={!error&&feeds.stale?"Stale: the news feeds have missed a scheduled run.":undefined}
-      filters={filters} counts={countTopics(rows)} total={rows.length} days={rows.length>0?dailyVolume(rows,now):[]} feature={feature} now={now.getTime()}/>
+      filters={filters} counts={countTopics(counted)} total={counted.length} days={counted.length>0?dailyVolume(counted,now):[]} feature={feature} now={now.getTime()}/>
     <section className="pt-8">
       {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">{error}</p></div>}
       <NewsSort filters={filters}/>

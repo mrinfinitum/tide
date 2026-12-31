@@ -5,8 +5,8 @@ import {revalidateTag} from "next/cache";
  *  makes the next visit re-read that entry from the database, and the database's network transfer is metered, so
  *  each job refreshes only what it writes. */
 export const READS_CHANGED_BY={
-  newsIngest:["latest-run","news-desk","news-story","news-stories","tracker-activity","headlines-like","headlines-window","first-headline","unclassified-count","classified-stories-pack"],
-  newsClassify:["news-desk","news-story","news-stories","unclassified-count","classified-stories-pack"],
+  newsIngest:["latest-run","news-desk","news-volume","news-story","news-stories","tracker-activity","headlines-like","headlines-window","first-headline","unclassified-count","classified-stories-pack"],
+  newsClassify:["news-desk","news-volume","news-story","news-stories","unclassified-count","classified-stories-pack"],
   newsImages:["news-desk","news-story","news-stories"],
   indicators:["fred-series"],
   stablecoins:["fred-series","regulatory-documents"],

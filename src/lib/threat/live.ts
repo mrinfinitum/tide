@@ -1,7 +1,7 @@
 import "server-only";
 import {getFredHistoriesCached} from "@/lib/data/cached-reads";
-import {bucketIso,dayIso,cachedClassifiedStories,cachedLatestRun,cachedNewsDesk,cachedNewsStories,cachedNewsStory,cachedUnclassifiedCount} from "@/lib/data/cached-reads";
-import {listThreatSnapshots,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
+import {bucketIso,dayIso,cachedClassifiedStories,cachedDeskVolume,cachedLatestRun,cachedNewsDesk,cachedNewsStories,cachedNewsStory,cachedUnclassifiedCount} from "@/lib/data/cached-reads";
+import {listThreatSnapshots,type DeskVolumeRow,type IngestionStatus,type NewsDeskRow,type ThreatSnapshotPoint} from "@/lib/data/repositories/news";
 import {buildExposureMetric,EXPOSURE_METRICS,type ExposureMetric} from "./economic-exposure";
 import {computeThreatIndex,THREAT_INDEX_CONFIG,type ThreatIndexResult} from "./engine";
 import {activeTagger,type ActiveTagger} from "./tagger-config";
@@ -87,6 +87,9 @@ export async function loadThreatPosture(now=new Date()):Promise<ThreatPosture>{
 
 export interface NewsDesk {
   rows:NewsDeskRow[];
+  /** Every relevant story in the window, one per headline, for the header's counts and day chart; `rows` holds only
+   *  the newest NEWS_DESK_LIMIT. Null when the counts could not be read (the header then counts `rows`). */
+  volume:DeskVolumeRow[]|null;
   feeds:FeedFreshness;
   tagger:ActiveTagger;
   error:string|null;
@@ -96,10 +99,13 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
   const tagger=activeTagger();
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([cachedNewsDesk(tagger.version,dayIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news")]);
-    return {rows:oneEach(rows),feeds:freshness(run,now),tagger,error:null};
+    const [rows,run,volume]=await Promise.all([
+      cachedNewsDesk(tagger.version,dayIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news"),
+      relevantOnly?cachedDeskVolume(tagger.version,dayIso(since)).catch(()=>null):Promise.resolve(null),
+    ]);
+    return {rows:oneEach(rows),volume:volume&&oneRowPerStory(volume,(row)=>splitHeadline(row.title,row.sourceName).headline,()=>false),feeds:freshness(run,now),tagger,error:null};
   }catch(error){
-    return {rows:[],feeds:freshness(null,now),tagger,error:temporarilyDown("News",error)};
+    return {rows:[],volume:null,feeds:freshness(null,now),tagger,error:temporarilyDown("News",error)};
   }
 }
 
