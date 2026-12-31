@@ -251,11 +251,18 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
  *  its feed; a story without one gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture,
  *  or with noPhotoPanel off, the text card below instead.
  *  High-severity stories carry a 3px rust rule under the frame and the "High-severity threat signal" label. */
-export function StoryCard({row,now,extra,noPhotoPanel=true}:{row:NewsDeskRow;now:number;extra?:React.ReactNode;noPhotoPanel?:boolean}){
+export function StoryCard({row,now,extra,noPhotoPanel=true,strip=false}:{row:NewsDeskRow;now:number;extra?:React.ReactNode;noPhotoPanel?:boolean;strip?:boolean}){
   const s=story(row);
-  if(!s.image&&!noPhotoPanel)return <TextCard row={row} now={now} extra={extra}/>;
+  if(!s.image&&!noPhotoPanel&&!strip)return <TextCard row={row} now={now} extra={extra}/>;
   return <li className="card group relative flex flex-col overflow-hidden">
-    {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
+    {/* With strip on, the photo is a low band half the usual height, a feel for the story rather than the focus, and a
+        story without one gets a plain band of the same height, so every card in the row lines up. */}
+    {strip?(s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/5]"/>
+      :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/5] items-start justify-between gap-3 px-5 pt-4 md:px-6`}>
+        <span className={`eyebrow kicker ${DESK_BLUE} relative truncate`}>{topicOf(row)}</span>
+        <span className="mono relative shrink-0 text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
+      </div>)
+    :s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
       :noPhotoPanel&&<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 md:p-6`}>
         <p className="relative flex items-center justify-between gap-3">
           <span className={`eyebrow kicker ${DESK_BLUE}`}>{topicOf(row)}</span>
