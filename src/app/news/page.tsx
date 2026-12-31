@@ -48,15 +48,15 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const pageHref=(target:number)=>{const base=deskQuery(filters,{});return target===1?`/news${base}`:`/news${base}${base?"&":"?"}page=${target}`;};
   return <AppShell active="news">
     <JsonLd data={sectionGraph("/news","CollectionPage")}/>
-    <NewsBento eyebrow={`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} stories · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`}
+    <NewsBento eyebrow={error?"Temporarily down":`${rows.length.toLocaleString("en-US")}${rows.length>=NEWS_DESK_LIMIT?"+":""} stories · ${new Set(rows.map((row)=>row.sourceName)).size} publishers · last 7 days`}
       lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems.</p>}
-      note={feeds.stale?"Stale: the news feeds have missed a scheduled run.":undefined}
+      note={!error&&feeds.stale?"Stale: the news feeds have missed a scheduled run.":undefined}
       filters={filters} counts={countTopics(rows)} total={rows.length} days={rows.length>0?dailyVolume(rows,now):[]} feature={feature} now={now.getTime()}/>
     <section className="pt-8">
-      {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">News data could not be loaded.</p><p className="mt-1 text-sm text-muted">{error}</p></div>}
+      {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">{error}</p></div>}
       <NewsSort filters={filters}/>
-      <p className="meta mt-6 mb-3 px-1">{full.length} {full.length===1?"story":"stories"} from publishers’ own feeds{headlines.length>0?`, ${headlines.length} more ${headlines.length===1?"headline":"headlines"}`:""}{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>
-      {!lead&&headlines.length===0?<NewsEmpty/>:<div className="space-y-2">
+      {!error&&<p className="meta mt-6 mb-3 px-1">{full.length} {full.length===1?"story":"stories"} from publishers’ own feeds{headlines.length>0?`, ${headlines.length} more ${headlines.length===1?"headline":"headlines"}`:""}{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>}
+      {!lead&&headlines.length===0?(error?null:<NewsEmpty/>):<div className="space-y-2">
         {page===1&&lead&&<NewsFront lead={lead} next={next} now={now.getTime()}/>}
         {/* "In focus" stories, checked against their sources, sit with the cards; each opens its full panel. */}
         {page===1&&spotlights.length>0&&<ul aria-label="In focus" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{spotlights.map((spotlight)=><SpotlightCard key={spotlight.slug} spotlight={spotlight}/>)}</ul>}

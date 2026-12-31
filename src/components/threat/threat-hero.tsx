@@ -14,7 +14,7 @@ export function ThreatHero({index,feeds,error,sourceCount}:{index:ThreatIndexRes
       <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--accent-from)]">AI threat intelligence · last {index?.windowDays??7} days</p>
       <h1 className="display mt-4 text-[clamp(2.75rem,6vw,5.25rem)] leading-[.95]">AI Threat Index</h1>
       <p className="mt-5 max-w-xl text-lg leading-8 text-pretty text-inverse-muted">How much measurable pressure AI is putting on people, work, and critical systems this week, built from news, incident reports, and official sources, and scored transparently.</p>
-      {error?<p className="mt-6 max-w-xl text-base leading-7 text-inverse-muted">Threat data could not be loaded ({error}). TIDE does not substitute estimated values.</p>
+      {error?<p className="mt-6 max-w-xl text-base leading-7 text-inverse-muted">{error} Nothing estimated is shown in its place.</p>
         :index&&<p className="mt-6 max-w-xl text-sm leading-6 text-inverse-muted">{index.explanation}</p>}
       {live&&<div className="mt-7 grid max-w-xl grid-cols-3 gap-2">
         {[

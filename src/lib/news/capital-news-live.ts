@@ -3,6 +3,7 @@ import {cachedHeadlinesLike,dayIso} from "@/lib/data/cached-reads";
 import type {NewsDeskRow} from "@/lib/data/repositories/news";
 import {loadStoriesById} from "@/lib/threat/live";
 import {CAPITAL_PATTERNS,pickCapitalStories} from "./capital-news";
+import {temporarilyDown} from "@/lib/data/public-error";
 
 const WINDOW_DAYS=7;
 const CANDIDATES=300;
@@ -19,6 +20,6 @@ export async function loadCapitalNews(now=new Date(),limit=6):Promise<CapitalNew
     const byId=new Map((await loadStoriesById(picked.map((story)=>story.id))).map((row)=>[row.id,row]));
     return {rows:picked.flatMap((story)=>byId.get(story.id)??[]),error:null};
   }catch(error){
-    return {rows:[],error:error instanceof Error?error.message:"News is unavailable"};
+    return {rows:[],error:temporarilyDown("News",error)};
   }
 }

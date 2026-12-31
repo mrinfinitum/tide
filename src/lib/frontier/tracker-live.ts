@@ -2,6 +2,7 @@ import "server-only";
 import {cachedLatestRun,cachedTrackerActivity,dayIso} from "@/lib/data/cached-reads";
 import {freshness,type FeedFreshness} from "@/lib/threat/live";
 import {ENTITIES,trackEntities,type EntityActivity} from "./entities";
+import {temporarilyDown} from "@/lib/data/public-error";
 
 /** The tracker counts the last seven calendar days in UTC: today so far and the six days before it. */
 export const TRACKER_WINDOW_DAYS=7;
@@ -20,6 +21,6 @@ export async function loadTracker(now=new Date()):Promise<TrackerData>{
     const activity=ENTITIES.map((entity)=>({entity,count:bySlug.get(entity.slug)?.count??0,stories:bySlug.get(entity.slug)?.stories??[]}));
     return {asOf,activity,storyCount:result.storyCount,windowDays:TRACKER_WINDOW_DAYS,feeds:freshness(run,now),error:null};
   }catch(error){
-    return {asOf,activity:trackEntities([]),storyCount:0,windowDays:TRACKER_WINDOW_DAYS,feeds:freshness(null,now),error:error instanceof Error?error.message:"Tracker data is unavailable"};
+    return {asOf,activity:trackEntities([]),storyCount:0,windowDays:TRACKER_WINDOW_DAYS,feeds:freshness(null,now),error:temporarilyDown("The tracker",error)};
   }
 }

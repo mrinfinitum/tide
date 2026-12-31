@@ -3,6 +3,7 @@ import {dayIso,cachedFirstHeadline,cachedHeadlinesLike,cachedLatestRun} from "@/
 import {freshness,type FeedFreshness} from "@/lib/threat/live";
 import {entityLikePatterns,type EntityDefinition} from "./entities";
 import {chartBuckets,countsPer,storiesNaming,type EntityStory} from "./entity-news";
+import {temporarilyDown} from "@/lib/data/public-error";
 
 export const ENTITY_WINDOW_DAYS=90;
 
@@ -30,6 +31,6 @@ export async function loadEntityNews(entity:EntityDefinition,now=new Date()):Pro
     const lastWeek=countsPer(stories,asOf,7,1)[0].count;
     return {asOf,stories,series:countsPer(stories,asOf,bucketDays,buckets),bucketDays,lastWeek,windowDays:ENTITY_WINDOW_DAYS,collectedFrom,feeds:freshness(run,now),error:null,truncated:rows.length>=LIMIT};
   }catch(error){
-    return {asOf,stories:[],series:[],bucketDays:7,lastWeek:0,windowDays:ENTITY_WINDOW_DAYS,collectedFrom:null,feeds:freshness(null,now),error:error instanceof Error?error.message:"News is unavailable",truncated:false};
+    return {asOf,stories:[],series:[],bucketDays:7,lastWeek:0,windowDays:ENTITY_WINDOW_DAYS,collectedFrom:null,feeds:freshness(null,now),error:temporarilyDown("News",error),truncated:false};
   }
 }

@@ -3,6 +3,7 @@ import {cachedHeadlinesLike} from "@/lib/data/cached-reads";
 import type {NewsDeskRow} from "@/lib/data/repositories/news";
 import {loadStoriesById} from "@/lib/threat/live";
 import {spotlightHeadlines,type Spotlight} from "./spotlight";
+import {temporarilyDown} from "@/lib/data/public-error";
 
 const CANDIDATES=400;
 
@@ -17,6 +18,6 @@ export async function loadSpotlightNews(spotlight:Spotlight,now=new Date(),limit
     const byId=new Map((await loadStoriesById(picked.map((story)=>story.id))).map((row)=>[row.id,row]));
     return {rows:picked.flatMap((story)=>byId.get(story.id)??[]),error:null};
   }catch(error){
-    return {rows:[],error:error instanceof Error?error.message:"News is unavailable"};
+    return {rows:[],error:temporarilyDown("News",error)};
   }
 }

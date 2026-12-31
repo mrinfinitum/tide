@@ -8,6 +8,7 @@ import {activeTagger,type ActiveTagger} from "./tagger-config";
 import {splitHeadline} from "@/lib/headline";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 import {oneRowPerStory} from "@/lib/news/unique";
+import {temporarilyDown} from "@/lib/data/public-error";
 
 /** The same story from several feeds is shown once, preferring the copy with the publisher's picture. */
 const oneEach=(rows:NewsDeskRow[])=>oneRowPerStory(rows,(row)=>splitHeadline(row.title,row.sourceName).headline,(row)=>displayableNewsImage(row.imageUrl)!==null);
@@ -57,7 +58,7 @@ export async function loadThreatDashboard(now=new Date()):Promise<ThreatDashboar
     return {index:computeThreatIndex(stories,{asOf,unclassifiedInWindow:unclassified}),history,feeds:freshness(run,now),exposure,tagger,error:null};
   }catch(error){
     const exposure=await exposurePromise.catch(()=>EXPOSURE_METRICS.map((definition)=>buildExposureMetric(definition,undefined,now)));
-    return {index:null,history:[],feeds:freshness(null,now),exposure,tagger,error:error instanceof Error?error.message:"Threat data is unavailable"};
+    return {index:null,history:[],feeds:freshness(null,now),exposure,tagger,error:temporarilyDown("The threat index",error)};
   }
 }
 
@@ -80,7 +81,7 @@ export async function loadThreatPosture(now=new Date()):Promise<ThreatPosture>{
     ]);
     return {index:computeThreatIndex(stories,{asOf,unclassifiedInWindow:unclassified}),feeds:freshness(run,now),error:null};
   }catch(error){
-    return {index:null,feeds:freshness(null,now),error:error instanceof Error?error.message:"Threat data is unavailable"};
+    return {index:null,feeds:freshness(null,now),error:temporarilyDown("The threat index",error)};
   }
 }
 
@@ -98,7 +99,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
     const [rows,run]=await Promise.all([cachedNewsDesk(tagger.version,dayIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news")]);
     return {rows:oneEach(rows),feeds:freshness(run,now),tagger,error:null};
   }catch(error){
-    return {rows:[],feeds:freshness(null,now),tagger,error:error instanceof Error?error.message:"News data is unavailable"};
+    return {rows:[],feeds:freshness(null,now),tagger,error:temporarilyDown("News",error)};
   }
 }
 
@@ -108,14 +109,14 @@ export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:News
   try{
     const [rows,run]=await Promise.all([cachedNewsDesk(activeTagger().version,dayIso(since),limit,false),cachedLatestRun("news")]);
     return {rows:oneEach(rows),feeds:freshness(run,now),error:null};
-  }catch(error){ return {rows:[],feeds:freshness(null,now),error:error instanceof Error?error.message:"News data is unavailable"}; }
+  }catch(error){ return {rows:[],feeds:freshness(null,now),error:temporarilyDown("News",error)}; }
 }
 
 /** The newest threat-relevant headlines for the home widget: a short list, or an honest error. */
 export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{ return {rows:await cachedNewsDesk(activeTagger().version,dayIso(since),limit,true),error:null}; }
-  catch(error){ return {rows:[],error:error instanceof Error?error.message:"News data is unavailable"}; }
+  catch(error){ return {rows:[],error:temporarilyDown("News",error)}; }
 }
 
 /** One story for its own page, with its classification under the active tagger. */
@@ -127,5 +128,5 @@ export async function loadStoriesById(ids:readonly string[]):Promise<NewsDeskRow
 export async function loadStory(id:string):Promise<{row:NewsDeskRow|null;tagger:ActiveTagger;error:string|null}>{
   const tagger=activeTagger();
   try{return {row:await cachedNewsStory(tagger.version,id),tagger,error:null};}
-  catch{return {row:null,tagger,error:"This story could not be loaded right now."};}
+  catch(error){return {row:null,tagger,error:temporarilyDown("This story",error)};}
 }
