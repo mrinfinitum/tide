@@ -97,6 +97,12 @@ export const ENTITY_SEARCHES:Readonly<Record<string,EntitySearch>>={
 export const ENTITIES_SEARCHED_BY_TOPIC_FEEDS:Readonly<Record<string,string>>={
   terafab:"google-news-terafab",
   stablecoins:"google-news-stablecoins",
+  // Single stablecoins: the stablecoin feed names Tether, USDT and USDC, and stories on the others say "stablecoin".
+  tether:"google-news-stablecoins",
+  usdc:"google-news-stablecoins",
+  pyusd:"google-news-stablecoins",
+  rlusd:"google-news-stablecoins",
+  usde:"google-news-stablecoins",
   "holographic-displays":"google-news-holographic",
   deepseek:"entity-deepseek-co",
 };

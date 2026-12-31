@@ -45,6 +45,19 @@ describe("matchEntities",()=>{
     expect(matchEntities("Stablecoin volume rises after GENIUS Act; Bitcoin flat")).toEqual(["bitcoin","stablecoins"]);
     expect(matchEntities("Waymo and Tesla robotaxi expand; Unitree humanoid sells out")).toEqual(["tesla","tesla-fsd","waymo","unitree","humanoids"]);
   });
+  it("matches single stablecoins and counts each toward Stablecoins",()=>{
+    expect(matchEntities("Tether mints $1B USDT")).toEqual(["stablecoins","tether"]);
+    expect(matchEntities("Circle's USDC supply grows; PayPal USD and RLUSD follow")).toEqual(["stablecoins","usdc","pyusd","rlusd"]);
+    expect(matchEntities("Ethena USDe shrinks")).toEqual(["stablecoins","usde"]);
+    expect(matchEntities("A used car, USD rates and a circle of friends")).toEqual([]);
+  });
+  it("puts each child under a real parent in the same group",()=>{
+    for(const entity of ENTITIES.filter((e)=>e.parent)){
+      const parent=ENTITIES.find((e)=>e.slug===entity.parent);
+      expect(parent?.group,`${entity.slug} → ${entity.parent}`).toBe(entity.group);
+      expect(parent?.parent).toBeUndefined();
+    }
+  });
   it("uses unique slugs and points related links at real entities",()=>{
     const slugs=new Set(ENTITIES.map((entity)=>entity.slug));
     expect(slugs.size).toBe(ENTITIES.length);

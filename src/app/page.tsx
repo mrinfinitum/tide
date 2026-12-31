@@ -136,9 +136,9 @@ export default async function Observatory(){
   const hasImage=(row:{imageUrl:string|null})=>displayableNewsImage(row.imageUrl)!==null;
   const newsLayout=news?arrangeStories(news.rows,hasImage,{featuredCount:2}):null;
   const newsPictures=(newsLayout?.featured.length??0)>=2;
-  const trackerOptions=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:entity.group,groupTitle:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group,hue:groupHue(entity.group)}));
+  const trackerOptions=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:entity.group,groupTitle:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group,hue:groupHue(entity.group),...(entity.parent?{parent:entity.parent}:{})}));
   const groupTitle=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key)?.title??key;
-  const trackerGroups=ENTITY_GROUPS.map((group)=>({key:group.key,title:group.title,hue:groupHue(group.key),size:ENTITIES.filter((entity)=>entity.group===group.key).length}));
+  const trackerGroups=ENTITY_GROUPS.map((group)=>({key:group.key,title:group.title,summary:group.summary,hue:groupHue(group.key),size:ENTITIES.filter((entity)=>entity.group===group.key).length}));
   const pct=(value:number|null)=>value===null?"—":`${value>0?"+":value<0?"−":""}${Math.abs(value).toFixed(1)}%`;
   // Only the widgets on this visitor's board are sent to the browser.
   const onBoard=(nodes:Record<string,React.ReactNode>)=>Object.fromEntries(Object.entries(nodes).filter(([id])=>on(id as TileId)));

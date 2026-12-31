@@ -24,6 +24,8 @@ export interface EntityDefinition{
   caseInsensitive?:readonly string[];
   /** Phrases that cancel a match ("Amazon rainforest", "Optimus Prime"). */
   exclude?:readonly string[];
+  /** The broader entity this one sits under in the tracker picker (a single stablecoin under Stablecoins). */
+  parent?:string;
   /** Related entities, shown as context (e.g. companies a person runs). */
   related?:readonly string[];
   /** Replaces Wikidata's one-line description on the Tracker page when that description is wrong or garbled. */
@@ -122,7 +124,14 @@ export const ENTITIES:readonly EntityDefinition[]=[
   // Crypto
   {slug:"bitcoin",name:"Bitcoin",group:"crypto",aliases:["BTC"],caseInsensitive:["bitcoin"],wikidata:["Q131723"]},
   {slug:"ethereum",name:"Ethereum",group:"crypto",aliases:["ETH"],caseInsensitive:["ethereum","ether"],wikidata:["Q16783523"]},
-  {slug:"stablecoins",profileWikidata:"Q55582088",name:"Stablecoins",group:"crypto",aliases:["USDC","USDT","Tether","GENIUS Act"],caseInsensitive:["stablecoins?"]},
+  {slug:"stablecoins",profileWikidata:"Q55582088",name:"Stablecoins",group:"crypto",aliases:["USDC","USDT","Tether","GENIUS Act","PYUSD","PayPal USD","RLUSD","Ripple USD","USDe"],caseInsensitive:["stablecoins?"],related:["tether","usdc","pyusd","rlusd","usde"]},
+  // Single stablecoins, so a tracker can follow one or a few instead of every stablecoin story. Each also counts
+  // toward Stablecoins above. Names only: no Wikidata ids until each is checked, so their pages show a monogram.
+  {slug:"tether",name:"Tether (USDT)",group:"crypto",parent:"stablecoins",aliases:["Tether","USDT"],description:"US dollar stablecoin from Tether",related:["stablecoins"]},
+  {slug:"usdc",name:"USDC (Circle)",group:"crypto",parent:"stablecoins",aliases:["USDC","Circle Internet(?: Group)?"],description:"US dollar stablecoin from Circle",related:["stablecoins"]},
+  {slug:"pyusd",name:"PayPal USD (PYUSD)",group:"crypto",parent:"stablecoins",aliases:["PYUSD","PayPal USD"],description:"PayPal's US dollar stablecoin",related:["stablecoins"]},
+  {slug:"rlusd",name:"Ripple USD (RLUSD)",group:"crypto",parent:"stablecoins",aliases:["RLUSD","Ripple USD"],description:"Ripple's US dollar stablecoin",related:["stablecoins"]},
+  {slug:"usde",name:"Ethena USDe",group:"crypto",parent:"stablecoins",aliases:["USDe","Ethena USDe"],description:"Ethena's synthetic dollar",related:["stablecoins"]},
   {slug:"coinbase",name:"Coinbase",group:"crypto",aliases:["Coinbase","x402"],wikidata:["Q16972754"]},
   // Physical AI
   {slug:"optimus",name:"Tesla Optimus",group:"physical",aliases:["Optimus"],exclude:["Optimus Prime"],related:["tesla"],wikidata:["Q108167797","Q478214"]},

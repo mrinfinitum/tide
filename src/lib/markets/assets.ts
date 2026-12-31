@@ -34,6 +34,20 @@ export const COINS:readonly Coin[]=[
 ];
 
 export const MAX_ASSETS=12;
+
+/** Quick picks in the Prices tab: the listed companies the Tracker follows most. Any other US ticker can be typed. */
+export const SUGGESTED_STOCKS:readonly {symbol:string;name:string}[]=[
+  {symbol:"NVDA",name:"Nvidia"},
+  {symbol:"MSFT",name:"Microsoft"},
+  {symbol:"GOOGL",name:"Alphabet"},
+  {symbol:"AAPL",name:"Apple"},
+  {symbol:"AMZN",name:"Amazon"},
+  {symbol:"META",name:"Meta"},
+  {symbol:"TSLA",name:"Tesla"},
+  {symbol:"ORCL",name:"Oracle"},
+  {symbol:"AMD",name:"AMD"},
+  {symbol:"COIN",name:"Coinbase"},
+];
 const COIN_BY_ID=new Map(COINS.map((coin)=>[coin.id,coin]));
 export const coinById=(id:string)=>COIN_BY_ID.get(id);
 

@@ -15,7 +15,7 @@ import type {AssetPrices} from "@/lib/markets/asset-prices";
 // with their newest headline. Every number comes from the tracker data; nothing is estimated.
 
 const TILE="card flex h-full flex-col overflow-hidden p-6";
-const TITLE="shrink-0 truncate text-lg leading-6 tracking-[-.02em]";
+const TITLE="min-w-0 truncate text-lg leading-6 tracking-[-.02em]";
 const DESC="mt-1 shrink-0 line-clamp-1 text-[13px] leading-5 text-muted @sm:line-clamp-2";
 const CLIP="tile-clip min-h-0 flex-1 overflow-hidden";
 const WIDE="wide:grid wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-x-8";
