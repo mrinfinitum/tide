@@ -1,0 +1,170 @@
+import "server-only";
+import {randomUUID} from "node:crypto";
+import {getDatabase,queryRows} from "@/lib/db/server";
+import type {Content,MediaType} from "./content";
+import type {Flag} from "./rules";
+import {isApproved,latestVersion,postState,type DecisionRef,type PostState,type PublicationRef,type VersionRef} from "./status";
+
+// Database access for the post-approval app (tables from migration 202701010029_social_review.sql). Versions,
+// decisions and publication reports are only ever inserted: nothing here updates or deletes them.
+
+export interface StoredMedia{sha256:string;mime:MediaType;bytes:number;width:number;height:number;durationMs:number|null;storageKey:string;verifiedAt:string}
+export interface StoredVersion extends VersionRef{content:Content;flags:Flag[];note:string|null}
+export interface PostBundle{
+  id:string;label:string;createdAt:string;state:PostState;
+  versions:StoredVersion[];decisions:DecisionRef[];publications:PublicationRef[];sentVersionIds:Set<string>;
+  latest:StoredVersion;
+}
+
+type MediaRow={sha256:string;mime:MediaType;bytes:string;width:number;height:number;duration_ms:number|null;storage_key:string;verified_at:string};
+const toMedia=(r:MediaRow):StoredMedia=>({sha256:r.sha256,mime:r.mime,bytes:Number(r.bytes),width:r.width,height:r.height,durationMs:r.duration_ms,storageKey:r.storage_key,verifiedAt:r.verified_at});
+
+export async function saveMedia(m:Omit<StoredMedia,"verifiedAt">):Promise<StoredMedia>{
+  const rows=await queryRows<MediaRow>(`insert into public.social_media (sha256,mime,bytes,width,height,duration_ms,storage_key)
+    values ($1,$2,$3,$4,$5,$6,$7) on conflict (sha256) do update set sha256=excluded.sha256
+    returning sha256,mime,bytes::text as bytes,width,height,duration_ms,storage_key,verified_at::text as verified_at`,
+  [m.sha256,m.mime,m.bytes,m.width,m.height,m.durationMs,m.storageKey]);
+  return toMedia(rows[0]);
+}
+
+export async function mediaBySha(shas:string[]):Promise<Map<string,StoredMedia>>{
+  if(!shas.length)return new Map();
+  const rows=await queryRows<MediaRow>(`select sha256,mime,bytes::text as bytes,width,height,duration_ms,storage_key,verified_at::text as verified_at
+    from public.social_media where sha256 = any($1::text[])`,[shas]);
+  return new Map(rows.map((r)=>[r.sha256,toMedia(r)]));
+}
+
+type VersionRow={id:string;post_id:string;number:number;content:Content;content_hash:string;flags:Flag[];note:string|null;created_at:string};
+const VERSION_COLUMNS="id,post_id,number,content,content_hash,flags,note,created_at::text as created_at";
+const toVersion=(r:VersionRow):StoredVersion=>({id:r.id,postId:r.post_id,number:r.number,content:r.content,contentHash:r.content_hash,flags:r.flags,note:r.note,createdAt:r.created_at});
+
+export async function createPost(label:string,content:Content,hash:string,flags:Flag[],note:string|null):Promise<StoredVersion>{
+  const sql=getDatabase();
+  const postId=randomUUID(),versionId=randomUUID();
+  const results=await sql.transaction([
+    sql.query("insert into public.social_posts (id,label) values ($1,$2)",[postId,label]),
+    sql.query(`insert into public.social_versions (id,post_id,number,content,content_hash,flags,note) values ($1,$2,1,$3::jsonb,$4,$5::jsonb,$6) returning ${VERSION_COLUMNS}`,
+      [versionId,postId,JSON.stringify(content),hash,JSON.stringify(flags),note]),
+  ]);
+  return toVersion((results[1] as VersionRow[])[0]);
+}
+
+/** Adds the next version of a post. Returns null if the post doesn't exist. */
+export async function addVersion(postId:string,content:Content,hash:string,flags:Flag[],note:string|null):Promise<StoredVersion|null>{
+  const rows=await queryRows<VersionRow>(`insert into public.social_versions (post_id,number,content,content_hash,flags,note)
+    select p.id,coalesce((select max(number) from public.social_versions where post_id=p.id),0)+1,$2::jsonb,$3,$4::jsonb,$5
+    from public.social_posts p where p.id=$1::uuid returning ${VERSION_COLUMNS}`,[postId,JSON.stringify(content),hash,JSON.stringify(flags),note]);
+  return rows[0]?toVersion(rows[0]):null;
+}
+
+type DecisionRow={version_id:string;content_hash:string;decision:"accept"|"reject";change_request:string|null;decided_at:string;decided_by:string};
+type PublicationRow={version_id:string;content_hash:string;platform:string;url:string|null;reported_at:string};
+
+/** Posts with every version, decision, publication report and review email, in the order the ids are given. */
+export async function loadPosts(postIds:string[]):Promise<PostBundle[]>{
+  if(!postIds.length)return [];
+  const [posts,versions,decisions,publications,sent]=await Promise.all([
+    queryRows<{id:string;label:string;created_at:string}>("select id,label,created_at::text as created_at from public.social_posts where id = any($1::uuid[])",[postIds]),
+    queryRows<VersionRow>(`select ${VERSION_COLUMNS} from public.social_versions where post_id = any($1::uuid[]) order by number`,[postIds]),
+    queryRows<DecisionRow>(`select d.version_id,d.content_hash,d.decision,d.change_request,d.decided_at::text as decided_at,d.decided_by::text as decided_by
+      from public.social_decisions d join public.social_versions v on v.id=d.version_id where v.post_id = any($1::uuid[]) order by d.decided_at`,[postIds]),
+    queryRows<PublicationRow>(`select p.version_id,p.content_hash,p.platform,p.url,p.reported_at::text as reported_at
+      from public.social_publications p join public.social_versions v on v.id=p.version_id where v.post_id = any($1::uuid[]) order by p.reported_at`,[postIds]),
+    queryRows<{version_id:string}>(`select distinct i.version_id from public.social_batch_items i join public.social_versions v on v.id=i.version_id
+      where v.post_id = any($1::uuid[])`,[postIds]),
+  ]);
+  const allVersions=versions.map(toVersion);
+  const allDecisions:DecisionRef[]=decisions.map((d)=>({versionId:d.version_id,contentHash:d.content_hash,decision:d.decision,changeRequest:d.change_request,decidedAt:d.decided_at,decidedBy:d.decided_by}));
+  const allPublications:PublicationRef[]=publications.map((p)=>({versionId:p.version_id,contentHash:p.content_hash,platform:p.platform,url:p.url,reportedAt:p.reported_at}));
+  const sentVersionIds=new Set(sent.map((s)=>s.version_id));
+  const byId=new Map(posts.map((p)=>[p.id,p]));
+  return postIds.flatMap((id)=>{
+    const post=byId.get(id);
+    const mine=allVersions.filter((v)=>v.postId===id);
+    const latest=latestVersion(mine,id);
+    if(!post||!latest)return [];
+    const ids=new Set(mine.map((v)=>v.id));
+    return [{id,label:post.label,createdAt:post.created_at,versions:mine,latest,sentVersionIds,
+      decisions:allDecisions.filter((d)=>ids.has(d.versionId)),publications:allPublications.filter((p)=>ids.has(p.versionId)),
+      state:postState(id,mine,allDecisions,sentVersionIds,allPublications)}];
+  });
+}
+
+/** The review queue: posts still open, plus those decided or posted in the last `days` days, by planned time. */
+export async function listRecentPostIds(days=14,limit=200):Promise<string[]>{
+  const rows=await queryRows<{id:string}>(`select p.id from public.social_posts p
+    join lateral (select content,created_at from public.social_versions v where v.post_id=p.id order by number desc limit 1) lv on true
+    where p.created_at >= now() - ($1::int * interval '1 day') or (lv.content->>'plannedAt')::timestamptz >= now() - ($1::int * interval '1 day')
+    order by (lv.content->>'plannedAt')::timestamptz asc limit $2`,[days,limit]);
+  return rows.map((r)=>r.id);
+}
+
+export async function versionsById(ids:string[]):Promise<StoredVersion[]>{
+  if(!ids.length)return [];
+  return (await queryRows<VersionRow>(`select ${VERSION_COLUMNS} from public.social_versions where id = any($1::uuid[])`,[ids])).map(toVersion);
+}
+
+export async function versionsByHash(hash:string):Promise<StoredVersion[]>{
+  return (await queryRows<VersionRow>(`select ${VERSION_COLUMNS} from public.social_versions where content_hash=$1 order by created_at`,[hash])).map(toVersion);
+}
+
+/** Records a batch of versions sent for review, in the order given. */
+export async function createBatch(versionIds:string[]):Promise<string>{
+  const sql=getDatabase();
+  const batchId=randomUUID();
+  await sql.transaction([
+    sql.query("insert into public.social_batches (id) values ($1)",[batchId]),
+    ...versionIds.map((versionId,position)=>sql.query("insert into public.social_batch_items (batch_id,version_id,position) values ($1,$2::uuid,$3)",[batchId,versionId,position])),
+  ]);
+  return batchId;
+}
+
+export async function recordBatchEmail(batchId:string,result:string,sent:boolean):Promise<void>{
+  await queryRows("update public.social_batches set email_result=$2,emailed_at=case when $3 then now() else null end where id=$1::uuid",[batchId,result.slice(0,200),sent]);
+}
+
+export async function batchEmailsSince(hours:number):Promise<number>{
+  const rows=await queryRows<{n:number}>("select count(*)::int as n from public.social_batches where emailed_at >= now() - ($1::int * interval '1 hour')",[hours]);
+  return rows[0]?.n??0;
+}
+
+export async function getBatch(batchId:string):Promise<{id:string;createdAt:string;emailedAt:string|null;emailResult:string|null;versionIds:string[]}|null>{
+  const [batch]=await queryRows<{id:string;created_at:string;emailed_at:string|null;email_result:string|null}>(
+    "select id,created_at::text as created_at,emailed_at::text as emailed_at,email_result from public.social_batches where id=$1::uuid",[batchId]);
+  if(!batch)return null;
+  const items=await queryRows<{version_id:string}>("select version_id from public.social_batch_items where batch_id=$1::uuid order by position",[batchId]);
+  return {id:batch.id,createdAt:batch.created_at,emailedAt:batch.emailed_at,emailResult:batch.email_result,versionIds:items.map((i)=>i.version_id)};
+}
+
+export async function insertDecision(d:{versionId:string;contentHash:string;decision:"accept"|"reject";changeRequest:string|null;decidedBy:string}):Promise<void>{
+  await queryRows("insert into public.social_decisions (version_id,content_hash,decision,change_request,decided_by) values ($1::uuid,$2,$3,$4,$5::uuid)",
+    [d.versionId,d.contentHash,d.decision,d.changeRequest,d.decidedBy]);
+}
+
+export interface DecisionFeedItem extends DecisionRef{postId:string;label:string;versionNumber:number;stillCurrent:boolean}
+
+/** Decisions made since a time, oldest first, each marked with whether it still stands. */
+export async function decisionsSince(since:Date,limit=200):Promise<DecisionFeedItem[]>{
+  const rows=await queryRows<DecisionRow&{post_id:string;label:string;number:number}>(`select d.version_id,d.content_hash,d.decision,d.change_request,
+      d.decided_at::text as decided_at,d.decided_by::text as decided_by,v.post_id,p.label,v.number
+    from public.social_decisions d join public.social_versions v on v.id=d.version_id join public.social_posts p on p.id=v.post_id
+    where d.decided_at > $1 order by d.decided_at limit $2`,[since.toISOString(),limit]);
+  const bundles=new Map((await loadPosts([...new Set(rows.map((r)=>r.post_id))])).map((b)=>[b.id,b]));
+  return rows.map((r)=>{
+    const bundle=bundles.get(r.post_id);
+    const current=bundle?.latest.id===r.version_id&&bundle.decisions.filter((d)=>d.versionId===r.version_id).at(-1)?.decidedAt===r.decided_at;
+    return {versionId:r.version_id,contentHash:r.content_hash,decision:r.decision,changeRequest:r.change_request,decidedAt:r.decided_at,decidedBy:r.decided_by,
+      postId:r.post_id,label:r.label,versionNumber:r.number,stillCurrent:Boolean(current)};
+  });
+}
+
+/** Whether a version is approved right now, with its post, for the pre-posting check. */
+export async function approvalOf(version:StoredVersion):Promise<{approved:boolean;bundle:PostBundle|null}>{
+  const [bundle]=await loadPosts([version.postId]);
+  if(!bundle)return {approved:false,bundle:null};
+  return {approved:isApproved(version,bundle.versions,bundle.decisions),bundle};
+}
+
+export async function insertPublication(p:{versionId:string;contentHash:string;platform:string;url:string|null}):Promise<void>{
+  await queryRows("insert into public.social_publications (version_id,content_hash,platform,url) values ($1::uuid,$2,$3,$4)",[p.versionId,p.contentHash,p.platform,p.url]);
+}
