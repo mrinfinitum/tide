@@ -101,7 +101,9 @@ Each step is the owner's to do or approve. Nothing here has been created.
 1. **Resend**: done before this app. `send.frontierdrift.org` has been verified in the owner's Resend account since
    25 Dec 2026, with its records in Cloudflare, and open and click tracking are off. The app sends through the site's
    existing `RESEND_API_KEY` and `EMAIL_FROM` (an address at `send.frontierdrift.org`). Nothing new is needed here.
-2. **Vercel environment variables** (Production):
+2. **Vercel environment variables** (Production). `SOCIAL_HOST` and `SOCIAL_REVIEW_EMAIL` were added 1 Jan 2027 (Config),
+   and the Resend and sign-in variables were already there. `SOCIAL_API_TOKEN` is the owner's to add as a Secret: the
+   same value goes in `~/.config/frontierdrift/social-api-token` (mode 600) for the social-media session.
 
    | Variable | Value |
    |---|---|
