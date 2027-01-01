@@ -97,7 +97,7 @@ export default async function StablecoinsPage(){
         {view.peg.checked>0&&<ul className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-3">{view.coins.flatMap((coin)=>coin.price?[<li key={coin.key}>
           <p className="flex items-baseline justify-between gap-3 text-[14px]"><span className="font-medium">{coin.key}</span><span className={`number ${coin.offPeg?"text-rust":""}`}>${coin.price.value.toFixed(4)}</span></p>
           <div className="mt-2"><PegGauge price={coin.price.value} off={coin.offPeg}/></div>
-          <p className="mono mt-1 flex justify-between text-[10.5px] text-muted"><span>${(1-PEG_BAND).toFixed(2)}</span><span>$1.00</span><span>${(1+PEG_BAND).toFixed(2)}</span></p>
+          <p className="mono mt-1 flex justify-between text-[11px] text-muted"><span>${(1-PEG_BAND).toFixed(2)}</span><span>$1.00</span><span>${(1+PEG_BAND).toFixed(2)}</span></p>
         </li>]:[])}</ul>}
         <p className="mt-4 text-[13px] leading-5 text-muted">One reference price a day, not a live feed. A move outside $0.99–$1.01 that lasts may become a candidate record, through the same verification as any other record; nothing is filed automatically.</p>
       </div>

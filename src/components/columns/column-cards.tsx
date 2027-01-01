@@ -24,7 +24,7 @@ const Initial=({name}:{name:string})=><span aria-hidden title={name} className="
  *  Choosing a filter shuffles the cards (CardMotion). */
 export function ArticleCards({items,asOfMs}:{items:readonly ArticleEntry[];asOfMs:number}){
   // One height for every card in the grid; headline and text are held to a few lines.
-  return <ul className="grid auto-rows-fr gap-2 md:grid-cols-2 xl:grid-cols-3">{items.map((item)=>{
+  return <ul className="grid gap-2 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-3">{items.map((item)=>{
     const writer=item.writer?columnWriter(item.writer):undefined;
     const essay=item.kind==="essay";
     return <CardMotion key={item.id} id={`article-${item.id}`}><li data-article-id={item.id} className="card flex flex-col p-5 md:p-6">
@@ -39,7 +39,7 @@ export function ArticleCards({items,asOfMs}:{items:readonly ArticleEntry[];asOfM
       {item.text&&<p className="mt-2 line-clamp-4 text-[15px] leading-7 text-muted">{item.text}</p>}
       <div className="mt-auto pt-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
-          <span className="rounded-full border border-[var(--line)] px-2 py-0.5 text-[10.5px] uppercase tracking-[.08em]">{essay?"Essay":"Opinion"}</span>
+          <span className="rounded-full border border-[var(--line)] px-2 py-0.5 text-[11px] uppercase tracking-[.08em]">{essay?"Essay":"Opinion"}</span>
           {writer&&<span>{STANCE_LABELS[writer.stance]}</span>}
           {essay
             ?<time dateTime={item.published} title={`Retrieved ${item.retrievedAt.slice(0,10)} · SHA-256 ${item.contentHash??""}`}>{essayDate(item.published)}</time>

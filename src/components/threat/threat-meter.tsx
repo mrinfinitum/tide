@@ -12,8 +12,8 @@ export function ThreatMeter({score,levels,level,compact=false}:{score:number|nul
       {meter.segments.map((segment)=><path key={segment.index} d={segment.path}
         fill={segment.filled?LEVEL_COLOR[segment.level]??"var(--accent-from)":"rgba(255,255,255,.08)"}
         className={segment.filled?"meter-segment":undefined} style={segment.filled?{animationDelay:`${segment.index*45}ms`}:undefined}/>)}
-      <text x={meter.ends.start.x} y={meter.ends.start.y} textAnchor="middle" className="fill-[var(--inverse-muted)] text-[10px] font-medium uppercase tracking-[.12em]">Low</text>
-      <text x={meter.ends.end.x} y={meter.ends.end.y} textAnchor="middle" className="fill-[var(--inverse-muted)] text-[10px] font-medium uppercase tracking-[.12em]">Severe</text>
+      <text x={meter.ends.start.x} y={meter.ends.start.y} textAnchor="middle" className="fill-[var(--inverse-muted)] text-[11px] font-medium uppercase tracking-[.12em]">Low</text>
+      <text x={meter.ends.end.x} y={meter.ends.end.y} textAnchor="middle" className="fill-[var(--inverse-muted)] text-[11px] font-medium uppercase tracking-[.12em]">Severe</text>
     </svg>
     <div className="absolute inset-0 flex flex-col items-center justify-center pb-4">
       <p className={`number leading-[.85] ${compact?"text-[clamp(2.6rem,15cqi,4.4rem)]":"text-[clamp(4.5rem,9vw,6.5rem)]"}`}>{shown}<span className="ml-1 align-top text-base font-medium tracking-[.06em] text-inverse-muted">/100</span></p>

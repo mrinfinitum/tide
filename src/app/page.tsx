@@ -272,7 +272,7 @@ export default async function Observatory(){
           {crossings.map((c)=><span key={c.label} aria-hidden title={`${c.label} · ${c.detail}`}
             className={`absolute top-[1.4rem] h-3 w-3 -translate-x-1/2 rotate-45 border-2 bg-[var(--surface)] ${c.stale?"border-rust":"border-[var(--ink)]"}`} style={{left:`${trackPercent(c.year)}%`}}/>)}
         </div>
-        <p className="mono flex shrink-0 flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-muted">
+        <p className="mono flex shrink-0 flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-0.5 rounded bg-[var(--verified)]"/>now</span>
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rounded-full border-2 border-[var(--chart-projected)]"/>forecast</span>
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="h-2 w-2 rotate-45 border-2 border-[var(--ink)]"/>trend crossing</span>
@@ -307,12 +307,12 @@ export default async function Observatory(){
               </StoryLink>;})()}
             {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-3 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <StoryLink key={row.id} id={row.id} className="no-ext group/pic flex min-h-0 flex-col overflow-hidden">
               <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[12px] bg-raised"><Image src={displayableNewsImage(row.imageUrl)!} alt="" fill draggable={false} sizes="20vw" className="object-cover transition-transform duration-500 group-hover/pic:scale-[1.04]"/></span>
-              <span className="mono mt-1.5 block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher}</span>
+              <span className="mono mt-1.5 block truncate text-[11px] tracking-[.1em] text-muted uppercase">{publisher}</span>
               <span className="line-clamp-2 text-[13px] leading-snug group-hover/pic:underline">{headline}</span>
             </StoryLink>;})}</div>}
             <ol className="fit [--fit-row:.625rem] [&>li:nth-child(n+2)]:hidden wide:[&>li:nth-child(n+2)]:block">{newsLayout.rest.slice(0,6).map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id}>
               <StoryLink id={row.id} className="no-ext group/row block">
-                <span className="mono block truncate text-[10px] tracking-[.1em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
+                <span className="mono block truncate text-[11px] tracking-[.1em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
                 <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug group-hover/row:underline">{headline}</span>
               </StoryLink>
             </li>;})}</ol>

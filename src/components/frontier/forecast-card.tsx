@@ -41,7 +41,7 @@ export function ForecastCard({forecast}:{forecast:Forecast}){
           <div>
             <p className="eyebrow">Watch for</p>
             <ul className="mt-2 space-y-3">{watch.map((view)=><li key={view.item}>
-              <p className="text-muted"><span className={`mono mr-2 text-[10.5px] uppercase tracking-wide ${WATCH_STATUS[view.status].className}`}>{WATCH_STATUS[view.status].label}</span>{view.item}</p>
+              <p className="text-muted"><span className={`mono mr-2 text-[11px] uppercase tracking-wide ${WATCH_STATUS[view.status].className}`}>{WATCH_STATUS[view.status].label}</span>{view.item}</p>
               {view.sightings.length>0&&<ul className="mt-1.5 space-y-1.5 border-l hairline pl-3 text-[13px] leading-5">{view.sightings.map((sighting)=><li key={sighting.what}>
                 <span className="mono text-[11px] text-dim">{sightingDate(sighting.date)}</span> {sighting.what}{sighting.note&&<span className="text-muted"> {sighting.note}</span>}{" "}
                 {sighting.sources.map((source,i)=><span key={source.url}>{i>0&&", "}<a href={source.url} target="_blank" rel="noopener" className="text-link" title={`Retrieved ${source.retrieved_at.slice(0,10)} · SHA-256 ${source.content_hash}`}>{source.publication}</a></span>)}

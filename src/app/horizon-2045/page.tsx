@@ -86,7 +86,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
     {!topic&&<nav aria-label="On this page" className="mt-2 card grid gap-6 px-6 py-6 text-sm sm:grid-cols-2 md:px-10 lg:grid-cols-[1fr_1.6fr_1fr_1fr]">
       {CONTENTS.map((part)=><div key={part.group}>
         <p className="eyebrow">{part.group}</p>
-        <ul className="mt-2 space-y-1.5">{part.items.map((item)=><li key={item.href}><a href={item.href} className="group flex items-baseline gap-2.5 text-muted hover:text-ink">{item.number&&<span className="mono text-[11px] text-dim">{item.number}</span>}<span className="group-hover:underline">{item.label}</span></a></li>)}</ul>
+        <ul className="mt-1 sm:mt-2 sm:space-y-1.5">{part.items.map((item)=><li key={item.href}><a href={item.href} className="group flex items-baseline gap-2.5 text-muted hover:text-ink max-sm:py-1.5">{item.number&&<span className="mono text-[11px] text-dim">{item.number}</span>}<span className="group-hover:underline">{item.label}</span></a></li>)}</ul>
       </div>)}
     </nav>}
 
@@ -110,7 +110,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
                 ?<span className="relative block aspect-[16/9] overflow-hidden bg-raised">
                   <Image src={picture.image.src} alt={`AI illustration: ${picture.alt}`} fill sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
                   <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent"/>
-                  <span className="absolute bottom-2 right-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[10px] tracking-[.04em] text-white/85 backdrop-blur-sm">AI illustration</span>
+                  <span className="absolute bottom-2 right-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[11px] tracking-[.04em] text-white/85 backdrop-blur-sm">AI illustration</span>
                   <span aria-hidden className="hue-dot absolute inset-x-0 bottom-0 h-1"/>
                 </span>
                 :<span aria-hidden className="hue-dot absolute inset-x-0 top-0 h-1"/>}
@@ -191,7 +191,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
         <h3 className="mt-2 text-xl leading-snug tracking-[-.02em]">{item.title}</h3>
         <p className="mt-2 leading-7 text-muted">{item.summary}</p>
         <p className="mt-3 text-sm leading-6"><span className="eyebrow mr-2">Why it matters</span><span className="text-muted">{item.bearing.split(/(FC-\d{4}-\d{2})/).map((part,i)=>/^FC-\d{4}-\d{2}$/.test(part)?<a key={i} href={`#${part}`} className="text-link">{part}</a>:part)}</span></p>
-        <ul className="mt-4 space-y-1.5 border-t hairline pt-3 text-sm">{item.sources.map((source)=><li key={source.url}><a href={source.url} target="_blank" rel="noopener" className="text-link">{source.title}</a> <span className="text-muted">· {source.author}, {essayDate(source.published)}</span> <span className="mono text-[10.5px] text-muted/70" title={`SHA-256 ${source.content_hash}`}>retrieved {source.retrieved_at.slice(0,10)}</span></li>)}</ul>
+        <ul className="mt-4 space-y-1.5 border-t hairline pt-3 text-sm">{item.sources.map((source)=><li key={source.url}><a href={source.url} target="_blank" rel="noopener" className="text-link">{source.title}</a> <span className="text-muted">· {source.author}, {essayDate(source.published)}</span> <span className="mono text-[11px] text-muted/70" title={`SHA-256 ${source.content_hash}`}>retrieved {source.retrieved_at.slice(0,10)}</span></li>)}</ul>
       </li>)}</ul>
     </section>}
 
@@ -239,7 +239,7 @@ export default async function HorizonPage({searchParams}:{searchParams:Promise<{
           <p className="text-[13px] text-muted">{signal.publisher} · {signal.published}</p>
           <a href={signal.uri} target="_blank" rel="noreferrer" className="mt-1 text-[17px] leading-snug tracking-[-.01em] hover:underline">{signal.title}</a>
           <p className="mt-2 max-w-prose text-[15px] leading-7 text-muted">{signal.shows}</p>
-          <p className="mono mt-auto pt-4 text-[10.5px] text-muted/70" title={`SHA-256 ${signal.content_hash}`}>Retrieved {signal.retrieved_at.slice(0,10)} · sha256 {signal.content_hash.slice(0,10)}…</p>
+          <p className="mono mt-auto pt-4 text-[11px] text-muted/70" title={`SHA-256 ${signal.content_hash}`}>Retrieved {signal.retrieved_at.slice(0,10)} · sha256 {signal.content_hash.slice(0,10)}…</p>
         </li>)}</ul>
       </section>)}</div>
     </section>

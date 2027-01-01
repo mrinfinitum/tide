@@ -112,7 +112,7 @@ export function GlobalSearch(){
                   <span className="block truncate text-[15px] text-ink">{option.item.title}{option.item.external&&<span className="ext-icon" aria-label="(opens in a new tab)"/>}</span>
                   <span className="block truncate text-[12.5px] text-muted">{option.item.sub}</span>
                 </span>
-                <span className="eyebrow shrink-0 text-[10px]">{option.item.kind==="Scenario"?"2045 scenario":option.item.kind}</span>
+                <span className="eyebrow shrink-0 text-[11px]">{option.item.kind==="Scenario"?"2045 scenario":option.item.kind}</span>
               </>:<span className="text-[14px] text-muted">Search all records for <span className="text-ink">“{option.all}”</span> →</span>}
             </li>;
           })}

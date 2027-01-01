@@ -12,7 +12,7 @@ import {storySummary} from "@/lib/news/story-summary";
 import {displayableNewsImage} from "@/lib/news/image-hosts";
 
 function Chip({href,active,inverse=false,children}:{href:string;active:boolean;inverse?:boolean;children:React.ReactNode}){
-  const look=inverse?`inline-flex items-center gap-[.45em] rounded-[8px] px-[.75em] py-[.3em] text-[12px] leading-[1.35] whitespace-nowrap transition-colors ${active?"bg-white text-[#0d0e0f]":"bg-white/[.07] text-white/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,.14)] hover:text-white"}`
+  const look=inverse?`inline-flex items-center gap-[.45em] rounded-[8px] px-[.75em] py-[.3em] max-md:min-h-9 text-[12px] leading-[1.35] whitespace-nowrap transition-colors ${active?"bg-white text-[#0d0e0f]":"bg-white/[.07] text-white/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,.14)] hover:text-white"}`
     :`pill pill-sm whitespace-nowrap ${active?"pill-active":"text-muted hover:text-ink"}`;
   return <Link scroll={false} href={`/news${href}`} transitionTypes={[SHUFFLE]} aria-current={active?"true":undefined} className={look}>{children}</Link>;
 }
@@ -152,7 +152,7 @@ function WeekCard({days,className=""}:{days:readonly DayVolume[];className?:stri
             </div>;
           })}
         </div>
-        <div className="mt-1.5 flex gap-1.5 text-center text-[10px] text-inverse-muted">{days.map((day)=><span key={day.day} className="w-3.5 sm:w-4">{day.partial?"•":WEEKDAY(day.day).charAt(0)}</span>)}</div>
+        <div className="mt-1.5 flex gap-1.5 text-center text-[11px] text-inverse-muted">{days.map((day)=><span key={day.day} className="w-3.5 sm:w-4">{day.partial?"•":WEEKDAY(day.day).charAt(0)}</span>)}</div>
       </div>
     </div>
     <figcaption className="text-[12px] leading-5 text-inverse-muted">Stories per UTC day, oldest to today (still filling). <span className="whitespace-nowrap"><span aria-hidden className="mr-1 inline-block size-2 rounded-[2px] bg-[#ff6b7d]"/>High severity</span></figcaption>
@@ -249,7 +249,8 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
 /** One story as a card, the same shape for every story: a 16:10 frame, then the headline, the summary, a "Read more"
  *  cue, the severity line and topics, and the publisher with its time. The frame holds the publisher's own photo from
  *  its feed; a story without one gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture,
- *  or with noPhotoPanel off, the text card below instead.
+ *  or with noPhotoPanel off, the text card below instead. On a phone, where cards stack and need not line up, the
+ *  panel is shorter and the strip band shrinks to a single label row.
  *  High-severity stories carry a 3px rust rule under the frame and the "High-severity threat signal" label. */
 export function StoryCard({row,now,extra,noPhotoPanel=true,strip=false}:{row:NewsDeskRow;now:number;extra?:React.ReactNode;noPhotoPanel?:boolean;strip?:boolean}){
   const s=story(row);
@@ -258,15 +259,15 @@ export function StoryCard({row,now,extra,noPhotoPanel=true,strip=false}:{row:New
     {/* With strip on, the photo is a low band half the usual height, a feel for the story rather than the focus, and a
         story without one gets a plain band of the same height, so every card in the row lines up. */}
     {strip?(s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/5]"/>
-      :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/5] items-start justify-between gap-3 px-5 pt-4 md:px-6`}>
+      :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/5] items-start justify-between gap-3 px-5 pt-4 max-sm:aspect-auto max-sm:pb-1 md:px-6`}>
         <span className={`eyebrow kicker ${DESK_BLUE} relative truncate`}>{topicOf(row)}</span>
-        <span className="mono relative shrink-0 text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
+        <span className="mono relative shrink-0 text-[11px] tracking-[.08em] text-muted uppercase">No photo</span>
       </div>)
     :s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
-      :noPhotoPanel&&<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 md:p-6`}>
+      :noPhotoPanel&&<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 max-sm:aspect-[16/7] md:p-6`}>
         <p className="relative flex items-center justify-between gap-3">
           <span className={`eyebrow kicker ${DESK_BLUE}`}>{topicOf(row)}</span>
-          <span className="mono text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
+          <span className="mono text-[11px] tracking-[.08em] text-muted uppercase">No photo</span>
         </p>
         <p className="display relative line-clamp-2 text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.1] text-balance">{s.publisher}</p>
       </div>}

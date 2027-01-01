@@ -28,7 +28,7 @@ export function RecordTimeline({views,version}:{views:TimelineView[];version:str
   const all=views.find((view)=>view.key==="all");
   return <figure className="w-full">
     <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <span className="text-[10.5px] font-medium uppercase tracking-[.14em] text-inverse-muted">Every incident on one line</span>
+      <span className="text-[11px] font-medium uppercase tracking-[.14em] text-inverse-muted">Every incident on one line</span>
       <span className="mono text-[11px] text-inverse-muted">higher = more severe</span>
     </figcaption>
     <TimelineZoom phoneDefault={PHONE_TIMELINE_VIEW} wideDefault={PHONE_TIMELINE_VIEW} panels={views.map((view)=>({key:view.key,label:view.label,count:view.count,node:<Plot view={view} version={version}/>}))}/>
@@ -52,7 +52,7 @@ function Plot({view,version}:{view:TimelineView;version:string}){
             <span aria-hidden className="w-px flex-1 bg-gradient-to-b from-verified/55 to-verified/0"/>
             {/* Hover card: kept inside the plot by opening away from the nearer edge. */}
             <span aria-hidden className={`pointer-events-none absolute bottom-full mb-3 hidden w-56 rounded-lg bg-[#0c1514]/95 p-3 text-left shadow-[0_8px_24px_rgba(0,0,0,.45),inset_0_0_0_1px_rgba(255,255,255,.12)] group-hover:block group-focus-visible:block ${mark.x>.7?"right-0":mark.x<.3?"left-0":"left-1/2 -translate-x-1/2"}`}>
-              <span className="mono block text-[10.5px] text-verified">{mark.id} · {readableDate(mark.date)}</span>
+              <span className="mono block text-[11px] text-verified">{mark.id} · {readableDate(mark.date)}</span>
               <span className="mt-1 line-clamp-3 block text-[12.5px] leading-[1.35] text-white">{mark.title}</span>
             </span>
           </Link>
@@ -60,7 +60,7 @@ function Plot({view,version}:{view:TimelineView;version:string}){
         {view.count===0&&<p className="absolute inset-0 flex items-center justify-center text-[13px] text-inverse-muted">No verified incidents in this window.</p>}
       </div>
       {/* Year ticks: a short mark under the axis and its label. */}
-      <div aria-hidden className="mono relative mx-2 mt-0 h-6 text-[10px] text-inverse-muted">{view.ticks.map((tick)=><span key={tick.x} className={`absolute top-0 flex -translate-x-1/2 flex-col items-center ${tick.phoneHidden?"max-sm:hidden":""}`} style={{left:`${tick.x*100}%`}}><span className="h-1.5 w-px bg-white/30"/>{withLabel.has(tick.x)&&<span className="mt-1">{tick.label}</span>}</span>)}</div>
+      <div aria-hidden className="mono relative mx-2 mt-0 h-6 text-[11px] text-inverse-muted">{view.ticks.map((tick)=><span key={tick.x} className={`absolute top-0 flex -translate-x-1/2 flex-col items-center ${tick.phoneHidden?"max-sm:hidden":""}`} style={{left:`${tick.x*100}%`}}><span className="h-1.5 w-px bg-white/30"/>{withLabel.has(tick.x)&&<span className="mt-1">{tick.label}</span>}</span>)}</div>
     </div>
   </div>;
 }

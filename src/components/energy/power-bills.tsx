@@ -18,7 +18,7 @@ function StateRow({row}:{row:StateChange}){
 }
 
 function StateTable({rows,caption}:{rows:readonly StateChange[];caption:string}){
-  return <table className="w-full text-[14px]">
+  return <div className="overflow-x-auto"><table className="w-full text-[14px]">
     <caption className="sr-only">{caption}</caption>
     <thead><tr className="eyebrow text-left">
       <th scope="col" className="pb-2 pr-3 font-normal">State</th>
@@ -27,7 +27,7 @@ function StateTable({rows,caption}:{rows:readonly StateChange[];caption:string})
       <th scope="col" className="pb-2 text-right font-normal">Change</th>
     </tr></thead>
     <tbody>{rows.map((row)=><StateRow key={row.state} row={row}/>)}</tbody>
-  </table>;
+  </table></div>;
 }
 
 export function PowerBills({now}:{now:Date}){
@@ -54,14 +54,14 @@ export function PowerBills({now}:{now:Date}){
       <p className="mt-1 text-sm leading-6 text-muted">{tile.note}</p>
     </li>)}</ul>
 
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+    <div className="mt-8 grid gap-8 lg:grid-cols-[1.6fr_1fr] [&>*]:min-w-0">
       <div>
         <h3 className="text-lg">Home electricity against prices overall<span className="meta ml-2">change since {summary.firstYear}</span></h3>
         <div className="mt-3"><PriceChart points={points}/></div>
       </div>
       <div>
         <h3 className="text-lg">Year by year</h3>
-        <table className="mt-3 w-full text-[14px]">
+        <div className="mt-3 overflow-x-auto"><table className="w-full text-[14px]">
           <caption className="sr-only">US average residential electricity price and the change in it and in consumer prices overall, by year</caption>
           <thead><tr className="eyebrow text-left">
             <th scope="col" className="pb-2 pr-3 font-normal">Year</th>
@@ -75,7 +75,7 @@ export function PowerBills({now}:{now:Date}){
             <td className="number py-1.5 pr-3 text-right">{p.electricityYoY===null?"—":signed(p.electricityYoY)}</td>
             <td className="number py-1.5 text-right text-muted">{p.inflationYoY===null?"—":signed(p.inflationYoY)}</td>
           </tr>)}</tbody>
-        </table>
+        </table></div>
         <p className="meta mt-3">Changes are on the year before. In 2024 the two rose at about the same rate.</p>
       </div>
     </div>
@@ -90,7 +90,7 @@ export function PowerBills({now}:{now:Date}){
         <h3 className="text-lg">By state<span className="meta ml-2">January to {summary.month.name}, 2026 against 2025</span></h3>
         <p className="meta max-w-md">PJM marks the 13 states and DC served, wholly or partly, by the PJM grid, where data centers are named as the main reason for record capacity auction prices.</p>
       </div>
-      <div className="mt-4 grid gap-8 md:grid-cols-2">
+      <div className="mt-4 grid gap-8 md:grid-cols-2 [&>*]:min-w-0">
         <div><p className="eyebrow mb-2">Largest rises</p><StateTable rows={rising} caption="States with the largest rise in residential electricity price"/></div>
         <div><p className="eyebrow mb-2">Falls and smallest rises</p><StateTable rows={lowest} caption="States where the residential electricity price fell or rose least"/></div>
       </div>

@@ -23,10 +23,10 @@ export function MoneyLoop({totals,deals}:{totals:Record<FlowKind,number>;deals:n
         {arcs.map(({kind,d})=><path key={kind} d={d} fill="none" stroke={COLOR[kind]} strokeWidth={STROKE} markerEnd={`url(#loop-${kind})`}/>)}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <p className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[.14em] text-inverse-muted"><span aria-hidden className="h-2 w-2 rounded-full" style={{background:COLOR.investment}}/>Put in</p>
+        <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.14em] text-inverse-muted"><span aria-hidden className="h-2 w-2 rounded-full" style={{background:COLOR.investment}}/>Put in</p>
         <p className="number mt-1 text-[2.1rem] leading-none">{usdShort(totals.investment)}</p>
         <span aria-hidden className="my-2.5 h-px w-14 bg-white/15"/>
-        <p className="flex items-center gap-2 text-[10.5px] font-medium uppercase tracking-[.14em] text-inverse-muted"><span aria-hidden className="h-2 w-2 rounded-full" style={{background:COLOR.spending}}/>Committed back</p>
+        <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.14em] text-inverse-muted"><span aria-hidden className="h-2 w-2 rounded-full" style={{background:COLOR.spending}}/>Committed back</p>
         <p className="number mt-1 text-[2.1rem] leading-none">{usdShort(totals.spending)}</p>
       </div>
     </div>

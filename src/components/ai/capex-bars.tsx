@@ -11,7 +11,7 @@ export function CapexBars({rows}:{rows:readonly CapexByCompany[]}){
   const largest=rows[0].ttm;
   const quarters=rows.map((row)=>row.quarterEnded).sort();
   return <figure className="w-full">
-    <p className="text-[10.5px] font-medium uppercase tracking-[.14em] text-inverse-muted">Spent on servers, chips and buildings · last 12 months</p>
+    <p className="text-[11px] font-medium uppercase tracking-[.14em] text-inverse-muted">Spent on servers, chips and buildings · last 12 months</p>
     <ul className="mt-5 space-y-4">{rows.map((row)=><li key={row.ticker} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-4">
       <span className="flex min-w-0 items-center gap-2.5 text-[14px] text-inverse-text"><CompanyMark name={row.name}/><span className="truncate">{row.name}</span></span>
       <span className="flex items-center gap-3">

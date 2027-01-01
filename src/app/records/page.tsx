@@ -126,7 +126,7 @@ export default async function RecordsPage({searchParams}:{searchParams:Promise<R
             {HARM_DIMENSIONS.map((d)=>{const level=row.levels[d.key];const weight=HARM_WEIGHT[level];return <td key={d.key} className="p-0">
               <span title={`${d.label}: ${HARM_WORD[level]}`} className="relative flex h-8 items-center justify-center overflow-hidden rounded-[6px] ring-1 ring-[var(--line)]">
                 {weight!==null&&<span aria-hidden className={`absolute inset-0 bg-rust ${HARM_FILL[weight]}`}/>}
-                <span className={`relative mono text-[10px] ${weight!==null&&weight>=2?"text-white":"text-muted"}`}>{weight===null?"?":HARM_WORD[level]}</span>
+                <span className={`relative mono text-[11px] ${weight!==null&&weight>=2?"text-white":"text-muted"}`}>{weight===null?"?":HARM_WORD[level]}</span>
               </span>
             </td>;})}
           </tr></Fragment>;})}</tbody>

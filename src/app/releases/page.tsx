@@ -32,7 +32,7 @@ export default function ReleasesPage(){
         <p className="mono mt-2 text-[11px] text-inverse-muted">frozen {list[0].frozen_at.slice(0,10)} · methodology {list[0].methodology_release}</p>
         <ul className="mt-5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">{list[0].records.map((entry)=><li key={entry.id} title={`sha256 ${entry.sha256}`} className="rounded-lg bg-white/[.06] px-2.5 py-2 ring-1 ring-white/10">
           <span className={`mono block text-[11px] ${entry.status==="scenario-2045"?"text-[#f2b33d]":"text-[#3ddbc4]"}`}>{entry.id}</span>
-          <span className="mono block truncate text-[10px] text-inverse-muted">{entry.sha256.slice(0,12)}…</span>
+          <span className="mono block truncate text-[11px] text-inverse-muted">{entry.sha256.slice(0,12)}…</span>
         </li>)}</ul>
       </Link>}/>
     <section className="pt-8" aria-labelledby="list">

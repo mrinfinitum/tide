@@ -65,7 +65,7 @@ export function TrackerTile({tracker,data,setup,starter=false,prices=null,now}:{
           <div className="flex items-center gap-3">
             <EntityAvatar slug={item.entity.slug} name={item.entity.name}/>
             <div className="min-w-0 flex-1"><Link href={`/tracker/${item.entity.slug}`} className="block truncate text-[14px] hover:underline">{item.entity.name}</Link><p className="mono truncate text-[11px] text-muted">{groupTitle(item.entity.group)}</p></div>
-            <span className="text-right"><span className="number hue-text block text-[22px] leading-none">{item.count}</span><span className="mono text-[10px] text-muted">{item.count===1?"story":"stories"}</span></span>
+            <span className="text-right"><span className="number hue-text block text-[22px] leading-none">{item.count}</span><span className="mono text-[11px] text-muted">{item.count===1?"story":"stories"}</span></span>
           </div>
           {story?<StoryLink id={story.id} className="mt-2 hidden text-[12.5px] leading-snug text-muted hover:text-ink hover:underline wide:line-clamp-2">{splitHeadline(story.title,story.sourceName).headline}</StoryLink>
             :<p className="mt-2 hidden text-[12.5px] text-muted wide:block">No headlines this week.</p>}

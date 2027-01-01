@@ -13,7 +13,7 @@ export function MarketTape({metrics}:{metrics:readonly MetricDatum[]}){
   return <figure className="w-full">
     <table className="w-full border-collapse text-[14px]">
       <caption className="sr-only">Market series behind the scores: latest reading, three-month change and trend</caption>
-      <thead><tr className="border-b border-white/[.12] text-[10.5px] font-medium uppercase tracking-[.12em] text-inverse-muted">
+      <thead><tr className="border-b border-white/[.12] text-[11px] font-medium uppercase tracking-[.12em] text-inverse-muted">
         <th scope="col" className="pb-2.5 text-left font-medium">Series</th>
         <th scope="col" className="pb-2.5 pr-4 text-right font-medium">Latest</th>
         <th scope="col" className="pb-2.5 pr-4 text-right font-medium">3 mo</th>

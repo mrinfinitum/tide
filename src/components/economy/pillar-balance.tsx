@@ -30,8 +30,8 @@ export function PillarBalanceCard({pillars}:{pillars:readonly PillarBalance[]}){
     <ul className="mt-4 grid gap-x-10 gap-y-0.5 md:grid-cols-2">{pillars.map((pillar)=>{
       const words=`${pillar.improving} improving, ${pillar.weakening} weakening, ${pillar.steady} steady${pillar.stale?`, ${pillar.stale} stale`:""}`;
       return <li key={pillar.anchor}>
-        <a href={`#${pillar.anchor}`} className="group grid grid-cols-[minmax(0,1fr)_minmax(5rem,9rem)_1.5rem] items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-[var(--hairline)]" title={words}>
-          <span className="truncate text-[15px] group-hover:underline">{pillar.group}<span className="sr-only">: {words}</span></span>
+        <a href={`#${pillar.anchor}`} className="group grid grid-cols-[minmax(0,1fr)_minmax(4rem,6rem)_1.5rem] sm:grid-cols-[minmax(0,1fr)_minmax(5rem,9rem)_1.5rem] items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-[var(--hairline)]" title={words}>
+          <span className="text-[15px] leading-snug sm:truncate group-hover:underline">{pillar.group}<span className="sr-only">: {words}</span></span>
           <span aria-hidden className="flex h-2 gap-0.5 overflow-hidden rounded-full">
             {pillar.improving>0&&<span className="h-full rounded-full bg-sea" style={{flex:pillar.improving}}/>}
             {pillar.weakening>0&&<span className="h-full rounded-full bg-rust" style={{flex:pillar.weakening}}/>}

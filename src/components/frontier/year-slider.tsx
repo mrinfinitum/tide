@@ -57,8 +57,8 @@ export function YearSlider({views,thisYear,initial=2030}:{views:YearView[];thisY
         <ul className="mt-3 space-y-3">{view.trends.map((t)=><li key={t.key} className="rounded-xl bg-white/[.06] p-3 ring-1 ring-white/10">
           <a href={`#trend-${t.key}`} className="block text-[13px] leading-snug text-inverse-muted hover:text-white">{t.title}</a>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="number text-xl text-white">{t.value}</span>
-            <span className={`mono text-[10.5px] ${t.kind==="measured"?"text-verified":"text-[#f2b33d]"}`}>{t.kind==="measured"?`measured${t.asOf?` · latest from ${t.asOf}`:""}`:"if the trend held"}{t.stale?" · stale data":""}</span></p>
-          {t.range&&<p className="mono mt-0.5 text-[10.5px] text-inverse-muted">95% range {t.range}</p>}
+            <span className={`mono text-[11px] ${t.kind==="measured"?"text-verified":"text-[#f2b33d]"}`}>{t.kind==="measured"?`measured${t.asOf?` · latest from ${t.asOf}`:""}`:"if the trend held"}{t.stale?" · stale data":""}</span></p>
+          {t.range&&<p className="mono mt-0.5 text-[11px] text-inverse-muted">95% range {t.range}</p>}
         </li>)}</ul>
       </section>
 

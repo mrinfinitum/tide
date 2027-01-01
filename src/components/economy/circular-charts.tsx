@@ -1,6 +1,6 @@
 "use client";
 
-import {useState,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 
 /** Logo tiles rendered on the server (CompanyMark), keyed by company; companies without one show their name alone. */
 export type CompanyMarks=Readonly<Record<string,ReactNode>>;
@@ -33,6 +33,9 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
   const [hover,setHover]=useState<string|null>(null);
   const [pinned,setPinned]=useState<string|null>(null);
   const [pinnedCompany,setPinnedCompany]=useState<string|null>(null);
+  /* On a phone the map keeps a readable size and scrolls sideways; it opens centred on the AI labs in the middle. */
+  const scroller=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const el=scroller.current;if(el&&el.scrollWidth>el.clientWidth)el.scrollLeft=(el.scrollWidth-el.clientWidth)/2;},[]);
   const active=hover??pinned;
   const shown=deals.find((deal)=>deal.id===active);
   const focusCompany=pinnedCompany;
@@ -43,7 +46,8 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
   const logoIn=(key:string,x:number,y:number,maxW:number,maxH:number)=>{const logo=logos[key];if(!logo)return null;const fit=Math.min(maxW/logo.width,maxH/logo.height);const w=logo.width*fit,h=logo.height*fit;return <image href={logo.src} x={x-w/2} y={y-h/2} width={w} height={h} preserveAspectRatio="xMidYMid meet"/>;};
   const pill=(x:number,y:number,text:string,anchor:"start"|"end"|"middle")=>{const w=text.length*8.4+16;const left=anchor==="start"?x:anchor==="end"?x-w:x-w/2;return <g><rect x={left} y={y-12} width={w} height={23} rx={6} className="fill-[var(--chip)]"/><text x={left+w/2} y={y+4.5} textAnchor="middle" className="fill-[var(--muted)] text-[12.5px] font-medium uppercase tracking-wider">{text}</text></g>;};
   return <figure className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,19.5rem)] lg:items-start">
-    <svg viewBox={`${-SIDE} 0 ${SIZE+2*SIDE} ${SIZE}`} className="mx-auto block h-auto w-full max-w-[48rem]" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}
+    <div className="min-w-0"><div ref={scroller} className="overflow-x-auto overscroll-x-contain md:overflow-visible">
+    <svg viewBox={`${-SIDE} 0 ${SIZE+2*SIDE} ${SIZE}`} className="mx-auto block h-auto w-full min-w-[560px] max-w-[48rem] md:min-w-0" role="img" aria-label={`${deals.length} deals among ${companies.length} companies, drawn as arrows from payer to payee. The table below lists each one.`}
       onClick={(event)=>{if(event.target===event.currentTarget)clearAll();}}>
       <defs>{(Object.keys(KIND_COLOR) as FlowKind[]).map((kind)=><marker key={kind} id={`arrow-${kind}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={KIND_COLOR[kind]}/></marker>)}</defs>
       {/* The outer track the suppliers sit on. */}
@@ -78,13 +82,14 @@ export function DealRing({companies,ring,hubs,deals,logos={},marks={}}:{companie
             :<><text x={lx} y={node.y-5} textAnchor={right?"start":"end"} className="fill-[var(--ink)] text-[19px] font-medium">{item.name}</text>{pill(lx,node.y+18,item.role,right?"start":"end")}</>}
         </g>;})}
     </svg>
+    </div><p aria-hidden className="mt-2 text-center text-[13px] text-muted md:hidden">Swipe sideways to see the whole map.</p></div>
     <figcaption aria-live="polite" className="rounded-[18px] bg-[var(--raised)] p-6 shadow-[inset_0_0_0_1px_var(--line)] lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:min-h-[26rem] lg:overflow-y-auto md:p-7">
       {shown?<DealCard deal={shown} pinned={Boolean(pinned)&&!hover} company={company} marks={marks} onClose={()=>setPinned(null)} backTo={pinnedCompany?company.get(pinnedCompany)?.name:undefined}/>
         :summary?<CompanyCard summary={summary} company={company} marks={marks} pinned={pinnedCompany===summary.key} onClose={()=>setPinnedCompany(null)} onPick={(id)=>setPinned(id)} onHover={setHover}/>
         :<>
           <p className="eyebrow">The deal card</p>
           <p className="mt-3 text-[22px] font-medium leading-snug tracking-[-.01em]">Pick a company or an arrow.</p>
-          <p className="mt-3 text-[15px] leading-7 text-muted">Click a company to see what it pays out, what it takes in and each of its deals. Each arrow runs from the company paying to the one receiving; point at one to read the deal, or tap it to keep it here. Dashed arrows have no disclosed figure.</p>
+          <p className="mt-3 text-[15px] leading-7 text-muted">Tap a company to see what it pays out, what it takes in and each of its deals. Each arrow runs from the company paying to the one receiving; point at one to read the deal, or tap it to keep it here. Dashed arrows have no disclosed figure.</p>
         </>}
     </figcaption>
   </figure>;

@@ -237,13 +237,19 @@ a.hero-inset:hover { background: rgba(0,0,0,.35); }
 .pill-group > * { border-radius: 9px; padding: .4em .8em; font-size: 13px; color: var(--muted); transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
 .pill-group > *:hover { color: var(--ink); }
 .pill-group > [aria-current] { background: var(--chip-active); color: var(--ink); }
+/* Phones and touch screens: chips and pill buttons get a finger-sized target. */
+@media (pointer: coarse), (max-width: 767px) {
+  .pill { min-height: 40px; }
+  .pill-sm, .pill-group > * { min-height: 36px; }
+  .pill-group > * { display: inline-flex; align-items: center; }
+}
 .text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 .text-link { transition: text-decoration-color var(--dur-fast) var(--ease); }
 .text-link:hover { text-decoration-color: currentColor; }
 
 /* Chart text and gridlines. Ticks are mono, one step under the sans beside them, in a text ink (never a mark
    color); gridlines are hairlines drawn beneath the marks. Use on SVG <text> and <line>, or on HTML captions. */
-.chart-tick { font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; letter-spacing: 0; fill: var(--muted); color: var(--muted); }
+.chart-tick { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: 0; fill: var(--muted); color: var(--muted); }
 .chart-grid { stroke: color-mix(in srgb, var(--muted) 26%, transparent); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
 .chart-baseline { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 

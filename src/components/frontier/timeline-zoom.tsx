@@ -21,7 +21,7 @@ export function TimelineZoom({panels, phoneDefault, wideDefault}: {panels: ZoomP
       {panels.map((panel) => <button key={panel.key} type="button" onClick={() => setChosen(panel.key)}
         aria-pressed={chosen === null ? undefined : chosen === panel.key} data-default={chosen === null ? lit(panel.key) : undefined}
         className={`zoom-pill cursor-pointer rounded-full px-3 py-1.5 text-[12px] ring-1 ring-white/15 transition-colors ${chosen === panel.key ? "bg-white text-black" : "text-inverse-muted hover:text-white"}`}>
-        {panel.label} <span className="mono ml-0.5 text-[10px] opacity-70">{panel.count}</span>
+        {panel.label} <span className="mono ml-0.5 text-[11px] opacity-70">{panel.count}</span>
       </button>)}
     </div>
     {panels.map((panel) => <div key={panel.key} className={shown(panel.key)}>{panel.node}</div>)}

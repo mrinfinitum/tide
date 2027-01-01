@@ -16,7 +16,7 @@ export function AiNewsFeed({items}:{items:readonly AiIndustryNewsItem[]}){
     return <li key={item.id} className="card group relative flex flex-col overflow-hidden">
       {photo?<StoryPicture src={photo} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
         :<div aria-hidden className="news-paper news-paper-1 relative flex aspect-[16/10] flex-col justify-between p-5 md:p-6">
-          <p className="relative flex items-center justify-between gap-3"><span className="eyebrow">Company post</span><span className="mono text-[10px] tracking-[.08em] text-muted uppercase">No photo</span></p>
+          <p className="relative flex items-center justify-between gap-3"><span className="eyebrow">Company post</span><span className="mono text-[11px] tracking-[.08em] text-muted uppercase">No photo</span></p>
           <p className="display relative text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.1]">{item.source}</p>
         </div>}
       <div className="flex flex-1 flex-col p-5 md:p-6">

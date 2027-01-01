@@ -80,14 +80,14 @@ export function PricesTile({titleId, name, edit, prices, now}: {titleId: string;
             </p>
           </div>
           {view ? <Spark points={line} label={`${asset.name}, ${RANGES.find((r) => r.key === range)!.label}: ${usd(view.base.price)} on ${day(view.base.date)} to ${price !== null ? usd(price) : "no price"}.`}/>
-            : <span className="mono text-center text-[10px] text-muted">{asset.ranges.length ? "No data this far back" : ""}</span>}
+            : <span className="mono text-center text-[11px] text-muted">{asset.ranges.length ? "No data this far back" : ""}</span>}
           <div className="text-right">
             <p className="number text-[15px] leading-5">{price !== null ? usd(price) : "—"}</p>
             <p className="mono text-[11px] text-muted">{change !== null ? <><span aria-hidden>{change > 0 ? "↑ " : change < 0 ? "↓ " : "→ "}</span>{pct(change)}</> : asset.historyNote && !quote ? "" : "—"}</p>
           </div>
         </li>;
       })}</ul>}
-    <p className="mono mt-3 shrink-0 text-[10.5px] leading-4 text-muted">
+    <p className="mono mt-3 shrink-0 text-[11px] leading-4 text-muted">
       {sources.length ? `${sources.join(", ")}. ` : ""}Updates every 15 s while open; times UTC. Not investment advice.
     </p>
   </section>;
