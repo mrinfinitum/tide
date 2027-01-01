@@ -37,9 +37,9 @@ const cachedIndexPack=cachedRead("classified-stories-pack",(promptVersion:number
 export const cachedClassifiedStories=async(promptVersion:number,sinceIso:string)=>unpackForIndex(await cachedIndexPack(promptVersion,sinceIso));
 export const cachedUnclassifiedCount=cachedRead("unclassified-count",(promptVersion:number,sinceIso:string,asOfIso:string)=>countUnclassifiedSince(promptVersion,sinceIso,asOfIso));
 export const cachedLatestRun=cachedRead("latest-run",(provider:string)=>latestIngestionRun(provider));
-export const cachedNewsDesk=cachedRead("news-desk",(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean)=>loadNewsDesk(promptVersion,sinceIso,limit,relevantOnly),DAY_READ_TTL_SECONDS);
+export const cachedNewsDesk=cachedRead("news-desk",(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,withLaunches:boolean)=>loadNewsDesk(promptVersion,sinceIso,limit,relevantOnly,withLaunches),DAY_READ_TTL_SECONDS);
 /** The desk's counts over its whole window (a few hundred small rows), refreshed when news is ingested or classified. */
-export const cachedDeskVolume=cachedRead("news-volume",(promptVersion:number,sinceIso:string)=>loadDeskVolume(promptVersion,sinceIso),DAY_READ_TTL_SECONDS);
+export const cachedDeskVolume=cachedRead("news-volume",(promptVersion:number,sinceIso:string,withLaunches:boolean)=>loadDeskVolume(promptVersion,sinceIso,withLaunches),DAY_READ_TTL_SECONDS);
 /** The tracker's per-entity counts and latest stories since a day-rounded start, computed from the headlines' text
  *  and cached as that small result. Only the stories shown have their URLs read. */
 export const cachedTrackerActivity=cachedRead("tracker-activity",async(sinceIso:string,limit:number):Promise<{storyCount:number;activity:{slug:string;count:number;stories:TrackedStory[]}[]}>=>{

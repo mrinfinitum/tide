@@ -95,13 +95,15 @@ export interface NewsDesk {
   error:string|null;
 }
 
-export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{relevantOnly?:boolean}={}):Promise<NewsDesk>{
+/** The News desk. relevantOnly lists threat signals only; withLaunches (with relevantOnly) adds frontier AI lab launches,
+ *  which carry no threat signal and never reach the threat index. */
+export async function loadNewsDeskData(now=new Date(),{relevantOnly=false,withLaunches=false}:{relevantOnly?:boolean;withLaunches?:boolean}={}):Promise<NewsDesk>{
   const tagger=activeTagger();
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
   try{
     const [rows,run,volume]=await Promise.all([
-      cachedNewsDesk(tagger.version,dayIso(since),NEWS_DESK_LIMIT,relevantOnly),cachedLatestRun("news"),
-      relevantOnly?cachedDeskVolume(tagger.version,dayIso(since)).catch(()=>null):Promise.resolve(null),
+      cachedNewsDesk(tagger.version,dayIso(since),NEWS_DESK_LIMIT,relevantOnly,withLaunches),cachedLatestRun("news"),
+      relevantOnly?cachedDeskVolume(tagger.version,dayIso(since),withLaunches).catch(()=>null):Promise.resolve(null),
     ]);
     return {rows:oneEach(rows),volume:volume&&oneRowPerStory(volume,(row)=>splitHeadline(row.title,row.sourceName).headline,()=>false),feeds:freshness(run,now),tagger,error:null};
   }catch(error){
@@ -113,7 +115,7 @@ export async function loadNewsDeskData(now=new Date(),{relevantOnly=false}:{rele
 export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:NewsDeskRow[];feeds:ReturnType<typeof freshness>;error:string|null}>{
   const since=new Date(now.getTime()-3*DAY_MS).toISOString();
   try{
-    const [rows,run]=await Promise.all([cachedNewsDesk(activeTagger().version,dayIso(since),limit,false),cachedLatestRun("news")]);
+    const [rows,run]=await Promise.all([cachedNewsDesk(activeTagger().version,dayIso(since),limit,false,false),cachedLatestRun("news")]);
     return {rows:oneEach(rows),feeds:freshness(run,now),error:null};
   }catch(error){ return {rows:[],feeds:freshness(null,now),error:temporarilyDown("News",error)}; }
 }
@@ -121,7 +123,7 @@ export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:News
 /** The newest threat-relevant headlines for the home widget: a short list, or an honest error. */
 export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
-  try{ return {rows:await cachedNewsDesk(activeTagger().version,dayIso(since),limit,true),error:null}; }
+  try{ return {rows:await cachedNewsDesk(activeTagger().version,dayIso(since),limit,true,false),error:null}; }
   catch(error){ return {rows:[],error:temporarilyDown("News",error)}; }
 }
 

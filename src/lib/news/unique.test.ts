@@ -1,5 +1,14 @@
 import {describe,expect,it} from "vitest";
-import {headlineKey,oneRowPerStory,uniqueByUrl} from "./unique";
+import {headlineKey,MAX_STORED_URL_BYTES,oneRowPerStory,partitionStorableUrls,uniqueByUrl} from "./unique";
+
+describe("partitionStorableUrls",()=>{
+  it("keeps links up to the limit and sets aside longer ones, counting bytes rather than characters",()=>{
+    const atLimit={url:"https://x/"+"a".repeat(MAX_STORED_URL_BYTES-10)};
+    const over={url:"https://x/"+"a".repeat(MAX_STORED_URL_BYTES-9)};
+    const wide={url:"https://x/"+"é".repeat(MAX_STORED_URL_BYTES/2)};
+    expect(partitionStorableUrls([atLimit,over,wide])).toEqual({storable:[atLimit],tooLong:[over,wide]});
+  });
+});
 
 describe("uniqueByUrl",()=>{
   it("keeps the first copy of each URL, taking a later copy's image only when the first has none",()=>{

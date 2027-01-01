@@ -1,6 +1,7 @@
 import "server-only";
 import {isSexualizedContent} from "@/lib/content/sexual-content";
 import {databaseTimestampString,queryRows} from "@/lib/db/server";
+import {AI_LAUNCH_SQL,isAiLaunchHeadline} from "@/lib/news/ai-launch";
 import {uniqueByUrl} from "@/lib/news/unique";
 import type {ClassifiedStory,IndexPack,ThreatIndexResult,ThreatSignal} from "@/lib/threat/engine";
 import {isThreatCategory,type SourceKind,type ThreatStage} from "@/lib/threat/taxonomy";
@@ -193,6 +194,9 @@ export interface NewsDeskRow {
   id:string;url:string;title:string;summary:string|null;sourceName:string;sourceKind:SourceKind;publishedAt:string;availableAt:string;
   /** The publisher's own feed image, or null when its feed had none. */
   imageUrl:string|null;
+  /** True for a story with no threat signal that is listed because it announces a launch from a frontier AI lab
+   *  (lib/news/ai-launch.ts). Absent on every other story. */
+  aiLaunch?:boolean;
   /** The publisher's own description from its article page (og:description) and when the page was read, for stories
    *  whose feed gave no usable summary. Null when the page was not read or offered none. */
   pageDescription:null|{text:string;readAt:string};
@@ -205,16 +209,18 @@ const PAGE_COLUMNS="n.image_url,n.page_description,n.image_checked_at as page_re
 const NO_PAGE_COLUMNS="n.image_url,null::text as page_description,null::timestamptz as page_read_at";
 type DeskColumns=typeof PAGE_COLUMNS|typeof NO_PAGE_COLUMNS;
 
-async function deskRowsOrWithoutPage(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,storyIds:readonly string[]|null=null):Promise<NewsDeskRow[]>{
-  try{ return await deskRows(promptVersion,sinceIso,limit,relevantOnly,PAGE_COLUMNS,storyIds); }
+async function deskRowsOrWithoutPage(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,storyIds:readonly string[]|null=null,withLaunches=false):Promise<NewsDeskRow[]>{
+  try{ return await deskRows(promptVersion,sinceIso,limit,relevantOnly,PAGE_COLUMNS,storyIds,withLaunches); }
   catch(error){
     if((error as {code?:string})?.code!=="42703"&&!/page_description/.test(String((error as Error)?.message)))throw error;
-    return deskRows(promptVersion,sinceIso,limit,relevantOnly,NO_PAGE_COLUMNS,storyIds);
+    return deskRows(promptVersion,sinceIso,limit,relevantOnly,NO_PAGE_COLUMNS,storyIds,withLaunches);
   }
 }
 
-export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number,relevantOnly=false):Promise<NewsDeskRow[]>{
-  return deskRowsOrWithoutPage(promptVersion,sinceIso,limit,relevantOnly);
+/** The newest stories since a date. relevantOnly keeps threat signals only; withLaunches (with relevantOnly) also
+ *  keeps classified stories whose headline announces a frontier AI lab launch (lib/news/ai-launch.ts). */
+export async function loadNewsDesk(promptVersion:number,sinceIso:string,limit:number,relevantOnly=false,withLaunches=false):Promise<NewsDeskRow[]>{
+  return deskRowsOrWithoutPage(promptVersion,sinceIso,limit,relevantOnly,null,withLaunches);
 }
 
 /** One stored story with its classification, or null when the id is unknown. */
@@ -234,16 +240,16 @@ export async function loadNewsStories(promptVersion:number,ids:readonly string[]
 /** A relevant story reduced to what the News desk header counts: no summaries, URLs or rationales. */
 export interface DeskVolumeRow {title:string;sourceName:string;publishedAt:string;domains:string[];signals:{category:string;severity:number}[]}
 
-/** Every story the classifier marked relevant since a date, reduced to the fields the desk's day chart, story count
+/** Every story the classifier marked relevant since a date (and, with withLaunches, every frontier AI lab launch), reduced to the fields the desk's day chart, story count
  *  and topic counts need. The desk itself lists only the newest stories, so these counts come from this read. Hidden
  *  stories are dropped by title here; the full rule also reads summaries, which this read leaves out to stay small. */
-export async function loadDeskVolume(promptVersion:number,sinceIso:string):Promise<DeskVolumeRow[]>{
+export async function loadDeskVolume(promptVersion:number,sinceIso:string,withLaunches=false):Promise<DeskVolumeRow[]>{
   const rows=await queryRows<{title:string;source_name:string;published_at:Timestamp;domains:unknown;signals:unknown}>(`select n.title,n.source_name,n.published_at,c.domains,
       (select coalesce(jsonb_agg(jsonb_build_object('category',s->'category','severity',s->'severity')),'[]'::jsonb) from jsonb_array_elements(c.signals) s) as signals
     from public.news_items n
     join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1
-    where n.published_at >= $2 and c.status='classified' and c.relevant
-    order by n.published_at desc`,[promptVersion,sinceIso]);
+    where n.published_at >= $2 and c.status='classified' and (c.relevant or ($3::boolean and n.title ~* $4 and n.title ~* $5))
+    order by n.published_at desc`,[promptVersion,sinceIso,withLaunches,AI_LAUNCH_SQL.names,AI_LAUNCH_SQL.words]);
   const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
   return rows.filter((row)=>!isSexualizedContent(row.title,null)).map((row)=>({
     title:row.title,sourceName:row.source_name,publishedAt:databaseTimestampString(row.published_at),domains:strings(row.domains),
@@ -251,18 +257,20 @@ export async function loadDeskVolume(promptVersion:number,sinceIso:string):Promi
   }));
 }
 
-async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,columns:DeskColumns,storyIds:readonly string[]|null=null):Promise<NewsDeskRow[]>{
+async function deskRows(promptVersion:number,sinceIso:string,limit:number,relevantOnly:boolean,columns:DeskColumns,storyIds:readonly string[]|null=null,withLaunches=false):Promise<NewsDeskRow[]>{
   const rows=await queryRows<Parameters<typeof mapItem>[0]&{status:"classified"|"refused"|null;model:string|null;classified_at:Timestamp|null;relevant:boolean|null;stage:ThreatStage|null;domains:unknown;signals:unknown;entities:unknown;neutral_summary:string|null;economic_relevance:string|null;page_description:string|null;page_read_at:Timestamp|null}>(`select n.id,n.url,n.source_name,n.source_kind,n.title,n.summary,n.published_at,n.available_at,${columns},
       c.status,c.model,c.classified_at,c.relevant,c.stage,c.domains,c.signals,c.entities,c.neutral_summary,c.economic_relevance
     from public.news_items n
     left join public.news_classifications c on c.news_item_id=n.id and c.prompt_version=$1
-    where n.published_at >= $2 and ($4::boolean is false or (c.status='classified' and c.relevant)) and ($5::uuid[] is null or n.id=any($5::uuid[]))
+    where n.published_at >= $2 and ($5::uuid[] is null or n.id=any($5::uuid[]))
+      and ($4::boolean is false or (c.status='classified' and (c.relevant or ($6::boolean and n.title ~* $7 and n.title ~* $8))))
     order by n.published_at desc
-    limit $3`,[promptVersion,sinceIso,limit,relevantOnly,storyIds?[...storyIds]:null]);
+    limit $3`,[promptVersion,sinceIso,limit,relevantOnly,storyIds?[...storyIds]:null,withLaunches,AI_LAUNCH_SQL.names,AI_LAUNCH_SQL.words]);
   const strings=(value:unknown)=>Array.isArray(value)?value.filter((item):item is string=>typeof item==="string"):[];
   // Stored stories are kept, but sexualized ones are never shown: lib/content/sexual-content.ts.
   return rows.filter((row)=>!isSexualizedContent(row.title,row.summary,row.neutral_summary,row.page_description)).map((row)=>({
     ...mapItem(row),
+    ...(row.status==="classified"&&row.relevant===false&&isAiLaunchHeadline(row.title)?{aiLaunch:true}:{}),
     pageDescription:row.page_description&&row.page_read_at?{text:row.page_description,readAt:databaseTimestampString(row.page_read_at)}:null,
     classification:row.status===null?null:{status:row.status,model:row.model??"",classifiedAt:row.classified_at?databaseTimestampString(row.classified_at):"",relevant:row.relevant,stage:row.stage,domains:strings(row.domains),signals:parseSignals(row.signals),entities:strings(row.entities),neutralSummary:row.neutral_summary,economicRelevance:row.economic_relevance},
   }));

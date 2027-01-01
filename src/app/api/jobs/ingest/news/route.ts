@@ -5,6 +5,7 @@ import {createIngestionRun,finishIngestionRun} from "@/lib/data/repositories/ing
 import {insertNewsItems} from "@/lib/data/repositories/news";
 import {isAuthorizedJob} from "@/lib/jobs/auth";
 import {NEWS_SOURCES} from "@/lib/threat/sources";
+import {MAX_STORED_URL_BYTES,partitionStorableUrls} from "@/lib/news/unique";
 
 export const maxDuration=60;
 
@@ -17,8 +18,11 @@ async function ingest(request:Request){
 
   const results=await fetchAllNewsSources(startedAt);
   const errors=results.filter((result)=>result.error).map((result)=>({source:result.source.slug,message:result.error}));
+  // A link too long for the URL index would fail its whole batch of stories, so it is left out and reported.
+  const {storable,tooLong}=partitionStorableUrls(results.flatMap((result)=>result.items));
+  for(const item of tooLong)errors.push({source:item.sourceSlug,message:`Skipped a story whose link is over ${MAX_STORED_URL_BYTES} bytes: ${item.title.slice(0,120)}`});
   let written=0;
-  try{written=await insertNewsItems(results.flatMap((result)=>result.items));}
+  try{written=await insertNewsItems(storable);}
   catch(error){errors.push({source:"database",message:error instanceof Error?error.message:"Unknown error"});}
   const successful=results.filter((result)=>!result.error).length;
   const status=errors.length===0?"success":successful>0&&!errors.some((error)=>error.source==="database")?"partial":"failed";

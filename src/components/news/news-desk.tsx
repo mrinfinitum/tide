@@ -64,7 +64,7 @@ function ClassificationLine({row,className="mt-2.5"}:{row:NewsDeskRow;className?
   const classification=row.classification;
   if(!classification)return <p className={`meta ${className}`}>Awaiting classification</p>;
   if(classification.status==="refused")return <p className={`meta ${className}`}>Not classified: the model declined this story</p>;
-  if(!classification.relevant)return <p className={`meta ${className}`}>Not a threat signal</p>;
+  if(!classification.relevant)return <p className={`meta ${className}`}>{row.aiLaunch?"AI launch · not a threat signal":"Not a threat signal"}</p>;
   const signals=classification.signals.filter((signal)=>isThreatCategory(signal.category));
   return <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] ${className}`}>
     {signals.map((signal)=>{const level=Math.min(4,Math.max(0,signal.severity));return <span key={signal.category} className="inline-flex items-center gap-1.5">

@@ -30,9 +30,10 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const filters=parseDeskFilters(params);
   const requestedPage=Number(Array.isArray(params.page)?params.page[0]:params.page);
   const now=new Date();
-  // Only stories the classifier tagged as threat signals: the feeds also carry shopping deals and other noise.
-  const [{rows,volume,feeds,tagger,error},announcements,spotlights]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true}),loadAiIndustryNews(),loadNewsSpotlights()]);
-  // The header counts every relevant story in the window; the list below holds only the newest NEWS_DESK_LIMIT.
+  // Stories the classifier tagged as threat signals, plus launches from the frontier AI labs (lib/news/ai-launch.ts):
+  // the feeds also carry shopping deals and other noise.
+  const [{rows,volume,feeds,tagger,error},announcements,spotlights]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true,withLaunches:true}),loadAiIndustryNews(),loadNewsSpotlights()]);
+  // The header counts every story the desk lists in the window; the list below holds only the newest NEWS_DESK_LIMIT.
   const counted=volume?volume.map((row)=>({...row,classification:{status:"classified",relevant:true,domains:row.domains,signals:row.signals}})):rows;
   const countedAll=volume!==null||rows.length<NEWS_DESK_LIMIT;
   const visible=filterDeskRows(rows,filters);
@@ -52,7 +53,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   return <AppShell active="news">
     <JsonLd data={sectionGraph("/news","CollectionPage")}/>
     <NewsBento eyebrow={error?"Temporarily down":`${counted.length.toLocaleString("en-US")}${countedAll?"":"+"} stories · ${new Set(counted.map((row)=>row.sourceName)).size} publishers · last 7 days`}
-      lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems.</p>}
+      lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems, plus launches from the major AI labs.</p>}
       note={!error&&feeds.stale?"Stale: the news feeds have missed a scheduled run.":undefined}
       filters={filters} counts={countTopics(counted)} total={counted.length} days={counted.length>0?dailyVolume(counted,now):[]} feature={feature} now={now.getTime()}/>
     <section className="pt-8">
