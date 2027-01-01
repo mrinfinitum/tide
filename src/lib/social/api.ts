@@ -27,14 +27,14 @@ export const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 export const SHA256=/^[0-9a-f]{64}$/;
 
 /**
- * Every media file in the content must already be uploaded and checked, and the draft must state the file's real
- * type, size and duration (as the check read them), so the hash and the review page describe the actual file.
+ * Every media file in the content must already be uploaded, and the draft must state the stored type, size and
+ * duration, so the hash and the review page describe the same file.
  */
 export async function mediaProblems(content:Content):Promise<string[]>{
   const stored=await mediaBySha(content.media.map((m)=>m.sha256));
   return content.media.flatMap((m,i)=>{
     const s=stored.get(m.sha256);
-    if(!s)return [`media.${i}: ${m.sha256} is not uploaded and checked yet. POST /api/social/media, upload, then verify.`];
+    if(!s)return [`media.${i}: ${m.sha256} is not uploaded yet. POST it (or its preview) to /api/social/media.`];
     if(s.mime!==m.mime||s.width!==m.width||s.height!==m.height||(s.durationMs??null)!==(m.durationMs??null))
       return [`media.${i}: the stored file is ${s.mime} ${s.width}×${s.height}${s.durationMs?` ${s.durationMs} ms`:""}. Use those values.`];
     return [];

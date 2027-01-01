@@ -9,6 +9,15 @@ import {PlatformPreview} from "./previews";
 const SERIES_NAMES={"2045":"2045 series",news:"News",other:"Other"} as const;
 const PLACEMENT_NAMES={feed:"Feed post",reel:"Reel",story:"Story"} as const;
 const when=(iso:string)=>formatCentral(iso);
+const mb=(bytes:number)=>`${(bytes/1_000_000).toFixed(bytes<1_000_000?2:1)} MB`;
+const megabytes=(sha:string,b:PostBundle)=>{const s=b.media[sha];return s?mb(s.bytes):"not uploaded";};
+function shownAs(sha:string,b:PostBundle):string{
+  const s=b.media[sha];
+  if(!s)return "Not uploaded yet.";
+  if(s.exact)return "Shown above: the exact file.";
+  const kind=s.preview.mime==="video/mp4"?"a preview clip":"one frame";
+  return `Shown above: ${kind} (${mb(s.preview.bytes)}). The full file is checked by its fingerprint before posting.`;
+}
 
 export function StatePill({state}:{state:PostBundle["state"]}){
   const strong=state==="waiting"||state==="changes-requested";
@@ -49,15 +58,16 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
     <Flags version={version}/>
 
     <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {c.platforms.map((p)=><PlatformPreview key={p} platform={p} content={c}/>)}
+      {c.platforms.map((p)=><PlatformPreview key={p} platform={p} content={c} media={bundle.media}/>)}
     </div>
-    <p className="meta mt-2">Previews are approximate frames. The files, text and sizes are exactly what was submitted.</p>
+    <p className="meta mt-2">Previews are approximate frames. Text, stills and sizes are exactly what was submitted. A reel marked &ldquo;Preview copy&rdquo; is a lighter copy. Your approval covers the full-size file, and the posting check refuses any other.</p>
 
     <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
       <dt className="meta">AI label</dt><dd>{c.aiLabel?"On: set by hand on each platform when posting":"Off"}</dd>
       {c.media.map((m,i)=><div key={`${m.sha256}-${i}`} className="contents">
         <dt className="meta">{c.media.length>1?`Slide ${i+1}`:m.mime==="video/mp4"?"Video":"Image"}</dt>
-        <dd>{m.width}×{m.height} {m.mime.split("/")[1].toUpperCase()}{m.durationMs?`, ${(m.durationMs/1000).toFixed(1)} s`:""}
+        <dd>{m.width}×{m.height} {m.mime.split("/")[1].toUpperCase()}{m.durationMs?`, ${(m.durationMs/1000).toFixed(1)} s`:""}, {megabytes(m.sha256,bundle)}
+          <span className="mt-1 block text-muted">{shownAs(m.sha256,bundle)}</span>
           {m.mime!=="video/mp4"&&<span className="mt-1 block text-muted">Alt text: {m.alt||<em>none</em>}</span>}</dd>
       </div>)}
       {c.sources.length>0&&<><dt className="meta">Sources</dt><dd><ul className="space-y-1">{c.sources.map((s)=><li key={s.url}>

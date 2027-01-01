@@ -2,36 +2,54 @@ import "server-only";
 import {randomUUID} from "node:crypto";
 import {getDatabase,queryRows} from "@/lib/db/server";
 import type {Content,MediaType} from "./content";
+import type {MediaRecord} from "./media-preview";
 import type {Flag} from "./rules";
 import {isApproved,latestVersion,postState,type DecisionRef,type PostState,type PublicationRef,type VersionRef} from "./status";
 
 // Database access for the post-approval app (tables from migration 202701010029_social_review.sql). Versions,
 // decisions and publication reports are only ever inserted: nothing here updates or deletes them.
 
-export interface StoredMedia{sha256:string;mime:MediaType;bytes:number;width:number;height:number;durationMs:number|null;storageKey:string;verifiedAt:string}
+export interface StoredMedia extends MediaRecord{storedAt:string}
 export interface StoredVersion extends VersionRef{content:Content;flags:Flag[];note:string|null}
 export interface PostBundle{
   id:string;label:string;createdAt:string;state:PostState;
   versions:StoredVersion[];decisions:DecisionRef[];publications:PublicationRef[];sentVersionIds:Set<string>;
   latest:StoredVersion;
+  /** Stored media for every file any version names, by SHA-256. A file missing here was never uploaded. */
+  media:Record<string,StoredMedia>;
 }
 
-type MediaRow={sha256:string;mime:MediaType;bytes:string;width:number;height:number;duration_ms:number|null;storage_key:string;verified_at:string};
-const toMedia=(r:MediaRow):StoredMedia=>({sha256:r.sha256,mime:r.mime,bytes:Number(r.bytes),width:r.width,height:r.height,durationMs:r.duration_ms,storageKey:r.storage_key,verifiedAt:r.verified_at});
+type MediaRow={sha256:string;mime:MediaType;bytes:string;width:number;height:number;duration_ms:number|null;
+  preview_mime:MediaType;preview_sha256:string;preview_bytes:number;stored_at:string};
+const MEDIA_COLUMNS="sha256,mime,bytes::text as bytes,width,height,duration_ms,preview_mime,preview_sha256,preview_bytes,stored_at::text as stored_at";
+const toMedia=(r:MediaRow):StoredMedia=>({sha256:r.sha256,mime:r.mime,bytes:Number(r.bytes),width:r.width,height:r.height,durationMs:r.duration_ms,
+  preview:{mime:r.preview_mime,bytes:r.preview_bytes,sha256:r.preview_sha256},exact:r.preview_sha256===r.sha256,storedAt:r.stored_at});
 
-export async function saveMedia(m:Omit<StoredMedia,"verifiedAt">):Promise<StoredMedia>{
-  const rows=await queryRows<MediaRow>(`insert into public.social_media (sha256,mime,bytes,width,height,duration_ms,storage_key)
-    values ($1,$2,$3,$4,$5,$6,$7) on conflict (sha256) do update set sha256=excluded.sha256
-    returning sha256,mime,bytes::text as bytes,width,height,duration_ms,storage_key,verified_at::text as verified_at`,
-  [m.sha256,m.mime,m.bytes,m.width,m.height,m.durationMs,m.storageKey]);
-  return toMedia(rows[0]);
+/**
+ * Stores checked media with its preview bytes. A file already stored under that SHA-256 is never replaced, so what
+ * the owner saw stays what was stored: the existing record comes back with created false.
+ */
+export async function saveMedia(m:MediaRecord,previewBytes:Uint8Array):Promise<{media:StoredMedia;created:boolean}>{
+  const rows=await queryRows<MediaRow>(`insert into public.social_media (sha256,mime,bytes,width,height,duration_ms,preview,preview_mime,preview_sha256,preview_bytes)
+    values ($1,$2,$3,$4,$5,$6,decode($7,'base64'),$8,$9,$10) on conflict (sha256) do nothing returning ${MEDIA_COLUMNS}`,
+  [m.sha256,m.mime,m.bytes,m.width,m.height,m.durationMs,Buffer.from(previewBytes).toString("base64"),m.preview.mime,m.preview.sha256,m.preview.bytes]);
+  if(rows[0])return {media:toMedia(rows[0]),created:true};
+  const existing=(await mediaBySha([m.sha256])).get(m.sha256);
+  if(!existing)throw new Error("Media insert returned nothing");
+  return {media:existing,created:false};
 }
 
 export async function mediaBySha(shas:string[]):Promise<Map<string,StoredMedia>>{
   if(!shas.length)return new Map();
-  const rows=await queryRows<MediaRow>(`select sha256,mime,bytes::text as bytes,width,height,duration_ms,storage_key,verified_at::text as verified_at
-    from public.social_media where sha256 = any($1::text[])`,[shas]);
+  const rows=await queryRows<MediaRow>(`select ${MEDIA_COLUMNS} from public.social_media where sha256 = any($1::text[])`,[[...new Set(shas)]]);
   return new Map(rows.map((r)=>[r.sha256,toMedia(r)]));
+}
+
+/** The stored bytes to show for a file: the file itself, or its preview. */
+export async function mediaPreview(sha256:string):Promise<{mime:MediaType;bytes:Buffer}|null>{
+  const [row]=await queryRows<{preview_mime:MediaType;preview:string}>(
+    "select preview_mime,encode(preview,'base64') as preview from public.social_media where sha256=$1",[sha256]);
+  return row?{mime:row.preview_mime,bytes:Buffer.from(row.preview,"base64")}:null;
 }
 
 type VersionRow={id:string;post_id:string;number:number;content:Content;content_hash:string;flags:Flag[];note:string|null;created_at:string};
@@ -77,6 +95,7 @@ export async function loadPosts(postIds:string[]):Promise<PostBundle[]>{
   const allDecisions:DecisionRef[]=decisions.map((d)=>({versionId:d.version_id,contentHash:d.content_hash,decision:d.decision,changeRequest:d.change_request,decidedAt:d.decided_at,decidedBy:d.decided_by}));
   const allPublications:PublicationRef[]=publications.map((p)=>({versionId:p.version_id,contentHash:p.content_hash,platform:p.platform,url:p.url,reportedAt:p.reported_at}));
   const sentVersionIds=new Set(sent.map((s)=>s.version_id));
+  const media=Object.fromEntries(await mediaBySha(allVersions.flatMap((v)=>v.content.media.map((m)=>m.sha256))));
   const byId=new Map(posts.map((p)=>[p.id,p]));
   return postIds.flatMap((id)=>{
     const post=byId.get(id);
@@ -84,7 +103,7 @@ export async function loadPosts(postIds:string[]):Promise<PostBundle[]>{
     const latest=latestVersion(mine,id);
     if(!post||!latest)return [];
     const ids=new Set(mine.map((v)=>v.id));
-    return [{id,label:post.label,createdAt:post.created_at,versions:mine,latest,sentVersionIds,
+    return [{id,label:post.label,createdAt:post.created_at,versions:mine,latest,sentVersionIds,media,
       decisions:allDecisions.filter((d)=>ids.has(d.versionId)),publications:allPublications.filter((p)=>ids.has(p.versionId)),
       state:postState(id,mine,allDecisions,sentVersionIds,allPublications)}];
   });

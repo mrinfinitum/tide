@@ -1,10 +1,12 @@
--- Post approval for Frontier Drift's social accounts (social.frontierdrift.org). Additive: six new tables, nothing else changes.
+-- Post approval for Frontier Drift's social accounts (social.frontierdrift.org). Additive: seven new tables, nothing else changes.
 --
 -- The social-media session adds drafts, and the owner accepts or rejects each one. The app never posts to a network.
 -- A version is never edited after it is stored: a change is a new version with a new content_hash. A decision applies
 -- only to the content_hash it names, so approving one version never approves another. Decisions and publication
 -- reports are append-only: the code only inserts them, so the record of who decided what, and when, is kept.
--- Media files are stored in a private Cloudflare R2 bucket under their own SHA-256, so a stored file cannot change either.
+-- Media is stored here, keyed by the SHA-256 of the file that will be posted, and never replaced. A still is stored
+-- whole (exact). A file too large to send, in practice a reel, is stored as a small preview clip or frame, and the
+-- posting check still compares the full file's SHA-256.
 -- (The migration runner splits on semicolons, so comments here avoid them.)
 
 create table if not exists public.social_media (
@@ -14,8 +16,12 @@ create table if not exists public.social_media (
   width int not null check (width > 0),
   height int not null check (height > 0),
   duration_ms int check (duration_ms is null or duration_ms > 0),
-  storage_key text not null unique check (char_length(storage_key) between 1 and 200),
-  verified_at timestamptz not null default now()
+  preview bytea not null,
+  preview_mime text not null check (preview_mime in ('image/jpeg', 'image/png', 'video/mp4')),
+  preview_sha256 text not null check (preview_sha256 ~ '^[0-9a-f]{64}$'),
+  preview_bytes int not null check (preview_bytes between 1 and 3145728),
+  stored_at timestamptz not null default now(),
+  check (octet_length(preview) = preview_bytes)
 );
 
 create table if not exists public.social_posts (

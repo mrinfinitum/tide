@@ -7,7 +7,6 @@ import {headers} from "next/headers";
 //   SOCIAL_REVIEW_EMAIL   where "ready for review" emails go (the owner's address)
 //   SOCIAL_HOST           the review host, default social.frontierdrift.org
 //   SOCIAL_REVIEW_BASE    the review link base, default https://<SOCIAL_HOST> (local: http://localhost:3100/social)
-//   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET   the private media bucket
 // Sign-in is the site's own (src/lib/account): only ADMIN_EMAILS accounts can review.
 
 export const SOCIAL_HOST=process.env.SOCIAL_HOST||"social.frontierdrift.org";

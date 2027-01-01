@@ -16,17 +16,35 @@ caption, the YouTube title, the AI-label flag, the sources, the platforms and th
 - An Accept counts for that one hash, and only while that version is the post's newest. A new version, or a later
   Reject, ends it.
 - Decisions are only ever added, never changed. Each one stores the hash, the reviewer's account id and the time.
-- Media files are stored under their own SHA-256 in a private R2 bucket, so a stored file can't change.
+- Media is stored in the database under the SHA-256 of the file that will be posted, and is never replaced. A still
+  is stored whole, so the owner sees the exact file. A reel too large to send is stored as a light preview (a smaller
+  clip or one frame). The approval still names the full reel's SHA-256, and `scripts/social-check.ts` refuses any file
+  that doesn't match it. The app can't prove a preview was made from the full reel: that rests on the social-media
+  session.
 
 ## Workflow for the social-media session
 
-All calls send `Authorization: Bearer $SOCIAL_API_TOKEN` and JSON. The base URL is `https://social.frontierdrift.org`.
+All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media uploads. The base URL is `https://social.frontierdrift.org`.
 
-1. **Upload each file.** `POST /api/social/media` with `{"sha256", "mime", "bytes"}`. The answer holds
-   `upload.url` and `upload.headers`: PUT the file there within 15 minutes, for example
-   `curl -X PUT -H "Content-Type: image/jpeg" --data-binary @still.jpg "<upload.url>"`. Then call
-   `POST /api/social/media/<sha256>/verify` with `{"mime"}`. The server re-hashes the file and reads its real width,
-   height and duration. Use those values in the draft. Files take JPEG, PNG or MP4, up to 100 MB.
+1. **Upload each file.** `POST /api/social/media?sha256=<SHA-256 of the file to be posted>` with the raw file as the
+   body (Content-Type `image/jpeg`, `image/png` or `video/mp4`), at most 3 MB.
+   - A file that fits (every still): send it as is. The server re-hashes it and reads its real type, width, height and
+     duration.
+
+     ```sh
+     curl -H "Authorization: Bearer $SOCIAL_API_TOKEN" -H "Content-Type: image/jpeg" --data-binary @still.jpg \
+       "$BASE/api/social/media?sha256=$(shasum -a 256 still.jpg | cut -c1-64)"
+     ```
+   - A reel over 3 MB: send a light preview clip and describe the full file with `mime`, `bytes`, `width`, `height`
+     and `durationMs`. The clip must have the same shape and length (within half a second). One frame (a JPEG) is
+     also accepted when motion doesn't matter. For example:
+
+     ```sh
+     ffmpeg -i reel.mp4 -vf scale=540:-2 -c:v libx264 -crf 30 -preset slow -c:a aac -b:a 64k -movflags +faststart preview.mp4
+     curl -H "Authorization: Bearer $SOCIAL_API_TOKEN" -H "Content-Type: video/mp4" --data-binary @preview.mp4 \
+       "$BASE/api/social/media?sha256=<reel's SHA-256>&mime=video/mp4&bytes=<reel's size>&width=1080&height=1920&durationMs=<reel's length>"
+     ```
+   Use the returned `media` values in the draft. A file already stored under that SHA-256 is never replaced.
 2. **Add the post.** `POST /api/social/posts` with `{"label", "content", "note"?}`. The content looks like this:
 
    ```json
@@ -83,28 +101,24 @@ Each step is the owner's to do or approve. Nothing here has been created.
 1. **Resend**: done before this app. `send.frontierdrift.org` has been verified in the owner's Resend account since
    25 Dec 2026, with its records in Cloudflare, and open and click tracking are off. The app sends through the site's
    existing `RESEND_API_KEY` and `EMAIL_FROM` (an address at `send.frontierdrift.org`). Nothing new is needed here.
-2. **Cloudflare R2**: turn on R2 (Cloudflare may ask for a card even on the free tier). Create a private bucket, for
-   example `frontierdrift-social`, with no public access and no custom domain. Then make an R2 API token limited to
-   that bucket, with Object Read & Write.
-3. **Vercel environment variables** (Production):
+2. **Vercel environment variables** (Production):
 
    | Variable | Value |
    |---|---|
    | `SOCIAL_API_TOKEN` | a long random string, e.g. the output of `openssl rand -hex 32`, shared with the social-media session only |
    | `SOCIAL_REVIEW_EMAIL` | `social@frontierdrift.org` (owner's choice, 1 Jan 2027). It must exist in Proton Mail |
    | `SOCIAL_HOST` | `social.frontierdrift.org` |
-   | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | from step 2 |
    | `RESEND_API_KEY`, `EMAIL_FROM` | reuse the site's values if Vercel already has them (the Resend key named "Frontierdrift"), else add them |
 
    Sign-in also needs the site's existing account variables (`ACCOUNTS_ENABLED`, `ACCOUNT_RATE_KEY`,
    `EMAIL_HASH_KEY`, `ADMIN_EMAILS`).
-4. **Domain**: in Vercel, add `social.frontierdrift.org` to the `tide` project. In Cloudflare DNS, add the CNAME
+3. **Domain**: in Vercel, add `social.frontierdrift.org` to the `tide` project. In Cloudflare DNS (the login that holds frontierdrift.org, not The Dog Park Company), add the CNAME
    Vercel shows for `social`, set to DNS only (grey cloud).
    - If Cloudflare Turnstile is on for the sign-in forms, check that its widget allows the subdomain [verify].
-5. **Database**: apply migration `202701010029_social_review.sql`. It adds six tables and changes nothing else.
+4. **Database**: apply migration `202701010029_social_review.sql`. It adds seven tables and changes nothing else.
    Rehearse it on the `tide-dev` Neon project first, then run it on production with the owner's OK.
-6. **Sign in** at https://social.frontierdrift.org with the same Frontier Drift account that opens `/admin`. It takes
+5. **Sign in** at https://social.frontierdrift.org with the same Frontier Drift account that opens `/admin`. It takes
    a password and two-step code, or a passkey. Stay signed in for 90 days.
 
-Cost: $0 within the free tiers (Resend: 3,000 emails/month and 100/day; R2: 10 GB-month with free egress; both read
-1 Jan 2027). The app sends at most 20 review emails a day.
+Cost: $0 for Resend within its free tier (3,000 emails/month and 100/day, read 1 Jan 2027). Media adds a few MB a day
+to Neon storage: a still is under 1 MB and a preview clip 1 to 2 MB. The app sends at most 20 review emails a day.

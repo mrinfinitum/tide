@@ -8,8 +8,6 @@ const PRODUCTION_HOST="frontierdrift.org";
 // The post-approval app (src/app/social) is served on its own host, social.frontierdrift.org, from this same project.
 const SOCIAL_HOST=process.env.SOCIAL_HOST||"social.frontierdrift.org";
 const onSocialHost=[{type:"host" as const,value:SOCIAL_HOST}];
-// R2 signs short-lived links to the social app's private draft images and videos (src/lib/social/r2.ts).
-const R2_HOSTS="https://*.r2.cloudflarestorage.com";
 
 // Assets are first-party: fonts are self-hosted by next/font, and client code only calls this site's API.
 // Exceptions: Google Tag Manager and Google Analytics, for visitor analytics (see app/layout.tsx); and
@@ -19,9 +17,9 @@ const csp=[
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com${isDev?" 'unsafe-eval'":""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com ${R2_HOSTS}`,
+  "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self'",
-  `media-src 'self' https://upload.wikimedia.org ${R2_HOSTS}`,
+  "media-src 'self' https://upload.wikimedia.org",
   // Instagram posts in the 2045 feed are embedded only after a visitor presses "Load the post". Cloudflare
   // Turnstile (the bot check on the account forms) runs in its own frame.
   "frame-src https://www.instagram.com https://challenges.cloudflare.com",
