@@ -76,8 +76,29 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
 6. **Right before posting.** Run `node scripts/social-check.ts draft.json <files…>` with `SOCIAL_API_TOKEN` set. It
    checks that the local files are the ones in the draft, then asks `GET /api/social/approvals/<hash>`. Post only on
    `APPROVED`, and post exactly that text and those files.
-7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url"?}`. This is
-   refused unless that hash is approved for that platform.
+7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url"}`. This is
+   refused unless that hash is approved for that platform. With the link, the post also appears on the Posted page.
+
+## Posted overview
+
+`/posted` (social.frontierdrift.org/posted) shows everything posted on Instagram, X, Facebook and YouTube: counts per
+platform, then one row per day (US Central), newest first, with a column per platform. Each post links to the live post.
+Records are kept in `social_posted` (migration `202701010030_social_posted.sql`). A post taken down is marked with
+`removedAt`, never deleted.
+
+- Posts made through the app are added by step 7 above.
+- Posts made before the app, or outside it, are imported with `POST /api/social/posted`:
+
+  ```json
+  {"posts": [{"platform": "instagram", "url": "https://www.instagram.com/p/…/", "postedOn": "2026-12-25",
+              "postedAt": null, "label": "About", "kind": "carousel", "series": "other",
+              "caption": "…", "aiLabel": false, "mediaSha256": null, "removedAt": null}]}
+  ```
+
+  `kind` is post, carousel, reel, story, short, reply or text. `postedOn` is the US Central date, and `postedAt` is set
+  only when the exact time is known. An X post's time can be read from its id (`xPostTime()` in
+  `src/lib/social/posted.ts`). `mediaSha256` must name a file already uploaded with `POST /api/social/media`. Sending a
+  URL again updates that imported post. Posts the app recorded are not changed. `GET /api/social/posted` lists them all.
 
 The rule flags are the playbook's standing rules:
 
