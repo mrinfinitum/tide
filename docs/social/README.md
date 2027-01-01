@@ -112,8 +112,9 @@ Each step is the owner's to do or approve. Nothing here has been created.
 
    Sign-in also needs the site's existing account variables (`ACCOUNTS_ENABLED`, `ACCOUNT_RATE_KEY`,
    `EMAIL_HASH_KEY`, `ADMIN_EMAILS`).
-3. **Domain**: in Vercel, add `social.frontierdrift.org` to the `tide` project. In Cloudflare DNS (the login that holds frontierdrift.org, not The Dog Park Company), add the CNAME
-   Vercel shows for `social`, set to DNS only (grey cloud).
+3. **Domain**: done 1 Jan 2027. `social.frontierdrift.org` is on the `tide` project (Vercel team NSoul, Production), and
+   Cloudflare (the login that holds frontierdrift.org, not The Dog Park Company) has `CNAME social ->
+   e70cff576d8c6643.vercel-dns-017.com`, DNS only, the same target as `www`. Vercel shows it as a valid configuration.
    - If Cloudflare Turnstile is on for the sign-in forms, check that its widget allows the subdomain [verify].
 4. **Database**: apply migration `202701010029_social_review.sql`. It adds seven tables and changes nothing else.
    Rehearse it on the `tide-dev` Neon project first, then run it on production with the owner's OK.
