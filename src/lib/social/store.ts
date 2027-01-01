@@ -3,6 +3,7 @@ import {randomUUID} from "node:crypto";
 import {getDatabase,queryRows} from "@/lib/db/server";
 import type {Content,MediaType} from "./content";
 import type {MediaRecord} from "./media-preview";
+import type {ImportItem,PostedRecord} from "./posted";
 import type {Flag} from "./rules";
 import {isApproved,latestVersion,postState,type DecisionRef,type PostState,type PublicationRef,type VersionRef} from "./status";
 
@@ -186,4 +187,42 @@ export async function approvalOf(version:StoredVersion):Promise<{approved:boolea
 
 export async function insertPublication(p:{versionId:string;contentHash:string;platform:string;url:string|null}):Promise<void>{
   await queryRows("insert into public.social_publications (version_id,content_hash,platform,url) values ($1::uuid,$2,$3,$4)",[p.versionId,p.contentHash,p.platform,p.url]);
+}
+
+type PostedRow={id:string;platform:PostedRecord["platform"];url:string;posted_on:string;posted_at:string|null;label:string;kind:PostedRecord["kind"];
+  series:PostedRecord["series"];caption:string|null;ai_label:boolean|null;media_sha256:string|null;version_id:string|null;source:"app"|"import";removed_at:string|null};
+const POSTED_COLUMNS="id,platform,url,posted_on::text as posted_on,posted_at::text as posted_at,label,kind,series,caption,ai_label,media_sha256,version_id,source,removed_at::text as removed_at";
+const toPosted=(r:PostedRow):PostedRecord=>({id:r.id,platform:r.platform,url:r.url,postedOn:r.posted_on,postedAt:r.posted_at,label:r.label,kind:r.kind,
+  series:r.series,caption:r.caption,aiLabel:r.ai_label,mediaSha256:r.media_sha256,versionId:r.version_id,source:r.source,removedAt:r.removed_at});
+
+/**
+ * Adds imported posts, or updates an imported post with the same URL (to correct it or mark it removed). Posts the
+ * app recorded are never changed here. Returns what happened to each URL.
+ */
+export async function upsertImported(items:ImportItem[]):Promise<{url:string;result:"added"|"updated"|"kept (recorded by the app)"}[]>{
+  const out:{url:string;result:"added"|"updated"|"kept (recorded by the app)"}[]=[];
+  for(const i of items){
+    const rows=await queryRows<{inserted:boolean}>(`insert into public.social_posted (platform,url,posted_on,posted_at,label,kind,series,caption,ai_label,media_sha256,source,removed_at)
+      values ($1,$2,$3::date,$4::timestamptz,$5,$6,$7,$8,$9,$10,'import',$11::timestamptz)
+      on conflict (url) do update set platform=excluded.platform,posted_on=excluded.posted_on,posted_at=excluded.posted_at,label=excluded.label,kind=excluded.kind,
+        series=excluded.series,caption=excluded.caption,ai_label=excluded.ai_label,media_sha256=excluded.media_sha256,removed_at=excluded.removed_at
+      where social_posted.source='import'
+      returning (xmax = 0) as inserted`,
+    [i.platform,i.url,i.postedOn,i.postedAt,i.label,i.kind,i.series,i.caption,i.aiLabel,i.mediaSha256,i.removedAt]);
+    out.push({url:i.url,result:rows.length===0?"kept (recorded by the app)":rows[0].inserted?"added":"updated"});
+  }
+  return out;
+}
+
+/** Records a post made through the app, from its approved version. A URL already recorded is left as it is. */
+export async function recordAppPost(p:Omit<PostedRecord,"id"|"source"|"removedAt">):Promise<void>{
+  await queryRows(`insert into public.social_posted (platform,url,posted_on,posted_at,label,kind,series,caption,ai_label,media_sha256,version_id,source)
+    values ($1,$2,$3::date,$4::timestamptz,$5,$6,$7,$8,$9,$10,$11::uuid,'app') on conflict (url) do nothing`,
+  [p.platform,p.url,p.postedOn,p.postedAt,p.label.slice(0,120),p.kind,p.series,p.caption,p.aiLabel,p.mediaSha256,p.versionId]);
+}
+
+/** Every recorded post, newest first, at most `limit`. */
+export async function listPosted(limit=2000):Promise<PostedRecord[]>{
+  const rows=await queryRows<PostedRow>(`select ${POSTED_COLUMNS} from public.social_posted order by posted_on desc, posted_at desc nulls last limit $1`,[limit]);
+  return rows.map(toPosted);
 }
