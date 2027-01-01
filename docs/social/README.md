@@ -80,9 +80,9 @@ They are warnings, not blocks: the owner decides.
 
 Each step is the owner's to do or approve. Nothing here has been created.
 
-1. **Resend** (free plan): create the account and add the domain `frontierdrift.org`. Resend shows the DNS records:
-   a DKIM TXT record on `resend._domainkey`, and MX + SPF records on a `send` subdomain. Add them in Cloudflare. The
-   Proton mail records on the root domain stay as they are. This also covers BUSINESS_OPS item N1b for the newsletter.
+1. **Resend**: done before this app. `send.frontierdrift.org` has been verified in the owner's Resend account since
+   25 Dec 2026, with its records in Cloudflare, and open and click tracking are off. The app sends through the site's
+   existing `RESEND_API_KEY` and `EMAIL_FROM` (an address at `send.frontierdrift.org`). Nothing new is needed here.
 2. **Cloudflare R2**: turn on R2 (Cloudflare may ask for a card even on the free tier). Create a private bucket, for
    example `frontierdrift-social`, with no public access and no custom domain. Then make an R2 API token limited to
    that bucket, with Object Read & Write.
@@ -91,10 +91,10 @@ Each step is the owner's to do or approve. Nothing here has been created.
    | Variable | Value |
    |---|---|
    | `SOCIAL_API_TOKEN` | a long random string, e.g. the output of `openssl rand -hex 32`, shared with the social-media session only |
-   | `SOCIAL_REVIEW_EMAIL` | the address that gets review emails |
+   | `SOCIAL_REVIEW_EMAIL` | `social@frontierdrift.org` (owner's choice, 1 Jan 2027). It must exist in Proton Mail |
    | `SOCIAL_HOST` | `social.frontierdrift.org` |
    | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | from step 2 |
-   | `RESEND_API_KEY`, `EMAIL_FROM` | from step 1 (for example `Frontier Drift <review@frontierdrift.org>`) |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | reuse the site's values if Vercel already has them (the Resend key named "Frontierdrift"), else add them |
 
    Sign-in also needs the site's existing account variables (`ACCOUNTS_ENABLED`, `ACCOUNT_RATE_KEY`,
    `EMAIL_HASH_KEY`, `ADMIN_EMAILS`).
