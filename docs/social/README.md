@@ -1,0 +1,127 @@
+# social.frontierdrift.org: post approval
+
+The owner reviews every social post here before it goes out. The social-media session adds drafts through the API.
+The owner gets an email with one link, then accepts each post or rejects it with a change request. The app never
+posts to any network: posting stays by hand (Claude in Chrome), and only after the exact version is approved.
+
+Code: `src/lib/social/` (rules, hashing, storage), `src/app/api/social/` (API), `src/app/social/` (review pages),
+`src/components/social/` (previews and buttons). Tables: `supabase/migrations/202701010029_social_review.sql`.
+
+## What "approved" means
+
+Each version of a post gets a **content hash**: SHA-256 over its media files' own hashes, sizes and alt text, every
+caption, the YouTube title, the AI-label flag, the sources, the platforms and the planned time. It's computed by
+`contentHash()` in `src/lib/social/content.ts`.
+
+- An Accept counts for that one hash, and only while that version is the post's newest. A new version, or a later
+  Reject, ends it.
+- Decisions are only ever added, never changed. Each one stores the hash, the reviewer's account id and the time.
+- Media is stored in the database under the SHA-256 of the file that will be posted, and is never replaced. A still
+  is stored whole, so the owner sees the exact file. A reel too large to send is stored as a light preview (a smaller
+  clip or one frame). The approval still names the full reel's SHA-256, and `scripts/social-check.ts` refuses any file
+  that doesn't match it. The app can't prove a preview was made from the full reel: that rests on the social-media
+  session.
+
+## Workflow for the social-media session
+
+All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media uploads. The base URL is `https://social.frontierdrift.org`.
+
+1. **Upload each file.** `POST /api/social/media?sha256=<SHA-256 of the file to be posted>` with the raw file as the
+   body (Content-Type `image/jpeg`, `image/png` or `video/mp4`), at most 3 MB.
+   - A file that fits (every still): send it as is. The server re-hashes it and reads its real type, width, height and
+     duration.
+
+     ```sh
+     curl -H "Authorization: Bearer $SOCIAL_API_TOKEN" -H "Content-Type: image/jpeg" --data-binary @still.jpg \
+       "$BASE/api/social/media?sha256=$(shasum -a 256 still.jpg | cut -c1-64)"
+     ```
+   - A reel over 3 MB: send a light preview clip and describe the full file with `mime`, `bytes`, `width`, `height`
+     and `durationMs`. The clip must have the same shape and length (within half a second). One frame (a JPEG) is
+     also accepted when motion doesn't matter. For example:
+
+     ```sh
+     ffmpeg -i reel.mp4 -vf scale=540:-2 -c:v libx264 -crf 30 -preset slow -c:a aac -b:a 64k -movflags +faststart preview.mp4
+     curl -H "Authorization: Bearer $SOCIAL_API_TOKEN" -H "Content-Type: video/mp4" --data-binary @preview.mp4 \
+       "$BASE/api/social/media?sha256=<reel's SHA-256>&mime=video/mp4&bytes=<reel's size>&width=1080&height=1920&durationMs=<reel's length>"
+     ```
+   Use the returned `media` values in the draft. A file already stored under that SHA-256 is never replaced.
+2. **Add the post.** `POST /api/social/posts` with `{"label", "content", "note"?}`. The content looks like this:
+
+   ```json
+   {
+     "series": "2045",
+     "placement": "feed",
+     "platforms": ["instagram", "x"],
+     "plannedAt": "2027-01-06T12:00:00-06:00",
+     "captions": {"instagram": "…", "x": "…"},
+     "media": [{"sha256": "…", "mime": "image/jpeg", "width": 1080, "height": 1350, "durationMs": null, "alt": "…"}],
+     "aiLabel": true,
+     "sources": []
+   }
+   ```
+
+   - `series` is `2045`, `news` or `other`. `placement` is `feed`, `reel` or `story`.
+   - Each target platform needs a caption (`instagram`, `x`, `facebook`, `youtube`).
+   - A YouTube Short also needs `youtubeTitle`.
+   - News sources are `{"title", "publisher", "url", "publishedAt", "accessedAt"?}`.
+
+   The answer gives the `version` with its `contentHash` and the rule `flags` the owner will see.
+3. **Send it for review.** `POST /api/social/batches` with `{"versionIds": [...]}`. This records the batch and emails
+   the owner one link to review them all. It answers with `email`: `sent`, `not-configured`, `daily-limit` or `failed`.
+4. **Read decisions.** `GET /api/social/decisions?since=<ISO time>` lists them oldest first. `stillCurrent: false`
+   means a later decision or a newer version replaced it. `GET /api/social/posts` is the queue, and
+   `GET /api/social/posts/<id>` is one post's full record.
+5. **After a rejection.** Make the change, then `POST /api/social/posts/<id>/versions` with `{"content", "note"?}`.
+   Send the new version in a batch (step 3), which emails the owner again.
+6. **Right before posting.** Run `node scripts/social-check.ts draft.json <files…>` with `SOCIAL_API_TOKEN` set. It
+   checks that the local files are the ones in the draft, then asks `GET /api/social/approvals/<hash>`. Post only on
+   `APPROVED`, and post exactly that text and those files.
+7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url"?}`. This is
+   refused unless that hash is approved for that platform.
+
+The rule flags are the playbook's standing rules:
+
+- no hashtags
+- no URLs in Instagram captions
+- American spelling
+- no AI wording
+- alt text
+- vertical 4:5 or 9:16 sizes
+- Facebook gets no 2045 photos and no video
+- AI label on 2045 images
+- dated sources on news
+- the 12 PM, 6 PM and Tue/Thu/Sat 9 AM Central cadence
+
+They are warnings, not blocks: the owner decides.
+
+## Setup (owner steps, not done yet)
+
+Each step is the owner's to do or approve. Nothing here has been created.
+
+1. **Resend**: done before this app. `send.frontierdrift.org` has been verified in the owner's Resend account since
+   25 Dec 2026, with its records in Cloudflare, and open and click tracking are off. The app sends through the site's
+   existing `RESEND_API_KEY` and `EMAIL_FROM` (an address at `send.frontierdrift.org`). Nothing new is needed here.
+2. **Vercel environment variables** (Production). `SOCIAL_HOST` and `SOCIAL_REVIEW_EMAIL` were added 1 Jan 2027 (Config),
+   and the Resend and sign-in variables were already there. `SOCIAL_API_TOKEN` is the owner's to add as a Secret: the
+   same value goes in `~/.config/frontierdrift/social-api-token` (mode 600) for the social-media session.
+
+   | Variable | Value |
+   |---|---|
+   | `SOCIAL_API_TOKEN` | a long random string, e.g. the output of `openssl rand -hex 32`, shared with the social-media session only |
+   | `SOCIAL_REVIEW_EMAIL` | `social@frontierdrift.org` (owner's choice, 1 Jan 2027). It must exist in Proton Mail |
+   | `SOCIAL_HOST` | `social.frontierdrift.org` |
+   | `RESEND_API_KEY`, `EMAIL_FROM` | reuse the site's values if Vercel already has them (the Resend key named "Frontierdrift"), else add them |
+
+   Sign-in also needs the site's existing account variables (`ACCOUNTS_ENABLED`, `ACCOUNT_RATE_KEY`,
+   `EMAIL_HASH_KEY`, `ADMIN_EMAILS`).
+3. **Domain**: done 1 Jan 2027. `social.frontierdrift.org` is on the `tide` project (Vercel team NSoul, Production), and
+   Cloudflare (the login that holds frontierdrift.org, not The Dog Park Company) has `CNAME social ->
+   e70cff576d8c6643.vercel-dns-017.com`, DNS only, the same target as `www`. Vercel shows it as a valid configuration.
+   - If Cloudflare Turnstile is on for the sign-in forms, check that its widget allows the subdomain [verify].
+4. **Database**: apply migration `202701010029_social_review.sql`. It adds seven tables and changes nothing else.
+   Rehearse it on the `tide-dev` Neon project first, then run it on production with the owner's OK.
+5. **Sign in** at https://social.frontierdrift.org with the same Frontier Drift account that opens `/admin`. It takes
+   a password and two-step code, or a passkey. Stay signed in for 90 days.
+
+Cost: $0 for Resend within its free tier (3,000 emails/month and 100/day, read 1 Jan 2027). Media adds a few MB a day
+to Neon storage: a still is under 1 MB and a preview clip 1 to 2 MB. The app sends at most 20 review emails a day.

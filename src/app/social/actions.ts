@@ -1,0 +1,38 @@
+"use server";
+import {refresh} from "next/cache";
+import {currentAdmin} from "@/lib/account/admin";
+import {UUID,SHA256} from "@/lib/social/api";
+import {insertDecision,loadPosts,versionsById} from "@/lib/social/store";
+import {decisionAllowed} from "@/lib/social/status";
+
+// Accept and Reject. Each action checks the reviewer again (server actions can be called directly), then checks that
+// the version is still its post's newest and that the hash matches what the page showed. Only then is the decision
+// stored, with the time and the reviewer's account.
+
+export interface DecisionState{ok:boolean;message:string}
+
+async function decide(form:FormData,decision:"accept"|"reject"):Promise<DecisionState>{
+  const admin=await currentAdmin().catch(()=>null);
+  if(!admin)return {ok:false,message:"Sign in as the reviewer first."};
+  const versionId=form.get("versionId"),shownHash=form.get("contentHash");
+  if(typeof versionId!=="string"||!UUID.test(versionId)||typeof shownHash!=="string"||!SHA256.test(shownHash))return {ok:false,message:"This form is out of date. Reload the page."};
+  const raw=form.get("changeRequest");
+  const changeRequest=typeof raw==="string"?raw.replace(/\r\n?/g,"\n").trim().slice(0,4000):"";
+  if(decision==="reject"&&!changeRequest)return {ok:false,message:"Say what should change."};
+  const [version]=await versionsById([versionId]);
+  if(!version)return {ok:false,message:"This version no longer exists."};
+  const [bundle]=await loadPosts([version.postId]);
+  const allowed=decisionAllowed(version,shownHash,bundle?.versions??[]);
+  if(!allowed.ok)return {ok:false,message:allowed.reason};
+  await insertDecision({versionId,contentHash:version.contentHash,decision,changeRequest:decision==="reject"?changeRequest:null,decidedBy:admin.accountId});
+  refresh();
+  return {ok:true,message:decision==="accept"?`Accepted v${version.number}.`:`Sent back v${version.number} with your changes.`};
+}
+
+export async function acceptVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
+  return decide(form,"accept");
+}
+
+export async function rejectVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
+  return decide(form,"reject");
+}

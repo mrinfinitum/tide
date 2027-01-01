@@ -56,4 +56,5 @@ export const UNLISTED_PAGES:Readonly<Record<string,string>>={
   "/account/suggestions":"Private editors' review of forecast suggestions; a 404 for everyone else.",
   "/account/in-focus":"Private editors' review of the daily In focus drafts; a 404 for everyone else.",
   "/admin":"Private admin view of sign-ups and accounts; a 404 for everyone else.",
+  "/social":"Private post-approval app for the social accounts, served at social.frontierdrift.org; only the reviewer can sign in.",
 };

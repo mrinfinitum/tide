@@ -56,7 +56,7 @@ export function emailDailyCap():number{
  * The origin and relying-party id passkeys are bound to. Production uses AUTH_ORIGIN (default: the site URL).
  * Local development also accepts the browser's own origin, so any localhost port works.
  */
-export function authOrigin(request?:Request):string{
+function siteAuthOrigin(request?:Request):string{
   const configured=process.env.AUTH_ORIGIN?.replace(/\/$/,"");
   if(configured)return configured;
   if(isDevelopment()&&request){
@@ -66,8 +66,22 @@ export function authOrigin(request?:Request):string{
   return SITE_URL;
 }
 
+/**
+ * Requests from the social review host (SOCIAL_HOST, e.g. social.frontierdrift.org) are answered for that origin, so
+ * sign-in links and passkeys work there too. Only when SOCIAL_HOST is set, and only for an https origin on it.
+ */
+export function authOrigin(request?:Request):string{
+  const socialHost=process.env.SOCIAL_HOST;
+  if(socialHost&&request?.headers.get("origin")===`https://${socialHost}`)return `https://${socialHost}`;
+  return siteAuthOrigin(request);
+}
+
+/**
+ * Passkeys stay bound to the site's own host (frontierdrift.org) whichever origin asks, so one passkey signs in on
+ * the site and on its subdomains: WebAuthn allows a subdomain origin to use its parent domain as the relying party.
+ */
 export function relyingPartyId(request?:Request):string{
-  return process.env.AUTH_RP_ID||new URL(authOrigin(request)).hostname;
+  return process.env.AUTH_RP_ID||new URL(siteAuthOrigin(request)).hostname;
 }
 
 /** Cookies are Secure everywhere except plain-http local development. */

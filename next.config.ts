@@ -5,6 +5,9 @@ import {NEWS_IMAGE_ROUTE} from "./src/lib/news/image-hosts";
 const isDev=process.env.NODE_ENV==="development";
 // The one host search engines should index. Every other host (the vercel.app alias, previews) sends noindex.
 const PRODUCTION_HOST="frontierdrift.org";
+// The post-approval app (src/app/social) is served on its own host, social.frontierdrift.org, from this same project.
+const SOCIAL_HOST=process.env.SOCIAL_HOST||"social.frontierdrift.org";
+const onSocialHost=[{type:"host" as const,value:SOCIAL_HOST}];
 
 // Assets are first-party: fonts are self-hosted by next/font, and client code only calls this site's API.
 // Exceptions: Google Tag Manager and Google Analytics, for visitor analytics (see app/layout.tsx); and
@@ -28,6 +31,10 @@ const csp=[
   ...(isDev?[]:["upgrade-insecure-requests"]),
 ].join("; ");
 
+// The Stablecoins page lives in the Economy hub; the short path points there. /support became /supporters and /columns became /articles, so links
+// already shared keep working.
+const SITE_REDIRECTS=[{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true},{source:"/support",destination:"/supporters",permanent:true},{source:"/columns",destination:"/articles",permanent:true}];
+
 const nextConfig:NextConfig={
   poweredByHeader:false,
   // 2045 feed images (src/lib/future-feed/image-hosts.ts) are resized and served first-party by /_next/image from their listed hosts
@@ -46,10 +53,22 @@ const nextConfig:NextConfig={
     minimumCacheTTL:604800,
     qualities:[75],
   },
-  // The Stablecoins page lives in the Economy hub; the short path points there. /support became /supporters and /columns became /articles, so links
-  // already shared keep working.
   async redirects(){
-    return [{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true},{source:"/support",destination:"/supporters",permanent:true},{source:"/columns",destination:"/articles",permanent:true}];
+    return [
+      // On the social host, anything but the review pages, sign-in and the API goes back to the main site.
+      {source:"/:path((?!review(?:/|$)|posts(?:/|$)|social(?:/|$)|account(?:/|$)|api/|_next/|icon|apple-icon|favicon\\.ico|$).*)",has:onSocialHost,destination:`https://${PRODUCTION_HOST}/:path`,permanent:false},
+      // Once the social host is set up (SOCIAL_HOST set on Vercel), its pages open there, not under frontierdrift.org/social.
+      ...(process.env.SOCIAL_HOST?[{source:"/social/:path*",has:[{type:"host" as const,value:PRODUCTION_HOST}],destination:`https://${SOCIAL_HOST}/:path*`,permanent:false}]:[]),
+      ...SITE_REDIRECTS,
+    ];
+  },
+  // The social host's short paths map onto the app's pages under /social.
+  async rewrites(){
+    return {beforeFiles:[
+      {source:"/",has:onSocialHost,destination:"/social"},
+      {source:"/review/:id",has:onSocialHost,destination:"/social/review/:id"},
+      {source:"/posts/:id",has:onSocialHost,destination:"/social/posts/:id"},
+    ],afterFiles:[],fallback:[]};
   },
   async headers(){
     return [
