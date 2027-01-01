@@ -1,6 +1,6 @@
 import "server-only";
-import {createHash,timingSafeEqual} from "node:crypto";
 import {headers} from "next/headers";
+import {bearerMatches} from "./token";
 
 // Server-only settings for the post-approval app. Every value comes from the hosting environment:
 //   SOCIAL_API_TOKEN      bearer token for the social-media session's API calls (long random string)
@@ -24,13 +24,9 @@ export function reviewBase():string{
 }
 export const reviewUrl=(batchId:string)=>`${reviewBase()}/review/${batchId}`;
 
-/** True when the bearer token matches SOCIAL_API_TOKEN. Digests are compared, so the check takes the same time whatever the length. */
+/** True when the bearer token matches SOCIAL_API_TOKEN (see token.ts). */
 export function isSocialAgent(request:Request):boolean{
-  const expected=process.env.SOCIAL_API_TOKEN;
-  const provided=request.headers.get("authorization")?.replace(/^Bearer\s+/i,"");
-  if(!expected||expected.length<32||!provided)return false;
-  const digest=(value:string)=>createHash("sha256").update(value).digest();
-  return timingSafeEqual(digest(expected),digest(provided));
+  return bearerMatches(process.env.SOCIAL_API_TOKEN,request.headers.get("authorization"));
 }
 
 /**
