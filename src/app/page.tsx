@@ -4,10 +4,8 @@ import Link from "next/link";
 import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {WidgetBoard} from "@/components/home/widget-board";
-import {SpotlightStrip} from "@/components/news/spotlight-strip";
 import {NewsFront} from "@/components/news/news-desk";
 import {sortDeskRows,splitDeskRows} from "@/lib/threat/news-desk";
-import {loadNewsSpotlights} from "@/lib/news/spotlight-store";
 import {FittedTrendChart} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
 import {AppShell} from "@/components/layout/app-shell";
@@ -102,8 +100,6 @@ export default async function Observatory(){
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
   const jar=await cookies();
-  // The newest "In focus" story, for the card under the header.
-  const [inFocus]=await loadNewsSpotlights();
   // The News desk's top story and the three after it, from the same cached query, so home and /news lead alike.
   const desk=await loadNewsDeskData(new Date(),{relevantOnly:true,withLaunches:true});
   const [lead=null,...afterLead]=sortDeskRows(splitDeskRows(desk.rows).full,"newest");
@@ -177,12 +173,8 @@ export default async function Observatory(){
       </div>
     </header>
 
-    {/* The newest "In focus" story, checked against its sources; it opens the full panel on the News desk. */}
-    {/* The latest story, as on the News desk, then the newest "In focus" story checked against its sources. */}
-    {(lead||inFocus)&&<div className="mb-10 space-y-2 md:mb-14">
-      {lead&&<NewsFront lead={lead} next={afterLead.slice(0,3)} now={nowMs}/>}
-      {inFocus&&<SpotlightStrip spotlight={inFocus}/>}
-    </div>}
+    {/* The latest story, as on the News desk. In focus stays on the News page, not here. */}
+    {lead&&<div className="mb-10 md:mb-14"><NewsFront lead={lead} next={afterLead.slice(0,3)} now={nowMs}/></div>}
 
     <WidgetBoard key={board.map((item)=>item.id).join(",")} initial={board} trackerSetup={trackerSetup} nodes={onBoard({
       ...Object.fromEntries(trackers.map((t)=>[trackerTileId(t.id),<TrackerTile key={t.id} tracker={t} data={tracker} setup={trackerSetup} starter={isStarter(t,trackersRaw,watchRaw)} prices={prices} now={new Date(nowMs).toISOString()}/>])),
