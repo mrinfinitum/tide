@@ -1,10 +1,12 @@
 import Link from "next/link";
 import {PLATFORM_NAMES} from "@/lib/social/content";
-import {LENGTH_LIMITS,checkContent,formatCentral} from "@/lib/social/rules";
+import {checkContent,formatCentral} from "@/lib/social/rules";
 import {isOwnerEdit} from "@/lib/social/owner-edit";
 import {STATE_LABELS,currentDecision,withdrawalOf} from "@/lib/social/status";
 import type {PostBundle,StoredVersion} from "@/lib/social/store";
-import {DecisionForm,type EditableCopy} from "./decision-form";
+import {copyField,decisionFormId} from "@/lib/social/owner-edit-fields";
+import {DecisionForm} from "./decision-form";
+import {EditableText} from "./editable-text";
 import {PlatformPreview} from "./previews";
 
 const SERIES_NAMES={"2045":"2045 series",news:"News",other:"Other"} as const;
@@ -36,24 +38,14 @@ function Flags({version}:{version:StoredVersion}){
   </ul>;
 }
 
-const CAPTION_MAX={instagram:2200,x:4000,facebook:5000,youtube:5000} as const;
-const BEST=(field:string)=>LENGTH_LIMITS.find((l)=>l.field===field)?.max;
-
-function editableCopy(c:StoredVersion["content"]):EditableCopy{
-  return {
-    captions:c.platforms.map((p)=>({platform:p,name:PLATFORM_NAMES[p],text:c.captions[p]??"",max:CAPTION_MAX[p],best:BEST(p)})),
-    youtubeTitle:c.platforms.includes("youtube")?c.youtubeTitle??"":undefined,
-    // Alt text is shown, and so edited, for images only.
-    alts:c.media.flatMap((m,i)=>m.mime==="video/mp4"?[]:[{index:i,label:c.media.length>1?`Alt text, slide ${i+1}`:"Alt text",text:m.alt}]),
-  };
-}
-
 /** One post as the owner reviews it: every platform preview, the facts behind it, and the decision buttons. */
 export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;version:StoredVersion;historyHref?:string}){
   const c=version.content;
   const isLatest=bundle.latest.id===version.id;
   const decision=currentDecision(version,bundle.decisions);
   const previous=bundle.versions.find((v)=>v.number===version.number-1);
+  // The latest version, unless withdrawn, can be decided, and its words edited in place in the previews.
+  const editForm=isLatest&&!withdrawalOf(version,bundle.withdrawals)?decisionFormId(version.id):undefined;
   const previousRequest=previous&&currentDecision(previous,bundle.decisions)?.decision==="reject"?currentDecision(previous,bundle.decisions)?.changeRequest:null;
   return <article className="card p-5 md:p-8" aria-labelledby={`post-${version.id}`}>
     <header className="flex flex-wrap items-start justify-between gap-3">
@@ -71,8 +63,9 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
     <Flags version={version}/>
 
     <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {c.platforms.map((p)=><PlatformPreview key={p} platform={p} content={c} media={bundle.media}/>)}
+      {c.platforms.map((p)=><PlatformPreview key={p} platform={p} content={c} media={bundle.media} editForm={editForm}/>)}
     </div>
+    {editForm&&<p className="mt-3 text-sm">Click any caption to change its words. Accept saves your edits as a new version and accepts it.</p>}
     <p className="meta mt-2">Previews are approximate frames. Text, stills and sizes are exactly what was submitted. A reel marked &ldquo;Preview copy&rdquo; is a lighter copy. Your approval covers the full-size file, and the posting check refuses any other.</p>
 
     <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
@@ -81,7 +74,8 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
         <dt className="meta">{c.media.length>1?`Slide ${i+1}`:m.mime==="video/mp4"?"Video":"Image"}</dt>
         <dd>{m.width}×{m.height} {m.mime.split("/")[1].toUpperCase()}{m.durationMs?`, ${(m.durationMs/1000).toFixed(1)} s`:""}, {megabytes(m.sha256,bundle)}
           <span className="mt-1 block text-muted">{shownAs(m.sha256,bundle)}</span>
-          {m.mime!=="video/mp4"&&<span className="mt-1 block text-muted">Alt text: {m.alt||<em>none</em>}</span>}</dd>
+          {m.mime!=="video/mp4"&&(editForm?<span className="mt-1 block"><span className="text-muted">Alt text</span><EditableText form={editForm} name={copyField.alt(i)} defaultValue={m.alt} maxLength={1500} label={c.media.length>1?`Alt text, slide ${i+1}`:"Alt text"} className="-mx-2 mt-0.5 px-2 py-1 text-sm leading-6"/></span>
+            :<span className="mt-1 block text-muted">Alt text: {m.alt||<em>none</em>}</span>)}</dd>
       </div>)}
       {c.sources.length>0&&<><dt className="meta">Sources</dt><dd><ul className="space-y-1">{c.sources.map((s)=><li key={s.url}>
         <a href={s.url} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">{s.title}</a>, {s.publisher}, {s.publishedAt.slice(0,10)}{s.accessedAt?` (read ${s.accessedAt.slice(0,10)})`:""}
@@ -92,7 +86,7 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
     {decision&&<p className="mt-5 text-sm">{decision.decision==="accept"?"Accepted":decision.decision==="drop"?"Rejected completely":"Sent back"} {when(decision.decidedAt)}{decision.changeRequest?`: “${decision.changeRequest}”`:""}</p>}
     {isLatest&&withdrawalOf(version,bundle.withdrawals)?<p className="mt-5 border-t border-[var(--line)] pt-5 text-sm">
       Withdrawn by the social-media session {when(withdrawalOf(version,bundle.withdrawals)!.withdrawnAt)}: &ldquo;{withdrawalOf(version,bundle.withdrawals)!.reason}&rdquo; Nothing to decide. It stays here on record.</p>
-    :isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number} copy={editableCopy(c)}/>
+    :isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number}/>
       :<p className="mt-5 text-sm">This version was replaced. {historyHref&&<Link href={historyHref} className="text-link">Review v{bundle.latest.number} →</Link>}</p>}
     {historyHref&&isLatest&&bundle.versions.length>1&&<p className="mt-4 text-sm"><Link href={historyHref} className="text-link">All {bundle.versions.length} versions →</Link></p>}
   </article>;

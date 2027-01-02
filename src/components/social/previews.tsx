@@ -1,12 +1,16 @@
 import type {Content,Platform} from "@/lib/social/content";
 import type {StoredMedia} from "@/lib/social/store";
+import {copyField} from "@/lib/social/owner-edit-fields";
 import {LENGTH_LIMITS,characters} from "@/lib/social/rules";
+import {EditableText} from "./editable-text";
 
 // Approximate previews of how one version will look on each platform: the stored file at its real shape, with the
 // caption and labels each platform shows. They are plain frames, not copies of the apps, and say so on the page.
 // A still is the exact file. A reel may be a lighter preview clip or a single frame, marked as such.
+// With editForm (the id of the card's Accept form), each caption and the YouTube title are edited in place.
 
 const HANDLES:Record<Platform,string>={instagram:"frontier.drift",x:"@frontier_drift",facebook:"Frontier Drift",youtube:"@FrontierDrift"};
+export const CAPTION_MAX:Record<Platform,number>={instagram:2200,x:4000,facebook:5000,youtube:5000};
 export const mediaSrc=(sha256:string)=>`/api/social/media/${sha256}`;
 
 type MediaMap=Record<string,StoredMedia>;
@@ -42,38 +46,39 @@ function Frame({platform,children,label}:{platform:Platform;children:React.React
   </figure>;
 }
 
-const Caption=({text}:{text:string})=><p className="whitespace-pre-wrap px-3 py-2.5 text-[14px] leading-6">{text||<span className="text-muted">(no caption)</span>}</p>;
-/** "n/limit characters", in the warning color when over the platform's best-practice length. */
-function Count({field,value,extra}:{field:(typeof LENGTH_LIMITS)[number]["field"];value:string;extra?:string}){
-  const limit=LENGTH_LIMITS.find((l)=>l.field===field)!;
-  const n=characters(value),over=n>limit.max;
-  return <p className="meta px-3 pb-2.5 pt-1"><span className={over?"font-medium text-rust":""}>{n}/{limit.max} characters{over?" (too long)":""}</span>{extra}</p>;
+/** The best-practice length for a caption or the YouTube title (owner rule, 2 Jan 2027). */
+const best=(field:Platform|"youtubeTitle")=>LENGTH_LIMITS.find((l)=>l.field===field)!.max;
+
+const CAPTION_TEXT="px-3 py-2.5 text-[14px] leading-6";
+function Caption({text,platform,editForm,countNote}:{text:string;platform:Platform;editForm?:string;countNote?:string}){
+  const count=best(platform);
+  if(editForm)return <div className="p-1"><EditableText form={editForm} name={copyField.caption(platform)} defaultValue={text} maxLength={CAPTION_MAX[platform]} label={`${platform==="x"?"X":platform[0].toUpperCase()+platform.slice(1)} caption`} className={CAPTION_TEXT} count={count} countNote={countNote}/></div>;
+  return <><p className={`whitespace-pre-wrap ${CAPTION_TEXT}`}>{text||<span className="text-muted">(no caption)</span>}</p>
+    <p className={`meta px-3 pb-2.5 pt-1 ${characters(text)>count?"!text-rust":""}`}>{characters(text)}/{count} characters{characters(text)>count?" (too long)":""}{countNote}</p></>;
 }
 const AiTag=({text}:{text:string})=><p className="px-3 pt-2 text-[12px] text-muted">{text}</p>;
 
-export function PlatformPreview({platform,content,media}:{platform:Platform;content:Content;media:MediaMap}){
+export function PlatformPreview({platform,content,media,editForm}:{platform:Platform;content:Content;media:MediaMap;editForm?:string}){
   const caption=content.captions[platform]??"";
   const story=content.placement==="story";
   if(platform==="instagram")return <Frame platform="instagram" label={story?"Instagram story":content.placement==="reel"?"Instagram reel":"Instagram post"}>
     {content.aiLabel&&<AiTag text="AI info (label set by hand)"/>}
-    <Slides content={content} media={media}/>{!story&&<><Caption text={caption}/><Count field="instagram" value={caption}/></>}
+    <Slides content={content} media={media}/>{!story&&<Caption text={caption} platform="instagram" editForm={editForm}/>}
   </Frame>;
   if(platform==="facebook")return <Frame platform="facebook" label={story?"Facebook story":"Facebook post"}>
-    {!story&&<><Caption text={caption}/><Count field="facebook" value={caption}/></>}<Slides content={content} media={media}/>
+    {!story&&<Caption text={caption} platform="facebook" editForm={editForm}/>}<Slides content={content} media={media}/>
     {content.aiLabel&&<AiTag text="AI label: Business Suite has no option for one"/>}
   </Frame>;
   if(platform==="x")return <Frame platform="x" label="X post">
-    <Caption text={caption}/>
+    <Caption text={caption} platform="x" editForm={editForm} countNote={content.aiLabel?" · Made with AI (set by hand)":""}/>
     <div className={content.media.length>1?"grid grid-cols-2 gap-0.5":""}>{content.media.slice(0,4).map((m,i)=><Media key={`${m.sha256}-${i}`} content={content} media={media} index={i}/>)}</div>
-    {content.media.length>4&&<p className="meta px-3 pt-2">Slides 5 to {content.media.length} go in a reply.</p>}
-    <Count field="x" value={caption} extra={content.aiLabel?" · Made with AI (set by hand)":""}/>
+    {content.media.length>4&&<p className="meta px-3 py-2">Slides 5 to {content.media.length} go in a reply.</p>}
   </Frame>;
   return <Frame platform="youtube" label="YouTube Short">
     <Media content={content} media={media}/>
-    <p className="px-3 pt-2.5 text-[15px] font-medium">{content.youtubeTitle}</p>
-    <Count field="youtubeTitle" value={content.youtubeTitle??""}/>
-    <Caption text={caption}/>
-    <Count field="youtube" value={caption}/>
+    {editForm?<div className="px-1 pt-1.5"><EditableText form={editForm} name={copyField.youtubeTitle} defaultValue={content.youtubeTitle??""} maxLength={100} label="YouTube title" single className="px-2 py-1 text-[15px] font-medium" count={best("youtubeTitle")}/></div>
+      :<><p className="px-3 pt-2.5 text-[15px] font-medium">{content.youtubeTitle}</p><p className="meta px-3 pt-0.5">{characters(content.youtubeTitle??"")}/{best("youtubeTitle")} characters</p></>}
+    <Caption text={caption} platform="youtube" editForm={editForm}/>
     {content.aiLabel&&<AiTag text="Altered or synthetic content: yes (set in YouTube Studio)"/>}
   </Frame>;
 }

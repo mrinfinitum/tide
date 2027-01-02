@@ -45,8 +45,9 @@ export async function dropVersion(_state:DecisionState|null,form:FormData):Promi
 }
 
 /**
- * Edit, then accept: the owner's own changes to the copy (captions, YouTube title, alt text) become the next version,
- * which is accepted at once. Media, platforms and time are not editable here. With no change, this is a plain Accept.
+ * Accept, with any words the owner changed in the previews: those changes to the copy (captions, YouTube title, alt
+ * text) become the next version, which is accepted at once. Media, platforms and time are not editable here. With no
+ * change, this is a plain Accept of the version shown.
  */
 export async function acceptWithEdits(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
   const admin=await currentAdmin().catch(()=>null);
@@ -63,7 +64,7 @@ export async function acceptWithEdits(_state:DecisionState|null,form:FormData):P
   if(edited.hash===version.contentHash){
     await insertDecision({versionId,contentHash:version.contentHash,decision:"accept",changeRequest:null,decidedBy:admin.accountId});
     refresh();
-    return {ok:true,message:`No changes, so v${version.number} is accepted as it was.`};
+    return {ok:true,message:`Accepted v${version.number}.`};
   }
   const saved=await addOwnerVersionAccepted({postId:version.postId,basedOnNumber:version.number,content:edited.content,hash:edited.hash,
     flags:checkContent(edited.content),note:ownerEditNote(edited.changed,version.number),decidedBy:admin.accountId});
