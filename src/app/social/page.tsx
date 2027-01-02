@@ -16,7 +16,7 @@ type Kind=typeof KINDS[number][0];
 const KIND_KEYS=KINDS.map(([k])=>k) as Kind[];
 const one=(v:string|string[]|undefined)=>Array.isArray(v)?v[0]:v;
 
-const GROUPS:[PostBundle["state"],string][]=[["waiting","Waiting for you"],["changes-requested","Sent back, waiting for a new version"],["approved","Approved, not posted yet"],["draft","Not sent for review yet"],["published","Posted"],["rejected","Rejected completely"],["withdrawn","Withdrawn by the social-media session"]];
+const GROUPS:[PostBundle["state"],string][]=[["waiting","Waiting for you"],["changes-requested","Sent back, waiting for a new version"],["approved","Accepted, not posted yet"],["draft","Not sent for review yet"],["published","Posted"],["rejected","Rejected completely"],["withdrawn","Withdrawn by the social-media session"]];
 
 /** The post's first file as a 4:5 thumbnail: the still itself, or the reel's preview clip (its first frame) or still
  *  frame. A file that was never uploaded says so instead of showing a stand-in. */
@@ -67,6 +67,9 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
     if(pf)q.set("platform",pf);if(kd)q.set("kind",kd);
     return q.size?`${base}?${q}`:base;
   };
+  // Set when an Accept sent the owner back here. Said only if the post really stands as accepted.
+  const acceptedId=one(params.accepted);
+  const justAccepted=acceptedId?bundles.find((b)=>b.id===acceptedId&&b.state==="approved"):undefined;
   const onPlatform=(b:PostBundle,p:Platform|null)=>!p||b.latest.content.platforms.includes(p);
   const ofKind=(b:PostBundle,k:Kind|null)=>!k||b.latest.content.placement===k;
   const shown=bundles.filter((b)=>onPlatform(b,platform)&&ofKind(b,kind));
@@ -74,6 +77,7 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
   return <>
     <h1 className="text-[26px] font-light">Post queue</h1>
     <p className="mt-1 text-sm text-muted">Open posts and everything from the last 14 days, by planned time (US Central).</p>
+    {justAccepted&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">Accepted v{justAccepted.latest.number}: {justAccepted.label}. <a href="#group-approved" className="text-link">See accepted posts ↓</a></p>}
     <div className="card mt-4 grid gap-3 p-4 md:px-6">
       <div className="grid gap-2 sm:grid-cols-[6rem_1fr] sm:items-baseline"><p className="meta">Platform</p><nav aria-label="Platform" className="flex flex-wrap gap-1.5">
         {chip("All",href({platform:null}),!platform,bundles.filter((b)=>ofKind(b,kind)).length)}

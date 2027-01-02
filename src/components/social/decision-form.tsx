@@ -1,5 +1,6 @@
 "use client";
 import {useActionState,useEffect,useRef,useState,useSyncExternalStore} from "react";
+import {useRouter} from "next/navigation";
 import {acceptWithEdits,dropVersion,rejectVersion,type DecisionState} from "@/app/social/actions";
 
 import {decisionFormId} from "@/lib/social/owner-edit-fields";
@@ -80,6 +81,7 @@ function DraftForm({draft,action,className,id,onDirty,note=true,children}:{draft
 export function DecisionForm({versionId,contentHash,number}:{versionId:string;contentHash:string;number:number}){
   const editKey=draftKey("edit",versionId),changesKey=draftKey("changes",versionId),dropKey=draftKey("drop",versionId);
   const hasChanges=useHasDraft(changesKey),hasDrop=useHasDraft(dropKey);
+  const router=useRouter();
   // Whether any words in the previews differ from this version's.
   const [edited,setEdited]=useState(false);
   // null: no box opened or closed yet, so a box holding a draft opens itself. "none": the owner closed the boxes.
@@ -88,6 +90,8 @@ export function DecisionForm({versionId,contentHash,number}:{versionId:string;co
   const thenClear=(send:typeof rejectVersion,box:Box)=>async(state:DecisionState|null,form:FormData)=>{
     const result=await send(state,form);
     if(result.ok){writeDraft(draftKey(box,versionId),null);setOpen("none");if(box==="edit")setEdited(false);}
+    // An Accept goes back to the queue. The draft is cleared first, above, so it cannot come back.
+    if(result.ok&&result.goTo)router.push(result.goTo);
     return result;
   };
   // Accept sends the words as they stand in the previews: unchanged, it accepts this version; changed, it saves them as

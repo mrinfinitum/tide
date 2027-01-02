@@ -2,6 +2,7 @@
 import {refresh} from "next/cache";
 import {currentAdmin} from "@/lib/account/admin";
 import {UUID,SHA256} from "@/lib/social/api";
+import {socialHref} from "@/lib/social/config";
 import {applyCopyEdits,copyEditsFromForm,ownerEditNote} from "@/lib/social/owner-edit";
 import {checkContent} from "@/lib/social/rules";
 import {addOwnerVersionAccepted,insertDecision,loadPosts,versionsById} from "@/lib/social/store";
@@ -11,9 +12,13 @@ import {decisionAllowed,type Decision} from "@/lib/social/status";
 // the version is still its post's newest and that the hash matches what the page showed. Only then is the decision
 // stored, with the time and the reviewer's account.
 
-export interface DecisionState{ok:boolean;message:string}
+/** goTo: the page to open next. Set after an Accept, which returns to the queue. */
+export interface DecisionState{ok:boolean;message:string;goTo?:string}
 
-async function decide(form:FormData,decision:Decision):Promise<DecisionState>{
+/** The queue, told which post was just accepted so it can say so. */
+const queueAfterAccept=async(postId:string)=>`${await socialHref("/")}?accepted=${postId}`;
+
+async function decide(form:FormData,decision:Exclude<Decision,"accept">):Promise<DecisionState>{
   const admin=await currentAdmin().catch(()=>null);
   if(!admin)return {ok:false,message:"Sign in as the reviewer first."};
   const versionId=form.get("versionId"),shownHash=form.get("contentHash");
@@ -26,13 +31,9 @@ async function decide(form:FormData,decision:Decision):Promise<DecisionState>{
   const [bundle]=await loadPosts([version.postId]);
   const allowed=decisionAllowed(version,shownHash,bundle?.versions??[],bundle?.withdrawals??[]);
   if(!allowed.ok)return {ok:false,message:allowed.reason};
-  await insertDecision({versionId,contentHash:version.contentHash,decision,changeRequest:decision==="accept"?null:changeRequest||null,decidedBy:admin.accountId});
+  await insertDecision({versionId,contentHash:version.contentHash,decision,changeRequest:changeRequest||null,decidedBy:admin.accountId});
   refresh();
-  return {ok:true,message:decision==="accept"?`Accepted v${version.number}.`:decision==="drop"?`Rejected completely. v${version.number} will not be posted.`:`Sent back v${version.number} with your changes.`};
-}
-
-export async function acceptVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
-  return decide(form,"accept");
+  return {ok:true,message:decision==="drop"?`Rejected completely. v${version.number} will not be posted.`:`Sent back v${version.number} with your changes.`};
 }
 
 export async function rejectVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
@@ -64,11 +65,11 @@ export async function acceptWithEdits(_state:DecisionState|null,form:FormData):P
   if(edited.hash===version.contentHash){
     await insertDecision({versionId,contentHash:version.contentHash,decision:"accept",changeRequest:null,decidedBy:admin.accountId});
     refresh();
-    return {ok:true,message:`Accepted v${version.number}.`};
+    return {ok:true,message:`Accepted v${version.number}.`,goTo:await queueAfterAccept(version.postId)};
   }
   const saved=await addOwnerVersionAccepted({postId:version.postId,basedOnNumber:version.number,content:edited.content,hash:edited.hash,
     flags:checkContent(edited.content),note:ownerEditNote(edited.changed,version.number),decidedBy:admin.accountId});
   if(!saved)return {ok:false,message:"A newer version arrived while you were editing. Reload and review that one."};
   refresh();
-  return {ok:true,message:`Accepted v${saved.number} with your edits${edited.changed.length?` (${edited.changed.join(", ")})`:""}.`};
+  return {ok:true,message:`Accepted v${saved.number} with your edits${edited.changed.length?` (${edited.changed.join(", ")})`:""}.`,goTo:await queueAfterAccept(version.postId)};
 }

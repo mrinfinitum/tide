@@ -12,7 +12,7 @@ export interface PublicationRef{versionId:string;contentHash:string;platform:str
 export interface WithdrawalRef{versionId:string;reason:string;withdrawnAt:string}
 
 export type PostState="draft"|"waiting"|"approved"|"changes-requested"|"rejected"|"published"|"withdrawn";
-export const STATE_LABELS:Record<PostState,string>={draft:"Not sent for review",waiting:"Waiting for review",approved:"Approved",
+export const STATE_LABELS:Record<PostState,string>={draft:"Not sent for review",waiting:"Waiting for review",approved:"Accepted",
   "changes-requested":"Changes requested",rejected:"Rejected completely",published:"Posted",withdrawn:"Withdrawn"};
 
 const byTime=(a:{decidedAt:string},b:{decidedAt:string})=>Date.parse(a.decidedAt)-Date.parse(b.decidedAt);
