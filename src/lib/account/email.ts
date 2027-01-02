@@ -37,17 +37,24 @@ export async function sendSignInEmail(to:string,purpose:EmailedLink,link:string)
   return deliver(to,subject,text);
 }
 
-/** Sends one plain-text email through Resend. Shared with the newsletter's confirmation email. */
-export async function deliver(to:string,subject:string,text:string):Promise<{ok:true}|{ok:false;error:string}>{
+/** What a newsletter issue adds to a plain email: an HTML version, mail headers, and a key that makes Resend drop a
+ *  repeat of the same message (kept by Resend for 24 hours). */
+export interface DeliverOptions{html?:string;headers?:Record<string,string>;idempotencyKey?:string}
+/** status is Resend's answer when it refused the message. Absent when there was no answer at all (a timeout), so the
+ *  message may or may not have gone out. */
+export type DeliverResult={ok:true}|{ok:false;error:string;status?:number};
+
+/** Sends one email through Resend, plain text unless options add HTML. Shared with the newsletter. */
+export async function deliver(to:string,subject:string,text:string,options:DeliverOptions={}):Promise<DeliverResult>{
   try{
     const response=await fetch("https://api.resend.com/emails",{
       method:"POST",
-      headers:{authorization:`Bearer ${process.env.RESEND_API_KEY}`,"content-type":"application/json"},
-      body:JSON.stringify({from:process.env.EMAIL_FROM,to:[to],subject,text}),
+      headers:{authorization:`Bearer ${process.env.RESEND_API_KEY}`,"content-type":"application/json",...(options.idempotencyKey?{"idempotency-key":options.idempotencyKey}:{})},
+      body:JSON.stringify({from:process.env.EMAIL_FROM,to:[to],subject,text,...(options.html?{html:options.html}:{}),...(options.headers?{headers:options.headers}:{})}),
       signal:AbortSignal.timeout(10_000),
       cache:"no-store",
     });
-    if(!response.ok)return {ok:false,error:`Resend answered ${response.status}`};
+    if(!response.ok)return {ok:false,error:`Resend answered ${response.status}`,status:response.status};
     return {ok:true};
   }catch(error){
     return {ok:false,error:error instanceof Error?error.message:"Email delivery failed"};

@@ -72,7 +72,8 @@ export default function PrivacyPage(){
       <ul className="list-disc space-y-1 pl-5">
         <li>your email address, encrypted (AES-256-GCM) with a server-only key, so it can&apos;t be read from the database. Only the server opens it, to send you the newsletter;</li>
         <li>a one-way keyed hash of the address, to find your entry and avoid duplicates;</li>
-        <li>the exact wording beside the box when you signed up, when you signed up and when you confirmed, as the record of your consent.</li>
+        <li>the exact wording beside the box when you signed up, when you signed up and when you confirmed, as the record of your consent;</li>
+        <li>which issues we sent you, and when, so you never get one twice.</li>
       </ul>
       <p>Each newsletter is sent through <strong>Resend</strong> and has a one-click unsubscribe link. When you unsubscribe we delete your address and keep only the hash, so we never email you again unless you sign up again. We don&apos;t share or sell the list, and we don&apos;t track opens or clicks. The sign-up box runs the same Cloudflare Turnstile bot check described above, and only once you start typing.</p>
     </Block>}
