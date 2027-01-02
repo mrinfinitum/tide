@@ -47,8 +47,8 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
         <TrackerFind names={findable} className="w-full shrink-0 md:w-80"/>
       </div>
       <nav aria-label="Groups" className="-mx-5 mt-6 flex gap-1.5 overflow-x-auto border-t hairline px-5 pt-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-        <Link scroll={false} transitionTypes={[SHUFFLE]} href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm shrink-0 ${!groupKey?"pill-active":"text-muted"}`}>Everything <span className="mono opacity-70">{ENTITIES.length}</span></Link>
-        {ENTITY_GROUPS.map((group)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill pill-sm ${groupHue(group.key)} inline-flex shrink-0 items-center gap-1.5 ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{group.title} <span className="mono opacity-70">{ENTITIES.filter((entity)=>entity.group===group.key).length}</span></Link>)}
+        <Link scroll={false} transitionTypes={[SHUFFLE]} href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm shrink-0 ${!groupKey?"pill-active":"text-muted"}`}>Everything <span className="mono">{ENTITIES.length}</span></Link>
+        {ENTITY_GROUPS.map((group)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill pill-sm ${groupHue(group.key)} inline-flex shrink-0 items-center gap-1.5 ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{group.title} <span className="mono">{ENTITIES.filter((entity)=>entity.group===group.key).length}</span></Link>)}
       </nav>
     </header>
 
