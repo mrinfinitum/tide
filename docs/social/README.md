@@ -121,6 +121,8 @@ Records are kept in `social_posted` (migration `202701010030_social_posted.sql`)
 
 The rule flags are the playbook's standing rules:
 
+- caption length, counting spaces and line breaks (owner, 2 Jan 2027): X 280, Instagram 125, Facebook 125 (Meta's
+  primary-text spec), YouTube title 100 and YouTube description 280
 - no hashtags
 - no URLs in Instagram captions
 - American spelling

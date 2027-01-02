@@ -35,7 +35,21 @@ const BRITISH_WORD=new RegExp(`\\b(${Object.keys(BRITISH).join("|")})\\b`,"gi");
 // A figure that needs a source: any number except a bare year such as 2045.
 const FIGURE=/(^|[^\p{L}\p{N}])(?!(?:19|20)\d{2}(?!\p{N}|[.,]\p{N}|%))\d[\d,.]*/u;
 
-const wordCount=(value:string)=>value.trim()?value.trim().split(/\s+/).length:0;
+/** Characters as people count them: code points, so an emoji is one. Spaces and line breaks count. */
+export const characters=(value:string)=>[...value].length;
+
+/**
+ * Best-practice lengths per platform (owner rule, 2 Jan 2027: keep each caption within its platform's best practice).
+ * Instagram and Facebook: Meta's 125-character primary-text spec, after which the feed cuts the text off. X: the
+ * standard 280. YouTube: the title's hard limit of 100, and 280 as our own cap on the description.
+ */
+export const LENGTH_LIMITS=[
+  {rule:"x-length",field:"x",name:"The X post",max:280,why:""},
+  {rule:"instagram-length",field:"instagram",name:"The Instagram caption",max:125,why:"Meta's primary-text spec"},
+  {rule:"facebook-length",field:"facebook",name:"The Facebook post",max:125,why:"Meta's primary-text spec"},
+  {rule:"youtube-title-length",field:"youtubeTitle",name:"The YouTube title",max:100,why:"YouTube's limit"},
+  {rule:"youtube-description-length",field:"youtube",name:"The YouTube description",max:280,why:"our own cap"},
+] as const satisfies readonly {rule:string;field:Platform|"youtubeTitle";name:string;max:number;why:string}[];
 
 /** The posting time in US Central: weekday (0 = Sunday), hour and minute. */
 export function centralParts(iso:string):{weekday:number;hour:number;minute:number}{
@@ -67,10 +81,11 @@ export function checkContent(c:Content,now:Date=new Date()):Flag[]{
     if(british.length)add("problem","american-spelling",`${where} uses British spelling: ${british.map((w)=>`"${w}" (use "${BRITISH[w]}")`).join(", ")}.`);
   }
   if(c.captions.instagram!==undefined&&URL_LIKE.test(c.captions.instagram))add("problem","no-instagram-urls","The Instagram caption has a URL. Instagram captions carry no URLs: write \"Link in bio\".");
-  if(c.captions.x!==undefined&&[...c.captions.x].length>280)add("problem","x-length",`The X post is ${[...c.captions.x].length} characters. Keep it within 280.`);
-  for(const p of ["instagram","facebook"] as const){
-    const value=c.captions[p];
-    if(value!==undefined&&c.placement!=="story"&&wordCount(value)>60)add("check","word-budget",`The ${PLATFORM_NAMES[p]} caption is ${wordCount(value)} words. The playbook aims for about 40.`);
+  // Length: each platform's best-practice count, in characters including spaces and line breaks (owner, 2 Jan 2027).
+  for(const limit of LENGTH_LIMITS){
+    const value=limit.field==="youtubeTitle"?c.youtubeTitle:c.captions[limit.field];
+    const count=value===undefined?0:characters(value);
+    if(count>limit.max)add("problem",limit.rule,`${limit.name} is ${count} characters. Keep it within ${limit.max}${limit.why?` (${limit.why})`:""}.`);
   }
   for(const [p,value] of captions)if(c.placement!=="story"&&!value.trim())add("check","empty-caption",`The ${PLATFORM_NAMES[p]} caption is empty.`);
 

@@ -1,6 +1,7 @@
 import type {Content,Platform} from "@/lib/social/content";
 import type {StoredMedia} from "@/lib/social/store";
 import {copyField} from "@/lib/social/owner-edit-fields";
+import {LENGTH_LIMITS,characters} from "@/lib/social/rules";
 import {EditableText} from "./editable-text";
 
 // Approximate previews of how one version will look on each platform: the stored file at its real shape, with the
@@ -45,11 +46,15 @@ function Frame({platform,children,label}:{platform:Platform;children:React.React
   </figure>;
 }
 
+/** The best-practice length for a caption or the YouTube title (owner rule, 2 Jan 2027). */
+const best=(field:Platform|"youtubeTitle")=>LENGTH_LIMITS.find((l)=>l.field===field)!.max;
+
 const CAPTION_TEXT="px-3 py-2.5 text-[14px] leading-6";
-function Caption({text,platform,editForm,count,countNote}:{text:string;platform:Platform;editForm?:string;count?:number;countNote?:string}){
+function Caption({text,platform,editForm,countNote}:{text:string;platform:Platform;editForm?:string;countNote?:string}){
+  const count=best(platform);
   if(editForm)return <div className="p-1"><EditableText form={editForm} name={copyField.caption(platform)} defaultValue={text} maxLength={CAPTION_MAX[platform]} label={`${platform==="x"?"X":platform[0].toUpperCase()+platform.slice(1)} caption`} className={CAPTION_TEXT} count={count} countNote={countNote}/></div>;
   return <><p className={`whitespace-pre-wrap ${CAPTION_TEXT}`}>{text||<span className="text-muted">(no caption)</span>}</p>
-    {count!==undefined&&<p className="meta px-3 pb-2.5 pt-1">{[...text].length}/{count} characters{countNote}</p>}</>;
+    <p className={`meta px-3 pb-2.5 pt-1 ${characters(text)>count?"!text-rust":""}`}>{characters(text)}/{count} characters{characters(text)>count?" (too long)":""}{countNote}</p></>;
 }
 const AiTag=({text}:{text:string})=><p className="px-3 pt-2 text-[12px] text-muted">{text}</p>;
 
@@ -65,14 +70,14 @@ export function PlatformPreview({platform,content,media,editForm}:{platform:Plat
     {content.aiLabel&&<AiTag text="AI label: Business Suite has no option for one"/>}
   </Frame>;
   if(platform==="x")return <Frame platform="x" label="X post">
-    <Caption text={caption} platform="x" editForm={editForm} count={280} countNote={content.aiLabel?" · Made with AI (set by hand)":""}/>
+    <Caption text={caption} platform="x" editForm={editForm} countNote={content.aiLabel?" · Made with AI (set by hand)":""}/>
     <div className={content.media.length>1?"grid grid-cols-2 gap-0.5":""}>{content.media.slice(0,4).map((m,i)=><Media key={`${m.sha256}-${i}`} content={content} media={media} index={i}/>)}</div>
     {content.media.length>4&&<p className="meta px-3 py-2">Slides 5 to {content.media.length} go in a reply.</p>}
   </Frame>;
   return <Frame platform="youtube" label="YouTube Short">
     <Media content={content} media={media}/>
-    {editForm?<div className="px-1 pt-1.5"><EditableText form={editForm} name={copyField.youtubeTitle} defaultValue={content.youtubeTitle??""} maxLength={100} label="YouTube title" single className="px-2 py-1 text-[15px] font-medium"/></div>
-      :<p className="px-3 pt-2.5 text-[15px] font-medium">{content.youtubeTitle}</p>}
+    {editForm?<div className="px-1 pt-1.5"><EditableText form={editForm} name={copyField.youtubeTitle} defaultValue={content.youtubeTitle??""} maxLength={100} label="YouTube title" single className="px-2 py-1 text-[15px] font-medium" count={best("youtubeTitle")}/></div>
+      :<><p className="px-3 pt-2.5 text-[15px] font-medium">{content.youtubeTitle}</p><p className="meta px-3 pt-0.5">{characters(content.youtubeTitle??"")}/{best("youtubeTitle")} characters</p></>}
     <Caption text={caption} platform="youtube" editForm={editForm}/>
     {content.aiLabel&&<AiTag text="Altered or synthetic content: yes (set in YouTube Studio)"/>}
   </Frame>;

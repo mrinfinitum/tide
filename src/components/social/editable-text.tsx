@@ -3,7 +3,7 @@ import {useState} from "react";
 
 /** A piece of a post's copy, edited in place inside its preview: click the words and type. The field belongs to the
  *  card's Accept form through the form attribute, so Accept sends it; the words on screen are what gets accepted.
- *  With count, a live character count sits under it (the X limit). */
+ *  With count, a live character count sits under it: the platform's best-practice length, red when over. */
 export function EditableText({form,name,defaultValue,maxLength,label,className="",single=false,count,countNote=""}:{
   form:string;name:string;defaultValue:string;maxLength:number;label:string;className?:string;single?:boolean;count?:number;countNote?:string;
 }){
