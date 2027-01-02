@@ -5,7 +5,7 @@ import type {Content,MediaType} from "./content";
 import type {MediaRecord} from "./media-preview";
 import type {ImportItem,PostedRecord} from "./posted";
 import type {Flag} from "./rules";
-import {isApproved,latestVersion,postState,type Decision,type DecisionRef,type PostState,type PublicationRef,type VersionRef} from "./status";
+import {isApproved,latestVersion,postState,type Decision,type DecisionRef,type PostState,type PublicationRef,type VersionRef,type WithdrawalRef} from "./status";
 
 // Database access for the post-approval app (tables from migration 202701010029_social_review.sql). Versions,
 // decisions and publication reports are only ever inserted: nothing here updates or deletes them.
@@ -14,7 +14,7 @@ export interface StoredMedia extends MediaRecord{storedAt:string}
 export interface StoredVersion extends VersionRef{content:Content;flags:Flag[];note:string|null}
 export interface PostBundle{
   id:string;label:string;createdAt:string;state:PostState;
-  versions:StoredVersion[];decisions:DecisionRef[];publications:PublicationRef[];sentVersionIds:Set<string>;
+  versions:StoredVersion[];decisions:DecisionRef[];publications:PublicationRef[];withdrawals:WithdrawalRef[];sentVersionIds:Set<string>;
   latest:StoredVersion;
   /** Stored media for every file any version names, by SHA-256. A file missing here was never uploaded. */
   media:Record<string,StoredMedia>;
@@ -108,7 +108,7 @@ type PublicationRow={version_id:string;content_hash:string;platform:string;url:s
 /** Posts with every version, decision, publication report and review email, in the order the ids are given. */
 export async function loadPosts(postIds:string[]):Promise<PostBundle[]>{
   if(!postIds.length)return [];
-  const [posts,versions,decisions,publications,sent]=await Promise.all([
+  const [posts,versions,decisions,publications,sent,withdrawn]=await Promise.all([
     queryRows<{id:string;label:string;created_at:string}>("select id,label,created_at::text as created_at from public.social_posts where id = any($1::uuid[])",[postIds]),
     queryRows<VersionRow>(`select ${VERSION_COLUMNS} from public.social_versions where post_id = any($1::uuid[]) order by number`,[postIds]),
     queryRows<DecisionRow>(`select d.version_id,d.content_hash,d.decision,d.change_request,d.decided_at::text as decided_at,d.decided_by::text as decided_by
@@ -117,7 +117,10 @@ export async function loadPosts(postIds:string[]):Promise<PostBundle[]>{
       from public.social_publications p join public.social_versions v on v.id=p.version_id where v.post_id = any($1::uuid[]) order by p.reported_at`,[postIds]),
     queryRows<{version_id:string}>(`select distinct i.version_id from public.social_batch_items i join public.social_versions v on v.id=i.version_id
       where v.post_id = any($1::uuid[])`,[postIds]),
+    queryRows<{version_id:string;reason:string;withdrawn_at:string}>(`select w.version_id,w.reason,w.withdrawn_at::text as withdrawn_at
+      from public.social_withdrawals w join public.social_versions v on v.id=w.version_id where v.post_id = any($1::uuid[]) order by w.withdrawn_at`,[postIds]),
   ]);
+  const allWithdrawals:WithdrawalRef[]=withdrawn.map((w)=>({versionId:w.version_id,reason:w.reason,withdrawnAt:w.withdrawn_at}));
   const allVersions=versions.map(toVersion);
   const allDecisions:DecisionRef[]=decisions.map((d)=>({versionId:d.version_id,contentHash:d.content_hash,decision:d.decision,changeRequest:d.change_request,decidedAt:d.decided_at,decidedBy:d.decided_by}));
   const allPublications:PublicationRef[]=publications.map((p)=>({versionId:p.version_id,contentHash:p.content_hash,platform:p.platform,url:p.url,reportedAt:p.reported_at}));
@@ -132,7 +135,8 @@ export async function loadPosts(postIds:string[]):Promise<PostBundle[]>{
     const ids=new Set(mine.map((v)=>v.id));
     return [{id,label:post.label,createdAt:post.created_at,versions:mine,latest,sentVersionIds,media,
       decisions:allDecisions.filter((d)=>ids.has(d.versionId)),publications:allPublications.filter((p)=>ids.has(p.versionId)),
-      state:postState(id,mine,allDecisions,sentVersionIds,allPublications)}];
+      withdrawals:allWithdrawals.filter((w)=>ids.has(w.versionId)),
+      state:postState(id,mine,allDecisions,sentVersionIds,allPublications,allWithdrawals)}];
   });
 }
 
@@ -208,7 +212,19 @@ export async function decisionsSince(since:Date,limit=200):Promise<DecisionFeedI
 export async function approvalOf(version:StoredVersion):Promise<{approved:boolean;bundle:PostBundle|null}>{
   const [bundle]=await loadPosts([version.postId]);
   if(!bundle)return {approved:false,bundle:null};
-  return {approved:isApproved(version,bundle.versions,bundle.decisions),bundle};
+  return {approved:isApproved(version,bundle.versions,bundle.decisions,bundle.withdrawals),bundle};
+}
+
+/**
+ * Withdraws a post by naming its newest version, only while that version is still the newest. Returns null when a
+ * newer version arrived first.
+ */
+export async function insertWithdrawal(w:{postId:string;versionId:string;reason:string}):Promise<WithdrawalRef|null>{
+  const rows=await queryRows<{version_id:string;reason:string;withdrawn_at:string}>(`insert into public.social_withdrawals (version_id,reason)
+    select v.id,$3 from public.social_versions v where v.id=$2::uuid and v.post_id=$1::uuid
+      and v.number=(select max(number) from public.social_versions where post_id=$1::uuid)
+    returning version_id,reason,withdrawn_at::text as withdrawn_at`,[w.postId,w.versionId,w.reason]);
+  return rows[0]?{versionId:rows[0].version_id,reason:rows[0].reason,withdrawnAt:rows[0].withdrawn_at}:null;
 }
 
 export async function insertPublication(p:{versionId:string;contentHash:string;platform:string;url:string|null}):Promise<void>{

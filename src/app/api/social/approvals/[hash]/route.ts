@@ -27,7 +27,7 @@ export async function GET(request:Request,ctx:RouteContext<"/api/social/approval
       return reply({hash,approved:true,postId:bundle.id,label:bundle.label,version:versionJson(version),decision});
     }
     if(bundle&&bundle.latest.id!==version.id&&(!replaced||bundle.latest.number>replaced.latest.number))
-      replaced={postId:bundle.id,label:bundle.label,latest:bundle.latest,approved:isApproved(bundle.latest,bundle.versions,bundle.decisions)};
+      replaced={postId:bundle.id,label:bundle.label,latest:bundle.latest,approved:isApproved(bundle.latest,bundle.versions,bundle.decisions,bundle.withdrawals)};
   }
   if(replaced){
     const {latest}=replaced;

@@ -24,7 +24,7 @@ async function decide(form:FormData,decision:Decision):Promise<DecisionState>{
   const [version]=await versionsById([versionId]);
   if(!version)return {ok:false,message:"This version no longer exists."};
   const [bundle]=await loadPosts([version.postId]);
-  const allowed=decisionAllowed(version,shownHash,bundle?.versions??[]);
+  const allowed=decisionAllowed(version,shownHash,bundle?.versions??[],bundle?.withdrawals??[]);
   if(!allowed.ok)return {ok:false,message:allowed.reason};
   await insertDecision({versionId,contentHash:version.contentHash,decision,changeRequest:decision==="accept"?null:changeRequest||null,decidedBy:admin.accountId});
   refresh();
@@ -56,7 +56,7 @@ export async function acceptWithEdits(_state:DecisionState|null,form:FormData):P
   const [version]=await versionsById([versionId]);
   if(!version)return {ok:false,message:"This version no longer exists."};
   const [bundle]=await loadPosts([version.postId]);
-  const allowed=decisionAllowed(version,shownHash,bundle?.versions??[]);
+  const allowed=decisionAllowed(version,shownHash,bundle?.versions??[],bundle?.withdrawals??[]);
   if(!allowed.ok)return {ok:false,message:allowed.reason};
   const edited=applyCopyEdits(version.content,copyEditsFromForm(form,version.content));
   if(!edited.ok)return {ok:false,message:`Not saved: ${edited.errors.join(" ")}`};
