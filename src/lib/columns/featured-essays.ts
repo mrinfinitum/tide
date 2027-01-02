@@ -20,6 +20,9 @@ export interface FeaturedEssay {
 }
 
 export const FEATURED_ESSAYS: readonly FeaturedEssay[] = [
+  {title: "Is Elon Musk a con artist?", author: "Gary Marcus", publication: "Marcus on AI", url: "https://garymarcus.substack.com/p/is-elon-musk-a-con-artist", published: "2027-01-01",
+    summary: "Lists promises Elon Musk has missed, such as people on Mars by 2026 and a million Cybercabs by 2020, doubts today's Cybercabs and a new Optimus video, and asks whether the overpromising was honest error or a way to lift the stock.",
+    retrieved_at: "2027-01-02T05:30:42Z", content_hash: "d42e26b91994839c31b3c8509ae5ad07fc6bbc6c9f88f8b12e2194b00684e9ee"},
   {title: "Power and (ir)responsibility versus results", author: "Gary Marcus", publication: "Marcus on AI", url: "https://garymarcus.substack.com/p/power-and-irresponsibility-versus", published: "2026-12-30",
     summary: "Argues that the people at AI companies who talk of AI deciding who lives or dies have not earned that power: he blames their products for more cybercrime and disinformation, and cites studies finding companies get little return from them, even in coding.",
     retrieved_at: "2026-12-30T15:38:09Z", content_hash: "aa7ec0434717debd97a14f5519f45a0c07335e20733f37b9b2f8eb4043b9bb9d"},
