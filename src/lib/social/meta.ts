@@ -2,7 +2,7 @@ import "server-only";
 
 // Reads Frontier Drift's own Facebook Page and Instagram account through Meta's Graph API, with the key of the
 // "Frontier Drift Publisher" system user (META_PUBLISH_TOKEN). This module only reads: every call is a GET. Publishing is
-// in meta-publish.ts, and nothing in this app edits or deletes a live post. The key goes in a header, never in an address, and is removed from any
+// in meta-publish.ts, deleting in meta-delete.ts, and nothing in this app edits a live post. The key goes in a header, never in an address, and is removed from any
 // error text. Meta's "paging" links carry a key, so they are never returned.
 //
 // Docs: developers.facebook.com/docs/graph-api (v27.0, 4 Nov 2026), /docs/instagram-platform/reference/instagram-media

@@ -124,6 +124,20 @@ Records are kept in `social_posted` (migration `202701010030_social_posted.sql`)
   `src/lib/social/posted.ts`). `mediaSha256` must name a file already uploaded with `POST /api/social/media`. Sending a
   URL again updates that imported post. Posts the app recorded are not changed. `GET /api/social/posted` lists them all.
 
+### Deleting a live post
+
+The page is titled **Live posts**. Each live post has **Delete**, which asks the owner once more. Only the signed-in owner
+can use it. The choice is kept in `social_takedowns` (migration 202701020036).
+
+- An Instagram post is deleted right away when the key has `instagram_manage_contents`. It can't be undone.
+- Any other post, or one Instagram refuses, waits for the social-media session to delete it by hand. Until then the
+  owner can cancel.
+- **For the session:** `GET /api/social/takedowns` lists what is still up. Read it right before deleting, since the owner
+  may have canceled. Then `POST /api/social/takedowns` with `{"id", "result": "done"}` once it is down, which marks the
+  post removed, or `{"id", "result": "problem", "detail": "why"}`, which the owner sees. Delete only what is listed.
+
+Code: `src/lib/social/meta-delete.ts` and `src/app/social/takedown-actions.ts`.
+
 ## Live on Meta (read only)
 
 `/meta` (social.frontierdrift.org/meta) and `GET /api/social/meta` show what Meta itself reports for the Facebook Page

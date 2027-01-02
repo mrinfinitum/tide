@@ -275,6 +275,48 @@ export async function listPosted(limit=2000):Promise<PostedRecord[]>{
   return rows.map(toPosted);
 }
 
+/** One recorded post, or null. */
+export async function postedById(id:string):Promise<PostedRecord|null>{
+  const [row]=await queryRows<PostedRow>(`select ${POSTED_COLUMNS} from public.social_posted where id=$1::uuid`,[id]);
+  return row?toPosted(row):null;
+}
+
+/** A live post the owner chose to delete that is still up (migration 202701020036). */
+export interface Takedown{id:string;postedId:string;platform:PostedRecord["platform"];url:string;label:string;requestedAt:string;detail:string|null}
+
+/** Open requests, oldest first. Throws while the table is missing, which hides Delete. */
+export async function openTakedowns():Promise<Takedown[]>{
+  return (await queryRows<{id:string;posted_id:string;platform:PostedRecord["platform"];url:string;label:string;requested_at:string;detail:string|null}>(
+    `select t.id,t.posted_id,p.platform,p.url,p.label,t.requested_at::text as requested_at,t.detail from public.social_takedowns t
+      join public.social_posted p on p.id=t.posted_id where t.state='requested' order by t.requested_at`))
+    .map((r)=>({id:r.id,postedId:r.posted_id,platform:r.platform,url:r.url,label:r.label,requestedAt:r.requested_at,detail:r.detail}));
+}
+
+/** Records the owner's choice and returns its id, or null when the post is already removed or already asked for. */
+export async function requestTakedown(postedId:string,requestedBy:string):Promise<string|null>{
+  const [row]=await queryRows<{id:string}>(`insert into public.social_takedowns (posted_id,state,requested_by)
+    select p.id,'requested',$2::uuid from public.social_posted p where p.id=$1::uuid and p.removed_at is null
+    on conflict do nothing returning id`,[postedId,requestedBy]);
+  return row?.id??null;
+}
+
+/** The post is down: closes the request and marks the post removed, together. False when the request isn't open. */
+export async function finishTakedown(id:string):Promise<boolean>{
+  const rows=await queryRows(`with closed as (update public.social_takedowns set state='done',finished_at=now() where id=$1::uuid and state='requested' returning posted_id)
+    update public.social_posted p set removed_at=coalesce(p.removed_at,now()) from closed where p.id=closed.posted_id returning p.id`,[id]);
+  return rows.length>0;
+}
+
+/** Why it is still up. False when the request isn't open. */
+export async function noteTakedown(id:string,detail:string):Promise<boolean>{
+  return (await queryRows("update public.social_takedowns set detail=$2 where id=$1::uuid and state='requested' returning id",[id,detail.slice(0,1000)])).length>0;
+}
+
+/** The owner keeps the post after all. False when there was no open request. */
+export async function cancelTakedown(postedId:string):Promise<boolean>{
+  return (await queryRows("update public.social_takedowns set state='canceled',finished_at=now() where posted_id=$1::uuid and state='requested' returning id",[postedId])).length>0;
+}
+
 /**
  * One time the owner scheduled a post, or pressed Post now, to go out through Meta's API (migration 202701020034).
  * started means running, or that it never reported back.
