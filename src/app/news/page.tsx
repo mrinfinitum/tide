@@ -65,9 +65,10 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
           <p className="max-w-sm pb-1 text-[15px] leading-6 text-muted md:text-right">{error?"Temporarily down":<><span className="font-semibold text-ink">{counted.length.toLocaleString("en-US")}{countedAll?"":"+"} stories</span> from {new Set(counted.map((row)=>row.sourceName)).size} publishers in the last 7 days, each with its source and time.</>}</p>
         </div>
       </header>
-      <NewsFilters filters={filters} counts={countTopics(counted)} total={counted.length}/>
       {error&&<div className="mt-2 border-y hairline bg-surface px-5 py-6"><p className="font-medium">{error}</p></div>}
-      {page===1&&lead&&<div className="mt-2"><NewsFront lead={lead} next={next} now={now.getTime()}/></div>}
+      {page===1&&lead&&<NewsFront lead={lead} next={next} now={now.getTime()}/>}
+      {/* The filters sit under the top story, just above the cards they sort. */}
+      <div className={page===1&&lead?"mt-2":""}><NewsFilters filters={filters} counts={countTopics(counted)} total={counted.length}/></div>
       {!error&&<p className="meta mt-6 mb-3 px-1">{full.length} {full.length===1?"story":"stories"} from publishers’ own feeds{headlines.length>0?`, ${headlines.length} more ${headlines.length===1?"headline":"headlines"}`:""}{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>}
       {!lead&&headlines.length===0?(error?null:<NewsEmpty/>):<div className="space-y-2">
         <NewsCards groups={groupDeskRows(shown,filters.sort)} now={now.getTime()}/>
