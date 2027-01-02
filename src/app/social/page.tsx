@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {StatePill} from "@/components/social/post-review";
-import {PLATFORM_NAMES} from "@/lib/social/content";
+import {PLATFORMS,PLATFORM_NAMES,type Platform} from "@/lib/social/content";
 import {mediaSrc} from "@/components/social/previews";
 import {socialApiEnabled,socialHref} from "@/lib/social/config";
 import {checkContent,formatCentral} from "@/lib/social/rules";
@@ -9,6 +9,12 @@ import {SignIn,reviewer} from "./sign-in";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Queue"};
+
+/** Kinds the owner can filter by, and the order tiles are grouped in inside each status. */
+const KINDS=[["reel","Reels"],["feed","Posts"],["story","Stories"]] as const;
+type Kind=typeof KINDS[number][0];
+const KIND_KEYS=KINDS.map(([k])=>k) as Kind[];
+const one=(v:string|string[]|undefined)=>Array.isArray(v)?v[0]:v;
 
 const GROUPS:[PostBundle["state"],string][]=[["waiting","Waiting for you"],["changes-requested","Sent back, waiting for a new version"],["approved","Approved, not posted yet"],["draft","Not sent for review yet"],["published","Posted"],["rejected","Rejected completely"]];
 
@@ -44,21 +50,53 @@ async function Tile({bundle}:{bundle:PostBundle}){
   </li>;
 }
 
-export default async function QueuePage(){
+export default async function QueuePage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
   if(!(await reviewer()))return <SignIn/>;
   if(!socialApiEnabled())return <p className="card p-6 text-sm">The review queue is switched off: SOCIAL_API_TOKEN is not set.</p>;
+  const params=await searchParams;
+  const platformParam=one(params.platform),kindParam=one(params.kind);
+  const platform=PLATFORMS.includes(platformParam as Platform)?platformParam as Platform:null;
+  const kind=KIND_KEYS.includes(kindParam as Kind)?kindParam as Kind:null;
   const bundles=await loadPosts(await listRecentPostIds()).catch(()=>null);
   if(!bundles)return <p className="card p-6 text-sm" role="alert">The queue could not be loaded right now.</p>;
+  // Every filter is a link, so a filtered view can be bookmarked. Counts are of what the other filter leaves.
+  const base=await socialHref("/");
+  const href=(next:{platform?:Platform|null;kind?:Kind|null})=>{
+    const q=new URLSearchParams();
+    const pf=next.platform===undefined?platform:next.platform,kd=next.kind===undefined?kind:next.kind;
+    if(pf)q.set("platform",pf);if(kd)q.set("kind",kd);
+    return q.size?`${base}?${q}`:base;
+  };
+  const onPlatform=(b:PostBundle,p:Platform|null)=>!p||b.latest.content.platforms.includes(p);
+  const ofKind=(b:PostBundle,k:Kind|null)=>!k||b.latest.content.placement===k;
+  const shown=bundles.filter((b)=>onPlatform(b,platform)&&ofKind(b,kind));
+  const chip=(label:string,to:string,active:boolean,count:number)=><Link key={label} href={to} aria-current={active?"page":undefined} className={`pill pill-sm ${active?"pill-active":""}`}>{label} <span className="opacity-60">{count}</span></Link>;
   return <>
     <h1 className="text-[26px] font-light">Post queue</h1>
     <p className="mt-1 text-sm text-muted">Open posts and everything from the last 14 days, by planned time (US Central).</p>
+    <div className="card mt-4 grid gap-3 p-4 md:px-6">
+      <div className="grid gap-2 sm:grid-cols-[6rem_1fr] sm:items-baseline"><p className="meta">Platform</p><nav aria-label="Platform" className="flex flex-wrap gap-1.5">
+        {chip("All",href({platform:null}),!platform,bundles.filter((b)=>ofKind(b,kind)).length)}
+        {PLATFORMS.map((p)=>chip(PLATFORM_NAMES[p],href({platform:p}),platform===p,bundles.filter((b)=>onPlatform(b,p)&&ofKind(b,kind)).length))}
+      </nav></div>
+      <div className="grid gap-2 sm:grid-cols-[6rem_1fr] sm:items-baseline"><p className="meta">Kind</p><nav aria-label="Kind" className="flex flex-wrap gap-1.5">
+        {chip("All",href({kind:null}),!kind,bundles.filter((b)=>onPlatform(b,platform)).length)}
+        {KINDS.filter(([k])=>k!=="story"||bundles.some((b)=>ofKind(b,"story"))).map(([k,label])=>chip(label,href({kind:k}),kind===k,bundles.filter((b)=>onPlatform(b,platform)&&ofKind(b,k)).length))}
+      </nav></div>
+    </div>
     {bundles.length===0&&<p className="card mt-6 p-6 text-muted">Nothing in the queue yet.</p>}
+    {bundles.length>0&&shown.length===0&&<p className="card mt-4 p-6 text-muted">Nothing matches these filters. <Link href={base} className="text-link">Show everything</Link></p>}
     {GROUPS.map(([state,title])=>{
-      const rows=bundles.filter((b)=>b.state===state);
+      const rows=shown.filter((b)=>b.state===state);
       if(!rows.length)return null;
+      // Inside each status, tiles are grouped by kind: reels, then posts, then stories.
+      const kinds=KINDS.map(([k,label])=>[k,label,rows.filter((b)=>b.latest.content.placement===k)] as const).filter(([,,list])=>list.length>0);
       return <section key={state} className="card mt-4 p-5 md:p-7" aria-labelledby={`group-${state}`}>
         <div className="flex items-baseline justify-between"><h2 id={`group-${state}`} className="eyebrow">{title}</h2><span className="meta">{rows.length}</span></div>
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{rows.map((b)=><Tile key={b.id} bundle={b}/>)}</ul>
+        {kinds.map(([k,label,list])=><div key={k} className="mt-5">
+          {kinds.length>1&&<h3 className="meta mb-2">{label} · {list.length}</h3>}
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{list.map((b)=><Tile key={b.id} bundle={b}/>)}</ul>
+        </div>)}
       </section>;
     })}
   </>;
