@@ -53,6 +53,12 @@ export async function mediaPreview(sha256:string):Promise<{mime:MediaType;bytes:
   return row?{mime:row.preview_mime,bytes:Buffer.from(row.preview,"base64")}:null;
 }
 
+/** Part of the stored bytes, both ends included, so a video request doesn't read the whole clip. */
+export async function mediaPreviewPart(sha256:string,start:number,end:number):Promise<Buffer|null>{
+  const [row]=await queryRows<{part:string}>("select encode(substring(preview from $2::int for $3::int),'base64') as part from public.social_media where sha256=$1",[sha256,start+1,end-start+1]);
+  return row?Buffer.from(row.part,"base64"):null;
+}
+
 type VersionRow={id:string;post_id:string;number:number;content:Content;content_hash:string;flags:Flag[];note:string|null;created_at:string};
 const VERSION_COLUMNS="id,post_id,number,content,content_hash,flags,note,created_at::text as created_at";
 const toVersion=(r:VersionRow):StoredVersion=>({id:r.id,postId:r.post_id,number:r.number,content:r.content,contentHash:r.content_hash,flags:r.flags,note:r.note,createdAt:r.created_at});

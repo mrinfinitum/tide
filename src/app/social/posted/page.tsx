@@ -1,5 +1,6 @@
 import Link from "next/link";
-import {mediaSrc} from "@/components/social/previews";
+import {ClipThumb} from "@/components/social/clip-thumb";
+import {mediaSrc,thumbSrc} from "@/components/social/previews";
 import {PLATFORMS,PLATFORM_NAMES,type Platform} from "@/lib/social/content";
 import {socialApiEnabled,socialHref} from "@/lib/social/config";
 import {KIND_NAMES,centralDate,groupByDay,summarize,type PostedRecord} from "@/lib/social/posted";
@@ -17,9 +18,9 @@ const timeLabel=(iso:string)=>new Intl.DateTimeFormat("en-US",{hour:"numeric",mi
 const SHORT:Record<Platform,string>={instagram:"IG",x:"X",facebook:"FB",youtube:"YT"};
 
 function Picture({stored,className}:{stored:StoredMedia;className:string}){
-  if(stored.preview.mime==="video/mp4")return <video src={mediaSrc(stored.sha256)} muted playsInline preload="metadata" className={className} aria-hidden/>;
+  if(stored.preview.mime==="video/mp4")return <ClipThumb src={mediaSrc(stored.sha256)} className={className}/>;
   // eslint-disable-next-line @next/next/no-img-element -- private file served from the database
-  return <img src={mediaSrc(stored.sha256)} alt="" loading="lazy" className={className}/>;
+  return <img src={thumbSrc(stored.sha256)} alt="" loading="lazy" decoding="async" className={className}/>;
 }
 
 function Card({record,media,showPlatform}:{record:PostedRecord;media:Map<string,StoredMedia>;showPlatform:boolean}){

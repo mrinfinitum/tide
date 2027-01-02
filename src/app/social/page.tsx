@@ -1,7 +1,8 @@
 import Link from "next/link";
 import {StatePill} from "@/components/social/post-review";
 import {PLATFORMS,PLATFORM_NAMES,type Platform} from "@/lib/social/content";
-import {mediaSrc} from "@/components/social/previews";
+import {ClipThumb} from "@/components/social/clip-thumb";
+import {mediaSrc,thumbSrc} from "@/components/social/previews";
 import {socialApiEnabled,socialHref} from "@/lib/social/config";
 import {checkContent,formatCentral} from "@/lib/social/rules";
 import {listRecentPostIds,loadPosts,publishAttemptsToShow,type PostBundle} from "@/lib/social/store";
@@ -27,12 +28,11 @@ function Thumb({bundle}:{bundle:PostBundle}){
   const first=c.media[0];
   const stored=first&&bundle.media[first.sha256];
   if(!first||!stored)return <div className="grid aspect-[4/5] place-items-center bg-[var(--line)] text-sm text-muted">File not uploaded</div>;
-  const src=mediaSrc(first.sha256);
   return <div className="relative aspect-[4/5] overflow-hidden bg-[var(--line)]">
     {stored.preview.mime==="video/mp4"
-      ?<video src={`${src}#t=0.1`} muted playsInline preload="metadata" aria-label={first.alt||"Reel"} className="absolute inset-0 size-full object-cover"/>
+      ?<ClipThumb src={mediaSrc(first.sha256)} label={first.alt||"Reel"} className="absolute inset-0 size-full object-cover"/>
       // eslint-disable-next-line @next/next/no-img-element -- private draft file served from the database
-      :<img src={src} alt={first.alt||"Frame from the reel"} loading="lazy" className="absolute inset-0 size-full object-cover"/>}
+      :<img src={thumbSrc(first.sha256)} alt={first.alt||"Frame from the reel"} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover"/>}
     {(c.placement==="reel"||c.media.length>1)&&<span className="mono pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[11px] text-white">{c.placement==="reel"?"Reel":`${c.media.length} slides`}</span>}
   </div>;
 }

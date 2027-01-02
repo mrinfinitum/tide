@@ -1,6 +1,7 @@
 import type {Content,Platform} from "@/lib/social/content";
 import type {StoredMedia} from "@/lib/social/store";
 import {copyField} from "@/lib/social/owner-edit-fields";
+import {THUMB_WIDTH} from "@/lib/social/media-range";
 import {LENGTH_LIMITS,characters} from "@/lib/social/rules";
 import {EditableText} from "./editable-text";
 
@@ -12,6 +13,8 @@ import {EditableText} from "./editable-text";
 const HANDLES:Record<Platform,string>={instagram:"frontier.drift",x:"@frontier_drift",facebook:"Frontier Drift",youtube:"@FrontierDrift"};
 export const CAPTION_MAX:Record<Platform,number>={instagram:2200,x:4000,facebook:5000,youtube:5000};
 export const mediaSrc=(sha256:string)=>`/api/social/media/${sha256}`;
+/** A small copy for a thumbnail. Only for pictures: a clip is sent as it is. */
+export const thumbSrc=(sha256:string)=>`${mediaSrc(sha256)}?w=${THUMB_WIDTH}`;
 
 type MediaMap=Record<string,StoredMedia>;
 
