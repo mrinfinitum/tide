@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {StatePill} from "@/components/social/post-review";
 import {PLATFORM_NAMES} from "@/lib/social/content";
+import {mediaSrc} from "@/components/social/previews";
 import {socialApiEnabled,socialHref} from "@/lib/social/config";
 import {checkContent,formatCentral} from "@/lib/social/rules";
 import {listRecentPostIds,loadPosts,type PostBundle} from "@/lib/social/store";
@@ -11,15 +12,35 @@ export const metadata={title:"Queue"};
 
 const GROUPS:[PostBundle["state"],string][]=[["waiting","Waiting for you"],["changes-requested","Sent back, waiting for a new version"],["approved","Approved, not posted yet"],["draft","Not sent for review yet"],["published","Posted"]];
 
-async function Row({bundle}:{bundle:PostBundle}){
+/** The post's first file as a 4:5 thumbnail: the still itself, or the reel's preview clip (its first frame) or still
+ *  frame. A file that was never uploaded says so instead of showing a stand-in. */
+function Thumb({bundle}:{bundle:PostBundle}){
+  const c=bundle.latest.content;
+  const first=c.media[0];
+  const stored=first&&bundle.media[first.sha256];
+  if(!first||!stored)return <div className="grid aspect-[4/5] place-items-center bg-[var(--line)] text-sm text-muted">File not uploaded</div>;
+  const src=mediaSrc(first.sha256);
+  return <div className="relative aspect-[4/5] overflow-hidden bg-[var(--line)]">
+    {stored.preview.mime==="video/mp4"
+      ?<video src={`${src}#t=0.1`} muted playsInline preload="metadata" aria-label={first.alt||"Reel"} className="absolute inset-0 size-full object-cover"/>
+      // eslint-disable-next-line @next/next/no-img-element -- private draft file served from the database
+      :<img src={src} alt={first.alt||"Frame from the reel"} loading="lazy" className="absolute inset-0 size-full object-cover"/>}
+    {(c.placement==="reel"||c.media.length>1)&&<span className="mono pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[11px] text-white">{c.placement==="reel"?"Reel":`${c.media.length} slides`}</span>}
+  </div>;
+}
+
+/** One post as a tile: its picture first, then the title, the planned time, platforms and version, and its state. */
+async function Tile({bundle}:{bundle:PostBundle}){
   const c=bundle.latest.content;
   const problems=checkContent(c).filter((f)=>f.level==="problem").length;
-  return <li className="grid gap-2 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
-    <div className="min-w-0">
-      <Link href={await socialHref(`/posts/${bundle.id}`)} className="text-[16px] font-medium underline-offset-2 hover:underline">{bundle.label}</Link>
-      <p className="meta mt-1">{formatCentral(c.plannedAt)} · {c.platforms.map((p)=>PLATFORM_NAMES[p]).join(", ")} · v{bundle.latest.number}{problems?` · ${problems} problem${problems===1?"":"s"} flagged`:""}</p>
+  return <li className="group relative flex flex-col overflow-hidden rounded-[14px] bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--hairline)]">
+    <Thumb bundle={bundle}/>
+    <div className="flex flex-1 flex-col gap-2 p-3.5">
+      <Link href={await socialHref(`/posts/${bundle.id}`)} className="line-clamp-3 text-[15px] leading-snug font-medium after:absolute after:inset-0 group-hover:underline">{bundle.label}</Link>
+      <p className="meta">{formatCentral(c.plannedAt)} · {c.platforms.map((p)=>PLATFORM_NAMES[p]).join(", ")} · v{bundle.latest.number}</p>
+      {problems>0&&<p className="text-[13px] font-medium text-rust">{problems} problem{problems===1?"":"s"} flagged</p>}
+      <div className="mt-auto pt-1"><StatePill state={bundle.state}/></div>
     </div>
-    <StatePill state={bundle.state}/>
   </li>;
 }
 
@@ -37,7 +58,7 @@ export default async function QueuePage(){
       if(!rows.length)return null;
       return <section key={state} className="card mt-4 p-5 md:p-7" aria-labelledby={`group-${state}`}>
         <div className="flex items-baseline justify-between"><h2 id={`group-${state}`} className="eyebrow">{title}</h2><span className="meta">{rows.length}</span></div>
-        <ul className="mt-2 divide-y divide-[var(--line)]">{rows.map((b)=><Row key={b.id} bundle={b}/>)}</ul>
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{rows.map((b)=><Tile key={b.id} bundle={b}/>)}</ul>
       </section>;
     })}
   </>;
