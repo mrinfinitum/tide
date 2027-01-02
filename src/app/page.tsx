@@ -5,7 +5,7 @@ import Link from "next/link";
 import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {WidgetBoard} from "@/components/home/widget-board";
-import {NewsFront} from "@/components/news/news-desk";
+import {DESK_BLUE,NewsFront,topicOf} from "@/components/news/news-desk";
 import {sortDeskRows,splitDeskRows} from "@/lib/threat/news-desk";
 import {FittedTrendChart} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
@@ -294,28 +294,32 @@ export default async function Observatory(){
         <div className="flex shrink-0 items-baseline justify-between gap-3"><h2 id="w-news" className={TITLE}>Latest news</h2>{news.feeds.stale&&<span className="mono text-[11px] text-rust">Stale</span>}</div>
         {news.error?<p className="mt-4 text-[13px] text-rust">News is unavailable right now.</p>
           :!newsLayout?.lead?<p className="mt-4 text-[13px] text-muted">No stories in the last three days.</p>
-          :<div className={`mt-3 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden gap-3 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-5 ${newsPictures?"wider:grid-cols-[minmax(0,6fr)_minmax(0,4fr)_minmax(0,5fr)]":""}`}>
+          :<div className={`mt-4 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden gap-4 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-6 ${newsPictures?"wider:grid-cols-[minmax(0,6fr)_minmax(0,4fr)_minmax(0,5fr)]":""}`}>
             {(()=>{const row=newsLayout.lead,image=displayableNewsImage(row.imageUrl),{headline,publisher}=splitHeadline(row.title,row.sourceName);
+              // Set like the News desk's lead, a step smaller: the topic kicker, the headline in the display face, then publisher and time.
               return image?<StoryLink id={row.id} className="no-ext group/lead relative block min-h-0 overflow-hidden rounded-[14px] bg-raised">
                 <NewsImage src={image} draggable={false} sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover transition-transform duration-500 group-hover/lead:scale-[1.03]"/>
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-3.5 text-white">
-                  <span className="eyebrow mono block text-inherit opacity-80">{publisher} · {ago(row.publishedAt,nowMs)}</span>
-                  <span className="mt-1 line-clamp-3 text-[15px] leading-snug font-medium wide:text-[clamp(15px,min(2.4cqi,6cqh),22px)]">{headline}</span>
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-black/25 px-4 pt-14 pb-4 text-white wide:to-transparent">
+                  <span className="eyebrow kicker text-white/85 [--kicker:#7fb2ff]">Latest · {topicOf(row)}</span>
+                  <span className="display mt-1.5 line-clamp-3 text-[1.2rem] leading-[1.12] wide:mt-2 wide:text-[clamp(1.3rem,min(3.6cqi,7.5cqh),1.9rem)]">{headline}</span>
+                  <span className="mt-2 flex min-w-0 gap-1.5 text-[13px] text-white/75"><span className="truncate font-medium text-white">{publisher}</span><span aria-hidden>·</span><span className="shrink-0">{ago(row.publishedAt,nowMs)}</span></span>
                 </span>
               </StoryLink>
-              :<StoryLink id={row.id} className="no-ext flex min-h-0 flex-col justify-end overflow-hidden rounded-[14px] bg-[var(--raised)] p-4 hover:bg-[var(--chip-active)]">
-                <span className="eyebrow mono">{publisher} · {ago(row.publishedAt,nowMs)}</span>
-                <span className="display mt-1.5 line-clamp-3 text-[clamp(1rem,min(5cqi,4.8cqh),1.6rem)] leading-[1.15] wide:line-clamp-5 wide:text-[clamp(1.2rem,min(3.4cqi,7cqh),2.2rem)]">{headline}</span>
+              :<StoryLink id={row.id} className="no-ext group/lead flex min-h-0 flex-col overflow-hidden rounded-[14px] bg-[var(--raised)] p-5 hover:bg-[var(--chip-active)]">
+                <span className={`eyebrow kicker ${DESK_BLUE}`}>Latest · {topicOf(row)}</span>
+                <span className="display mt-3 line-clamp-4 text-[1.5rem] leading-[1.08] group-hover/lead:underline wide:text-[clamp(1.4rem,min(4cqi,8cqh),2.2rem)]">{headline}</span>
+                <span className="mt-auto flex min-w-0 gap-1.5 pt-3 text-[13px] text-muted"><span className="truncate font-medium text-ink">{publisher}</span><span aria-hidden>·</span><span className="shrink-0">{ago(row.publishedAt,nowMs)}</span></span>
               </StoryLink>;})()}
-            {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-3 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <StoryLink key={row.id} id={row.id} className="no-ext group/pic flex min-h-0 flex-col overflow-hidden">
+            {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-4 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <StoryLink key={row.id} id={row.id} className="no-ext group/pic flex min-h-0 flex-col overflow-hidden">
               <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[12px] bg-raised"><NewsImage src={displayableNewsImage(row.imageUrl)!} draggable={false} sizes="20vw" className="object-cover transition-transform duration-500 group-hover/pic:scale-[1.04]"/></span>
-              <span className="mono mt-1.5 block truncate text-[11px] tracking-[.1em] text-muted uppercase">{publisher}</span>
-              <span className="line-clamp-2 text-[13px] leading-snug group-hover/pic:underline">{headline}</span>
+              <span className="mt-2 line-clamp-2 text-[14px] leading-[1.3] font-semibold tracking-[-.01em] group-hover/pic:underline">{headline}</span>
+              <span className="mt-0.5 truncate text-[12px] text-muted"><span className="font-medium text-ink">{publisher}</span> · {ago(row.publishedAt,nowMs)}</span>
             </StoryLink>;})}</div>}
-            <ol className="fit [--fit-row:.625rem] [&>li:nth-child(n+2)]:hidden wide:[&>li:nth-child(n+2)]:block">{newsLayout.rest.slice(0,6).map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id}>
+            {/* Like the desk's "Also just in" list, a step smaller: semibold headlines over the publisher and time, split by hairlines. */}
+            <ol className="fit [--fit-row:0] [&>li:nth-child(n+2)]:hidden wide:[&>li:nth-child(n+2)]:block">{newsLayout.rest.slice(0,6).map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <li key={row.id} className="border-t hairline py-3 first:border-t-0 first:pt-0">
               <StoryLink id={row.id} className="no-ext group/row block">
-                <span className="mono block truncate text-[11px] tracking-[.1em] text-muted uppercase">{publisher} · {ago(row.publishedAt,nowMs)}</span>
-                <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug group-hover/row:underline">{headline}</span>
+                <span className="line-clamp-2 text-[15px] leading-[1.3] font-semibold tracking-[-.015em] text-balance group-hover/row:underline">{headline}</span>
+                <span className="mt-1 flex min-w-0 gap-1.5 text-[12.5px] text-muted"><span className="truncate font-medium text-ink">{publisher}</span><span aria-hidden>·</span><span className="shrink-0">{ago(row.publishedAt,nowMs)}</span></span>
               </StoryLink>
             </li>;})}</ol>
           </div>}

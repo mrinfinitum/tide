@@ -116,10 +116,10 @@ function SourceLine({publisher,row,now,className=""}:{publisher:string;row:NewsD
 const HighRisk=({className=""}:{className?:string})=><p className={`text-[12px] font-medium text-rust ${className}`}>High-severity threat signal</p>;
 
 /** The story's threat type, else its first area, as a short label for the no-photo tile. */
-const topicOf=(row:NewsDeskRow)=>storyTopics(row)[0]?.label??"News";
+export const topicOf=(row:NewsDeskRow)=>storyTopics(row)[0]?.label??"News";
 
 /** The page's own color, for kicker dots on light surfaces. */
-const DESK_BLUE="[--kicker:#2f7fe0]";
+export const DESK_BLUE="[--kicker:#2f7fe0]";
 
 /** Publisher and time in the site's mono, the quiet foot of every desk story. */
 function SourceMono({publisher,row,now,className="",tone="default"}:{publisher:string;row:NewsDeskRow;now:number;className?:string;tone?:"default"|"inverse"}){
