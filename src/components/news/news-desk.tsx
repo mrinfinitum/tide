@@ -128,6 +128,56 @@ function SourceMono({publisher,row,now,className="",tone="default"}:{publisher:s
   return <p className={`mono text-[11px] tracking-[.01em] ${tone==="inverse"?"text-white/75":"text-muted"} ${className}`}><span className={tone==="inverse"?"text-white":"text-ink"}>{publisher}</span><span aria-hidden> · </span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time></p>;
 }
 
+/** The front of the desk, right under the filters: the newest story large, and beside it the next few newest as a numbered "Also just in" list. With a publisher photo, the lead
+ *  shows it with a frosted panel over its foot; without one it is set in type alone. */
+export function NewsFront({lead,next,now}:{lead:NewsDeskRow;next:readonly NewsDeskRow[];now:number}){
+  return <section aria-label="Latest stories" className={`card overflow-hidden ${next.length?"lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]":""}`}>
+    <CardMotion id={`story-${lead.id}`}><LeadBody row={lead} now={now}/></CardMotion>
+    {next.length>0&&<aside aria-labelledby="just-in" className="border-t hairline p-6 md:p-8 lg:border-t-0 lg:border-l">
+      <h2 id="just-in" className={`eyebrow kicker ${DESK_BLUE}`}>Also just in</h2>
+      <ol className="mt-3">{next.map((row,index)=>{const s=story(row);return <li key={row.id} className="group relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t hairline py-4 first:border-t-0 last:pb-0">
+        <span aria-hidden className="mono pt-0.5 text-[12px] text-muted">{String(index+2).padStart(2,"0")}</span>
+        <div className="min-w-0">
+          <p className="line-clamp-3 text-[16px] leading-snug font-semibold tracking-[-.01em] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>{s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-rust">High severity</span></>}</p>
+        </div>
+      </li>;})}</ol>
+    </aside>}
+  </section>;
+}
+
+function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
+  const s=story(row);
+  const photo=displayableNewsImage(row.imageUrl);
+  if(!photo)return <article className="group relative flex h-full flex-col p-6 md:p-10">
+    {s.severity>=3&&<span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rust"/>}
+    <p className="relative"><span className={`eyebrow kicker ${DESK_BLUE}`}>Latest · {topicOf(row)}</span></p>
+    <h2 className="display relative mt-8 max-w-3xl text-[clamp(1.85rem,3.3vw,2.9rem)] leading-[1.06] text-balance md:mt-14"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+    {s.summary&&<p className="relative mt-4 line-clamp-3 max-w-2xl text-[17px] leading-7 text-muted">{s.summary}</p>}
+    <TopicTags row={row} className="mt-5"/>
+    <div className="relative mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-8">
+      <SourceLine publisher={s.publisher} row={row} now={now}/>
+      {s.severity>=3&&<HighRisk/>}
+      <Share row={row} headline={s.headline} className="ml-auto"/>
+    </div>
+  </article>;
+  return <article className="group relative h-full min-h-full overflow-hidden bg-raised">
+    <StoryPicture src={photo} sizes="(min-width: 1280px) 760px, 100vw" eager className="aspect-[4/5] h-full sm:aspect-[16/10]"/>
+    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"/>
+    <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:p-7">
+      <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Latest · {topicOf(row)}</p>
+      <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.6vw,2.3rem)] leading-[1.08] text-white"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
+      {s.summary&&<p className="mt-3 line-clamp-2 max-w-3xl text-[14px] leading-6 text-white/80 md:text-[15px]">{s.summary}</p>}
+      <TopicTags row={row} tone="inverse"/>
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-white/80">
+        <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
+        {s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-[#ff8a9a]">High-severity threat signal</span></>}
+        <Share row={row} headline={s.headline} tone="inverse" className="ml-auto"/>
+      </div>
+    </div>
+  </article>;
+}
+
 /** A stable 0..2 from the story id, to vary where the no-photo tile's glow sits. Decoration only. */
 const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(0))%3,0);
 

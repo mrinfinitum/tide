@@ -5,7 +5,7 @@ import {AiNewsFeed} from "@/components/ai/ai-news-feed";
 import {loadAiIndustryNews} from "@/lib/data/providers/ai-news";
 import {SectionHeading} from "@/components/ui/section-heading";
 import Link from "next/link";
-import {NewsCards,NewsEmpty,NewsFilters,NewsHeadlines} from "@/components/news/news-desk";
+import {NewsCards,NewsEmpty,NewsFilters,NewsFront,NewsHeadlines} from "@/components/news/news-desk";
 import {NEWS_DESK_LIMIT,loadNewsDeskData} from "@/lib/threat/live";
 import {countTopics,deskPages,deskQuery,filterDeskRows,groupDeskRows,parseDeskFilters,sortDeskRows,splitDeskRows} from "@/lib/threat/news-desk";
 import {pageMetadata} from "@/lib/frontier/seo";
@@ -17,6 +17,8 @@ import {loadNewsSpotlights} from "@/lib/news/spotlight-store";
 
 /** Story cards per page. */
 const PAGE_SIZE=48;
+/** Stories listed beside the lead. */
+const JUST_IN=3;
 /** Headline-only stories listed per page, below the cards. */
 const HEADLINES_PER_PAGE=40;
 
@@ -39,8 +41,11 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   // Stories linked straight to the publisher carry its photo and summary, so they make the cards; headline-only stories
   // found through Google News go in the compact list below them.
   const {full,headlines:headlineOnly}=splitDeskRows(visible);
-  // One featured section, the newest "In focus" story, as on the home page; every story is a card in the reader's order.
-  const rest=sortDeskRows(full,filters.sort);
+  // The newest story leads with the next few beside it ("Also just in"), then the featured "In focus" story; the rest
+  // are cards in the reader's chosen order.
+  const [lead=null,...after]=sortDeskRows(full,"newest");
+  const next=after.slice(0,JUST_IN);
+  const rest=sortDeskRows(after.slice(JUST_IN),filters.sort);
   const [focus,...moreFocus]=spotlights;
   const headlines=sortDeskRows(headlineOnly,filters.sort);
   const pages=deskPages(rest.length,PAGE_SIZE,headlines.length,HEADLINES_PER_PAGE);
@@ -60,12 +65,13 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
       <NewsFilters filters={filters} counts={countTopics(counted)} total={counted.length}/>
       {error&&<div className="mt-2 border-y hairline bg-surface px-5 py-6"><p className="font-medium">{error}</p></div>}
       {/* The one featured section: the newest "In focus" story, checked against its sources, with the earlier ones as links. */}
+      {page===1&&lead&&<div className="mt-2"><NewsFront lead={lead} next={next} now={now.getTime()}/></div>}
       {page===1&&focus&&<section aria-label="In focus" className="mt-2">
         <SpotlightStrip spotlight={focus}/>
         {moreFocus.length>0&&<p className="meta mt-3 px-1">Earlier in focus: {moreFocus.map((spotlight,index)=><span key={spotlight.slug}>{index>0&&<span aria-hidden> · </span>}<Link href={spotlightHref(spotlight.slug)} className="no-ext text-ink hover:underline">{spotlight.title}</Link></span>)}</p>}
       </section>}
       {!error&&<p className="meta mt-6 mb-3 px-1">{full.length} {full.length===1?"story":"stories"} from publishers’ own feeds{headlines.length>0?`, ${headlines.length} more ${headlines.length===1?"headline":"headlines"}`:""}{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>}
-      {rest.length===0&&headlines.length===0?(error?null:<NewsEmpty/>):<div className="space-y-2">
+      {!lead&&headlines.length===0?(error?null:<NewsEmpty/>):<div className="space-y-2">
         <NewsCards groups={groupDeskRows(shown,filters.sort)} now={now.getTime()}/>
         <NewsHeadlines rows={listed} now={now.getTime()} start={(page-1)*HEADLINES_PER_PAGE}/>
         {pages>1&&<nav aria-label="Pages" className="flex items-center justify-between gap-4 px-1 pt-6">
