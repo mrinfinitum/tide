@@ -2,9 +2,9 @@
 
 The owner reviews every social post here before it goes out. The social-media session adds drafts through the API.
 The owner gets an email with one link, then accepts each post, rejects it with a change request, or rejects it
-completely (the post is not to be posted in any version). Nothing
-posts by itself. The owner can publish an accepted Instagram picture with **Post now** (below). Everything else is posted
-by hand (Claude in Chrome), and only after the exact version is approved.
+completely (the post is not to be posted in any version). The
+owner can schedule an accepted Instagram picture from the app, or post it at once (below). Everything else is posted by
+hand (Claude in Chrome), and only after the exact version is approved.
 
 Code: `src/lib/social/` (rules, hashing, storage), `src/app/api/social/` (API), `src/app/social/` (review pages),
 `src/components/social/` (previews and buttons). Tables: `supabase/migrations/202701010029_social_review.sql`.
@@ -92,7 +92,8 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
    `NOT APPROVED` for the draft as it was, prints the accepted text and writes it to `<draft>.approved.json`: post
    that text, and run the check again on that file. (The API gives the same as `replacedBy` on
    `GET /api/social/approvals/<old hash>`, with `ownerEdit: true`.) Never post the old copy. If it prints
-   `ALREADY POSTED on instagram`, the owner used Post now: don't post it there again, and delete any booking of it.
+   `ALREADY POSTED on instagram` or `SCHEDULED BY THE OWNER on instagram`, the app handles it there: don't post or book
+   it on Instagram, and delete any booking of it. The other platforms are still yours.
 7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url"}`. This is
    refused unless that hash is approved for that platform. With the link, the post also appears on the Posted page.
 
@@ -127,17 +128,28 @@ Records are kept in `social_posted` (migration `202701010030_social_posted.sql`)
 and its Instagram account: live posts, scheduled Facebook posts, Instagram's AI label and the key's permissions. The code
 is `src/lib/social/meta.ts`. It only makes GET requests, with `META_PUBLISH_TOKEN`.
 
-## Post now (Instagram pictures)
+## Publishing Instagram pictures from the app
 
-An accepted feed post with JPEG pictures shows **Post to Instagram now** on its own page (`/posts/<id>`). Only the
-signed-in owner can press it: there is no API for it. Code: `src/app/social/publish-actions.ts` and
-`src/lib/social/meta-publish.ts`. Table: `social_publish_attempts` (migration 202701020034).
+An accepted feed post with JPEG pictures shows **Publish to Instagram** on its own page (`/posts/<id>`). Only the
+signed-in owner can use it: there is no API for it.
 
-- It publishes the newest accepted version's Instagram caption, pictures and alt text, and sets Instagram's AI label when
-  the version has it on. It then records the publication and the Posted entry, as step 7 does.
+- **Schedule it** (the main option) sends it at its planned time. Vercel calls `/api/jobs/social-publish` on the hour,
+  8 AM to 9 PM US Central (`schedules` in `vercel.json`, a Vercel beta feature), and on the free plan starts it up to 15
+  minutes late. A planned time between hours goes out on the next hour. A missed run is caught up by the next one, but
+  nothing goes out more than 3 hours late. **Cancel schedule** works until it starts. A newer version, a Reject or a
+  withdrawal also stops it.
+- **Post it now instead** is a separate option for right away.
+
+Code: `src/lib/social/publish.ts` (checks and records), `meta-publish.ts` (Meta's API), `publish-times.ts`, and
+`src/app/social/publish-actions.ts` (the buttons). Table: `social_publish_attempts` (migration 202701020034).
+
+- It sends the accepted Instagram caption, pictures and alt text, and sets Instagram's AI label when the version has it
+  on. It then records the publication and the Posted entry, as step 7 does.
 - Against posting twice: the owner confirms there is no Business Suite booking (the app can't see those), a live post
-  with the same caption stops it, and a unique index allows one running or finished try per post.
-- When Meta gives no clear answer, the post stays reserved and the page offers **Check what happened**, which only reads.
+  with the same caption stops it, and a unique index allows one scheduled, running or finished try per post.
+- The queue page lists what is scheduled and what failed in the last 7 days. No email is sent about a failure.
+- When Meta gives no clear answer, the post stays reserved. The next hourly run, or **Check what happened**, settles it by
+  reading only.
 - Meta fetches each picture from a signed link that lasts one hour (`src/lib/social/media-link.ts`).
 - Reels, stories and the other platforms are still posted by hand.
 

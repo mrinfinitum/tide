@@ -13,5 +13,8 @@
     { "path": "/api/jobs/score/threat", "schedule": "10 12 * * *" },
     { "path": "/api/jobs/score", "schedule": "35 12 * * *" },
     { "path": "/api/jobs/newsletter", "schedule": "20 13 * * *" }
-  ]
+  ],
+  "schedules": {
+    "social-publish": { "schedule": "0 8-21 * * *", "timezone": "America/Chicago", "path": "/api/jobs/social-publish", "requestMethod": "GET" }
+  }
 }

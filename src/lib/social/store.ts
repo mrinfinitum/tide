@@ -269,28 +269,59 @@ export async function listPosted(limit=2000):Promise<PostedRecord[]>{
   return rows.map(toPosted);
 }
 
-/** One try to publish a post through Meta's API (migration 202701020034). started means running, or that it never reported back. */
-export interface PublishAttempt{id:string;postId:string;versionId:string;platform:"instagram";state:"started"|"published"|"failed";containerId:string|null;detail:string|null;startedAt:string}
-type AttemptRow={id:string;post_id:string;version_id:string;platform:"instagram";state:PublishAttempt["state"];container_id:string|null;detail:string|null;started_at:string};
-const ATTEMPT_COLUMNS="id,post_id,version_id,platform,state,container_id,detail,started_at::text as started_at";
-const toAttempt=(r:AttemptRow):PublishAttempt=>({id:r.id,postId:r.post_id,versionId:r.version_id,platform:r.platform,state:r.state,containerId:r.container_id,detail:r.detail,startedAt:r.started_at});
+/**
+ * One time the owner scheduled a post, or pressed Post now, to go out through Meta's API (migration 202701020034).
+ * started means running, or that it never reported back.
+ */
+export interface PublishAttempt{id:string;postId:string;versionId:string;contentHash:string;platform:"instagram";state:"scheduled"|"started"|"published"|"failed"|"canceled";
+  runAt:string;containerId:string|null;detail:string|null;startedAt:string|null}
+type AttemptRow={id:string;post_id:string;version_id:string;content_hash:string;platform:"instagram";state:PublishAttempt["state"];run_at:string;container_id:string|null;detail:string|null;started_at:string|null};
+const ATTEMPT_COLUMNS="id,post_id,version_id,content_hash,platform,state,run_at::text as run_at,container_id,detail,started_at::text as started_at";
+const toAttempt=(r:AttemptRow):PublishAttempt=>({id:r.id,postId:r.post_id,versionId:r.version_id,contentHash:r.content_hash,platform:r.platform,state:r.state,runAt:r.run_at,containerId:r.container_id,detail:r.detail,startedAt:r.started_at});
 
-/** The newest try for a post, or null when there is none. Throws while the table is missing, which hides Post now. */
+/** The newest try for a post, or null when there is none. Throws while the table is missing, which hides publishing. */
 export async function latestPublishAttempt(postId:string):Promise<PublishAttempt|null>{
-  const [row]=await queryRows<AttemptRow>(`select ${ATTEMPT_COLUMNS} from public.social_publish_attempts where post_id=$1::uuid order by started_at desc limit 1`,[postId]);
+  const [row]=await queryRows<AttemptRow>(`select ${ATTEMPT_COLUMNS} from public.social_publish_attempts where post_id=$1::uuid order by created_at desc limit 1`,[postId]);
   return row?toAttempt(row):null;
 }
 
+/** Ends a schedule that has not started. Returns false when there was none. */
+export async function cancelScheduled(postId:string):Promise<boolean>{
+  const rows=await queryRows("update public.social_publish_attempts set state='canceled',finished_at=now() where post_id=$1::uuid and platform='instagram' and state='scheduled' returning id",[postId]);
+  return rows.length>0;
+}
+
 /**
- * Reserves a post for publishing. Returns null when another try is running or done (a unique index decides, so two
- * presses at once can't both get it), or when any version of the post was already reported as posted there.
+ * Reserves a post: scheduled for runAt, or started at once when runAt is null. It replaces a schedule that has not
+ * started. Returns null when a try is running or done (a unique index decides, so two presses at once can't both get
+ * it), or when any version of the post was already reported as posted there.
  */
-export async function claimPublish(a:{postId:string;versionId:string;contentHash:string;startedBy:string}):Promise<PublishAttempt|null>{
-  const [row]=await queryRows<AttemptRow>(`insert into public.social_publish_attempts (post_id,version_id,content_hash,platform,started_by)
-    select $1::uuid,$2::uuid,$3,'instagram',$4::uuid
+export async function reservePublish(a:{version:StoredVersion;requestedBy:string;runAt:string|null}):Promise<PublishAttempt|null>{
+  await cancelScheduled(a.version.postId);
+  const [row]=await queryRows<AttemptRow>(`insert into public.social_publish_attempts (post_id,version_id,content_hash,platform,requested_by,run_at,state,started_at)
+    select $1::uuid,$2::uuid,$3,'instagram',$4::uuid,coalesce($5::timestamptz,now()),case when $5::timestamptz is null then 'started' else 'scheduled' end,case when $5::timestamptz is null then now() end
     where not exists (select 1 from public.social_publications p join public.social_versions v on v.id=p.version_id where v.post_id=$1::uuid and p.platform='instagram')
-    on conflict do nothing returning ${ATTEMPT_COLUMNS}`,[a.postId,a.versionId,a.contentHash,a.startedBy]);
+    on conflict do nothing returning ${ATTEMPT_COLUMNS}`,[a.version.postId,a.version.id,a.version.contentHash,a.requestedBy,a.runAt]);
   return row?toAttempt(row):null;
+}
+
+/** Tries the timer has to look at: schedules that are due, and tries still marked started. */
+export async function openPublishAttempts(now:Date):Promise<PublishAttempt[]>{
+  return (await queryRows<AttemptRow>(`select ${ATTEMPT_COLUMNS} from public.social_publish_attempts
+    where state='started' or (state='scheduled' and run_at<=$1::timestamptz) order by run_at`,[now.toISOString()])).map(toAttempt);
+}
+
+/** Takes a schedule to run it. Returns null when it was canceled or already taken, so only one run sends it. */
+export async function startScheduled(id:string):Promise<PublishAttempt|null>{
+  const [row]=await queryRows<AttemptRow>(`update public.social_publish_attempts set state='started',started_at=now() where id=$1::uuid and state='scheduled' returning ${ATTEMPT_COLUMNS}`,[id]);
+  return row?toAttempt(row):null;
+}
+
+/** For the queue page: each post's newest try, when it is scheduled, unsettled, or failed in the last 7 days. */
+export async function publishAttemptsToShow():Promise<(PublishAttempt&{label:string})[]>{
+  const rows=await queryRows<AttemptRow&{label:string}>(`select a.*,p.label from (select distinct on (post_id) ${ATTEMPT_COLUMNS},finished_at from public.social_publish_attempts order by post_id,created_at desc) a
+    join public.social_posts p on p.id=a.post_id where a.state in ('scheduled','started') or (a.state='failed' and a.finished_at>now()-interval '7 days') order by a.run_at`);
+  return rows.map((r)=>({...toAttempt(r),label:r.label}));
 }
 
 /** Stores the container's id. Throws if the try is no longer running, so nothing is published for it. */

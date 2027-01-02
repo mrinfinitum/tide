@@ -38,12 +38,13 @@ if(!token){console.log("SOCIAL_API_TOKEN is not set, so approval was not checked
 const base=(process.env.SOCIAL_API_BASE??"https://social.frontierdrift.org").replace(/\/$/,"");
 const response=await fetch(`${base}/api/social/approvals/${parsed.hash}`,{headers:{authorization:`Bearer ${token}`}});
 type Replacement={approved:boolean;ownerEdit:boolean;version:{number:number;note:string|null;content:typeof parsed.content}};
-const answer=await response.json() as {approved?:boolean;reason?:string;label?:string;version?:{number:number};decision?:{decidedAt:string};posted?:{platform:string;url:string|null}[];postingNow?:boolean;replacedBy?:Replacement};
+const answer=await response.json() as {approved?:boolean;reason?:string;label?:string;version?:{number:number};decision?:{decidedAt:string};posted?:{platform:string;url:string|null}[];postingNow?:boolean;scheduledAt?:string|null;replacedBy?:Replacement};
 if(!response.ok){console.error(`The API answered ${response.status}: ${JSON.stringify(answer)}`);process.exit(1);}
 if(answer.approved)console.log(`APPROVED: "${answer.label}" v${answer.version?.number}, accepted ${answer.decision?.decidedAt}`);
 else console.log(`NOT APPROVED: ${answer.reason}`);
 for(const p of answer.posted??[])console.log(`ALREADY POSTED on ${p.platform}: ${p.url??"no link recorded"}. Don't post it there again.`);
-if(answer.postingNow)console.log("The owner's Post now for Instagram is not settled yet. Don't post it on Instagram.");
+if(answer.postingNow)console.log("The app is posting this to Instagram, or its result is not known yet. Don't post it on Instagram.");
+if(answer.scheduledAt)console.log(`SCHEDULED BY THE OWNER on instagram for ${answer.scheduledAt}. The app posts it. Don't post or book it on Instagram.`);
 const next=answer.replacedBy;
 if(!answer.approved&&next?.approved){
   const mine=parsed.content,theirs=next.version.content;

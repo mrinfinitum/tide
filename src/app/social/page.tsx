@@ -4,7 +4,9 @@ import {PLATFORMS,PLATFORM_NAMES,type Platform} from "@/lib/social/content";
 import {mediaSrc} from "@/components/social/previews";
 import {socialApiEnabled,socialHref} from "@/lib/social/config";
 import {checkContent,formatCentral} from "@/lib/social/rules";
-import {listRecentPostIds,loadPosts,type PostBundle} from "@/lib/social/store";
+import {listRecentPostIds,loadPosts,publishAttemptsToShow,type PostBundle} from "@/lib/social/store";
+import {instagramProblem} from "@/lib/social/meta-publish";
+import {runWindow} from "@/lib/social/publish-times";
 import {SignIn,reviewer} from "./sign-in";
 
 export const dynamic="force-dynamic";
@@ -57,7 +59,8 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
   const platformParam=one(params.platform),kindParam=one(params.kind);
   const platform=PLATFORMS.includes(platformParam as Platform)?platformParam as Platform:null;
   const kind=KIND_KEYS.includes(kindParam as Kind)?kindParam as Kind:null;
-  const bundles=await loadPosts(await listRecentPostIds()).catch(()=>null);
+  // null: publishing from the app is not set up (its table is missing) or could not be read.
+  const [bundles,going]=await Promise.all([listRecentPostIds().then((ids)=>loadPosts(ids)).catch(()=>null),publishAttemptsToShow().catch(()=>null)]);
   if(!bundles)return <p className="card p-6 text-sm" role="alert">The queue could not be loaded right now.</p>;
   // Every filter is a link, so a filtered view can be bookmarked. Counts are of what the other filter leaves.
   const base=await socialHref("/");
@@ -70,6 +73,9 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
   // Set when an Accept sent the owner back here. Said only if the post really stands as accepted.
   const acceptedId=one(params.accepted);
   const justAccepted=acceptedId?bundles.find((b)=>b.id===acceptedId&&b.state==="approved"):undefined;
+  const canPublish=Boolean(going&&justAccepted&&!instagramProblem(justAccepted.latest.content,(sha)=>justAccepted.media[sha]?.exact===true));
+  // A scheduled post whose version was replaced, rejected or withdrawn since. The timer stops it.
+  const stopped=(a:{postId:string;versionId:string})=>{const b=bundles.find((x)=>x.id===a.postId);return Boolean(b&&(b.latest.id!==a.versionId||b.state!=="approved"));};
   const onPlatform=(b:PostBundle,p:Platform|null)=>!p||b.latest.content.platforms.includes(p);
   const ofKind=(b:PostBundle,k:Kind|null)=>!k||b.latest.content.placement===k;
   const shown=bundles.filter((b)=>onPlatform(b,platform)&&ofKind(b,kind));
@@ -77,7 +83,14 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
   return <>
     <h1 className="text-[26px] font-light">Post queue</h1>
     <p className="mt-1 text-sm text-muted">Open posts and everything from the last 14 days, by planned time (US Central).</p>
-    {justAccepted&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">Accepted v{justAccepted.latest.number}: {justAccepted.label}. <a href="#group-approved" className="text-link">See accepted posts ↓</a></p>}
+    {justAccepted&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">Accepted v{justAccepted.latest.number}: {justAccepted.label}. <a href="#group-approved" className="text-link">See accepted posts ↓</a>{canPublish&&<> · <Link href={`${await socialHref(`/posts/${justAccepted.id}`)}#publish`} className="text-link">Schedule it for Instagram →</Link></>}</p>}
+    {going&&going.length>0&&<section className="card mt-4 p-4 md:px-6" aria-labelledby="going-out">
+      <h2 id="going-out" className="eyebrow">Instagram, from this app</h2>
+      <ul className="mt-2 divide-y divide-[var(--line)] text-sm">{await Promise.all(going.map(async(a)=><li key={a.id} className="py-2">
+        <Link href={`${await socialHref(`/posts/${a.postId}`)}#publish`} className="text-link">{a.label}</Link>
+        <span className={`block ${a.state==="failed"?"text-rust":"text-muted"}`}>{a.state==="scheduled"?stopped(a)?"Won't go out: the version you scheduled is no longer accepted.":`Scheduled: ${runWindow(a.runAt)}`:a.state==="started"?"Posting now, or its result is not known yet. Open it to check.":`Not posted. ${a.detail??""}`}</span>
+      </li>))}</ul>
+    </section>}
     <div className="card mt-4 grid gap-3 p-4 md:px-6">
       <div className="grid gap-2 sm:grid-cols-[6rem_1fr] sm:items-baseline"><p className="meta">Platform</p><nav aria-label="Platform" className="flex flex-wrap gap-1.5">
         {chip("All",href({platform:null}),!platform,bundles.filter((b)=>ofKind(b,kind)).length)}

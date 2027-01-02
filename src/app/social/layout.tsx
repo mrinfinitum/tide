@@ -16,7 +16,7 @@ export default async function SocialLayout({children}:LayoutProps<"/social">){
           <Link href={await socialHref("/meta")} className="text-link">Live on Meta</Link>
         </nav>
       </div>
-      <span className="meta hidden sm:inline">Nothing posts by itself. Post now works for accepted Instagram pictures.</span>
+      <span className="meta hidden sm:inline">Only what you schedule or post here goes out. Everything else is posted by hand.</span>
     </header>
     <main className="pt-6">{children}</main>
   </div>;
