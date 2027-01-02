@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import Image from "next/image";
+import {NewsImage} from "@/components/news/news-image";
 import Link from "next/link";
 import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
@@ -156,7 +157,7 @@ export default async function Observatory(){
     {/* Full-bleed hero over an AI-generated 2045 concept image (labeled as such). The navigation floats
         over the top of it; the text and controls pin dark colors so they read in both themes. */}
     <header className="on-image relative isolate flex min-h-[640px] flex-col overflow-hidden bg-[#0b0c0d] px-6 pt-48 pb-6 md:min-h-[min(86vh,820px)] md:px-12 md:pt-40 md:pb-8">
-      <Image src="/images/hero-2045.webp" alt="" fill preload sizes="100vw" className="-z-20 object-cover object-[50%_62%]"/>
+      <Image src="/images/hero-2045.webp" alt="" fill preload fetchPriority="high" sizes="100vw" className="-z-20 object-cover object-[50%_62%]"/>
       <div aria-hidden className="hero-photo-shade absolute inset-0 -z-10"/>
       <div className="mx-auto flex max-w-4xl flex-1 flex-col items-center justify-center text-center">
         <p className="eyebrow">Observatory · taxonomy {CURRENT_TAXONOMY.version}</p>
@@ -296,7 +297,7 @@ export default async function Observatory(){
           :<div className={`mt-3 grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden gap-3 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wide:grid-rows-[minmax(0,1fr)] wide:gap-5 ${newsPictures?"wider:grid-cols-[minmax(0,6fr)_minmax(0,4fr)_minmax(0,5fr)]":""}`}>
             {(()=>{const row=newsLayout.lead,image=displayableNewsImage(row.imageUrl),{headline,publisher}=splitHeadline(row.title,row.sourceName);
               return image?<StoryLink id={row.id} className="no-ext group/lead relative block min-h-0 overflow-hidden rounded-[14px] bg-raised">
-                <Image src={image} alt="" fill draggable={false} sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover transition-transform duration-500 group-hover/lead:scale-[1.03]"/>
+                <NewsImage src={image} draggable={false} sizes="(min-width: 1024px) 30vw, 90vw" className="object-cover transition-transform duration-500 group-hover/lead:scale-[1.03]"/>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-12 pb-3.5 text-white">
                   <span className="eyebrow mono block text-inherit opacity-80">{publisher} · {ago(row.publishedAt,nowMs)}</span>
                   <span className="mt-1 line-clamp-3 text-[15px] leading-snug font-medium wide:text-[clamp(15px,min(2.4cqi,6cqh),22px)]">{headline}</span>
@@ -307,7 +308,7 @@ export default async function Observatory(){
                 <span className="display mt-1.5 line-clamp-3 text-[clamp(1rem,min(5cqi,4.8cqh),1.6rem)] leading-[1.15] wide:line-clamp-5 wide:text-[clamp(1.2rem,min(3.4cqi,7cqh),2.2rem)]">{headline}</span>
               </StoryLink>;})()}
             {newsPictures&&<div className="hidden min-h-0 grid-rows-2 gap-3 wider:grid">{newsLayout.featured.map((row)=>{const {headline,publisher}=splitHeadline(row.title,row.sourceName);return <StoryLink key={row.id} id={row.id} className="no-ext group/pic flex min-h-0 flex-col overflow-hidden">
-              <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[12px] bg-raised"><Image src={displayableNewsImage(row.imageUrl)!} alt="" fill draggable={false} sizes="20vw" className="object-cover transition-transform duration-500 group-hover/pic:scale-[1.04]"/></span>
+              <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[12px] bg-raised"><NewsImage src={displayableNewsImage(row.imageUrl)!} draggable={false} sizes="20vw" className="object-cover transition-transform duration-500 group-hover/pic:scale-[1.04]"/></span>
               <span className="mono mt-1.5 block truncate text-[11px] tracking-[.1em] text-muted uppercase">{publisher}</span>
               <span className="line-clamp-2 text-[13px] leading-snug group-hover/pic:underline">{headline}</span>
             </StoryLink>;})}</div>}

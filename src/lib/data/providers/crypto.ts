@@ -30,5 +30,3 @@ export class CoinbaseExchangeProvider {
   readonly id="coinbase-exchange";
   async fetchBtcUsdTicker():Promise<CoinbaseTicker>{const fetchedAt=new Date().toISOString();const response=await fetch("https://api.exchange.coinbase.com/products/BTC-USD/ticker",{headers:{"user-agent":"TIDE Macro Intelligence"},signal:AbortSignal.timeout(15_000),cache:"no-store"});if(!response.ok)throw new Error(`Coinbase ticker request failed (${response.status})`);const parsed=tickerSchema.safeParse(await response.json());if(!parsed.success)throw new Error("Coinbase returned an invalid ticker response");const price=Number(parsed.data.price),volume=Number(parsed.data.volume),bid=Number(parsed.data.bid),ask=Number(parsed.data.ask);if(![price,volume,bid,ask].every(Number.isFinite))throw new Error("Coinbase ticker contained a non-finite value");return{price,volume,bid,ask,time:parsed.data.time,fetchedAt};}
 }
-
-export const cryptoProviderStatus={connected:true,providers:["Coinbase Exchange","Coin Metrics Community"],limitations:["ETF flows unavailable","Derivatives data unavailable","Long-term holder supply unavailable"]} as const;

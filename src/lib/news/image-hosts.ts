@@ -98,6 +98,22 @@ export function allowedNewsImage(url:string|null|undefined):string|null{
   }catch{return null;}
 }
 
+/** The widths the image route resizes to. Only these are served resized, so the CDN keeps a handful of copies per
+ *  picture instead of one per requested width. */
+export const NEWS_IMAGE_WIDTHS=[320,480,640,960,1280,1920] as const;
+
+/** The requested width when it is one of NEWS_IMAGE_WIDTHS, else null (the route then sends the picture as stored). */
+export function newsImageWidth(value:string|null):number|null{
+  const width=Number(value);
+  return (NEWS_IMAGE_WIDTHS as readonly number[]).includes(width)?width:null;
+}
+
+/** The route's address for one width of a picture from displayableNewsImage. */
+export const newsImageAt=(display:string,width:number)=>`${display}&w=${width}`;
+
+/** A srcset listing every width, so the browser fetches the smallest copy that fills its slot. */
+export const newsImageSrcSet=(display:string)=>NEWS_IMAGE_WIDTHS.map((width)=>`${newsImageAt(display,width)} ${width}w`).join(", ");
+
 /** The address a page uses to show the picture (this site's own image route), or null when it may not be shown. */
 export function displayableNewsImage(url:string|null|undefined):string|null{
   const allowed=allowedNewsImage(url);

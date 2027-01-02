@@ -292,11 +292,6 @@ export async function listAccountsForAdmin(limit=200):Promise<AdminAccountRow[]>
   return adminAccountRows("order by a.created_at desc limit $1",[limit]);
 }
 
-/** One account as the admin list shows it, or null if there is no such account. */
-export async function adminAccount(id:string):Promise<AdminAccountRow|null>{
-  return (await adminAccountRows("where a.id = $1",[id]))[0]??null;
-}
-
 async function adminAccountRows(tail:string,params:unknown[]):Promise<AdminAccountRow[]>{
   const rows=await queryRows<{id:string;created_at:Timestamp;last_seen_at:Timestamp;email_linked:boolean;has_password:boolean;has_totp:boolean;passkeys:number;active_sessions:number;settings_saved:boolean}>(
     `select a.id, a.created_at, a.last_seen_at,

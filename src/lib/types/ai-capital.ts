@@ -53,26 +53,6 @@ export interface AiIndustryNewsItem {
   image?:string;
 }
 
-export interface NasdaqLeader {
-  symbol:string;
-  name:string;
-  role:string;
-  price:number|null;
-  marketCap:number|null;
-  dayChange:number|null;
-  oneMonthChange:number|null;
-  threeMonthChange:number|null;
-  fiftyTwoWeekRange:string|null;
-  trend:string;
-  direction:Direction;
-  tone:Tone;
-  insight:string;
-  marketStatus:string|null;
-  asOf:string|null;
-  source:string;
-  error?:string;
-}
-
 export interface AiCapitalInterpretation {
   state:string;
   underway:number;

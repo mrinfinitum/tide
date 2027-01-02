@@ -1,4 +1,4 @@
-import Image from "next/image";
+import {NewsImage} from "@/components/news/news-image";
 import {CardMotion,SHUFFLE} from "@/components/ui/card-shuffle";
 import {ShareButton} from "@/components/ui/share-button";
 import {absoluteUrl} from "@/lib/frontier/site";
@@ -33,8 +33,8 @@ export function NewsFilters({filters,counts,total}:{filters:DeskFilters;counts:R
 /** The category chips, with how many stories each holds. Every choice is a link, so it works without JavaScript and
  *  can be shared. */
 function CategoryChips({filters,counts,total}:{filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number}){
-  return <><Chip href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-60">{total}</span></Chip>
-    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-60">{counts[topic.key]}</span></Chip>)}</>;
+  return <><Chip href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-80">{total}</span></Chip>
+    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-80">{counts[topic.key]}</span></Chip>)}</>;
 }
 
 /** A story's categories as small links that open the news desk filtered to each. They sit above the card's own link. */
@@ -61,8 +61,6 @@ function story(row:NewsDeskRow){
     severity:maxSeverity(row),
   };
 }
-
-export const hasNewsImage=(row:NewsDeskRow)=>displayableNewsImage(row.imageUrl)!==null;
 
 function ClassificationLine({row,className="mt-2.5"}:{row:NewsDeskRow;className?:string}){
   const classification=row.classification;
@@ -98,11 +96,11 @@ export const storyHref=(row:NewsDeskRow)=>`/news/${row.id}`;
 /** Shares point at our own story page, which links on to the publisher. */
 const Share=({row,headline,tone,className}:{row:NewsDeskRow;headline:string;tone?:"default"|"inverse";className?:string})=><ShareButton url={absoluteUrl(storyHref(row))} title={headline} tone={tone} className={className}/>;
 
-/** The publisher's own photo from its feed, shown through this site's image optimizer. Stories without one get no picture.
+/** The publisher's own photo from its feed, resized by this site's image route. Stories without one get no picture.
  *  With `tint`, the desk shows it in one blue so photos from many publishers read as a set; hovering shows its own colours. */
 export function StoryPicture({src,sizes,eager=false,tint=false,className=""}:{src:string;sizes:string;eager?:boolean;tint?:boolean;className?:string}){
   return <span className={`relative block overflow-hidden bg-raised ${className}`}>
-    <Image src={src} alt="" fill sizes={sizes} loading={eager?"eager":"lazy"} fetchPriority={eager?"high":undefined} className={`object-cover transition-[transform,filter] duration-500 group-hover:scale-[1.03] ${tint?"grayscale contrast-[1.05] group-hover:grayscale-0":""}`}/>
+    <NewsImage src={src} sizes={sizes} eager={eager} className={`object-cover transition-[transform,filter] duration-500 group-hover:scale-[1.03] ${tint?"grayscale contrast-[1.05] group-hover:grayscale-0":""}`}/>
     {tint&&<span aria-hidden className="pointer-events-none absolute inset-0 bg-[var(--desk-blue)] mix-blend-color transition-opacity duration-500 group-hover:opacity-0"/>}
   </span>;
 }
@@ -165,7 +163,7 @@ function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
   // Side by side with "Also just in" (lg and up), the photo fills the row instead of setting its height and the frosted
   // panel sits in the flow, so the row is only as tall as that list or the panel (plus a strip of photo) needs.
   return <article className="group relative h-full min-h-full overflow-hidden bg-raised lg:flex lg:flex-col lg:justify-end lg:pt-6">
-    <StoryPicture src={photo} sizes="(min-width: 1280px) 760px, 100vw" eager className="aspect-[4/5] h-full sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto"/>
+    <StoryPicture src={photo} sizes="(min-width: 1280px) 760px, (min-width: 1024px) 50vw, 100vw" eager className="aspect-[4/5] h-full sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto"/>
     <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"/>
     <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:p-7 lg:relative lg:inset-auto lg:m-5">
       <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Latest · {topicOf(row)}</p>

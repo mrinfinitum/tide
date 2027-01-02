@@ -112,11 +112,6 @@ function buildEconomyGroups(histories:Histories,now:Date):Record<string,MetricDa
   return sourcedGroups(groups);
 }
 
-export async function loadEconomyGroups(): Promise<Record<string, MetricDatum[]>> {
-  const {histories}=await getFredHistoriesCached(ECONOMY_CORE_SYMBOLS,"2024-01-01");
-  return buildEconomyGroups(histories,new Date());
-}
-
 /** Cards for a list of catalog specs, with sparklines; a series with no stored observation is left off. */
 function specCards(specs:readonly (SeriesSpec&{symbol:string})[],histories:Histories,now:Date):MetricDatum[]{
   return specs.flatMap((spec)=>{const history=histories.get(spec.symbol);const metric=seriesMetric(spec,history,now);return metric?[{...metric,spark:seriesSpark(spec,history)??undefined}]:[];});
@@ -171,8 +166,6 @@ export async function loadAiEconomy():Promise<{capex:MetricDatum[];industry:Metr
   const total=capexTotalMetric(perCompany,now);
   return {capex:total?[total,...companies]:companies,industry,byCompany:capexByCompany(CAPEX_COMPANIES,perCompany,now)};
 }
-
-export const loadPowerMetrics=()=>specMetrics(POWER_SPECS,"2024-01-01");
 
 export interface EnergyHub{
   /** The page's pillars in order, each with its cards; an empty pillar is left out by the page. */

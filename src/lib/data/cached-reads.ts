@@ -47,9 +47,6 @@ export const cachedTrackerActivity=cachedRead("tracker-activity",async(sinceIso:
   const urls=await headlineUrls(activity.flatMap((item)=>item.stories.map((story)=>story.id)));
   return {storyCount:rows.length,activity:activity.map((item)=>({slug:item.entity.slug,count:item.count,stories:item.stories.map((story)=>({...story,url:urls.get(story.id)??""}))}))};
 },DAY_READ_TTL_SECONDS);
-/** Headlines matching any pattern since a day-rounded start. Every stored row is already available, so the cache
- *  key leaves out the time of the request (which would make a new entry every hour) and the read uses the fill time. */
-export const cachedHeadlinesLike=cachedRead("headlines-like",(patterns:readonly string[],sinceIso:string,limit:number)=>loadHeadlinesLike(patterns,sinceIso,new Date().toISOString(),limit),DAY_READ_TTL_SECONDS);
 /** Headlines matching any pattern over the last `windowDays` days, newest first. The key holds only the window's
  *  length, not its start date, so an entry is not re-read when the date rolls over at midnight: it is filled once
  *  after each news ingest (which marks it stale), from a window that starts a day early so it covers the whole

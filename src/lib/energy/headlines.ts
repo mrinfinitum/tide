@@ -2,13 +2,6 @@
 // headline names. Stories are not tagged for energy by the classifier, so this is a word match: the broad SQL
 // patterns fetch candidates, and the regular expressions below decide. Pure: no database access here.
 
-/** ILIKE patterns that fetch candidate stories (title or summary); ENERGY_HEADLINE then decides on the title. */
-export const ENERGY_LIKE_PATTERNS:readonly string[]=[
-  "%electricity%","%power grid%","%the grid%","%gigawatt%","%megawatt%","%GW %","%nuclear%","%reactor%","%utilit%",
-  "%natural gas%","%power plant%","%power demand%","%power deal%","%power purchase%","%solar%","%geothermal%","%fusion%",
-  "%uranium%","%battery storage%","%transformer shortage%","%energy%","%oil price%","%crude%","%LNG%","%data center power%",
-];
-
 const TERMS=[
   String.raw`electricity`,String.raw`power grids?`,String.raw`(?:the|national|US|U\.S\.|Texas|regional) grid`,String.raw`grid (?:operators?|connections?|capacity|strain|upgrades?|interconnection|queue)`,
   String.raw`gigawatts?`,String.raw`megawatts?`,String.raw`\d+(?:\.\d+)?\s?GW`,String.raw`kilowatt-hours?`,

@@ -53,5 +53,3 @@ export async function getFredHistories(symbols: readonly string[], since = "2025
     return { histories: new Map(), error: error instanceof Error ? error.message : "Unable to load FRED observations" };
   }
 }
-
-export const getIndicatorHistories=getFredHistories;

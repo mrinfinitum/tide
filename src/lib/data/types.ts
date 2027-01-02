@@ -21,6 +21,3 @@ export interface ObservationProvider {
   fetchSeries(symbol: string, options?: { startDate?: string; endDate?: string }): Promise<ProviderFetchResult>;
 }
 
-export interface MarketProvider extends ObservationProvider {}
-export interface CryptoProvider extends ObservationProvider {}
-export interface HousingProvider extends ObservationProvider {}

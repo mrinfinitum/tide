@@ -15,16 +15,3 @@ export interface TickerChartPoint {
   timestamp:number;
   value:number;
 }
-
-export interface TickerChartSeries {
-  symbol:string;
-  company:string;
-  range:TickerChartRange;
-  points:TickerChartPoint[];
-  currentPrice:number;
-  changePercent:number;
-  direction:"up"|"down"|"flat";
-  asOf:string;
-  source:"Nasdaq";
-  coverageNote:string;
-}

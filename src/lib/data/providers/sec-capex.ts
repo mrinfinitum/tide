@@ -13,7 +13,6 @@ export const CAPEX_COMPANIES:CapexCompany[]=[
   {ticker:"ORCL",name:"Oracle",cik:"0001341439",tag:"PaymentsToAcquirePropertyPlantAndEquipment"},
 ];
 export const capexSymbol=(ticker:string)=>`SEC_CAPEX_${ticker}`;
-export const capexFilingsUrl=(company:CapexCompany)=>`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${company.cik}&type=10-Q&dateb=&owner=include&count=40`;
 
 /** One reported fact: a cash amount over [start, end], from the filing `accn` filed on `filed`. */
 export interface CapexFact{start:string;end:string;val:number;filed:string;form:string;accn:string}

@@ -87,11 +87,6 @@ export function decimalYearAt(ms: number): number {
   return year + (ms - start) / (end - start);
 }
 
-/** The current moment as a decimal year, for server rendering (pages here render per request). */
-export function currentDecimalYear(): number {
-  return decimalYearAt(Date.now());
-}
-
 /** The request time in milliseconds, read here so components stay pure. */
 export function currentTimeMs(): number {
   return Date.now();

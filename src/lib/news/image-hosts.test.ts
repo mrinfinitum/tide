@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {allowedNewsImage,displayableNewsImage} from "./image-hosts";
+import {NEWS_IMAGE_WIDTHS,allowedNewsImage,displayableNewsImage,newsImageAt,newsImageSrcSet,newsImageWidth} from "./image-hosts";
 
 describe("displayableNewsImage",()=>{
   it("allows listed publisher image paths, with or without a query",()=>{
@@ -73,5 +73,23 @@ describe("policy, jobs and arts feed photos",()=>{
     ])expect(allowedNewsImage(url),url).not.toBeNull();
     expect(allowedNewsImage("https://cdn.sanity.io/images/otherproject/production/a.jpg")).toBeNull();
     expect(allowedNewsImage("https://www.eff.org/sites/all/a.jpg")).toBeNull();
+  });
+});
+
+describe("news image widths",()=>{
+  it("accepts only the listed widths",()=>{
+    expect(newsImageWidth("640")).toBe(640);
+    expect(newsImageWidth("641")).toBeNull();
+    expect(newsImageWidth("99999")).toBeNull();
+    expect(newsImageWidth(null)).toBeNull();
+    expect(newsImageWidth("abc")).toBeNull();
+  });
+
+  it("lists every width in the srcset, on the route's own address",()=>{
+    const display="/api/news-image?src=https%3A%2F%2Fexample.com%2Fa.jpg";
+    const set=newsImageSrcSet(display).split(", ");
+    expect(set).toHaveLength(NEWS_IMAGE_WIDTHS.length);
+    expect(set[0]).toBe(`${display}&w=${NEWS_IMAGE_WIDTHS[0]} ${NEWS_IMAGE_WIDTHS[0]}w`);
+    expect(newsImageAt(display,480)).toBe(`${display}&w=480`);
   });
 });

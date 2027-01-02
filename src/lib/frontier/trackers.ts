@@ -55,5 +55,3 @@ export function resolveTrackers(trackersRaw:string|undefined|null,legacy:{watch?
 /** True for the starter list: the default My tracker before the visitor chose anything. */
 export const isStarter=(tracker:Tracker,trackersRaw:string|undefined|null,watchRaw:string|undefined|null)=>
   tracker.id==="mine"&&parseTrackers(trackersRaw)===null&&parseWatchlist(watchRaw,KNOWN).starter;
-
-export const viewLabel=(view:TrackerView)=>view==="ring"?"Overview":view==="list"?"List":"Prices";

@@ -1,7 +1,5 @@
 import type {TickerChartPoint} from "../types/markets";
 
-export const NASDAQ_AI_SYMBOLS=["NVDA","MSFT","AAPL","AMZN","GOOGL","META","AVGO","TSLA"] as const;
-
 export function selectTrailingMinutes(points:readonly TickerChartPoint[],minutes:number):TickerChartPoint[]{
   if(points.length===0||!Number.isFinite(minutes)||minutes<=0)return[];
   const lastTimestamp=points.at(-1)!.timestamp;
