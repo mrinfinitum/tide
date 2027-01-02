@@ -17,15 +17,20 @@ const pct = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toL
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short"});
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric", timeZone: "UTC"});
 
-function Spark({points, label}: {points: readonly {price: number}[]; label: string}) {
+function Spark({points, label, big = false}: {points: readonly {price: number}[]; label: string; big?: boolean}) {
   if (points.length < 2) return <span aria-hidden/>;
   const prices = points.map((p) => p.price);
   const lo = Math.min(...prices), hi = Math.max(...prices), span = hi - lo || 1;
   const d = points.map((p, i) => `${i ? "L" : "M"}${((i / (points.length - 1)) * 100).toFixed(2)},${(30 - ((p.price - lo) / span) * 28).toFixed(2)}`).join(" ");
-  return <svg viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label={label} className="block h-8 w-full overflow-visible">
-    <path d={d} fill="none" stroke="var(--hue, var(--ink))" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round"/>
+  return <svg viewBox="0 0 100 32" preserveAspectRatio="none" role="img" aria-label={label} className={`block w-full overflow-visible ${big ? "h-full" : "h-8"}`}>
+    {big && <path d={`${d} L100,32 L0,32 Z`} fill="var(--hue, var(--ink))" opacity={0.07}/>}
+    <path d={d} fill="none" stroke="var(--hue, var(--ink))" strokeWidth={big ? 2 : 1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round"/>
   </svg>;
 }
+
+/** A tracker with this many assets or fewer shows each large: a big price and a chart that fills the card. Tiles have a
+ *  fixed height on the board, so more than one asset goes back to compact rows. */
+const LARGE_UP_TO = 1;
 
 export function PricesTile({titleId, name, edit, prices, now}: {titleId: string; name: string; edit: ReactNode; prices: AssetPrices[] | null; now: string}) {
   const [range, setRange] = useState<RangeKey>(DEFAULT_RANGE);
@@ -63,7 +68,7 @@ export function PricesTile({titleId, name, edit, prices, now}: {titleId: string;
     </div>
     {prices === null ? <p className="mt-4 text-[13px] text-rust">Prices are unavailable right now. Nothing is estimated in their place.</p>
       : prices.length === 0 ? <p className="mt-4 text-[13px] text-muted">Nothing to show yet. Edit this tracker to add coins or stock tickers.</p>
-      : <ul className="mt-3 min-h-0 flex-1 divide-y divide-[var(--line)] overflow-y-auto">{prices.map((asset) => {
+      : <ul className={`mt-3 min-h-0 flex-1 overflow-hidden divide-y divide-[var(--line)] ${prices.length <= LARGE_UP_TO ? "flex flex-col" : "overflow-y-auto"}`}>{prices.map((asset) => {
         const quote = live[asset.key] ?? null;
         const view = asset.ranges.find((r) => r.key === range);
         const price = quote?.price ?? view?.latest.price ?? asset.ranges.at(-1)?.latest.price ?? null;
@@ -71,19 +76,36 @@ export function PricesTile({titleId, name, edit, prices, now}: {titleId: string;
         const line = view ? withLivePrice(view.line, quote) : [];
         // Stock quotes stop when the market closes, so only coins (which trade all day) and old daily closes are flagged.
         const stale = quote ? asset.kind === "coin" && liveStale(quote, clock) : asset.lastClose !== null && closeStale(asset.lastClose, clock);
+        const rangeLabel = RANGES.find((r) => r.key === range)!.label;
+        const spark = view ? <Spark big={prices.length <= LARGE_UP_TO} points={line} label={`${asset.name}, ${rangeLabel}: ${usd(view.base.price)} on ${day(view.base.date)} to ${price !== null ? usd(price) : "no price"}.`}/>
+          : <span className="mono text-center text-[11px] text-muted">{asset.ranges.length ? "No data this far back" : ""}</span>;
+        const sourceLine = <p className="mono truncate text-[11px] text-muted">
+          {quote ? `${quote.source} · ${time(quote.asOf)}` : asset.lastClose ? `Close ${day(asset.lastClose)}` : asset.historyNote}
+          {stale && <span className="ml-1.5 text-rust">· Stale</span>}
+        </p>;
+        const changeLine = change !== null ? <><span aria-hidden>{change > 0 ? "↑ " : change < 0 ? "↓ " : "→ "}</span>{pct(change)}</> : asset.historyNote && !quote ? "" : "—";
+        // One asset: the price leads, big, and the chart takes the rest of the asset's share of the card.
+        if (prices.length <= LARGE_UP_TO) return <li key={asset.key} className="flex min-h-0 flex-1 flex-col py-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-[15px]">{asset.name} <span className="mono text-[11px] text-muted">{asset.symbol}</span></p>
+              {sourceLine}
+            </div>
+            <p className="mono shrink-0 pt-0.5 text-[12px] text-muted">{changeLine}</p>
+          </div>
+          <p className="number mt-1 text-[clamp(1.75rem,3.6vw,2.5rem)] leading-none tracking-[-.02em]">{price !== null ? usd(price) : "—"}</p>
+          <div className="mt-2 min-h-6 flex-1 overflow-hidden">{spark}</div>
+          {view && <p className="mono mt-1.5 flex justify-between text-[10.5px] text-muted"><span>{day(view.base.date)}</span><span>{quote ? "Now" : day(view.latest.date)}</span></p>}
+        </li>;
         return <li key={asset.key} className="grid grid-cols-[minmax(0,1fr)_minmax(3rem,6rem)_auto] items-center gap-3 py-2.5">
           <div className="min-w-0">
             <p className="truncate text-[14px]">{asset.name} <span className="mono text-[11px] text-muted">{asset.symbol}</span></p>
-            <p className="mono truncate text-[11px] text-muted">
-              {quote ? `${quote.source} · ${time(quote.asOf)}` : asset.lastClose ? `Close ${day(asset.lastClose)}` : asset.historyNote}
-              {stale && <span className="ml-1.5 text-rust">· Stale</span>}
-            </p>
+            {sourceLine}
           </div>
-          {view ? <Spark points={line} label={`${asset.name}, ${RANGES.find((r) => r.key === range)!.label}: ${usd(view.base.price)} on ${day(view.base.date)} to ${price !== null ? usd(price) : "no price"}.`}/>
-            : <span className="mono text-center text-[11px] text-muted">{asset.ranges.length ? "No data this far back" : ""}</span>}
+          {spark}
           <div className="text-right">
             <p className="number text-[15px] leading-5">{price !== null ? usd(price) : "—"}</p>
-            <p className="mono text-[11px] text-muted">{change !== null ? <><span aria-hidden>{change > 0 ? "↑ " : change < 0 ? "↓ " : "→ "}</span>{pct(change)}</> : asset.historyNote && !quote ? "" : "—"}</p>
+            <p className="mono text-[11px] text-muted">{changeLine}</p>
           </div>
         </li>;
       })}</ul>}
