@@ -30,7 +30,7 @@ import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
 import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} from "@/lib/frontier/timeline";
 import {timelineCrossings} from "@/lib/frontier/trend-data";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
-import {loadLatestNews,loadThreatHeadlines,loadThreatPosture,loadTopHeadlines} from "@/lib/threat/live";
+import {loadLatestNews,loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
 import {loadTracker} from "@/lib/frontier/tracker-live";
 import {loadTrackerPrices} from "@/lib/data/tracker-prices";
 import {buildTrendCharts} from "@/lib/frontier/trend-chart";
@@ -47,8 +47,6 @@ import {STABLECOIN_COINS,STABLECOIN_SOURCE} from "@/lib/data/providers/stablecoi
 import {Sparkline} from "@/components/indicators/sparkline";
 import {ShareBar} from "@/components/economy/stablecoin-charts";
 import {StoryLink} from "@/components/news/story-link";
-import {CompactStoryCard} from "@/components/news/news-desk";
-import {storyTopics} from "@/lib/threat/news-desk";
 import {loadArtsNews} from "@/lib/arts/live";
 import {ARTS_TOOLS} from "@/lib/arts/tools";
 import {mixView,type MixView} from "@/lib/energy/electricity-mix";
@@ -102,8 +100,8 @@ export default async function Observatory(){
   const scenarios=filterRecords(records,{era:"era:2045-horizon"});
   const release=latestRelease();
   const jar=await cookies();
-  // The newest "In focus" story, for the card under the header, and the stories for the headline row below it.
-  const [[inFocus],topNews]=await Promise.all([loadNewsSpotlights(),loadTopHeadlines()]);
+  // The newest "In focus" story, for the card under the header.
+  const [inFocus]=await loadNewsSpotlights();
   const trackersRaw=jar.get(TRACKERS_COOKIE)?.value, watchRaw=jar.get(WATCH_COOKIE)?.value;
   const trackers=resolveTrackers(trackersRaw,{watch:watchRaw,focus:jar.get(TRACKER_FOCUS_COOKIE)?.value});
   // Tracker tiles whose tracker was deleted are dropped from the board.
@@ -138,12 +136,6 @@ export default async function Observatory(){
   const hasImage=(row:{imageUrl:string|null})=>displayableNewsImage(row.imageUrl)!==null;
   const newsLayout=news?arrangeStories(news.rows,hasImage,{featuredCount:2}):null;
   const newsPictures=(newsLayout?.featured.length??0)>=2;
-  // The headline row: the newest story with a publisher photo from each topic, so one big story does not fill the row,
-  // then the newest of the rest (photo stories first) until there are four.
-  const byPhoto=[...topNews.rows.filter(hasImage),...topNews.rows.filter((row)=>!hasImage(row))];
-  const topicSeen=new Set<string>();
-  const firstPerTopic=byPhoto.filter((row)=>{const topic=storyTopics(row)[0]?.key??"news";if(topicSeen.has(topic))return false;topicSeen.add(topic);return true;});
-  const topStories=[...new Set([...firstPerTopic.slice(0,4),...byPhoto])].slice(0,4);
   const trackerOptions=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:entity.group,groupTitle:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group,hue:groupHue(entity.group),...(entity.parent?{parent:entity.parent}:{})}));
   const groupTitle=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key)?.title??key;
   const trackerGroups=ENTITY_GROUPS.map((group)=>({key:group.key,title:group.title,summary:group.summary,hue:groupHue(group.key),size:ENTITIES.filter((entity)=>entity.group===group.key).length}));
@@ -181,16 +173,7 @@ export default async function Observatory(){
     </header>
 
     {/* The newest "In focus" story, checked against its sources; it opens the full panel on the News desk. */}
-    {inFocus&&<SpotlightStrip spotlight={inFocus}/>}
-
-    {/* The top headlines as a row of small cards; each opens its story page on the News desk. */}
-    {topStories.length>0&&<section aria-labelledby="top-headlines" className="mt-8">
-      <div className="mb-3 flex items-baseline justify-between gap-4 px-1">
-        <h2 id="top-headlines" className="text-[clamp(1.25rem,2vw,1.6rem)] leading-tight font-medium tracking-[-.02em]">Top headlines</h2>
-        <Link href="/news" className="group meta inline-flex items-center gap-1.5 hover:text-ink">The news desk <Arrow/></Link>
-      </div>
-      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{topStories.map((row,index)=><CompactStoryCard key={row.id} row={row} now={nowMs} eager={index<2}/>)}</ul>
-    </section>}
+    {inFocus&&<div className="mb-10 md:mb-14"><SpotlightStrip spotlight={inFocus}/></div>}
 
     <WidgetBoard key={board.map((item)=>item.id).join(",")} initial={board} trackerSetup={trackerSetup} nodes={onBoard({
       ...Object.fromEntries(trackers.map((t)=>[trackerTileId(t.id),<TrackerTile key={t.id} tracker={t} data={tracker} setup={trackerSetup} starter={isStarter(t,trackersRaw,watchRaw)} prices={prices} now={new Date(nowMs).toISOString()}/>])),

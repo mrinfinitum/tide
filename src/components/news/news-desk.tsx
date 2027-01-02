@@ -192,57 +192,6 @@ export function NewsBento({eyebrow,lede,note,filters,counts,total,days,feature,n
   </section>;
 }
 
-/** The front of the desk: the newest story large on the page's light surface (so it never reads as part of the dark
- *  header above), and beside it the next few newest as a numbered "Also just in" list. With a publisher photo, the lead
- *  shows it with a frosted panel over its foot; without one it is set in type alone. */
-export function NewsFront({lead,next,now}:{lead:NewsDeskRow;next:readonly NewsDeskRow[];now:number}){
-  return <section aria-label="Latest stories" className={`card overflow-hidden ${next.length?"lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]":""}`}>
-    <CardMotion id={`story-${lead.id}`}><LeadBody row={lead} now={now}/></CardMotion>
-    {next.length>0&&<aside aria-labelledby="just-in" className="border-t hairline p-6 md:p-8 lg:border-t-0 lg:border-l">
-      <h2 id="just-in" className={`eyebrow kicker ${DESK_BLUE}`}>Also just in</h2>
-      <ol className="mt-3">{next.map((row,index)=>{const s=story(row);return <li key={row.id} className="group relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t hairline py-4 first:border-t-0 last:pb-0">
-        <span aria-hidden className="mono pt-0.5 text-[12px] text-muted">{String(index+2).padStart(2,"0")}</span>
-        <div className="min-w-0">
-          <p className="line-clamp-3 text-[16px] leading-snug font-semibold tracking-[-.01em] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>{s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-rust">High severity</span></>}</p>
-        </div>
-      </li>;})}</ol>
-    </aside>}
-  </section>;
-}
-
-function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
-  const s=story(row);
-  const photo=displayableNewsImage(row.imageUrl);
-  if(!photo)return <article className="group relative flex h-full flex-col p-6 md:p-10">
-    {s.severity>=3&&<span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-rust"/>}
-    <p className="relative"><span className={`eyebrow kicker ${DESK_BLUE}`}>Latest · {topicOf(row)}</span></p>
-    <h2 className="display relative mt-8 max-w-3xl text-[clamp(1.85rem,3.3vw,2.9rem)] leading-[1.06] text-balance md:mt-14"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
-    {s.summary&&<p className="relative mt-4 line-clamp-3 max-w-2xl text-[17px] leading-7 text-muted">{s.summary}</p>}
-    <TopicTags row={row} className="mt-5"/>
-    <div className="relative mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-8">
-      <SourceLine publisher={s.publisher} row={row} now={now}/>
-      {s.severity>=3&&<HighRisk/>}
-      <Share row={row} headline={s.headline} className="ml-auto"/>
-    </div>
-  </article>;
-  return <article className="group relative h-full min-h-full overflow-hidden bg-raised">
-    <StoryPicture src={photo} sizes="(min-width: 1280px) 760px, 100vw" eager className="aspect-[4/5] h-full sm:aspect-[16/10]"/>
-    <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"/>
-    <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:p-7">
-      <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Latest · {topicOf(row)}</p>
-      <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.6vw,2.3rem)] leading-[1.08] text-white"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
-      {s.summary&&<p className="mt-3 line-clamp-2 max-w-3xl text-[14px] leading-6 text-white/80 md:text-[15px]">{s.summary}</p>}
-      <TopicTags row={row} tone="inverse"/>
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 text-[13px] text-white/80">
-        <span className="font-semibold text-white">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>
-        {s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-[#ff8a9a]">High-severity threat signal</span></>}
-        <Share row={row} headline={s.headline} tone="inverse" className="ml-auto"/>
-      </div>
-    </div>
-  </article>;
-}
-
 /** A stable 0..2 from the story id, to vary where the no-photo tile's glow sits. Decoration only. */
 const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(0))%3,0);
 
@@ -316,17 +265,17 @@ export function StoryGrid({children}:{children:React.ReactNode}){
   return <ul className="grid gap-2 sm:auto-rows-fr sm:grid-cols-2 xl:grid-cols-3">{children}</ul>;
 }
 
-/** A small story card, the desk's everyday unit: the publisher's photo with the story's topic on a tag over its foot,
- *  then the headline and the publisher with its time. On a phone it lies flat, a square thumbnail beside the headline,
+/** A small story card, the desk's everyday unit, led by its headline: a short 2:1 photo with the story's topic on a tag
+ *  over its foot, then the headline set big and heavy, and the publisher with its time. On a phone it lies flat, a square thumbnail beside the headline,
  *  so a list of them scans like a feed; from the small breakpoint up it stands, photo on top, so cards sit in rows.
  *  A story without a photo gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture.
  *  High-severity stories carry a rust "High severity" tag in the frame's top corner. */
 export function CompactStoryCard({row,now,eager=false}:{row:NewsDeskRow;now:number;eager?:boolean}){
   const s=story(row);
-  const frame="relative shrink-0 overflow-hidden rounded-[12px] max-sm:size-[6.5rem] sm:aspect-[16/10] sm:w-full";
+  const frame="relative shrink-0 overflow-hidden rounded-[10px] max-sm:size-[5.25rem] sm:aspect-[2/1] sm:w-full";
   return <li className="card group relative flex gap-3.5 p-2 max-sm:items-start sm:flex-col sm:gap-0">
     <div className={frame}>
-      {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 104px" eager={eager} className="size-full"/>
+      {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 84px" eager={eager} className="size-full"/>
         :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} flex size-full flex-col justify-between p-3 sm:justify-start sm:gap-2 sm:p-4`}>
           <span className="mono relative text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
           <span className="display relative line-clamp-2 text-[15px] leading-[1.1] sm:text-[clamp(1.15rem,1.6vw,1.4rem)]">{s.publisher}</span>
@@ -334,10 +283,10 @@ export function CompactStoryCard({row,now,eager=false}:{row:NewsDeskRow;now:numb
       {s.severity>=3&&<span className="absolute top-2 left-2 rounded-[6px] bg-rust px-1.5 py-0.5 text-[10px] font-semibold tracking-[.04em] text-white uppercase">High severity</span>}
       <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-[6px] bg-[#0b1a4a]/85 px-2 py-1 text-[10.5px] font-semibold tracking-[.05em] text-white uppercase backdrop-blur-sm max-sm:hidden">{topicOf(row)}</span>
     </div>
-    <div className="flex min-w-0 flex-1 flex-col sm:px-2 sm:pt-3 sm:pb-1.5">
+    <div className="flex min-w-0 flex-1 flex-col sm:px-2 sm:pt-3.5 sm:pb-1.5">
       <p className={`eyebrow kicker ${DESK_BLUE} truncate sm:hidden`}>{topicOf(row)}</p>
-      <h3 className="line-clamp-3 text-[15px] leading-[1.28] font-semibold tracking-[-.015em] text-pretty max-sm:mt-1 sm:text-[15.5px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3>
-      <SourceMono publisher={s.publisher} row={row} now={now} className="mt-2 truncate sm:mt-auto sm:pt-3"/>
+      <h3 className="line-clamp-4 text-[18px] leading-[1.12] font-extrabold tracking-[-.02em] text-pretty max-sm:mt-1 sm:text-[clamp(1.15rem,1.55vw,1.4rem)]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3>
+      <SourceMono publisher={s.publisher} row={row} now={now} className="mt-2 truncate sm:mt-auto sm:pt-4"/>
     </div>
   </li>;
 }
