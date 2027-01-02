@@ -3,12 +3,15 @@
 // exact content hash, is Accept. A newer version, or a later Reject, ends that approval.
 
 export interface VersionRef{id:string;postId:string;number:number;contentHash:string;createdAt:string}
-export interface DecisionRef{versionId:string;contentHash:string;decision:"accept"|"reject";changeRequest:string|null;decidedAt:string;decidedBy:string}
+/** accept approves one version. reject sends it back with a change request. drop ("Reject completely") means the post
+ *  is not to be posted in any version. */
+export type Decision="accept"|"reject"|"drop";
+export interface DecisionRef{versionId:string;contentHash:string;decision:Decision;changeRequest:string|null;decidedAt:string;decidedBy:string}
 export interface PublicationRef{versionId:string;contentHash:string;platform:string;url:string|null;reportedAt:string}
 
-export type PostState="draft"|"waiting"|"approved"|"changes-requested"|"published";
+export type PostState="draft"|"waiting"|"approved"|"changes-requested"|"rejected"|"published";
 export const STATE_LABELS:Record<PostState,string>={draft:"Not sent for review",waiting:"Waiting for review",approved:"Approved",
-  "changes-requested":"Changes requested",published:"Posted"};
+  "changes-requested":"Changes requested",rejected:"Rejected completely",published:"Posted"};
 
 const byTime=(a:{decidedAt:string},b:{decidedAt:string})=>Date.parse(a.decidedAt)-Date.parse(b.decidedAt);
 
@@ -34,6 +37,7 @@ export function postState(postId:string,versions:VersionRef[],decisions:Decision
   const decision=currentDecision(newest,decisions);
   if(decision?.decision==="accept")return publications.some((p)=>p.versionId===newest.id&&p.contentHash===newest.contentHash)?"published":"approved";
   if(decision?.decision==="reject")return "changes-requested";
+  if(decision?.decision==="drop")return "rejected";
   return sentVersionIds.has(newest.id)?"waiting":"draft";
 }
 

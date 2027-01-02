@@ -76,7 +76,7 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
       <dt className="meta">Version hash</dt><dd className="mono break-all text-[12px]">{version.contentHash}</dd>
     </dl>
 
-    {decision&&<p className="mt-5 text-sm">{decision.decision==="accept"?"Accepted":"Sent back"} {when(decision.decidedAt)}{decision.changeRequest?`: “${decision.changeRequest}”`:""}</p>}
+    {decision&&<p className="mt-5 text-sm">{decision.decision==="accept"?"Accepted":decision.decision==="drop"?"Rejected completely":"Sent back"} {when(decision.decidedAt)}{decision.changeRequest?`: “${decision.changeRequest}”`:""}</p>}
     {isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number}/>
       :<p className="mt-5 text-sm">This version was replaced. {historyHref&&<Link href={historyHref} className="text-link">Review v{bundle.latest.number} →</Link>}</p>}
     {historyHref&&isLatest&&bundle.versions.length>1&&<p className="mt-4 text-sm"><Link href={historyHref} className="text-link">All {bundle.versions.length} versions →</Link></p>}

@@ -5,7 +5,7 @@ import type {Content,MediaType} from "./content";
 import type {MediaRecord} from "./media-preview";
 import type {ImportItem,PostedRecord} from "./posted";
 import type {Flag} from "./rules";
-import {isApproved,latestVersion,postState,type DecisionRef,type PostState,type PublicationRef,type VersionRef} from "./status";
+import {isApproved,latestVersion,postState,type Decision,type DecisionRef,type PostState,type PublicationRef,type VersionRef} from "./status";
 
 // Database access for the post-approval app (tables from migration 202701010029_social_review.sql). Versions,
 // decisions and publication reports are only ever inserted: nothing here updates or deletes them.
@@ -76,7 +76,7 @@ export async function addVersion(postId:string,content:Content,hash:string,flags
   return rows[0]?toVersion(rows[0]):null;
 }
 
-type DecisionRow={version_id:string;content_hash:string;decision:"accept"|"reject";change_request:string|null;decided_at:string;decided_by:string};
+type DecisionRow={version_id:string;content_hash:string;decision:Decision;change_request:string|null;decided_at:string;decided_by:string};
 type PublicationRow={version_id:string;content_hash:string;platform:string;url:string|null;reported_at:string};
 
 /** Posts with every version, decision, publication report and review email, in the order the ids are given. */
@@ -156,7 +156,7 @@ export async function getBatch(batchId:string):Promise<{id:string;createdAt:stri
   return {id:batch.id,createdAt:batch.created_at,emailedAt:batch.emailed_at,emailResult:batch.email_result,versionIds:items.map((i)=>i.version_id)};
 }
 
-export async function insertDecision(d:{versionId:string;contentHash:string;decision:"accept"|"reject";changeRequest:string|null;decidedBy:string}):Promise<void>{
+export async function insertDecision(d:{versionId:string;contentHash:string;decision:Decision;changeRequest:string|null;decidedBy:string}):Promise<void>{
   await queryRows("insert into public.social_decisions (version_id,content_hash,decision,change_request,decided_by) values ($1::uuid,$2,$3,$4,$5::uuid)",
     [d.versionId,d.contentHash,d.decision,d.changeRequest,d.decidedBy]);
 }

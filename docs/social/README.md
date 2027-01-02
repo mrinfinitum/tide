@@ -1,7 +1,8 @@
 # social.frontierdrift.org: post approval
 
 The owner reviews every social post here before it goes out. The social-media session adds drafts through the API.
-The owner gets an email with one link, then accepts each post or rejects it with a change request. The app never
+The owner gets an email with one link, then accepts each post, rejects it with a change request, or rejects it
+completely (the post is not to be posted in any version). The app never
 posts to any network: posting stays by hand (Claude in Chrome), and only after the exact version is approved.
 
 Code: `src/lib/social/` (rules, hashing, storage), `src/app/api/social/` (API), `src/app/social/` (review pages),
@@ -71,8 +72,10 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
 4. **Read decisions.** `GET /api/social/decisions?since=<ISO time>` lists them oldest first. `stillCurrent: false`
    means a later decision or a newer version replaced it. `GET /api/social/posts` is the queue, and
    `GET /api/social/posts/<id>` is one post's full record.
-5. **After a rejection.** Make the change, then `POST /api/social/posts/<id>/versions` with `{"content", "note"?}`.
-   Send the new version in a batch (step 3), which emails the owner again.
+5. **After a rejection.** A `reject` decision carries a change request: make the change, then
+   `POST /api/social/posts/<id>/versions` with `{"content", "note"?}` and send the new version in a batch (step 3),
+   which emails the owner again. A `drop` decision ("Reject completely", post state `rejected`, reason optional)
+   means the post is not to be posted at all: make no new version unless the owner asks for one.
 6. **Right before posting.** Run `node scripts/social-check.ts draft.json <files…>` with `SOCIAL_API_TOKEN` set. It
    checks that the local files are the ones in the draft, then asks `GET /api/social/approvals/<hash>`. Post only on
    `APPROVED`, and post exactly that text and those files.

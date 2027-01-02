@@ -3,15 +3,15 @@ import {refresh} from "next/cache";
 import {currentAdmin} from "@/lib/account/admin";
 import {UUID,SHA256} from "@/lib/social/api";
 import {insertDecision,loadPosts,versionsById} from "@/lib/social/store";
-import {decisionAllowed} from "@/lib/social/status";
+import {decisionAllowed,type Decision} from "@/lib/social/status";
 
-// Accept and Reject. Each action checks the reviewer again (server actions can be called directly), then checks that
+// Accept, Reject with changes, and Reject completely. Each action checks the reviewer again (server actions can be called directly), then checks that
 // the version is still its post's newest and that the hash matches what the page showed. Only then is the decision
 // stored, with the time and the reviewer's account.
 
 export interface DecisionState{ok:boolean;message:string}
 
-async function decide(form:FormData,decision:"accept"|"reject"):Promise<DecisionState>{
+async function decide(form:FormData,decision:Decision):Promise<DecisionState>{
   const admin=await currentAdmin().catch(()=>null);
   if(!admin)return {ok:false,message:"Sign in as the reviewer first."};
   const versionId=form.get("versionId"),shownHash=form.get("contentHash");
@@ -24,9 +24,9 @@ async function decide(form:FormData,decision:"accept"|"reject"):Promise<Decision
   const [bundle]=await loadPosts([version.postId]);
   const allowed=decisionAllowed(version,shownHash,bundle?.versions??[]);
   if(!allowed.ok)return {ok:false,message:allowed.reason};
-  await insertDecision({versionId,contentHash:version.contentHash,decision,changeRequest:decision==="reject"?changeRequest:null,decidedBy:admin.accountId});
+  await insertDecision({versionId,contentHash:version.contentHash,decision,changeRequest:decision==="accept"?null:changeRequest||null,decidedBy:admin.accountId});
   refresh();
-  return {ok:true,message:decision==="accept"?`Accepted v${version.number}.`:`Sent back v${version.number} with your changes.`};
+  return {ok:true,message:decision==="accept"?`Accepted v${version.number}.`:decision==="drop"?`Rejected completely. v${version.number} will not be posted.`:`Sent back v${version.number} with your changes.`};
 }
 
 export async function acceptVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
@@ -35,4 +35,9 @@ export async function acceptVersion(_state:DecisionState|null,form:FormData):Pro
 
 export async function rejectVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
   return decide(form,"reject");
+}
+
+/** Reject completely: the post is not to be posted in any version. The reason is optional. */
+export async function dropVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
+  return decide(form,"drop");
 }

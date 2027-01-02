@@ -10,7 +10,7 @@ import {SignIn,reviewer} from "./sign-in";
 export const dynamic="force-dynamic";
 export const metadata={title:"Queue"};
 
-const GROUPS:[PostBundle["state"],string][]=[["waiting","Waiting for you"],["changes-requested","Sent back, waiting for a new version"],["approved","Approved, not posted yet"],["draft","Not sent for review yet"],["published","Posted"]];
+const GROUPS:[PostBundle["state"],string][]=[["waiting","Waiting for you"],["changes-requested","Sent back, waiting for a new version"],["approved","Approved, not posted yet"],["draft","Not sent for review yet"],["published","Posted"],["rejected","Rejected completely"]];
 
 /** The post's first file as a 4:5 thumbnail: the still itself, or the reel's preview clip (its first frame) or still
  *  frame. A file that was never uploaded says so instead of showing a stand-in. */
