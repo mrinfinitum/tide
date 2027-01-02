@@ -43,6 +43,7 @@ function DraftForm({draft,action,className,id,onDirty,note=true,children}:{draft
   const changedFields=(f:HTMLFormElement)=>typedFields(f).some((el)=>el.value!==el.defaultValue);
   const save=()=>{
     if(timer.current)clearTimeout(timer.current);
+    timer.current=null;
     const f=formRef.current;if(!f)return;
     // Nothing changed from what the page showed, or every box empty: no draft to keep.
     const changed=changedFields(f);
@@ -56,7 +57,9 @@ function DraftForm({draft,action,className,id,onDirty,note=true,children}:{draft
   useEffect(()=>{
     const mine=(event:Event)=>(event.target as Field|null)?.form===formRef.current&&formRef.current!==null;
     const onInput=(event:Event)=>{if(!mine(event))return;setTyping(true);if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>saveRef.current(),700);};
-    const onLeave=(event:Event)=>{if(mine(event))saveRef.current();};
+    // Only when typing is still unsaved: a field also loses focus as the page closes after an Accept, and saving then
+    // would bring back the draft the Accept just cleared.
+    const onLeave=(event:Event)=>{if(mine(event)&&timer.current)saveRef.current();};
     document.addEventListener("input",onInput);document.addEventListener("focusout",onLeave);
     return ()=>{document.removeEventListener("input",onInput);document.removeEventListener("focusout",onLeave);if(timer.current)clearTimeout(timer.current);};
   },[]);
@@ -64,7 +67,7 @@ function DraftForm({draft,action,className,id,onDirty,note=true,children}:{draft
     try{const saved=JSON.parse(readDraft(draft)||"{}") as Record<string,string>;for(const el of typedFields(f))if(typeof saved[el.name]==="string"&&el.value!==saved[el.name]){el.value=saved[el.name];el.dispatchEvent(new Event("input",{bubbles:true}));}}catch{/* unreadable draft: leave the fields as the page set them */}
     dirtyRef.current?.(changedFields(f));
   };
-  const discard=()=>{if(timer.current)clearTimeout(timer.current);formRef.current?.reset();writeDraft(draft,null);dirtyRef.current?.(false);setTyping(false);};
+  const discard=()=>{if(timer.current)clearTimeout(timer.current);timer.current=null;formRef.current?.reset();writeDraft(draft,null);dirtyRef.current?.(false);setTyping(false);};
   // A saved draft goes back into the fields once, when the form first mounts. React calls this ref again on every
   // re-render (with null, then the same form); restoring then would put back the last saved draft over what was just
   // typed, undoing the keystroke. So only a new form element restores, and the null call is ignored.
