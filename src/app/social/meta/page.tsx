@@ -1,5 +1,7 @@
+import {PictureOrNothing} from "@/components/social/picture-or-nothing";
 import {metaToken} from "@/lib/social/config";
 import {META_LIST_LIMIT,metaOverview,type MetaPost,type MetaResult} from "@/lib/social/meta";
+import {metaPictureSrc} from "@/lib/social/meta-picture";
 import {formatCentral} from "@/lib/social/rules";
 import {SignIn,reviewer} from "../sign-in";
 
@@ -7,16 +9,25 @@ export const dynamic="force-dynamic";
 export const maxDuration=30;
 export const metadata={title:"Live on Meta"};
 
+/** The words sit behind the picture, so they also show when the picture can't be loaded. Decorative: the caption beside it says what the post is. */
+function Thumb({post}:{post:MetaPost}){
+  const src=metaPictureSrc(post.picture);
+  return <div aria-hidden="true" className={`relative grid w-[72px] shrink-0 place-items-center self-start overflow-hidden rounded-md bg-[var(--raised)] ${post.kind==="Reel"?"aspect-[9/16]":"aspect-[4/5]"}`}>
+    <span className="meta px-1 text-center leading-tight">No picture</span>
+    {src&&<PictureOrNothing src={src} className="absolute inset-0 h-full w-full object-contain"/>}
+  </div>;
+}
+
 function Posts({title,result,empty}:{title:string;result:MetaResult<MetaPost[]>;empty:string}){
   return <section className="card p-5" aria-label={title}>
     <h2 className="flex items-baseline justify-between gap-3 text-[16px] font-medium">{title}{result.ok&&<span className="meta">{result.data.length===META_LIST_LIMIT?`Latest ${META_LIST_LIMIT}`:result.data.length}</span>}</h2>
     {!result.ok?<p className="mt-3 text-sm text-rust" role="alert">{result.problem}</p>
       :result.data.length===0?<p className="mt-3 text-sm text-muted">{empty}</p>
-      :<ul className="mt-3 divide-y divide-[var(--line)]">{result.data.map((p)=><li key={p.id} className="py-3">
+      :<ul className="mt-3 divide-y divide-[var(--line)]">{result.data.map((p)=><li key={p.id} className="flex gap-3 py-3"><Thumb post={p}/><div className="min-w-0">
         <p className="meta">{[p.at?formatCentral(p.at):"No time given",p.kind,p.aiLabel?"AI label":null].filter(Boolean).join(" · ")}</p>
         <p className="mt-1 line-clamp-3 whitespace-pre-line text-[14px] leading-snug">{p.text??"No caption"}</p>
         {p.url&&<a href={p.url} target="_blank" rel="noreferrer noopener" className="text-link mt-1 inline-block text-sm">Open the post<span className="sr-only">, {(p.text??"no caption").slice(0,60)}</span></a>}
-      </li>)}</ul>}
+      </div></li>)}</ul>}
   </section>;
 }
 

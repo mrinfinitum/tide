@@ -18,9 +18,9 @@ function fake(answers:Record<string,unknown>){
 const GOOD={
   "me/permissions":{data:["instagram_basic","instagram_content_publish","pages_manage_posts","pages_read_engagement"].map((permission)=>({permission,status:"granted"})).concat({permission:"pages_show_list",status:"declined"})},
   [META_PAGE_ID]:{name:"Frontier Drift",access_token:PAGE_KEY,instagram_business_account:{id:"178",username:"frontier.drift",media_count:9,followers_count:3}},
-  [`${META_PAGE_ID}/published_posts`]:{data:[{id:"1_2",message:"Hello",created_time:"2027-01-01T18:00:00+0000",permalink_url:"https://www.facebook.com/1/posts/2"}],paging:{next:`https://graph.facebook.com/x?access_token=${PAGE_KEY}`}},
+  [`${META_PAGE_ID}/published_posts`]:{data:[{id:"1_2",message:"Hello",created_time:"2027-01-01T18:00:00+0000",permalink_url:"https://www.facebook.com/1/posts/2",full_picture:"https://x.fbcdn.net/p.jpg"}],paging:{next:`https://graph.facebook.com/x?access_token=${PAGE_KEY}`}},
   [`${META_PAGE_ID}/scheduled_posts`]:{data:[{id:"1_3",scheduled_publish_time:1798912800,permalink_url:"javascript:alert(1)"}]},
-  "178/media":{data:[{id:"5",caption:"A reel",media_type:"VIDEO",media_product_type:"REELS",permalink:"https://www.instagram.com/reel/abc/",timestamp:"2027-01-01T18:00:00+0000",is_ai_generated:true},{id:"6",media_type:"IMAGE"}]},
+  "178/media":{data:[{id:"5",caption:"A reel",media_type:"VIDEO",media_product_type:"REELS",permalink:"https://www.instagram.com/reel/abc/",timestamp:"2027-01-01T18:00:00+0000",is_ai_generated:true,media_url:"https://x.cdninstagram.com/v.mp4",thumbnail_url:"https://x.cdninstagram.com/t.jpg"},{id:"6",media_type:"IMAGE",media_url:"https://x.cdninstagram.com/i.jpg"},{id:"7",media_type:"VIDEO",media_url:"https://x.cdninstagram.com/w.mp4"}]},
   "178/content_publishing_limit":{data:[{quota_usage:0,config:{quota_total:100,quota_duration:86400}}]},
 };
 
@@ -30,9 +30,9 @@ describe("metaOverview",()=>{
     const o=await metaOverview(KEY,fetcher,NOW);
     expect(o.page).toEqual({ok:true,data:{name:"Frontier Drift",instagram:{id:"178",username:"frontier.drift",posts:9,followers:3}}});
     expect(o.permissions).toMatchObject({ok:true,data:{missing:["pages_show_list"]}});
-    expect(o.facebookPosts).toEqual({ok:true,data:[{id:"1_2",url:"https://www.facebook.com/1/posts/2",text:"Hello",at:"2027-01-01T18:00:00.000Z",kind:null,aiLabel:null}]});
-    expect(o.facebookScheduled).toEqual({ok:true,data:[{id:"1_3",url:null,text:null,at:"2027-01-02T18:00:00.000Z",kind:null,aiLabel:null}]});
-    expect(o.instagramPosts).toMatchObject({ok:true,data:[{kind:"Reel",aiLabel:true},{kind:"Post",text:null,at:null,aiLabel:null}]});
+    expect(o.facebookPosts).toEqual({ok:true,data:[{id:"1_2",url:"https://www.facebook.com/1/posts/2",text:"Hello",at:"2027-01-01T18:00:00.000Z",kind:null,aiLabel:null,picture:"https://x.fbcdn.net/p.jpg"}]});
+    expect(o.facebookScheduled).toEqual({ok:true,data:[{id:"1_3",url:null,text:null,at:"2027-01-02T18:00:00.000Z",kind:null,aiLabel:null,picture:null}]});
+    expect(o.instagramPosts).toMatchObject({ok:true,data:[{kind:"Reel",aiLabel:true,picture:"https://x.cdninstagram.com/t.jpg"},{kind:"Post",text:null,at:null,aiLabel:null,picture:"https://x.cdninstagram.com/i.jpg"},{kind:"Video",picture:null}]});
     expect(o.instagramQuota).toEqual({ok:true,data:{used:0,total:100}});
   });
   it("only reads, and keeps both keys out of addresses and results",async()=>{

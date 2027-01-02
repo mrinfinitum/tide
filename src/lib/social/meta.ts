@@ -18,7 +18,9 @@ export const META_LIST_LIMIT=50;
 const TIMEOUT_MS=10_000;
 
 export type MetaResult<T>={ok:true;data:T}|{ok:false;problem:string;code:number|null};
-export interface MetaPost{id:string;url:string|null;text:string|null;at:string|null;kind:string|null;aiLabel:boolean|null}
+export interface MetaPost{id:string;url:string|null;text:string|null;at:string|null;kind:string|null;aiLabel:boolean|null;
+  /** On Meta's own picture servers, for a limited time. Null when Meta gives none. */
+  picture:string|null}
 export interface MetaInstagram{id:string;username:string;posts:number|null;followers:number|null}
 export interface MetaOverview{
   checkedAt:string;
@@ -71,10 +73,12 @@ export async function metaRead(token:string,path:string,params:Record<string,str
 }
 
 const map=<A,B>(r:MetaResult<A>,f:(a:A)=>B):MetaResult<B>=>r.ok?{ok:true,data:f(r.data)}:r;
-const facebookPost=(r:Json,time:unknown):MetaPost=>({id:metaText(r.id)??"",url:link(r.permalink_url),text:metaText(r.message),at:metaTime(time),kind:null,aiLabel:null});
+const facebookPost=(r:Json,time:unknown):MetaPost=>({id:metaText(r.id)??"",url:link(r.permalink_url),text:metaText(r.message),at:metaTime(time),kind:null,aiLabel:null,picture:metaText(r.full_picture)});
 const INSTAGRAM_KINDS:Record<string,string>={CAROUSEL_ALBUM:"Carousel",IMAGE:"Post",VIDEO:"Video"};
 const instagramPost=(r:Json):MetaPost=>({id:metaText(r.id)??"",url:link(r.permalink),text:metaText(r.caption),at:metaTime(r.timestamp),
-  kind:r.media_product_type==="REELS"?"Reel":INSTAGRAM_KINDS[metaText(r.media_type)??""]??null,aiLabel:typeof r.is_ai_generated==="boolean"?r.is_ai_generated:null});
+  kind:r.media_product_type==="REELS"?"Reel":INSTAGRAM_KINDS[metaText(r.media_type)??""]??null,aiLabel:typeof r.is_ai_generated==="boolean"?r.is_ai_generated:null,
+  // A video's media_url is the video itself: its still is thumbnail_url.
+  picture:metaText(r.thumbnail_url)??(r.media_type==="VIDEO"?null:metaText(r.media_url))});
 
 /** Everything the key can see. Each part succeeds or fails on its own, and a failed part says why. */
 export async function metaOverview(token:string,fetcher:Fetch=fetch,now=new Date()):Promise<MetaOverview>{
@@ -90,9 +94,9 @@ export async function metaOverview(token:string,fetcher:Fetch=fetch,now=new Date
   const noPage:MetaResult<never>=page.ok?{ok:false,code:null,problem:"Meta gave no access to the Page's posts."}:page;
   const noInstagram:MetaResult<never>=page.ok?{ok:false,code:null,problem:"Meta shows no Instagram account linked to the Page."}:page;
   const [facebook,scheduled,instagram,quota]=await Promise.all([
-    pageToken?metaRead(pageToken,`${META_PAGE_ID}/published_posts`,{fields:"id,message,created_time,permalink_url",limit},fetcher):noPage,
-    pageToken?metaRead(pageToken,`${META_PAGE_ID}/scheduled_posts`,{fields:"id,message,scheduled_publish_time,permalink_url",limit},fetcher):noPage,
-    igId?metaRead(token,`${igId}/media`,{fields:"id,caption,media_type,media_product_type,permalink,timestamp,is_ai_generated",limit},fetcher):noInstagram,
+    pageToken?metaRead(pageToken,`${META_PAGE_ID}/published_posts`,{fields:"id,message,created_time,permalink_url,full_picture",limit},fetcher):noPage,
+    pageToken?metaRead(pageToken,`${META_PAGE_ID}/scheduled_posts`,{fields:"id,message,scheduled_publish_time,permalink_url,full_picture",limit},fetcher):noPage,
+    igId?metaRead(token,`${igId}/media`,{fields:"id,caption,media_type,media_product_type,permalink,timestamp,is_ai_generated,media_url,thumbnail_url",limit},fetcher):noInstagram,
     igId?metaRead(token,`${igId}/content_publishing_limit`,{fields:"quota_usage,config"},fetcher):noInstagram,
   ]);
   return {

@@ -127,6 +127,8 @@ Records are kept in `social_posted` (migration `202701010030_social_posted.sql`)
 `/meta` (social.frontierdrift.org/meta) and `GET /api/social/meta` show what Meta itself reports for the Facebook Page
 and its Instagram account: live posts, scheduled Facebook posts, Instagram's AI label and the key's permissions. The code
 is `src/lib/social/meta.ts`. It only makes GET requests, with `META_PUBLISH_TOKEN`.
+Each post's picture comes through `/api/social/meta/picture`, which takes only addresses on Meta's own picture servers and
+sends a small copy to the signed-in owner. Meta's addresses run out, so don't store them.
 
 ## Publishing Instagram pictures from the app
 
