@@ -2,7 +2,7 @@ import Link from "next/link";
 import {PLATFORM_NAMES} from "@/lib/social/content";
 import {checkContent,formatCentral} from "@/lib/social/rules";
 import {isOwnerEdit} from "@/lib/social/owner-edit";
-import {STATE_LABELS,currentDecision} from "@/lib/social/status";
+import {STATE_LABELS,currentDecision,withdrawalOf} from "@/lib/social/status";
 import type {PostBundle,StoredVersion} from "@/lib/social/store";
 import {DecisionForm,type EditableCopy} from "./decision-form";
 import {PlatformPreview} from "./previews";
@@ -89,7 +89,9 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
     </dl>
 
     {decision&&<p className="mt-5 text-sm">{decision.decision==="accept"?"Accepted":decision.decision==="drop"?"Rejected completely":"Sent back"} {when(decision.decidedAt)}{decision.changeRequest?`: “${decision.changeRequest}”`:""}</p>}
-    {isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number} copy={editableCopy(c)}/>
+    {isLatest&&withdrawalOf(version,bundle.withdrawals)?<p className="mt-5 border-t border-[var(--line)] pt-5 text-sm">
+      Withdrawn by the social-media session {when(withdrawalOf(version,bundle.withdrawals)!.withdrawnAt)}: &ldquo;{withdrawalOf(version,bundle.withdrawals)!.reason}&rdquo; Nothing to decide. It stays here on record.</p>
+    :isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number} copy={editableCopy(c)}/>
       :<p className="mt-5 text-sm">This version was replaced. {historyHref&&<Link href={historyHref} className="text-link">Review v{bundle.latest.number} →</Link>}</p>}
     {historyHref&&isLatest&&bundle.versions.length>1&&<p className="mt-4 text-sm"><Link href={historyHref} className="text-link">All {bundle.versions.length} versions →</Link></p>}
   </article>;

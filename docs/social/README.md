@@ -80,6 +80,11 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
    `POST /api/social/posts/<id>/versions` with `{"content", "note"?}` and send the new version in a batch (step 3),
    which emails the owner again. A `drop` decision ("Reject completely", post state `rejected`, reason optional)
    means the post is not to be posted at all: make no new version unless the owner asks for one.
+   **Withdraw** a post when what it was made for is gone, for example its booking was deleted:
+   `POST /api/social/posts/<id>/withdraw` with `{"reason": "...", "versionId"?: "<newest version id>"}`. Nothing is
+   deleted. The post leaves the owner's open queue (it's listed under "Withdrawn"), any approval of it ends, and the
+   owner can't decide on it. A post already posted can't be withdrawn (409): take it down on the platform and mark it
+   removed on the Posted page instead. To bring a withdrawn post back, add a new version and send it for review.
 6. **Right before posting.** Run `node scripts/social-check.ts draft.json <files…>` with `SOCIAL_API_TOKEN` set. It
    checks that the local files are the ones in the draft, then asks `GET /api/social/approvals/<hash>`. Post only on
    `APPROVED`, and post exactly that text and those files. If the owner edited the copy, the check answers

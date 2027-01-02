@@ -3,7 +3,7 @@ import {failure,reply} from "@/lib/account/http";
 import {isSocialAgent,socialApiEnabled} from "./config";
 import type {Content} from "./content";
 import {mediaBySha,type PostBundle,type StoredVersion} from "./store";
-import {currentDecision} from "./status";
+import {currentDecision,withdrawalOf} from "./status";
 
 // Shared handling for /api/social: bearer-token auth for the social-media session, JSON bodies, no caching.
 export {failure,reply};
@@ -49,6 +49,7 @@ export function bundleJson(b:PostBundle,full=false){
     id:b.id,label:b.label,createdAt:b.createdAt,state:b.state,
     latest:full?versionJson(b.latest):{id:b.latest.id,number:b.latest.number,contentHash:b.latest.contentHash,plannedAt:b.latest.content.plannedAt,platforms:b.latest.content.platforms},
     decision:decision&&{decision:decision.decision,changeRequest:decision.changeRequest,decidedAt:decision.decidedAt,decidedBy:decision.decidedBy},
-    ...(full?{versions:b.versions.map(versionJson),decisions:b.decisions,publications:b.publications,sentVersionIds:[...b.sentVersionIds]}:{}),
+    withdrawal:withdrawalOf(b.latest,b.withdrawals),
+    ...(full?{versions:b.versions.map(versionJson),decisions:b.decisions,publications:b.publications,withdrawals:b.withdrawals,sentVersionIds:[...b.sentVersionIds]}:{}),
   };
 }
