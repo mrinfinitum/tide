@@ -5,9 +5,9 @@ import {AiNewsFeed} from "@/components/ai/ai-news-feed";
 import {loadAiIndustryNews} from "@/lib/data/providers/ai-news";
 import {SectionHeading} from "@/components/ui/section-heading";
 import Link from "next/link";
-import {NewsBento,NewsCards,NewsEmpty,NewsHeadlines,NewsSort} from "@/components/news/news-desk";
+import {NewsCards,NewsEmpty,NewsFilters,NewsHeadlines} from "@/components/news/news-desk";
 import {NEWS_DESK_LIMIT,loadNewsDeskData} from "@/lib/threat/live";
-import {countTopics,dailyVolume,deskPages,deskQuery,filterDeskRows,groupDeskRows,parseDeskFilters,sortDeskRows,splitDeskRows} from "@/lib/threat/news-desk";
+import {countTopics,deskPages,deskQuery,filterDeskRows,groupDeskRows,parseDeskFilters,sortDeskRows,splitDeskRows} from "@/lib/threat/news-desk";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {sectionGraph} from "@/lib/frontier/structured-data";
@@ -32,7 +32,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   // Stories the classifier tagged as threat signals, plus launches from the frontier AI labs (lib/news/ai-launch.ts):
   // the feeds also carry shopping deals and other noise.
   const [{rows,volume,feeds,tagger,error},announcements,spotlights]=await Promise.all([loadNewsDeskData(now,{relevantOnly:true,withLaunches:true}),loadAiIndustryNews(),loadNewsSpotlights()]);
-  // The header counts every story the desk lists in the window; the list below holds only the newest NEWS_DESK_LIMIT.
+  // The title line and category counts cover every story the desk lists in the window; the list below holds only the newest NEWS_DESK_LIMIT.
   const counted=volume?volume.map((row)=>({...row,classification:{status:"classified",relevant:true,domains:row.domains,signals:row.signals}})):rows;
   const countedAll=volume!==null||rows.length<NEWS_DESK_LIMIT;
   const visible=filterDeskRows(rows,filters);
@@ -50,18 +50,20 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   const pageHref=(target:number)=>{const base=deskQuery(filters,{});return target===1?`/news${base}`:`/news${base}${base?"&":"?"}page=${target}`;};
   return <AppShell active="news">
     <JsonLd data={sectionGraph("/news","CollectionPage")}/>
-    <NewsBento eyebrow={error?"Temporarily down":`${counted.length.toLocaleString("en-US")}${countedAll?"":"+"} stories · ${new Set(counted.map((row)=>row.sourceName)).size} publishers · last 7 days`}
-      lede={<p>Stories across the AI industry, big tech, the arts, security and policy, each with its publisher and time, tagged for how it threatens people or systems, plus launches from the major AI labs.</p>}
-      note={!error&&feeds.stale?"Stale: the news feeds have missed a scheduled run.":undefined}
-      filters={filters} counts={countTopics(counted)} total={counted.length} days={counted.length>0?dailyVolume(counted,now):[]} feature={null} now={now.getTime()}/>
-    <section className="pt-8">
-      {error&&<div className="mb-8 border-y hairline bg-surface px-5 py-6"><p className="font-medium">{error}</p></div>}
+    <section>
+      {/* A one-line title: the desk's name and what the window holds, then the filters. */}
+      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1 pb-3">
+        <h1 className="text-[15px] font-semibold tracking-[-.01em]">News desk</h1>
+        <p className="meta">{error?"Temporarily down":`${counted.length.toLocaleString("en-US")}${countedAll?"":"+"} stories · ${new Set(counted.map((row)=>row.sourceName)).size} publishers · last 7 days`}</p>
+        {!error&&feeds.stale&&<p className="text-[13px] font-medium text-rust">Stale: the news feeds have missed a scheduled run.</p>}
+      </header>
+      <NewsFilters filters={filters} counts={countTopics(counted)} total={counted.length}/>
+      {error&&<div className="mt-2 border-y hairline bg-surface px-5 py-6"><p className="font-medium">{error}</p></div>}
       {/* The one featured section: the newest "In focus" story, checked against its sources, with the earlier ones as links. */}
-      {page===1&&focus&&<section aria-label="In focus" className="mb-10 md:mb-12">
+      {page===1&&focus&&<section aria-label="In focus" className="mt-2">
         <SpotlightStrip spotlight={focus}/>
         {moreFocus.length>0&&<p className="meta mt-3 px-1">Earlier in focus: {moreFocus.map((spotlight,index)=><span key={spotlight.slug}>{index>0&&<span aria-hidden> · </span>}<Link href={spotlightHref(spotlight.slug)} className="no-ext text-ink hover:underline">{spotlight.title}</Link></span>)}</p>}
       </section>}
-      <NewsSort filters={filters}/>
       {!error&&<p className="meta mt-6 mb-3 px-1">{full.length} {full.length===1?"story":"stories"} from publishers’ own feeds{headlines.length>0?`, ${headlines.length} more ${headlines.length===1?"headline":"headlines"}`:""}{rows.length>=NEWS_DESK_LIMIT?` (the newest ${NEWS_DESK_LIMIT})`:""}</p>}
       {rest.length===0&&headlines.length===0?(error?null:<NewsEmpty/>):<div className="space-y-2">
         <NewsCards groups={groupDeskRows(shown,filters.sort)} now={now.getTime()}/>

@@ -18,19 +18,23 @@ function Chip({href,active,inverse=false,children}:{href:string;active:boolean;i
 }
 
 function FilterRow({label,children}:{label:string;children:React.ReactNode}){
-  return <div className="grid gap-2 sm:grid-cols-[6.5rem_1fr] sm:items-baseline"><p className="meta">{label}</p><div className="flex flex-wrap gap-1.5">{children}</div></div>;
+  // On phones the chips stay on one line that scrolls sideways, so the filters stay short.
+  return <div className="grid min-w-0 gap-2 sm:grid-cols-[6.5rem_1fr] sm:items-baseline"><p className="meta">{label}</p><div className="-mx-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">{children}</div></div>;
 }
 
-/** The sort, in the card that used to hold the categories too (they now sit in the header). Every choice is a link. */
-export function NewsSort({filters}:{filters:DeskFilters}){
-  return <div className="card px-5 py-4 md:px-6"><FilterRow label="Sort by">{DESK_SORTS.map((sort)=><Chip key={sort} href={deskQuery(filters,{sort})} active={filters.sort===sort}>{DESK_SORT_LABELS[sort]}</Chip>)}</FilterRow></div>;
+/** The categories, with how many stories each holds, and the sort, in one card under the page title. Every choice is a link. */
+export function NewsFilters({filters,counts,total}:{filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number}){
+  return <div className="card space-y-3 px-5 py-4 md:px-6">
+    <nav aria-label="Categories"><FilterRow label="Category"><CategoryChips filters={filters} counts={counts} total={total}/></FilterRow></nav>
+    <FilterRow label="Sort by">{DESK_SORTS.map((sort)=><Chip key={sort} href={deskQuery(filters,{sort})} active={filters.sort===sort}>{DESK_SORT_LABELS[sort]}</Chip>)}</FilterRow>
+  </div>;
 }
 
 /** The category chips, with how many stories each holds. Every choice is a link, so it works without JavaScript and
  *  can be shared. */
 function CategoryChips({filters,counts,total}:{filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number}){
-  return <><Chip inverse href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-60">{total}</span></Chip>
-    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip inverse key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-60">{counts[topic.key]}</span></Chip>)}</>;
+  return <><Chip href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-60">{total}</span></Chip>
+    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-60">{counts[topic.key]}</span></Chip>)}</>;
 }
 
 /** A story's categories as small links that open the news desk filtered to each. They sit above the card's own link. */
@@ -122,74 +126,6 @@ const DESK_BLUE="[--kicker:#2f7fe0]";
 /** Publisher and time in the site's mono, the quiet foot of every desk story. */
 function SourceMono({publisher,row,now,className="",tone="default"}:{publisher:string;row:NewsDeskRow;now:number;className?:string;tone?:"default"|"inverse"}){
   return <p className={`mono text-[11px] tracking-[.01em] ${tone==="inverse"?"text-white/75":"text-muted"} ${className}`}><span className={tone==="inverse"?"text-white":"text-ink"}>{publisher}</span><span aria-hidden> · </span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time></p>;
-}
-
-const WEEKDAY=(day:string)=>new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US",{weekday:"short",timeZone:"UTC"});
-
-/** The week in one card: stories per UTC day, the high-severity share at the foot of each bar. Counts come from
- *  dailyVolume; this only adds and draws them. Today is still filling and is hatched. */
-function WeekCard({days,className=""}:{days:readonly DayVolume[];className?:string}){
-  const total=days.reduce((sum,day)=>sum+day.total,0);
-  const severe=days.reduce((sum,day)=>sum+day.severe,0);
-  const peak=Math.max(1,...days.map((day)=>day.total));
-  return <figure className={`glow-panel glow-soft hero-frame glow-blue flex flex-col justify-between gap-6 rounded-panel p-6 md:p-8 ${className}`}>
-    <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">This week</p>
-    <div className="flex items-end justify-between gap-6">
-      <div className="min-w-0">
-        <p className="number text-[clamp(3.6rem,6vw,4.75rem)] leading-[.85]">{total.toLocaleString("en-US")}</p>
-        <p className="mt-3 max-w-[15rem] text-[14px] leading-[1.45] text-inverse-muted">stories, {severe} with a high-severity threat signal</p>
-      </div>
-      <div aria-hidden className="shrink-0">
-        <div className="flex h-24 items-end gap-1.5">
-          {days.map((day)=>{
-            const rest=day.total-day.severe;
-            return <div key={day.day} title={`${day.day}${day.partial?" (so far)":""}: ${day.total} stories, ${day.severe} high severity`} className="flex h-full w-3.5 flex-col justify-end gap-[2px] sm:w-4">
-              {day.total===0?<span className="block h-[2px] rounded-full bg-white/35"/>:<>
-                <span className="block" style={{flexGrow:peak-day.total}}/>
-                {rest>0&&<span className={`block min-h-[2px] rounded-t-[4px] ${day.partial?"bg-[repeating-linear-gradient(135deg,rgba(255,255,255,.55)_0_2px,transparent_2px_5px)]":"bg-white/30"}`} style={{flexGrow:rest}}/>}
-                {day.severe>0&&<span className={`block min-h-[2px] bg-[#ff6b7d] ${rest>0?"":"rounded-t-[4px]"}`} style={{flexGrow:day.severe}}/>}
-              </>}
-            </div>;
-          })}
-        </div>
-        <div className="mt-1.5 flex gap-1.5 text-center text-[11px] text-inverse-muted">{days.map((day)=><span key={day.day} className="w-3.5 sm:w-4">{day.partial?"•":WEEKDAY(day.day).charAt(0)}</span>)}</div>
-      </div>
-    </div>
-    <figcaption className="text-[12px] leading-5 text-inverse-muted">Stories per UTC day, oldest to today (still filling). <span className="whitespace-nowrap"><span aria-hidden className="mr-1 inline-block size-2 rounded-[2px] bg-[#ff6b7d]"/>High severity</span></figcaption>
-    <div className="sr-only"><table><caption>Stories per UTC day, with how many carry a high-severity threat signal</caption>
-      <thead><tr><th scope="col">Day</th><th scope="col">Stories</th><th scope="col">High severity</th></tr></thead>
-      <tbody>{days.map((day)=><tr key={day.day}><th scope="row">{day.day}{day.partial?" (so far)":""}</th><td>{day.total}</td><td>{day.severe}</td></tr>)}</tbody>
-    </table></div>
-  </figure>;
-}
-
-/** A second photo story, in the header beside the title. */
-function FeatureCard({row,now}:{row:NewsDeskRow;now:number}){
-  const s=story(row);
-  return <CardMotion id={`story-${row.id}`}><article className="group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-panel bg-raised p-6 text-white md:p-7">
-    {s.image&&<div className="absolute inset-0 -z-10"><StoryPicture src={s.image} sizes="(min-width: 1024px) 34vw, 100vw" eager tint className="size-full"/></div>}
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#0a0e28]/90 via-[#0a0e28]/35 to-transparent"/>
-    <p className="text-[12px] font-semibold text-white/85">{topicOf(row)}</p>
-    <h2 className="mt-2 line-clamp-3 text-[clamp(1.3rem,1.9vw,1.6rem)] leading-[1.12] font-light tracking-[-.025em] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
-    {s.severity>=3&&<p className="mt-2 text-[12px] font-semibold text-[#ff8a9a]">High severity</p>}
-    <SourceMono publisher={s.publisher} row={row} now={now} tone="inverse" className="mt-3"/>
-  </article></CardMotion>;
-}
-
-/** The header of the desk, laid out as a bento in the same dark blue panel as every other header: the title and
- *  category chips, then the week's count and, when the window holds a second photo story, that story. */
-export function NewsBento({eyebrow,lede,note,filters,counts,total,days,feature,now}:{eyebrow:string;lede:React.ReactNode;note?:React.ReactNode;filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number;days:readonly DayVolume[];feature:NewsDeskRow|null;now:number}){
-  return <section aria-label="News desk" className="grid gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-    <header className="glow-panel glow-soft hero-frame glow-blue flex min-w-0 flex-col justify-center rounded-panel px-6 py-10 md:px-10 md:py-12 lg:row-span-2">
-      <p className="eyebrow kicker !text-inverse-muted [--kicker:var(--glow-a)]">{eyebrow}</p>
-      <h1 className="display mt-4 text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[1]">News desk</h1>
-      <div className="mt-4 max-w-xl text-[17px] leading-7 text-pretty text-inverse-muted">{lede}</div>
-      {note&&<p className="mt-3 text-[13px] font-medium text-[#ff8a9a]">{note}</p>}
-      <nav aria-label="Categories" className="mt-8 flex max-w-2xl flex-wrap gap-1.5"><CategoryChips filters={filters} counts={counts} total={total}/></nav>
-    </header>
-    {days.length>0&&<WeekCard days={days} className={feature?"":"lg:row-span-2"}/>}
-    {feature&&<FeatureCard row={feature} now={now}/>}
-  </section>;
 }
 
 /** A stable 0..2 from the story id, to vary where the no-photo tile's glow sits. Decoration only. */
