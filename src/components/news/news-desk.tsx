@@ -162,10 +162,12 @@ function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
       <Share row={row} headline={s.headline} className="ml-auto"/>
     </div>
   </article>;
-  return <article className="group relative h-full min-h-full overflow-hidden bg-raised">
-    <StoryPicture src={photo} sizes="(min-width: 1280px) 760px, 100vw" eager className="aspect-[4/5] h-full sm:aspect-[16/10]"/>
+  // Side by side with "Also just in" (lg and up), the photo fills the row instead of setting its height and the frosted
+  // panel sits in the flow, so the row is only as tall as that list or the panel (plus a strip of photo) needs.
+  return <article className="group relative h-full min-h-full overflow-hidden bg-raised lg:flex lg:flex-col lg:justify-end lg:pt-6">
+    <StoryPicture src={photo} sizes="(min-width: 1280px) 760px, 100vw" eager className="aspect-[4/5] h-full sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto"/>
     <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent"/>
-    <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:p-7">
+    <div className="absolute inset-x-3 bottom-3 rounded-[16px] border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl sm:inset-x-5 sm:bottom-5 md:p-7 lg:relative lg:inset-auto lg:m-5">
       <p className="text-[12px] font-semibold tracking-[.02em] text-white/85">Latest · {topicOf(row)}</p>
       <h2 className="display mt-2 line-clamp-3 max-w-4xl text-[clamp(1.45rem,2.6vw,2.3rem)] leading-[1.08] text-white"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 hover:underline">{s.headline}</Link></h2>
       {s.summary&&<p className="mt-3 line-clamp-2 max-w-3xl text-[14px] leading-6 text-white/80 md:text-[15px]">{s.summary}</p>}
