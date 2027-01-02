@@ -4,8 +4,8 @@ import {ShareButton} from "@/components/ui/share-button";
 import {absoluteUrl} from "@/lib/frontier/site";
 import Link from "next/link";
 import type {NewsDeskRow} from "@/lib/data/repositories/news";
-import {DESK_SORTS,DESK_SORT_LABELS,NEWS_TOPICS,deskQuery,maxSeverity,storyTopics,type DayVolume,type DeskFilters,type NewsTopicKey} from "@/lib/threat/news-desk";
-import {CATEGORY_DEFINITIONS,DOMAIN_LABELS,NEWS_DOMAINS,SEVERITY_LABELS,SOURCE_KIND_LABELS,STAGE_LABELS,THREAT_CATEGORIES,isThreatCategory,type NewsDomain} from "@/lib/threat/taxonomy";
+import {DESK_SORTS,DESK_SORT_LABELS,NEWS_TOPICS,deskQuery,maxSeverity,storyTopics,type DeskFilters,type NewsTopicKey} from "@/lib/threat/news-desk";
+import {CATEGORY_DEFINITIONS,DOMAIN_LABELS,SEVERITY_LABELS,SOURCE_KIND_LABELS,STAGE_LABELS,isThreatCategory,type NewsDomain} from "@/lib/threat/taxonomy";
 import {relativeTime,severityClass} from "@/components/threat/format";
 import {isFeedLinkBoilerplate,splitHeadline} from "@/lib/headline";
 import {storySummary} from "@/lib/news/story-summary";
@@ -164,76 +164,6 @@ function LeadBody({row,now}:{row:NewsDeskRow;now:number}){
 
 /** A stable 0..2 from the story id, to vary where the no-photo tile's glow sits. Decoration only. */
 const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(0))%3,0);
-
-/** One story as a card, the same shape for every story: a 16:10 frame, then the headline, the summary, a "Read more"
- *  cue, the severity line and topics, and the publisher with its time. The frame holds the publisher's own photo from
- *  its feed; a story without one gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture,
- *  or with noPhotoPanel off, the text card below instead. On a phone, where cards stack and need not line up, the
- *  panel is shorter and the strip band shrinks to a single label row.
- *  High-severity stories carry a 3px rust rule under the frame and the "High-severity threat signal" label. */
-export function StoryCard({row,now,extra,noPhotoPanel=true,strip=false}:{row:NewsDeskRow;now:number;extra?:React.ReactNode;noPhotoPanel?:boolean;strip?:boolean}){
-  const s=story(row);
-  if(!s.image&&!noPhotoPanel&&!strip)return <TextCard row={row} now={now} extra={extra}/>;
-  return <li className="card group relative flex flex-col overflow-hidden">
-    {/* With strip on, the photo is a low band half the usual height, a feel for the story rather than the focus, and a
-        story without one gets a plain band of the same height, so every card in the row lines up. */}
-    {strip?(s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/5]"/>
-      :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/5] items-start justify-between gap-3 px-5 pt-4 max-sm:aspect-auto max-sm:pb-1 md:px-6`}>
-        <span className={`eyebrow kicker ${DESK_BLUE} relative truncate`}>{topicOf(row)}</span>
-        <span className="mono relative shrink-0 text-[11px] tracking-[.08em] text-muted uppercase">No photo</span>
-      </div>)
-    :s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 31vw, (min-width: 640px) 46vw, 100vw" className="aspect-[16/10]"/>
-      :noPhotoPanel&&<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} relative flex aspect-[16/10] flex-col justify-between p-5 max-sm:aspect-[16/7] md:p-6`}>
-        <p className="relative flex items-center justify-between gap-3">
-          <span className={`eyebrow kicker ${DESK_BLUE}`}>{topicOf(row)}</span>
-          <span className="mono text-[11px] tracking-[.08em] text-muted uppercase">No photo</span>
-        </p>
-        <p className="display relative line-clamp-2 text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.1] text-balance">{s.publisher}</p>
-      </div>}
-    {s.severity>=3&&<span aria-hidden className="h-[3px] bg-rust"/>}
-    {/* The frame never changes size; the body takes any spare height, so the source line sits at the foot. */}
-    <div className="flex flex-1 flex-col p-5 md:p-6">
-      <h3 className="line-clamp-3 text-[17px] leading-snug font-semibold tracking-[-.015em] md:text-[18px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3>
-      {/* The description is the feed's own summary (or the classifier's); feeds that only repeat the headline get none. */}
-      {s.summary&&<p className="mt-2 line-clamp-3 text-[14px] leading-6 text-muted">{s.summary}</p>}
-      {/* The whole card is the link (the headline's ::after); this is its visible cue. */}
-      <p aria-hidden className="mt-3 text-[14px] font-medium text-ink">Read more <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></p>
-      {s.severity>=3&&<HighRisk className="mt-3"/>}
-      <TopicTags row={row} limit={2}/>
-      {extra}
-      <div className="mt-auto flex items-center justify-between gap-3 pt-5"><SourceLine publisher={s.publisher} row={row} now={now}/><Share row={row} headline={s.headline}/></div>
-    </div>
-  </li>;
-}
-
-/** A story without a publisher photo, built for text alone: a header with its topic (and severity), the headline set
- *  large, a subtext line with the publisher and time, then the brief, which is the story's summary (the feed's own, the
- *  publisher page's description, or the classifier's neutral line), set off by a rule. No picture area at all. */
-function TextCard({row,now,extra}:{row:NewsDeskRow;now:number;extra?:React.ReactNode}){
-  const s=story(row);
-  return <li className="card group relative flex flex-col overflow-hidden">
-    {s.severity>=3&&<span aria-hidden className="h-[3px] bg-rust"/>}
-    <div className="flex flex-1 flex-col p-5 md:p-6">
-      <p className="flex items-center justify-between gap-3 border-b hairline pb-3">
-        <span className={`eyebrow kicker ${DESK_BLUE} truncate`}>{topicOf(row)}</span>
-        {s.severity>=3&&<span className="shrink-0 text-[12px] font-medium text-rust">High severity</span>}
-      </p>
-      <h3 className="display mt-4 line-clamp-4 text-[clamp(1.3rem,1.7vw,1.55rem)] leading-[1.15] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3>
-      <p className="mt-2.5 truncate text-[13px] text-muted"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden> · </span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time></p>
-      {s.summary&&<p className="mt-4 line-clamp-4 border-l-2 border-[color-mix(in_srgb,var(--desk-ink)_45%,transparent)] pl-3.5 text-[14.5px] leading-6 text-muted text-pretty">{s.summary}</p>}
-      <TopicTags row={row} limit={2} className="mt-4"/>
-      {extra}
-      <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-        <p aria-hidden className="text-[14px] font-medium text-ink">Read more <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span></p>
-        <Share row={row} headline={s.headline}/>
-      </div>
-    </div>
-  </li>;
-}
-
-export function StoryGrid({children}:{children:React.ReactNode}){
-  return <ul className="grid gap-2 sm:auto-rows-fr sm:grid-cols-2 xl:grid-cols-3">{children}</ul>;
-}
 
 /** A small story card, the desk's everyday unit, led by its headline: a short 2:1 photo with the story's topic on a tag
  *  over its foot, then the headline set big and heavy, and the publisher with its time. On a phone it lies flat, a square thumbnail beside the headline,
