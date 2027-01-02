@@ -56,11 +56,19 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
   return <AppShell active="news">
     <JsonLd data={sectionGraph("/news","CollectionPage")}/>
     <section>
-      {/* A one-line title: the desk's name and what the window holds, then the filters. */}
-      <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1 pb-3">
-        <h1 className="text-[15px] font-semibold tracking-[-.01em]">News desk</h1>
-        <p className="meta">{error?"Temporarily down":`${counted.length.toLocaleString("en-US")}${countedAll?"":"+"} stories · ${new Set(counted.map((row)=>row.sourceName)).size} publishers · last 7 days`}</p>
-        {!error&&feeds.stale&&<p className="text-[13px] font-medium text-rust">Stale: the news feeds have missed a scheduled run.</p>}
+      {/* The masthead: today's date and when the feeds last ran over a heavy rule, then the desk's name set big and
+          heavy with what the window holds beside it. The update time comes from the last ingestion run, never a guess. */}
+      <header className="px-1 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b-[3px] border-[var(--ink)] pb-2">
+          <p className="mono text-[11px] tracking-[.08em] text-muted uppercase">{now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"America/Chicago"})}</p>
+          {!error&&(feeds.stale
+            ?<p className="text-[12px] font-semibold text-rust">Stale: the news feeds have missed a scheduled run.</p>
+            :feeds.minutesSinceRun!==null&&<p className="mono inline-flex items-center gap-1.5 text-[11px] tracking-[.08em] text-muted uppercase"><span aria-hidden className="size-1.5 rounded-full bg-[#2f7fe0]"/>Feeds updated {feeds.minutesSinceRun<60?`${feeds.minutesSinceRun} min`:`${Math.round(feeds.minutesSinceRun/60)} h`} ago</p>)}
+        </div>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h1 className="text-[clamp(2.9rem,8vw,6rem)] leading-[.88] font-black tracking-[-.045em]">News desk</h1>
+          <p className="max-w-sm pb-1 text-[15px] leading-6 text-muted md:text-right">{error?"Temporarily down":<><span className="font-semibold text-ink">{counted.length.toLocaleString("en-US")}{countedAll?"":"+"} stories</span> from {new Set(counted.map((row)=>row.sourceName)).size} publishers in the last 7 days, each with its source and time.</>}</p>
+        </div>
       </header>
       <NewsFilters filters={filters} counts={countTopics(counted)} total={counted.length}/>
       {error&&<div className="mt-2 border-y hairline bg-surface px-5 py-6"><p className="font-medium">{error}</p></div>}
