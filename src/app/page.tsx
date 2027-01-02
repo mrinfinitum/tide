@@ -173,7 +173,7 @@ export default async function Observatory(){
       </div>
     </header>
 
-    {/* The latest story, as on the News desk. In focus stays on the News page, not here. */}
+    {/* The latest story, as on the News desk. */}
     {lead&&<div className="mb-10 md:mb-14"><NewsFront lead={lead} next={afterLead.slice(0,3)} now={nowMs}/></div>}
 
     <WidgetBoard key={board.map((item)=>item.id).join(",")} initial={board} trackerSetup={trackerSetup} nodes={onBoard({

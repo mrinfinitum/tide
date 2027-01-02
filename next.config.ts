@@ -33,7 +33,9 @@ const csp=[
 
 // The Stablecoins page lives in the Economy hub; the short path points there. /support became /supporters and /columns became /articles, so links
 // already shared keep working.
-const SITE_REDIRECTS=[{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true},{source:"/support",destination:"/supporters",permanent:true},{source:"/columns",destination:"/articles",permanent:true}];
+const SITE_REDIRECTS=[{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true},{source:"/support",destination:"/supporters",permanent:true},{source:"/columns",destination:"/articles",permanent:true},
+  // In focus was retired on 2 Jan 2027: its story pages (linked from old posts) now open the News desk.
+  {source:"/news/in-focus/:slug*",destination:"/news",permanent:true}];
 
 const nextConfig:NextConfig={
   poweredByHeader:false,

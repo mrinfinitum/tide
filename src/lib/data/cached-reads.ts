@@ -3,7 +3,6 @@ import {unstable_cache} from "next/cache";
 import {listColumns} from "@/lib/data/repositories/columns";
 import {countFeedItems,listFeedItems} from "@/lib/data/repositories/future-feed";
 import {listRegulatoryDocuments} from "@/lib/data/repositories/regulatory-documents";
-import {listApprovedDrafts} from "@/lib/data/repositories/spotlight-drafts";
 import {fredHistoriesFromRows,readFredRows,type FredHistoryResult} from "@/lib/data/repositories/fred-observations";
 import {countUnclassifiedSince,headlineUrls,latestIngestionRun,loadDeskVolume,loadIndexPack,loadHeadlinesLike,loadNewsDesk,loadNewsStories,loadNewsStory,loadRecentHeadlineTexts,firstHeadlineAvailableAt} from "@/lib/data/repositories/news";
 import {trackEntities,type TrackedStory} from "@/lib/frontier/entities";
@@ -84,5 +83,3 @@ export const cachedColumns=cachedRead("columns",(input:{asOfIso:string;limit:num
 export const cachedFeedItems=cachedRead("feed-items",(input:{asOfIso:string;limit:number;source?:string;topic?:string})=>listFeedItems(input as Parameters<typeof listFeedItems>[0]));
 export const cachedFeedCounts=cachedRead("feed-counts",()=>countFeedItems());
 export const cachedRegulatoryDocuments=cachedRead("regulatory-documents",(source:string,limit:number)=>listRegulatoryDocuments(source,limit),DAY_READ_TTL_SECONDS);
-/** Approved "In focus" drafts. Approving or rejecting one marks this stale at once (see the editors' actions). */
-export const cachedApprovedDrafts=cachedRead("approved-spotlights",(limit:number)=>listApprovedDrafts(limit),DAY_READ_TTL_SECONDS);

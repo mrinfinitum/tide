@@ -43,7 +43,7 @@ Vercel's Hobby plan allows each cron job to run once a day and may start it anyw
 
 Claude tagging is off by default because each story costs API credits. To switch it on, set `THREAT_TAGGER=claude` and `ANTHROPIC_API_KEY` on the server (server-only, never sent to the browser). `THREAT_CLASSIFIER_MODEL` picks the model (default `claude-opus-5-5`). Claude tags are stored under their own prompt version, so they never mix with keyword tags in one index. Each Claude run tags at most 30 stories.
 
-The daily "In focus" drafts (`/api/jobs/spotlight`) are off by default too. Each morning, after the news is scored, the job groups two days of stored headlines into stories by how many publishers covered them. Claude then picks up to three worth a panel, researches each with web search and page fetches, and drafts it. The code checks every claim: a source must be a page Claude actually opened in that run, and a "reported" claim needs a primary source or two publishers. Drafts wait on the private editors' page `/account/in-focus`, and only an approved draft appears on the News desk. To switch it on, apply migration `202612300028_spotlight_drafts.sql`, then set `SPOTLIGHT_DRAFTS_ENABLED=1` and `ANTHROPIC_API_KEY` on the server. `SPOTLIGHT_MODEL` picks the model (default `claude-opus-5-5`), and `SPOTLIGHT_DAILY_STORIES` lowers the daily limit (at most 3). Each story is capped at 5 searches and 8 page fetches.
+The daily "In focus" drafts were retired on 2 Jan 2027, along with In focus itself; old `/news/in-focus/...` links redirect to `/news`.
 
 ## Retired macro pages
 

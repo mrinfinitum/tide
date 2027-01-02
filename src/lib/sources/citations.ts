@@ -1,4 +1,4 @@
-// The site's sourcing bar, shared by every hand-curated fact (spotlights, deal tables). A fact stated as confirmed
+// The site's sourcing bar, shared by every hand-curated fact (deal tables and the like). A fact stated as confirmed
 // needs a primary source (the company, the filing, the official body or document itself) or at least two independent
 // publishers. Anything resting on one unrepeated demo or one outlet's word is marked unverified, however often it is
 // repeated. Social posts and aggregator accounts are never sources. Pure: no network or database access here.
