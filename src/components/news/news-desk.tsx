@@ -136,11 +136,11 @@ export function NewsFront({lead,next,now}:{lead:NewsDeskRow;next:readonly NewsDe
     <CardMotion id={`story-${lead.id}`}><div className="card h-full overflow-hidden"><LeadBody row={lead} now={now}/></div></CardMotion>
     {next.length>0&&<aside aria-labelledby="just-in" className="card p-6 md:p-8">
       <h2 id="just-in" className={`eyebrow kicker ${DESK_BLUE}`}>Also just in</h2>
-      <ol className="mt-3">{next.map((row,index)=>{const s=story(row);return <li key={row.id} className="group relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t hairline py-4 first:border-t-0 last:pb-0">
-        <span aria-hidden className="mono pt-0.5 text-[12px] text-muted">{String(index+2).padStart(2,"0")}</span>
+      <ol className="mt-3">{next.map((row,index)=>{const s=story(row);return <li key={row.id} className="group relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2 border-t hairline py-5 first:border-t-0 last:pb-0">
+        <span aria-hidden className="mono pt-1 text-[14px] text-muted">{String(index+2).padStart(2,"0")}</span>
         <div className="min-w-0">
-          <p className="line-clamp-3 text-[16px] leading-snug font-semibold tracking-[-.01em] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></p>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>{s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-rust">High severity</span></>}</p>
+          <p className="line-clamp-3 text-[19px] leading-[1.3] sm:text-[21px] font-semibold tracking-[-.015em] text-balance"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[15px] text-muted sm:text-[16px]"><span className="font-medium text-ink">{s.publisher}</span><span aria-hidden>·</span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time>{s.severity>=3&&<><span aria-hidden>·</span><span className="font-medium text-rust">High severity</span></>}</p>
         </div>
       </li>;})}</ol>
     </aside>}
