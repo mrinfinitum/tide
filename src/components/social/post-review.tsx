@@ -69,7 +69,7 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
     <p className="meta mt-2">Previews are approximate frames. Text, stills and sizes are exactly what was submitted. A reel marked &ldquo;Preview copy&rdquo; is a lighter copy. Your approval covers the full-size file, and the posting check refuses any other.</p>
 
     <dl className="mt-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[10rem_1fr]">
-      <dt className="meta">AI label</dt><dd>{c.aiLabel?"On: set by hand on each platform when posting":"Off"}</dd>
+      <dt className="meta">AI label</dt><dd>{c.aiLabel?"On: Post now sets it on Instagram. Anywhere else it is set by hand":"Off"}</dd>
       {c.media.map((m,i)=><div key={`${m.sha256}-${i}`} className="contents">
         <dt className="meta">{c.media.length>1?`Slide ${i+1}`:m.mime==="video/mp4"?"Video":"Image"}</dt>
         <dd>{m.width}×{m.height} {m.mime.split("/")[1].toUpperCase()}{m.durationMs?`, ${(m.durationMs/1000).toFixed(1)} s`:""}, {megabytes(m.sha256,bundle)}

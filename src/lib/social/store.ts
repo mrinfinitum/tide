@@ -268,3 +268,40 @@ export async function listPosted(limit=2000):Promise<PostedRecord[]>{
   const rows=await queryRows<PostedRow>(`select ${POSTED_COLUMNS} from public.social_posted order by posted_on desc, posted_at desc nulls last limit $1`,[limit]);
   return rows.map(toPosted);
 }
+
+/** One try to publish a post through Meta's API (migration 202701020034). started means running, or that it never reported back. */
+export interface PublishAttempt{id:string;postId:string;versionId:string;platform:"instagram";state:"started"|"published"|"failed";containerId:string|null;detail:string|null;startedAt:string}
+type AttemptRow={id:string;post_id:string;version_id:string;platform:"instagram";state:PublishAttempt["state"];container_id:string|null;detail:string|null;started_at:string};
+const ATTEMPT_COLUMNS="id,post_id,version_id,platform,state,container_id,detail,started_at::text as started_at";
+const toAttempt=(r:AttemptRow):PublishAttempt=>({id:r.id,postId:r.post_id,versionId:r.version_id,platform:r.platform,state:r.state,containerId:r.container_id,detail:r.detail,startedAt:r.started_at});
+
+/** The newest try for a post, or null when there is none. Throws while the table is missing, which hides Post now. */
+export async function latestPublishAttempt(postId:string):Promise<PublishAttempt|null>{
+  const [row]=await queryRows<AttemptRow>(`select ${ATTEMPT_COLUMNS} from public.social_publish_attempts where post_id=$1::uuid order by started_at desc limit 1`,[postId]);
+  return row?toAttempt(row):null;
+}
+
+/**
+ * Reserves a post for publishing. Returns null when another try is running or done (a unique index decides, so two
+ * presses at once can't both get it), or when any version of the post was already reported as posted there.
+ */
+export async function claimPublish(a:{postId:string;versionId:string;contentHash:string;startedBy:string}):Promise<PublishAttempt|null>{
+  const [row]=await queryRows<AttemptRow>(`insert into public.social_publish_attempts (post_id,version_id,content_hash,platform,started_by)
+    select $1::uuid,$2::uuid,$3,'instagram',$4::uuid
+    where not exists (select 1 from public.social_publications p join public.social_versions v on v.id=p.version_id where v.post_id=$1::uuid and p.platform='instagram')
+    on conflict do nothing returning ${ATTEMPT_COLUMNS}`,[a.postId,a.versionId,a.contentHash,a.startedBy]);
+  return row?toAttempt(row):null;
+}
+
+/** Stores the container's id. Throws if the try is no longer running, so nothing is published for it. */
+export async function setPublishContainer(id:string,containerId:string):Promise<void>{
+  const rows=await queryRows("update public.social_publish_attempts set container_id=$2 where id=$1::uuid and state='started' returning id",[id,containerId]);
+  if(!rows.length)throw new Error("This publishing try is no longer running");
+}
+
+/** Ends a running try. Returns false when it had already ended, so its result is recorded only once. */
+export async function finishPublish(id:string,state:"published"|"failed",detail:string|null,mediaId:string|null=null):Promise<boolean>{
+  const rows=await queryRows("update public.social_publish_attempts set state=$2,detail=$3,media_id=$4,finished_at=now() where id=$1::uuid and state='started' returning id",
+    [id,state,detail?.slice(0,1000)??null,mediaId]);
+  return rows.length>0;
+}

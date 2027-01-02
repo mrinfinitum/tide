@@ -1,5 +1,5 @@
 import {SHA256,failure,refuseUnlessAgent,reply,versionJson} from "@/lib/social/api";
-import {approvalOf,versionsByHash} from "@/lib/social/store";
+import {approvalOf,latestPublishAttempt,versionsByHash} from "@/lib/social/store";
 import {isOwnerEdit} from "@/lib/social/owner-edit";
 import {currentDecision,isApproved} from "@/lib/social/status";
 
@@ -11,6 +11,8 @@ export const dynamic="force-dynamic";
  * so the poster can compare it with what it is about to publish (or run scripts/social-check.ts on the local draft).
  * When a newer version has replaced this hash, replacedBy names it: ownerEdit is true when the owner wrote it in the
  * review app, and approved says whether it is accepted now. Post the replacement's content, never the old one.
+ * posted lists where the post already went out, and postingNow is true while the owner's "Post now" is unsettled: in
+ * either case don't post it on that platform.
  */
 export async function GET(request:Request,ctx:RouteContext<"/api/social/approvals/[hash]">){
   const refused=refuseUnlessAgent(request);
@@ -24,7 +26,9 @@ export async function GET(request:Request,ctx:RouteContext<"/api/social/approval
     const {approved,bundle}=await approvalOf(version);
     if(approved&&bundle){
       const decision=currentDecision(version,bundle.decisions)!;
-      return reply({hash,approved:true,postId:bundle.id,label:bundle.label,version:versionJson(version),decision});
+      const attempt=await latestPublishAttempt(bundle.id).catch(()=>null);
+      return reply({hash,approved:true,postId:bundle.id,label:bundle.label,version:versionJson(version),decision,
+        posted:bundle.publications.map((p)=>({platform:p.platform,url:p.url,reportedAt:p.reportedAt})),postingNow:attempt?.state==="started"});
     }
     if(bundle&&bundle.latest.id!==version.id&&(!replaced||bundle.latest.number>replaced.latest.number))
       replaced={postId:bundle.id,label:bundle.label,latest:bundle.latest,approved:isApproved(bundle.latest,bundle.versions,bundle.decisions,bundle.withdrawals)};
