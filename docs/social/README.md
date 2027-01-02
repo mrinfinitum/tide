@@ -83,6 +83,10 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
 
 `/posted` (social.frontierdrift.org/posted) shows everything posted on Instagram, X, Facebook and YouTube: counts per
 platform, then one row per day (US Central), newest first, with a column per platform. Each post links to the live post.
+The Grid view (`/posted?view=grid`) shows the same posts as small 4:5 pictures, newest first, so they can be lined up.
+With one platform picked it is three across, like that platform's profile. Pictures come from `mediaSha256`: a post
+with none shows its title instead. For imported posts, upload a small copy (a few hundred pixels wide is enough) of the
+picture as it appears on the live post, and send its hash with the import.
 Records are kept in `social_posted` (migration `202701010030_social_posted.sql`). A post taken down is marked with
 `removedAt`, never deleted.
 
