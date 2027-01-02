@@ -2,7 +2,9 @@
 import {refresh} from "next/cache";
 import {currentAdmin} from "@/lib/account/admin";
 import {UUID,SHA256} from "@/lib/social/api";
-import {insertDecision,loadPosts,versionsById} from "@/lib/social/store";
+import {applyCopyEdits,copyEditsFromForm,ownerEditNote} from "@/lib/social/owner-edit";
+import {checkContent} from "@/lib/social/rules";
+import {addOwnerVersionAccepted,insertDecision,loadPosts,versionsById} from "@/lib/social/store";
 import {decisionAllowed,type Decision} from "@/lib/social/status";
 
 // Accept, Reject with changes, and Reject completely. Each action checks the reviewer again (server actions can be called directly), then checks that
@@ -40,4 +42,32 @@ export async function rejectVersion(_state:DecisionState|null,form:FormData):Pro
 /** Reject completely: the post is not to be posted in any version. The reason is optional. */
 export async function dropVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
   return decide(form,"drop");
+}
+
+/**
+ * Edit, then accept: the owner's own changes to the copy (captions, YouTube title, alt text) become the next version,
+ * which is accepted at once. Media, platforms and time are not editable here. With no change, this is a plain Accept.
+ */
+export async function acceptWithEdits(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
+  const admin=await currentAdmin().catch(()=>null);
+  if(!admin)return {ok:false,message:"Sign in as the reviewer first."};
+  const versionId=form.get("versionId"),shownHash=form.get("contentHash");
+  if(typeof versionId!=="string"||!UUID.test(versionId)||typeof shownHash!=="string"||!SHA256.test(shownHash))return {ok:false,message:"This form is out of date. Reload the page."};
+  const [version]=await versionsById([versionId]);
+  if(!version)return {ok:false,message:"This version no longer exists."};
+  const [bundle]=await loadPosts([version.postId]);
+  const allowed=decisionAllowed(version,shownHash,bundle?.versions??[]);
+  if(!allowed.ok)return {ok:false,message:allowed.reason};
+  const edited=applyCopyEdits(version.content,copyEditsFromForm(form,version.content));
+  if(!edited.ok)return {ok:false,message:`Not saved: ${edited.errors.join(" ")}`};
+  if(edited.hash===version.contentHash){
+    await insertDecision({versionId,contentHash:version.contentHash,decision:"accept",changeRequest:null,decidedBy:admin.accountId});
+    refresh();
+    return {ok:true,message:`No changes, so v${version.number} is accepted as it was.`};
+  }
+  const saved=await addOwnerVersionAccepted({postId:version.postId,basedOnNumber:version.number,content:edited.content,hash:edited.hash,
+    flags:checkContent(edited.content),note:ownerEditNote(edited.changed,version.number),decidedBy:admin.accountId});
+  if(!saved)return {ok:false,message:"A newer version arrived while you were editing. Reload and review that one."};
+  refresh();
+  return {ok:true,message:`Accepted v${saved.number} with your edits${edited.changed.length?` (${edited.changed.join(", ")})`:""}.`};
 }

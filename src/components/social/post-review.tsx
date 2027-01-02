@@ -1,9 +1,10 @@
 import Link from "next/link";
 import {PLATFORM_NAMES} from "@/lib/social/content";
 import {checkContent,formatCentral} from "@/lib/social/rules";
+import {isOwnerEdit} from "@/lib/social/owner-edit";
 import {STATE_LABELS,currentDecision} from "@/lib/social/status";
 import type {PostBundle,StoredVersion} from "@/lib/social/store";
-import {DecisionForm} from "./decision-form";
+import {DecisionForm,type EditableCopy} from "./decision-form";
 import {PlatformPreview} from "./previews";
 
 const SERIES_NAMES={"2045":"2045 series",news:"News",other:"Other"} as const;
@@ -35,6 +36,17 @@ function Flags({version}:{version:StoredVersion}){
   </ul>;
 }
 
+const CAPTION_MAX={instagram:2200,x:4000,facebook:5000,youtube:5000} as const;
+
+function editableCopy(c:StoredVersion["content"]):EditableCopy{
+  return {
+    captions:c.platforms.map((p)=>({platform:p,name:PLATFORM_NAMES[p],text:c.captions[p]??"",max:CAPTION_MAX[p]})),
+    youtubeTitle:c.platforms.includes("youtube")?c.youtubeTitle??"":undefined,
+    // Alt text is shown, and so edited, for images only.
+    alts:c.media.flatMap((m,i)=>m.mime==="video/mp4"?[]:[{index:i,label:c.media.length>1?`Alt text, slide ${i+1}`:"Alt text",text:m.alt}]),
+  };
+}
+
 /** One post as the owner reviews it: every platform preview, the facts behind it, and the decision buttons. */
 export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;version:StoredVersion;historyHref?:string}){
   const c=version.content;
@@ -53,7 +65,7 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
     </header>
 
     {previousRequest&&<div className="mt-4 rounded-lg border border-[var(--line)] p-3"><p className="meta">Your change request on v{previous!.number}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{previousRequest}</p></div>}
-    {version.note&&<div className="mt-3"><p className="meta">Note from the social-media session</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{version.note}</p></div>}
+    {version.note&&<div className="mt-3"><p className="meta">{isOwnerEdit(version.note)?"Your edit":"Note from the social-media session"}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{version.note}</p></div>}
 
     <Flags version={version}/>
 
@@ -77,7 +89,7 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
     </dl>
 
     {decision&&<p className="mt-5 text-sm">{decision.decision==="accept"?"Accepted":decision.decision==="drop"?"Rejected completely":"Sent back"} {when(decision.decidedAt)}{decision.changeRequest?`: “${decision.changeRequest}”`:""}</p>}
-    {isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number}/>
+    {isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number} copy={editableCopy(c)}/>
       :<p className="mt-5 text-sm">This version was replaced. {historyHref&&<Link href={historyHref} className="text-link">Review v{bundle.latest.number} →</Link>}</p>}
     {historyHref&&isLatest&&bundle.versions.length>1&&<p className="mt-4 text-sm"><Link href={historyHref} className="text-link">All {bundle.versions.length} versions →</Link></p>}
   </article>;

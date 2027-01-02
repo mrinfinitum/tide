@@ -76,6 +76,32 @@ export async function addVersion(postId:string,content:Content,hash:string,flags
   return rows[0]?toVersion(rows[0]):null;
 }
 
+/**
+ * The owner's edit-then-accept: adds the owner's copy as the next version and accepts it, in one transaction. The
+ * version is only added while `basedOnNumber` is still the post's newest, so an edit made on a page that a newer
+ * submission has overtaken changes nothing. Returns null in that case.
+ */
+export async function addOwnerVersionAccepted(v:{postId:string;basedOnNumber:number;content:Content;hash:string;flags:Flag[];note:string;decidedBy:string}):Promise<StoredVersion|null>{
+  const sql=getDatabase();
+  const versionId=randomUUID();
+  try{
+    const results=await sql.transaction([
+      sql.query(`insert into public.social_versions (id,post_id,number,content,content_hash,flags,note)
+        select $1::uuid,$2::uuid,$3::int+1,$4::jsonb,$5,$6::jsonb,$7
+        where (select max(number) from public.social_versions where post_id=$2::uuid)=$3::int returning ${VERSION_COLUMNS}`,
+      [versionId,v.postId,v.basedOnNumber,JSON.stringify(v.content),v.hash,JSON.stringify(v.flags),v.note]),
+      // Fails on the foreign key, and so undoes the whole transaction, when the insert above added nothing.
+      sql.query("insert into public.social_decisions (version_id,content_hash,decision,change_request,decided_by) values ($1::uuid,$2,'accept',null,$3::uuid)",
+        [versionId,v.hash,v.decidedBy]),
+    ]);
+    const row=(results[0] as VersionRow[])[0];
+    return row?toVersion(row):null;
+  }catch(error){
+    if(error instanceof Error&&/foreign key|social_versions_post_id_number_key|duplicate key/i.test(error.message))return null;
+    throw error;
+  }
+}
+
 type DecisionRow={version_id:string;content_hash:string;decision:Decision;change_request:string|null;decided_at:string;decided_by:string};
 type PublicationRow={version_id:string;content_hash:string;platform:string;url:string|null;reported_at:string};
 
