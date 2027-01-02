@@ -6,7 +6,7 @@ import {socialHref} from "@/lib/social/config";
 import {applyCopyEdits,copyEditsFromForm,ownerEditNote} from "@/lib/social/owner-edit";
 import {checkContent} from "@/lib/social/rules";
 import {addOwnerVersionAccepted,insertDecision,loadPosts,versionsById} from "@/lib/social/store";
-import {decisionAllowed,type Decision} from "@/lib/social/status";
+import {decisionAllowed,standingReject,type Decision} from "@/lib/social/status";
 
 // Accept, Reject with changes, and Reject completely. Each action checks the reviewer again (server actions can be called directly), then checks that
 // the version is still its post's newest and that the hash matches what the page showed. Only then is the decision
@@ -64,6 +64,8 @@ export async function acceptWithEdits(_state:DecisionState|null,form:FormData):P
   const edited=applyCopyEdits(version.content,copyEditsFromForm(form,version.content));
   if(!edited.ok)return {ok:false,message:`Not saved: ${edited.errors.join(" ")}`};
   if(edited.hash===version.contentHash){
+    // Sent back and not changed since: an Accept must say it means to, so a page left open can't accept it by mistake.
+    if(form.get("acceptAnyway")!=="yes"&&standingReject(version,bundle?.decisions??[]))return {ok:false,message:`Not accepted: you rejected v${version.number} and it hasn't changed since. Reload the page to see what you asked for.`};
     await insertDecision({versionId,contentHash:version.contentHash,decision:"accept",changeRequest:null,decidedBy:admin.accountId});
     refresh();
     return {ok:true,message:`Accepted v${version.number}.`,goTo:await queueAfter("accepted",version.postId)};

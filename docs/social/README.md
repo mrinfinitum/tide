@@ -17,6 +17,8 @@ caption, the YouTube title, the AI-label flag, the sources, the platforms and th
 
 - An Accept counts for that one hash, and only while that version is the post's newest. A new version, or a later
   Reject, ends it.
+- A post the owner sent back says **Not changed yet** until a newer version arrives, and accepting it as it is takes a
+  second press. The server refuses an Accept on it without that.
 - Decisions are only ever added, never changed. Each one stores the hash, the reviewer's account id and the time.
 - **Edit copy** lets the owner change the words before accepting: each caption, the YouTube title and image alt text.
   Media, platforms, planned time, AI label and sources can't be edited there. Saving adds the edited copy as the next

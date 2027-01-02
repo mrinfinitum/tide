@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {currentDecision,decisionAllowed,isApproved,postState,withdrawAllowed,type DecisionRef,type VersionRef,type WithdrawalRef} from "./status";
+import {currentDecision,decisionAllowed,isApproved,postState,sentBackBefore,standingReject,withdrawAllowed,type DecisionRef,type VersionRef,type WithdrawalRef} from "./status";
 
 const H1="1".repeat(64),H2="2".repeat(64);
 const v1:VersionRef={id:"v1",postId:"p",number:1,contentHash:H1,createdAt:"2027-01-01T10:00:00Z"};
@@ -86,5 +86,21 @@ describe("decisionAllowed",()=>{
       expect(withdrawAllowed("withdrawn")).toEqual({ok:false,reason:"This post is already withdrawn."});
       for(const state of ["draft","waiting","approved","changes-requested","rejected"] as const)expect(withdrawAllowed(state)).toEqual({ok:true});
     });
+  });
+});
+
+describe("sent back",()=>{
+  const v3:VersionRef={...v2,id:"v3",number:3,contentHash:"3".repeat(64)};
+  const back=decide(v1,"reject","2027-01-01T11:00:00Z");
+  it("says an unchanged version is still rejected, until it is accepted",()=>{
+    expect(standingReject(v1,[back])).toBe(back);
+    expect(standingReject(v1,[back,decide(v1,"accept","2027-01-01T12:00:00Z")])).toBeNull();
+    expect(standingReject(v2,[back])).toBeNull();
+  });
+  it("finds the request a newer version answers, past versions that were never decided",()=>{
+    expect(sentBackBefore(v2,[v1,v2],[back])).toEqual({version:v1,decision:back});
+    expect(sentBackBefore(v3,[v1,v2,v3],[back])?.version).toBe(v1);
+    expect(sentBackBefore(v1,[v1,v2],[back])).toBeNull();
+    expect(sentBackBefore(v3,[v1,v2,v3],[back,decide(v2,"accept","2027-01-01T13:00:00Z")])).toBeNull();
   });
 });

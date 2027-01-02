@@ -14,6 +14,8 @@ import {decisionFormId} from "@/lib/social/owner-edit-fields";
 // box's own button records anything, and a draft is cleared once that succeeds. A failed send keeps it.
 
 type Box="changes"|"drop"|"edit";
+/** What can be open under the buttons. "anyway" asks before accepting a version that was rejected and not changed since. */
+type Panel=Exclude<Box,"edit">|"anyway";
 const DRAFT_EVENT="social-review-draft";
 const draftKey=(box:Box,versionId:string)=>`social-review-draft:${box}:${versionId}`;
 const readDraft=(key:string)=>{try{return localStorage.getItem(key)??"";}catch{return "";}};
@@ -81,14 +83,16 @@ function DraftForm({draft,action,className,id,onDirty,note=true,children}:{draft
   </form>;
 }
 
-export function DecisionForm({versionId,contentHash,number}:{versionId:string;contentHash:string;number:number}){
+export function DecisionForm({versionId,contentHash,number,unchanged=false}:{versionId:string;contentHash:string;number:number;
+  /** The owner rejected this exact version and no newer one has arrived. */
+  unchanged?:boolean}){
   const editKey=draftKey("edit",versionId),changesKey=draftKey("changes",versionId),dropKey=draftKey("drop",versionId);
   const hasChanges=useHasDraft(changesKey),hasDrop=useHasDraft(dropKey);
   const router=useRouter();
   // Whether any words in the previews differ from this version's.
   const [edited,setEdited]=useState(false);
   // null: no box opened or closed yet, so a box holding a draft opens itself. "none": the owner closed the boxes.
-  const [open,setOpen]=useState<Box|"none"|null>(null);
+  const [open,setOpen]=useState<Panel|"none"|null>(null);
   // Once a box's action succeeds, its draft is cleared and the box closes, here inside the action.
   const thenClear=(send:typeof rejectVersion,box:Box)=>async(state:DecisionState|null,form:FormData)=>{
     const result=await send(state,form);
@@ -102,21 +106,33 @@ export function DecisionForm({versionId,contentHash,number}:{versionId:string;co
   const [accepted,accept,accepting]=useActionState<DecisionState|null,FormData>(thenClear(acceptWithEdits,"edit"),null);
   const [rejected,reject,rejecting]=useActionState<DecisionState|null,FormData>(thenClear(rejectVersion,"changes"),null);
   const [dropped,drop,dropping]=useActionState<DecisionState|null,FormData>(thenClear(dropVersion,"drop"),null);
-  const shown:Exclude<Box,"edit">|null=open==="none"||open==="edit"?null:open??(hasChanges?"changes":hasDrop?"drop":null);
-  const toggle=(box:Exclude<Box,"edit">)=>setOpen(shown===box?"none":box);
-  const tag=(box:Box,has:boolean)=>has&&shown!==box?" · draft":"";
+  // Words changed here make a new version, so only an untouched one needs the extra step.
+  const askFirst=unchanged&&!edited;
+  const wanted=open==="none"?null:open??(hasChanges?"changes":hasDrop?"drop":null);
+  const shown:Panel|null=wanted==="anyway"&&!askFirst?null:wanted;
+  const toggle=(box:Panel)=>setOpen(shown===box?"none":box);
+  const tag=(box:Exclude<Box,"edit">,has:boolean)=>has&&shown!==box?" · draft":"";
   const result=dropped??rejected??accepted;
   const busy=accepting||rejecting||dropping;
   return <div className="mt-5 border-t border-[var(--line)] pt-5">
     <div className="flex flex-wrap items-center gap-2">
       <DraftForm id={decisionFormId(versionId)} draft={editKey} action={accept} onDirty={setEdited} note={false} className="contents">
         <input type="hidden" name="versionId" value={versionId}/><input type="hidden" name="contentHash" value={contentHash}/>
-        <button disabled={busy} className="pill pill-active px-5 py-2 text-[15px]">{edited?"Accept with my edits":`Accept v${number}`}</button>
+        {askFirst?shown==="anyway"&&<input type="hidden" name="acceptAnyway" value="yes"/>
+          :<button disabled={busy} className="pill pill-active px-5 py-2 text-[15px]">{edited?"Accept with my edits":`Accept v${number}`}</button>}
       </DraftForm>
+      {askFirst&&<button type="button" disabled={busy} onClick={()=>toggle("anyway")} aria-expanded={shown==="anyway"} className="pill px-5 py-2 text-[15px]">Accept it anyway</button>}
       <button type="button" disabled={busy} onClick={()=>toggle("changes")} aria-expanded={shown==="changes"} className="pill px-5 py-2 text-[15px]">Reject with changes{tag("changes",hasChanges)}</button>
       <button type="button" disabled={busy} onClick={()=>toggle("drop")} aria-expanded={shown==="drop"} className="pill px-5 py-2 text-[15px] text-rust">Reject completely{tag("drop",hasDrop)}</button>
     </div>
     {edited&&<p aria-live="polite" className="meta mt-2">Your edits are saved as a draft in this browser. Nothing is sent until you press Accept.</p>}
+    {shown==="anyway"&&<div className="mt-3 max-w-2xl">
+      <p className="text-sm">v{number} hasn&apos;t changed since you rejected it. Accept it exactly as it is?</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="submit" form={decisionFormId(versionId)} disabled={busy} className="pill pill-active px-5 py-2 text-[15px]">Yes, accept v{number} unchanged</button>
+        <button type="button" disabled={busy} onClick={()=>setOpen("none")} className="pill px-5 py-2 text-[15px]">No, wait for a new version</button>
+      </div>
+    </div>}
     {shown==="drop"&&<DraftForm draft={dropKey} action={drop} className="mt-3 max-w-2xl">
       <input type="hidden" name="versionId" value={versionId}/><input type="hidden" name="contentHash" value={contentHash}/>
       <p className="text-sm">This post will not be posted, in this or any version.</p>

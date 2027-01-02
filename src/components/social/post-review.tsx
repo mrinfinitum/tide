@@ -2,7 +2,7 @@ import Link from "next/link";
 import {PLATFORM_NAMES} from "@/lib/social/content";
 import {checkContent,formatCentral} from "@/lib/social/rules";
 import {isOwnerEdit} from "@/lib/social/owner-edit";
-import {STATE_LABELS,currentDecision,withdrawalOf} from "@/lib/social/status";
+import {STATE_LABELS,currentDecision,sentBackBefore,standingReject,withdrawalOf} from "@/lib/social/status";
 import type {PostBundle,StoredVersion} from "@/lib/social/store";
 import {copyField,decisionFormId} from "@/lib/social/owner-edit-fields";
 import {DecisionForm} from "./decision-form";
@@ -43,10 +43,11 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
   const c=version.content;
   const isLatest=bundle.latest.id===version.id;
   const decision=currentDecision(version,bundle.decisions);
-  const previous=bundle.versions.find((v)=>v.number===version.number-1);
   // The latest version, unless withdrawn, can be decided, and its words edited in place in the previews.
   const editForm=isLatest&&!withdrawalOf(version,bundle.withdrawals)?decisionFormId(version.id):undefined;
-  const previousRequest=previous&&currentDecision(previous,bundle.decisions)?.decision==="reject"?currentDecision(previous,bundle.decisions)?.changeRequest:null;
+  // Rejected and still the same version, or a new version after one that was sent back.
+  const unchanged=editForm?standingReject(version,bundle.decisions):null;
+  const answered=unchanged?null:sentBackBefore(version,bundle.versions,bundle.decisions);
   return <article className="card p-5 md:p-8" aria-labelledby={`post-${version.id}`}>
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div>
@@ -57,7 +58,16 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
       {isLatest?<StatePill state={bundle.state}/>:<span className="pill pill-sm">Replaced by v{bundle.latest.number}</span>}
     </header>
 
-    {previousRequest&&<div className="mt-4 rounded-lg border border-[var(--line)] p-3"><p className="meta">Your change request on v{previous!.number}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{previousRequest}</p></div>}
+    {unchanged&&<div role="note" className="mt-4 rounded-lg border-2 border-rust p-4">
+      <p className="text-[16px] font-medium">{unchanged.decision==="drop"?"You rejected this completely":"Not changed yet"}</p>
+      <p className="mt-1 text-sm">{unchanged.decision==="drop"?`v${version.number} is the version you rejected`:`v${version.number} is still the version you sent back`} {when(unchanged.decidedAt)}.{unchanged.changeRequest?unchanged.decision==="drop"?" Your reason:":" You asked for:":""}</p>
+      {unchanged.changeRequest&&<p className="mt-2 whitespace-pre-wrap text-[15px] leading-6">{unchanged.changeRequest}</p>}
+    </div>}
+    {answered&&<div className="mt-4 rounded-lg border border-[var(--line)] p-4">
+      <p className="text-[16px] font-medium">Changed since you sent it back</p>
+      <p className="mt-1 text-sm">This is v{version.number}. On v{answered.version.number} you asked for:</p>
+      <p className="mt-2 whitespace-pre-wrap text-[15px] leading-6">{answered.decision.changeRequest}</p>
+    </div>}
     {version.note&&<div className="mt-3"><p className="meta">{isOwnerEdit(version.note)?"Your edit":"Note from the social-media session"}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{version.note}</p></div>}
 
     <Flags version={version}/>
@@ -83,10 +93,10 @@ export function PostReview({bundle,version,historyHref}:{bundle:PostBundle;versi
       <dt className="meta">Version hash</dt><dd className="mono break-all text-[12px]">{version.contentHash}</dd>
     </dl>
 
-    {decision&&<p className="mt-5 text-sm">{decision.decision==="accept"?"Accepted":decision.decision==="drop"?"Rejected completely":"Sent back"} {when(decision.decidedAt)}{decision.changeRequest?`: “${decision.changeRequest}”`:""}</p>}
+    {decision&&!unchanged&&<p className="mt-5 text-sm">{decision.decision==="accept"?"Accepted":decision.decision==="drop"?"Rejected completely":"Sent back"} {when(decision.decidedAt)}{decision.changeRequest?`: “${decision.changeRequest}”`:""}</p>}
     {isLatest&&withdrawalOf(version,bundle.withdrawals)?<p className="mt-5 border-t border-[var(--line)] pt-5 text-sm">
       Withdrawn by the social-media session {when(withdrawalOf(version,bundle.withdrawals)!.withdrawnAt)}: &ldquo;{withdrawalOf(version,bundle.withdrawals)!.reason}&rdquo; Nothing to decide. It stays here on record.</p>
-    :isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number}/>
+    :isLatest?<DecisionForm versionId={version.id} contentHash={version.contentHash} number={version.number} unchanged={unchanged!==null}/>
       :<p className="mt-5 text-sm">This version was replaced. {historyHref&&<Link href={historyHref} className="text-link">Review v{bundle.latest.number} →</Link>}</p>}
     {historyHref&&isLatest&&bundle.versions.length>1&&<p className="mt-4 text-sm"><Link href={historyHref} className="text-link">All {bundle.versions.length} versions →</Link></p>}
   </article>;

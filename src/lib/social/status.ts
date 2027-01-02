@@ -23,6 +23,19 @@ export function currentDecision(version:VersionRef,decisions:DecisionRef[]):Deci
   return mine.at(-1)??null;
 }
 
+/** The owner's Reject, of either kind, still standing on this exact version: nothing has changed since. */
+export function standingReject(version:VersionRef,decisions:DecisionRef[]):DecisionRef|null{
+  const decision=currentDecision(version,decisions);
+  return decision&&decision.decision!=="accept"?decision:null;
+}
+
+/** For a newer version: the last one before it that the owner decided on, if that decision sent it back. */
+export function sentBackBefore<V extends VersionRef>(version:V,versions:V[],decisions:DecisionRef[]):{version:V;decision:DecisionRef}|null{
+  const earlier=versions.filter((v)=>v.postId===version.postId&&v.number<version.number).sort((a,b)=>b.number-a.number);
+  for(const v of earlier){const decision=currentDecision(v,decisions);if(decision)return decision.decision==="reject"?{version:v,decision}:null;}
+  return null;
+}
+
 export function latestVersion<V extends VersionRef>(versions:V[],postId:string):V|null{
   return versions.filter((v)=>v.postId===postId).sort((a,b)=>a.number-b.number).at(-1)??null;
 }
