@@ -55,6 +55,18 @@ export function xPostTime(url:string):string|null{
   return new Date(Number((BigInt(id)>>BigInt(22))+X_EPOCH_MS)).toISOString();
 }
 
+/**
+ * When a reported post went live: the time in an X link, else the time the session gives, else null (not known). Says
+ * so when that time can't be right: in the future, or before the version existed.
+ */
+export function reportedTime(r:{platform:Platform;url?:string;postedAt?:string;versionCreatedAt:string},now=new Date()):{ok:true;at:string|null}|{ok:false;problem:string}{
+  const at=(r.platform==="x"&&r.url?xPostTime(r.url):null)??(r.postedAt?new Date(r.postedAt).toISOString():null);
+  if(!at)return {ok:true,at:null};
+  if(Date.parse(at)>now.getTime()+5*60_000)return {ok:false,problem:"postedAt is in the future."};
+  if(Date.parse(at)<Date.parse(r.versionCreatedAt))return {ok:false,problem:"postedAt is before this version was added."};
+  return {ok:true,at};
+}
+
 /** What an approved version becomes in the overview once it's live on one platform. */
 export function postedFromVersion(content:Content,label:string,platform:Platform,postedAt:string):Omit<PostedRecord,"id"|"url"|"versionId"|"source"|"removedAt">{
   const kind:PostedKind=platform==="youtube"?"short":content.placement==="reel"?"reel":content.placement==="story"?"story":content.media.length>1?"carousel":"post";

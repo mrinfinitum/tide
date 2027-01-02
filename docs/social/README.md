@@ -99,8 +99,10 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
    `app.instagram` and `app.x`, each with `scheduledAt` and `postingNow`.)
    For a reel that goes to X, also run `node scripts/social-upload-video.ts reel.mp4` once its preview is uploaded: the
    app can post only files it holds in full.
-7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url"}`. This is
-   refused unless that hash is approved for that platform. With the link, the post also appears on the Posted page.
+7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url", "postedAt"}`. This is
+   refused unless that hash is approved for that platform. With the link, the post also appears on the Live posts page.
+   `postedAt` is when it went live, with a time zone (`2027-01-02T09:00:00-06:00`). An X link carries its own time.
+   Without one, the time of the report is used. Sending the same link again with `postedAt` corrects the time.
 
 ## Posted overview
 
@@ -126,6 +128,20 @@ Records are kept in `social_posted` (migration `202701010030_social_posted.sql`)
   only when the exact time is known. An X post's time can be read from its id (`xPostTime()` in
   `src/lib/social/posted.ts`). `mediaSha256` must name a file already uploaded with `POST /api/social/media`. Sending a
   URL again updates that imported post. Posts the app recorded are not changed. `GET /api/social/posted` lists them all.
+
+### Deleting a live post
+
+The page is titled **Live posts**. Each live post has **Delete**, which asks the owner once more. Only the signed-in owner
+can use it. The choice is kept in `social_takedowns` (migration 202701020036).
+
+- An Instagram post is deleted right away when the key has `instagram_manage_contents`. It can't be undone.
+- Any other post, or one Instagram refuses, waits for the social-media session to delete it by hand. Until then the
+  owner can cancel.
+- **For the session:** `GET /api/social/takedowns` lists what is still up. Read it right before deleting, since the owner
+  may have canceled. Then `POST /api/social/takedowns` with `{"id", "result": "done"}` once it is down, which marks the
+  post removed, or `{"id", "result": "problem", "detail": "why"}`, which the owner sees. Delete only what is listed.
+
+Code: `src/lib/social/meta-delete.ts` and `src/app/social/takedown-actions.ts`.
 
 ## Live on Meta (read only)
 

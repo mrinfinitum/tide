@@ -1,15 +1,22 @@
 import Link from "next/link";
+import {DeletePost,DeleteRequested} from "@/components/social/delete-post";
 import {ClipThumb} from "@/components/social/clip-thumb";
 import {mediaSrc,thumbSrc} from "@/components/social/previews";
 import {PLATFORMS,PLATFORM_NAMES,type Platform} from "@/lib/social/content";
-import {socialApiEnabled,socialHref} from "@/lib/social/config";
+import {metaToken,socialApiEnabled,socialHref} from "@/lib/social/config";
 import {KIND_NAMES,centralDate,groupByDay,summarize,type PostedRecord} from "@/lib/social/posted";
-import {CENTRAL_TIME_ZONE} from "@/lib/social/rules";
-import {listPosted,mediaBySha,type StoredMedia} from "@/lib/social/store";
+import {canDeleteInstagram} from "@/lib/social/meta-delete";
+import {CENTRAL_TIME_ZONE,formatCentral} from "@/lib/social/rules";
+import {listPosted,mediaBySha,openTakedowns,type StoredMedia,type Takedown} from "@/lib/social/store";
 import {SignIn,reviewer} from "../sign-in";
 
 export const dynamic="force-dynamic";
-export const metadata={title:"Posted"};
+// Long enough for Delete, which asks Instagram to find the post and then to delete it.
+export const maxDuration=90;
+export const metadata={title:"Live posts"};
+
+/** What Delete can do. takedowns null: the table is missing or unreadable, so Delete isn't offered. */
+interface Deleting{takedowns:Map<string,Takedown>|null;instagramNow:boolean}
 
 const SERIES_NAMES={"2045":"2045",news:"News",other:"Other"} as const;
 const dayLabel=(date:string)=>new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(new Date(`${date}T12:00:00Z`));
@@ -23,8 +30,9 @@ function Picture({stored,className}:{stored:StoredMedia;className:string}){
   return <img src={thumbSrc(stored.sha256)} alt="" loading="lazy" decoding="async" className={className}/>;
 }
 
-function Card({record,media,showPlatform}:{record:PostedRecord;media:Map<string,StoredMedia>;showPlatform:boolean}){
+function Card({record,media,showPlatform,deleting}:{record:PostedRecord;media:Map<string,StoredMedia>;showPlatform:boolean;deleting:Deleting}){
   const removed=Boolean(record.removedAt);
+  const asked=deleting.takedowns?.get(record.id);
   const stored=record.mediaSha256?media.get(record.mediaSha256):undefined;
   const details=[
     showPlatform?PLATFORM_NAMES[record.platform]:null,
@@ -42,6 +50,8 @@ function Card({record,media,showPlatform}:{record:PostedRecord;media:Map<string,
       <p className="meta mt-1">{details.join(" · ")}</p>
       {removed&&<p className="mt-1 text-[12px] text-rust">Removed {centralDate(record.removedAt!)}</p>}
       {record.source==="app"&&<p className="mt-1 text-[12px] text-muted">Approved in this app</p>}
+      {!removed&&deleting.takedowns&&(asked?<DeleteRequested postedId={record.id} when={formatCentral(asked.requestedAt)} detail={asked.detail}/>
+        :<DeletePost postedId={record.id} label={record.label} platform={PLATFORM_NAMES[record.platform]} instant={record.platform==="instagram"&&deleting.instagramNow}/>)}
     </div>
   </li>;
 }
@@ -72,7 +82,9 @@ export default async function PostedPage({searchParams}:PageProps<"/social/poste
   const only=(PLATFORMS as readonly string[]).includes(platformParam)?platformParam as Platform:null;
   const showRemoved=params.removed==="1";
   const grid=params.view==="grid";
-  const all=await listPosted().catch(()=>null);
+  const token=metaToken();
+  const [all,open,instagramNow]=await Promise.all([listPosted().catch(()=>null),openTakedowns().catch(()=>null),token?canDeleteInstagram({token}):false]);
+  const deleting:Deleting={takedowns:open&&new Map(open.map((t)=>[t.postedId,t])),instagramNow};
   if(!all)return <p className="card p-6 text-sm" role="alert">The posted list could not be loaded right now.</p>;
   const today=centralDate(new Date().toISOString());
   const summary=summarize(all,today);
@@ -91,8 +103,8 @@ export default async function PostedPage({searchParams}:PageProps<"/social/poste
   const removedCount=summary.reduce((n,s)=>n+s.removed,0);
 
   return <>
-    <h1 className="text-[26px] font-light">Posted</h1>
-    <p className="mt-1 text-sm text-muted">Everything Frontier Drift has posted, newest first, by US Central date. Links open the live post.</p>
+    <h1 className="text-[26px] font-light">Live posts</h1>
+    <p className="mt-1 text-sm text-muted">Everything live on Frontier Drift&apos;s accounts, newest first, by US Central date. Links open the post.{deleting.takedowns&&!grid?" Delete takes one down.":""}{deleting.takedowns&&grid?" To delete one, switch to By day.":""}</p>
 
     <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Posts per platform">
       {summary.map((s)=><li key={s.platform} className="card p-4">
@@ -131,7 +143,7 @@ export default async function PostedPage({searchParams}:PageProps<"/social/poste
         <h2 className="text-[14px] font-medium">{dayLabel(d.date)}<span className="meta block font-normal">{d.count} post{d.count===1?"":"s"}</span></h2>
         {columns.map((p)=><div key={p} className={d.byPlatform[p].length?"":"hidden md:block"}>
           {d.byPlatform[p].length>0
-            ?<ul className={`grid gap-2 ${only?"sm:grid-cols-2 lg:grid-cols-4":""}`} aria-label={`${PLATFORM_NAMES[p]}, ${dayLabel(d.date)}`}>{d.byPlatform[p].map((r)=><Card key={r.id} record={r} media={media} showPlatform={!only}/>)}</ul>
+            ?<ul className={`grid gap-2 ${only?"sm:grid-cols-2 lg:grid-cols-4":""}`} aria-label={`${PLATFORM_NAMES[p]}, ${dayLabel(d.date)}`}>{d.byPlatform[p].map((r)=><Card key={r.id} record={r} media={media} showPlatform={!only} deleting={deleting}/>)}</ul>
             :<span className="meta hidden md:block" aria-hidden>·</span>}
         </div>)}
       </li>)}

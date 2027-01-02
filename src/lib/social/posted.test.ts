@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {parseContent} from "./content";
-import {centralDate,groupByDay,importItemSchema,postedFromVersion,summarize,xPostTime,type PostedRecord} from "./posted";
+import {centralDate,groupByDay,importItemSchema,postedFromVersion,reportedTime,summarize,xPostTime,type PostedRecord} from "./posted";
 import {still} from "./test-fixtures";
 
 const rec=(over:Partial<PostedRecord>):PostedRecord=>({id:"1",platform:"instagram",url:"https://www.instagram.com/p/A/",postedOn:"2026-12-25",postedAt:null,
@@ -22,6 +22,22 @@ describe("xPostTime",()=>{
     // The pinned About post, logged as posted on X on 26-27 Dec 2026.
     expect(xPostTime("https://x.com/frontier_drift/status/2137047831168815584")).toBe("2026-12-27T04:48:02.036Z");
     expect(xPostTime("https://x.com/frontier_drift")).toBeNull();
+  });
+});
+
+describe("reportedTime",()=>{
+  const now=new Date("2027-01-02T19:01:00Z"),versionCreatedAt="2027-01-02T14:00:00Z",ig={platform:"instagram" as const,url:"https://www.instagram.com/p/A/",versionCreatedAt};
+  it("uses the time given, in any time zone, and says when none is known",()=>{
+    expect(reportedTime({...ig,postedAt:"2027-01-02T09:00:00-06:00"},now)).toEqual({ok:true,at:"2027-01-02T15:00:00.000Z"});
+    expect(reportedTime(ig,now)).toEqual({ok:true,at:null});
+  });
+  it("takes an X post's time from its link, over the one given",()=>{
+    const ms=Date.parse("2027-01-02T18:00:05.000Z"),id=(BigInt(ms)-BigInt("1288834974657"))<<BigInt(22);
+    expect(reportedTime({platform:"x",url:`https://x.com/frontier_drift/status/${id}`,postedAt:"2027-01-02T15:00:00Z",versionCreatedAt},now)).toEqual({ok:true,at:"2027-01-02T18:00:05.000Z"});
+  });
+  it("refuses a time in the future or before the version existed",()=>{
+    expect(reportedTime({...ig,postedAt:"2027-01-02T20:00:00Z"},now).ok).toBe(false);
+    expect(reportedTime({...ig,postedAt:"2027-01-02T13:59:00Z"},now).ok).toBe(false);
   });
 });
 

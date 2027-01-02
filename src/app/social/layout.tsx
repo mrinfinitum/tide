@@ -12,7 +12,7 @@ export default async function SocialLayout({children}:LayoutProps<"/social">){
         <Link href={await socialHref("/")} className="text-[15px] font-medium">Frontier Drift · Social review</Link>
         <nav className="flex gap-4 text-sm" aria-label="Sections">
           <Link href={await socialHref("/")} className="text-link">Queue</Link>
-          <Link href={await socialHref("/posted")} className="text-link">Posted</Link>
+          <Link href={await socialHref("/posted")} className="text-link">Live posts</Link>
           <Link href={await socialHref("/meta")} className="text-link">Live on Meta</Link>
           <Link href={await socialHref("/x")} className="text-link">Live on X</Link>
         </nav>
