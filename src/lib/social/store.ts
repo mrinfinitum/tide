@@ -233,8 +233,10 @@ export async function insertWithdrawal(w:{postId:string;versionId:string;reason:
   return rows[0]?{versionId:rows[0].version_id,reason:rows[0].reason,withdrawnAt:rows[0].withdrawn_at}:null;
 }
 
+/** Records that a version went live on a platform. The same report sent again adds nothing. */
 export async function insertPublication(p:{versionId:string;contentHash:string;platform:string;url:string|null}):Promise<void>{
-  await queryRows("insert into public.social_publications (version_id,content_hash,platform,url) values ($1::uuid,$2,$3,$4)",[p.versionId,p.contentHash,p.platform,p.url]);
+  await queryRows(`insert into public.social_publications (version_id,content_hash,platform,url) select $1::uuid,$2,$3,$4::text
+    where not exists (select 1 from public.social_publications where version_id=$1::uuid and platform=$3 and url is not distinct from $4::text)`,[p.versionId,p.contentHash,p.platform,p.url]);
 }
 
 type PostedRow={id:string;platform:PostedRecord["platform"];url:string;posted_on:string;posted_at:string|null;label:string;kind:PostedRecord["kind"];
@@ -262,11 +264,16 @@ export async function upsertImported(items:ImportItem[]):Promise<{url:string;res
   return out;
 }
 
-/** Records a post made through the app, from its approved version. A URL already recorded is left as it is. */
-export async function recordAppPost(p:Omit<PostedRecord,"id"|"source"|"removedAt">):Promise<void>{
+/**
+ * Records a post made through the app, from its approved version. A URL already recorded is left as it is, except that
+ * with timeKnown its posting time is corrected.
+ */
+export async function recordAppPost(p:Omit<PostedRecord,"id"|"source"|"removedAt">,timeKnown=false):Promise<void>{
   await queryRows(`insert into public.social_posted (platform,url,posted_on,posted_at,label,kind,series,caption,ai_label,media_sha256,version_id,source)
-    values ($1,$2,$3::date,$4::timestamptz,$5,$6,$7,$8,$9,$10,$11::uuid,'app') on conflict (url) do nothing`,
-  [p.platform,p.url,p.postedOn,p.postedAt,p.label.slice(0,120),p.kind,p.series,p.caption,p.aiLabel,p.mediaSha256,p.versionId]);
+    values ($1,$2,$3::date,$4::timestamptz,$5,$6,$7,$8,$9,$10,$11::uuid,'app')
+    on conflict (url) do update set posted_on=excluded.posted_on,posted_at=excluded.posted_at
+      where $12::boolean and social_posted.source='app' and social_posted.version_id=excluded.version_id`,
+  [p.platform,p.url,p.postedOn,p.postedAt,p.label.slice(0,120),p.kind,p.series,p.caption,p.aiLabel,p.mediaSha256,p.versionId,timeKnown]);
 }
 
 /** Every recorded post, newest first, at most `limit`. */

@@ -96,8 +96,10 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
    `GET /api/social/approvals/<old hash>`, with `ownerEdit: true`.) Never post the old copy. If it prints
    `ALREADY POSTED on instagram` or `SCHEDULED BY THE OWNER on instagram`, the app handles it there: don't post or book
    it on Instagram, and delete any booking of it. The other platforms are still yours.
-7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url"}`. This is
-   refused unless that hash is approved for that platform. With the link, the post also appears on the Posted page.
+7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url", "postedAt"}`. This is
+   refused unless that hash is approved for that platform. With the link, the post also appears on the Live posts page.
+   `postedAt` is when it went live, with a time zone (`2027-01-02T09:00:00-06:00`). An X link carries its own time.
+   Without one, the time of the report is used. Sending the same link again with `postedAt` corrects the time.
 
 ## Posted overview
 
