@@ -33,8 +33,8 @@ export function NewsFilters({filters,counts,total}:{filters:DeskFilters;counts:R
 /** The category chips, with how many stories each holds. Every choice is a link, so it works without JavaScript and
  *  can be shared. */
 function CategoryChips({filters,counts,total}:{filters:DeskFilters;counts:Record<NewsTopicKey,number>;total:number}){
-  return <><Chip href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-80">{total}</span></Chip>
-    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-80">{counts[topic.key]}</span></Chip>)}</>;
+  return <><Chip href={deskQuery(filters,{topic:null})} active={!filters.topic}>All <span className="opacity-90">{total}</span></Chip>
+    {NEWS_TOPICS.filter((topic)=>counts[topic.key]>0||filters.topic===topic.key).map((topic)=><Chip key={topic.key} href={deskQuery(filters,{topic:topic.key})} active={filters.topic===topic.key}>{topic.label} <span className="opacity-90">{counts[topic.key]}</span></Chip>)}</>;
 }
 
 /** A story's categories as small links that open the news desk filtered to each. They sit above the card's own link. */

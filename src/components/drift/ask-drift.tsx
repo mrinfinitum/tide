@@ -19,7 +19,7 @@ export function AskDrift(){
   const line=turn===null?null:DODGES[turn%DODGES.length];
   return <div className="flex h-full flex-col">
     <p className="eyebrow kicker [--kicker:var(--amber)]">Try it</p>
-    <h3 className="section-title mt-3">Ask Drift what 2045 is like.</h3>
+    <h2 className="section-title mt-3">Ask Drift what 2045 is like.</h2>
     <p className="mt-2 text-sm leading-6 text-muted">He&apos;d love to tell you. He can&apos;t.</p>
     <div aria-live="polite" className="subcard mt-5 flex min-h-28 flex-1 items-center px-5 py-4">
       {line
