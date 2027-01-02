@@ -93,7 +93,7 @@ export function DecisionForm({versionId,contentHash,number}:{versionId:string;co
   const thenClear=(send:typeof rejectVersion,box:Box)=>async(state:DecisionState|null,form:FormData)=>{
     const result=await send(state,form);
     if(result.ok){writeDraft(draftKey(box,versionId),null);setOpen("none");if(box==="edit")setEdited(false);}
-    // An Accept goes back to the queue. The draft is cleared first, above, so it cannot come back.
+    // Every decision goes back to the queue. The draft is cleared first, above, so it cannot come back.
     if(result.ok&&result.goTo)router.push(result.goTo);
     return result;
   };

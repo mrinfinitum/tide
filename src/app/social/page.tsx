@@ -74,6 +74,8 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
   const acceptedId=one(params.accepted);
   const justAccepted=acceptedId?bundles.find((b)=>b.id===acceptedId&&b.state==="approved"):undefined;
   const canPublish=Boolean(going&&justAccepted&&!instagramProblem(justAccepted.latest.content,(sha)=>justAccepted.media[sha]?.exact===true));
+  // The same after a post was sent back or rejected completely.
+  const justDecided=([["returned","changes-requested"],["dropped","rejected"]] as const).flatMap(([key,state])=>bundles.filter((b)=>b.id===one(params[key])&&b.state===state))[0];
   // A scheduled post whose version was replaced, rejected or withdrawn since. The timer stops it.
   const stopped=(a:{postId:string;versionId:string})=>{const b=bundles.find((x)=>x.id===a.postId);return Boolean(b&&(b.latest.id!==a.versionId||b.state!=="approved"));};
   const onPlatform=(b:PostBundle,p:Platform|null)=>!p||b.latest.content.platforms.includes(p);
@@ -84,6 +86,7 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
     <h1 className="text-[26px] font-light">Post queue</h1>
     <p className="mt-1 text-sm text-muted">Open posts and everything from the last 14 days, by planned time (US Central).</p>
     {justAccepted&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">Accepted v{justAccepted.latest.number}: {justAccepted.label}. <a href="#group-approved" className="text-link">See accepted posts ↓</a>{canPublish&&<> · <Link href={`${await socialHref(`/posts/${justAccepted.id}`)}#publish`} className="text-link">Schedule it for Instagram →</Link></>}</p>}
+    {justDecided&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">{justDecided.state==="rejected"?`Rejected completely, and won't be posted: ${justDecided.label}.`:`Sent back v${justDecided.latest.number} with your changes: ${justDecided.label}.`} <a href={`#group-${justDecided.state}`} className="text-link">{justDecided.state==="rejected"?"See rejected posts ↓":"See posts sent back ↓"}</a></p>}
     {going&&going.length>0&&<section className="card mt-4 p-4 md:px-6" aria-labelledby="going-out">
       <h2 id="going-out" className="eyebrow">Instagram, from this app</h2>
       <ul className="mt-2 divide-y divide-[var(--line)] text-sm">{await Promise.all(going.map(async(a)=><li key={a.id} className="py-2">

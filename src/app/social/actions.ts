@@ -12,11 +12,11 @@ import {decisionAllowed,type Decision} from "@/lib/social/status";
 // the version is still its post's newest and that the hash matches what the page showed. Only then is the decision
 // stored, with the time and the reviewer's account.
 
-/** goTo: the page to open next. Set after an Accept, which returns to the queue. */
+/** goTo: the page to open next. Set after every recorded decision: each one returns to the queue. */
 export interface DecisionState{ok:boolean;message:string;goTo?:string}
 
-/** The queue, told which post was just accepted so it can say so. */
-const queueAfterAccept=async(postId:string)=>`${await socialHref("/")}?accepted=${postId}`;
+/** The queue, told what was just decided and on which post, so it can say so. */
+const queueAfter=async(done:"accepted"|"returned"|"dropped",postId:string)=>`${await socialHref("/")}?${done}=${postId}`;
 
 async function decide(form:FormData,decision:Exclude<Decision,"accept">):Promise<DecisionState>{
   const admin=await currentAdmin().catch(()=>null);
@@ -33,7 +33,8 @@ async function decide(form:FormData,decision:Exclude<Decision,"accept">):Promise
   if(!allowed.ok)return {ok:false,message:allowed.reason};
   await insertDecision({versionId,contentHash:version.contentHash,decision,changeRequest:changeRequest||null,decidedBy:admin.accountId});
   refresh();
-  return {ok:true,message:decision==="drop"?`Rejected completely. v${version.number} will not be posted.`:`Sent back v${version.number} with your changes.`};
+  return {ok:true,message:decision==="drop"?`Rejected completely. v${version.number} will not be posted.`:`Sent back v${version.number} with your changes.`,
+    goTo:await queueAfter(decision==="drop"?"dropped":"returned",version.postId)};
 }
 
 export async function rejectVersion(_state:DecisionState|null,form:FormData):Promise<DecisionState>{
@@ -65,11 +66,11 @@ export async function acceptWithEdits(_state:DecisionState|null,form:FormData):P
   if(edited.hash===version.contentHash){
     await insertDecision({versionId,contentHash:version.contentHash,decision:"accept",changeRequest:null,decidedBy:admin.accountId});
     refresh();
-    return {ok:true,message:`Accepted v${version.number}.`,goTo:await queueAfterAccept(version.postId)};
+    return {ok:true,message:`Accepted v${version.number}.`,goTo:await queueAfter("accepted",version.postId)};
   }
   const saved=await addOwnerVersionAccepted({postId:version.postId,basedOnNumber:version.number,content:edited.content,hash:edited.hash,
     flags:checkContent(edited.content),note:ownerEditNote(edited.changed,version.number),decidedBy:admin.accountId});
   if(!saved)return {ok:false,message:"A newer version arrived while you were editing. Reload and review that one."};
   refresh();
-  return {ok:true,message:`Accepted v${saved.number} with your edits${edited.changed.length?` (${edited.changed.join(", ")})`:""}.`,goTo:await queueAfterAccept(version.postId)};
+  return {ok:true,message:`Accepted v${saved.number} with your edits${edited.changed.length?` (${edited.changed.join(", ")})`:""}.`,goTo:await queueAfter("accepted",version.postId)};
 }
