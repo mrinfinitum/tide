@@ -76,6 +76,32 @@ describe("checkContent",()=>{
 
   it("flags X posts over 280 characters",()=>{
     expect(rules({...still,captions:{...still.captions,x:"a ".repeat(141)}})).toContain("x-length");
+    expect(rules({...still,captions:{...still.captions,x:"a".repeat(280)}})).not.toContain("x-length");
+  });
+
+  it("keeps each caption within its platform's best-practice length, counting spaces and line breaks",()=>{
+    const at=(n:number)=>"a b\n".repeat(Math.ceil(n/4)).slice(0,n);
+    expect(at(126)).toHaveLength(126);
+    const fb:ContentInput={...still,series:"news",platforms:["instagram","facebook"],captions:{instagram:at(125),facebook:at(125)},
+      sources:[{title:"t",publisher:"p",url:"https://example.com/a",publishedAt:"2027-01-01"}]};
+    expect(rules(fb)).not.toContain("instagram-length");
+    expect(rules(fb)).not.toContain("facebook-length");
+    const over=rules({...fb,captions:{instagram:at(126),facebook:at(126)}});
+    expect(over).toContain("instagram-length");
+    expect(over).toContain("facebook-length");
+    const flag=checkContent(parsed({...fb,captions:{instagram:at(354),facebook:at(12)}})).find((f)=>f.rule==="instagram-length");
+    expect(flag).toEqual({level:"problem",rule:"instagram-length",message:"The Instagram caption is 354 characters. Keep it within 125 (Meta's primary-text spec)."});
+  });
+
+  it("counts an emoji as one character",()=>{
+    expect(rules({...still,captions:{...still.captions,instagram:"\u{1F30A}".repeat(125)}})).not.toContain("instagram-length");
+  });
+
+  it("caps the YouTube description at 280",()=>{
+    const short:ContentInput={series:"2045",placement:"reel",platforms:["youtube"],plannedAt:"2027-01-05T18:00:00-06:00",youtubeTitle:"Tidal wall, 2045",
+      captions:{youtube:"a".repeat(280)},aiLabel:true,media:[{sha256:"a".repeat(64),mime:"video/mp4",width:1080,height:1920,durationMs:8000,alt:""}]};
+    expect(rules(short)).not.toContain("youtube-description-length");
+    expect(rules({...short,captions:{youtube:"a".repeat(281)}})).toContain("youtube-description-length");
   });
 
   it("checks reels are 9:16 and labeled",()=>{

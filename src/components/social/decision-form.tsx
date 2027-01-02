@@ -6,7 +6,7 @@ import type {Platform} from "@/lib/social/content";
 
 /** The words the owner may edit before accepting, as the page shows them. */
 export interface EditableCopy{
-  captions:{platform:Platform;name:string;text:string;max:number}[];
+  captions:{platform:Platform;name:string;text:string;max:number;best?:number}[];
   youtubeTitle?:string;
   alts:{index:number;label:string;text:string}[];
 }
@@ -104,11 +104,11 @@ export function DecisionForm({versionId,contentHash,number,copy}:{versionId:stri
       <input type="hidden" name="versionId" value={versionId}/><input type="hidden" name="contentHash" value={contentHash}/>
       <p className="text-sm">Change the words, then accept. Your copy is saved as a new version and accepted. The image, video, platforms and time stay as they are.</p>
       {copy.youtubeTitle!==undefined&&<div>
-        <label htmlFor={`edit-${versionId}-yt`} className="meta">YouTube title</label>
+        <label htmlFor={`edit-${versionId}-yt`} className="meta">YouTube title, within 100 characters</label>
         <input id={`edit-${versionId}-yt`} name={copyField.youtubeTitle} defaultValue={copy.youtubeTitle} required maxLength={100} className={field}/>
       </div>}
       {copy.captions.map((c)=><div key={c.platform}>
-        <label htmlFor={`edit-${versionId}-${c.platform}`} className="meta">{c.name} caption</label>
+        <label htmlFor={`edit-${versionId}-${c.platform}`} className="meta">{c.name} caption{c.best?`, best within ${c.best} characters`:""}</label>
         <textarea id={`edit-${versionId}-${c.platform}`} name={copyField.caption(c.platform)} defaultValue={c.text} maxLength={c.max}
           rows={Math.min(14,Math.max(3,c.text.split("\n").length+1))} className={field}/>
       </div>)}

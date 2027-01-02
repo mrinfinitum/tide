@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {PLATFORM_NAMES} from "@/lib/social/content";
-import {checkContent,formatCentral} from "@/lib/social/rules";
+import {LENGTH_LIMITS,checkContent,formatCentral} from "@/lib/social/rules";
 import {isOwnerEdit} from "@/lib/social/owner-edit";
 import {STATE_LABELS,currentDecision,withdrawalOf} from "@/lib/social/status";
 import type {PostBundle,StoredVersion} from "@/lib/social/store";
@@ -37,10 +37,11 @@ function Flags({version}:{version:StoredVersion}){
 }
 
 const CAPTION_MAX={instagram:2200,x:4000,facebook:5000,youtube:5000} as const;
+const BEST=(field:string)=>LENGTH_LIMITS.find((l)=>l.field===field)?.max;
 
 function editableCopy(c:StoredVersion["content"]):EditableCopy{
   return {
-    captions:c.platforms.map((p)=>({platform:p,name:PLATFORM_NAMES[p],text:c.captions[p]??"",max:CAPTION_MAX[p]})),
+    captions:c.platforms.map((p)=>({platform:p,name:PLATFORM_NAMES[p],text:c.captions[p]??"",max:CAPTION_MAX[p],best:BEST(p)})),
     youtubeTitle:c.platforms.includes("youtube")?c.youtubeTitle??"":undefined,
     // Alt text is shown, and so edited, for images only.
     alts:c.media.flatMap((m,i)=>m.mime==="video/mp4"?[]:[{index:i,label:c.media.length>1?`Alt text, slide ${i+1}`:"Alt text",text:m.alt}]),

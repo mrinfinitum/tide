@@ -1,5 +1,6 @@
 import type {Content,Platform} from "@/lib/social/content";
 import type {StoredMedia} from "@/lib/social/store";
+import {LENGTH_LIMITS,characters} from "@/lib/social/rules";
 
 // Approximate previews of how one version will look on each platform: the stored file at its real shape, with the
 // caption and labels each platform shows. They are plain frames, not copies of the apps, and say so on the page.
@@ -42,6 +43,12 @@ function Frame({platform,children,label}:{platform:Platform;children:React.React
 }
 
 const Caption=({text}:{text:string})=><p className="whitespace-pre-wrap px-3 py-2.5 text-[14px] leading-6">{text||<span className="text-muted">(no caption)</span>}</p>;
+/** "n/limit characters", in the warning color when over the platform's best-practice length. */
+function Count({field,value,extra}:{field:(typeof LENGTH_LIMITS)[number]["field"];value:string;extra?:string}){
+  const limit=LENGTH_LIMITS.find((l)=>l.field===field)!;
+  const n=characters(value),over=n>limit.max;
+  return <p className="meta px-3 pb-2.5 pt-1"><span className={over?"font-medium text-rust":""}>{n}/{limit.max} characters{over?" (too long)":""}</span>{extra}</p>;
+}
 const AiTag=({text}:{text:string})=><p className="px-3 pt-2 text-[12px] text-muted">{text}</p>;
 
 export function PlatformPreview({platform,content,media}:{platform:Platform;content:Content;media:MediaMap}){
@@ -49,22 +56,24 @@ export function PlatformPreview({platform,content,media}:{platform:Platform;cont
   const story=content.placement==="story";
   if(platform==="instagram")return <Frame platform="instagram" label={story?"Instagram story":content.placement==="reel"?"Instagram reel":"Instagram post"}>
     {content.aiLabel&&<AiTag text="AI info (label set by hand)"/>}
-    <Slides content={content} media={media}/>{!story&&<Caption text={caption}/>}
+    <Slides content={content} media={media}/>{!story&&<><Caption text={caption}/><Count field="instagram" value={caption}/></>}
   </Frame>;
   if(platform==="facebook")return <Frame platform="facebook" label={story?"Facebook story":"Facebook post"}>
-    {!story&&<Caption text={caption}/>}<Slides content={content} media={media}/>
+    {!story&&<><Caption text={caption}/><Count field="facebook" value={caption}/></>}<Slides content={content} media={media}/>
     {content.aiLabel&&<AiTag text="AI label: Business Suite has no option for one"/>}
   </Frame>;
   if(platform==="x")return <Frame platform="x" label="X post">
     <Caption text={caption}/>
     <div className={content.media.length>1?"grid grid-cols-2 gap-0.5":""}>{content.media.slice(0,4).map((m,i)=><Media key={`${m.sha256}-${i}`} content={content} media={media} index={i}/>)}</div>
     {content.media.length>4&&<p className="meta px-3 pt-2">Slides 5 to {content.media.length} go in a reply.</p>}
-    <p className="meta px-3 pb-2.5 pt-1">{[...caption].length}/280 characters{content.aiLabel?" · Made with AI (set by hand)":""}</p>
+    <Count field="x" value={caption} extra={content.aiLabel?" · Made with AI (set by hand)":""}/>
   </Frame>;
   return <Frame platform="youtube" label="YouTube Short">
     <Media content={content} media={media}/>
     <p className="px-3 pt-2.5 text-[15px] font-medium">{content.youtubeTitle}</p>
+    <Count field="youtubeTitle" value={content.youtubeTitle??""}/>
     <Caption text={caption}/>
+    <Count field="youtube" value={caption}/>
     {content.aiLabel&&<AiTag text="Altered or synthetic content: yes (set in YouTube Studio)"/>}
   </Frame>;
 }
