@@ -2,13 +2,12 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import {cookies} from "next/headers";
 import {AppShell} from "@/components/layout/app-shell";
-import {PageHero} from "@/components/layout/page-hero";
-import {ENTITY_GROUPS,entityBySlug,groupHue,topEntities,type EntityActivity} from "@/lib/frontier/entities";
+import {ENTITY_GROUPS,entityBySlug,groupHue} from "@/lib/frontier/entities";
 import {loadTracker} from "@/lib/frontier/tracker-live";
 import {splitHeadline} from "@/lib/headline";
 import {EntityAvatar,EntityImageCredits} from "@/components/frontier/entity-avatar";
 import {SortableCards} from "@/components/frontier/sortable-cards";
-import {MentionRing} from "@/components/frontier/mention-ring";
+import {TrackerFind} from "@/components/frontier/tracker-find";
 import {ENTITIES} from "@/lib/frontier/entities";
 import {TRACKER_ORDER_COOKIE,applyOrder,parseTrackerOrder} from "@/lib/frontier/tracker-order";
 import {pageMetadata} from "@/lib/frontier/seo";
@@ -21,20 +20,6 @@ export const metadata:Metadata=pageMetadata({title:"Tracker",description:"Who is
 export const dynamic="force-dynamic";
 
 const timeAgo=(iso:string,now:number)=>{const hours=Math.max(0,Math.round((now-Date.parse(iso))/3_600_000));return hours<1?"just now":hours<48?`${hours} h ago`:`${Math.round(hours/24)} days ago`;};
-const groupOf=(key:string)=>ENTITY_GROUPS.find((group)=>group.key===key);
-
-/** Horizontal bars of headline mentions, longest first. Each bar carries its group's hue and the name beside it.
- * inverse: for the dark page header, where secondary text needs the inverse ink. */
-/** columns: on md+ the list runs down two columns (1-3 left, 4-6 right), so each bar stays a readable length. */
-function MentionBars({items,max,showGroup=false,inverse=false,columns=false}:{items:readonly EntityActivity[];max:number;showGroup?:boolean;inverse?:boolean;columns?:boolean}){
-  return <ol className={columns?"grid gap-x-12 gap-y-3 md:grid-flow-col md:grid-rows-3":"space-y-2.5"}>{items.map(({entity,count})=><li key={entity.slug} className={groupHue(entity.group)}>
-    <Link href={`/tracker/${entity.slug}`} className={`group grid items-center gap-3 text-[13px] ${inverse?"grid-cols-[minmax(0,7.5rem)_1fr_2.5rem] @md:grid-cols-[minmax(0,9rem)_1fr_3rem]":"grid-cols-[minmax(0,9.5rem)_1fr_2.5rem] sm:grid-cols-[minmax(0,12rem)_1fr_3rem]"}`}>
-      <span className="truncate group-hover:underline">{entity.name}{showGroup&&<span className={`meta block truncate${inverse?" !text-inverse-muted":""}`}>{groupOf(entity.group)?.title}</span>}</span>
-      <span aria-hidden className={`${columns?"h-1.5":"h-2.5"} overflow-hidden rounded-full ${inverse?"bg-white/10":"bg-[color-mix(in_srgb,var(--line)_70%,transparent)]"}`}><span className="hue-dot block h-full rounded-full" style={{width:`${max?Math.max(3,(count/max)*100):0}%`}}/></span>
-      <span className="mono text-right text-ink">{count}</span>
-    </Link>
-  </li>)}</ol>;
-}
 
 export default async function TrackerPage({searchParams}:{searchParams:Promise<{group?:string|string[]}>}){
   const raw=(await searchParams).group;
@@ -44,61 +29,37 @@ export default async function TrackerPage({searchParams}:{searchParams:Promise<{
   const known=Object.fromEntries(ENTITY_GROUPS.map((group)=>[group.key,ENTITIES.filter((entity)=>entity.group===group.key).map((entity)=>entity.slug)]));
   const savedOrder=parseTrackerOrder((await cookies()).get(TRACKER_ORDER_COOKIE)?.value,known);
   const groups=ENTITY_GROUPS.filter((group)=>!groupKey||group.key===groupKey);
-  const leaders=topEntities(activity,6);
-  const max=leaders[0]?.count??0;
   const groupTotals=ENTITY_GROUPS.map((group)=>({group,total:activity.filter((item)=>item.entity.group===group.key).reduce((sum,item)=>sum+item.count,0)}));
   const allMentions=groupTotals.reduce((sum,g)=>sum+g.total,0);
-  const share=(total:number)=>allMentions?Math.round((total/allMentions)*100):0;
-  const ringTotals=groupTotals.map(({group,total})=>({key:group.key,title:group.title,total,hue:groupHue(group.key)}));
-  const showChart=!error&&max>0;
-  // The ring is the header's graphic at every width, sized like the Threat Index dial, with its key beneath.
-  const ring=<div className="mx-auto w-full max-w-[25rem]">
-    <MentionRing large className="w-full" totals={ringTotals}/>
-    <ul aria-hidden className="mt-6 flex flex-wrap justify-center gap-x-3.5 gap-y-1.5 text-[12px] text-inverse-muted">{groupTotals.map(({group,total})=><li key={group.key} className={`${groupHue(group.key)} flex items-center gap-1.5`}>
-      <span className="hue-dot h-2 w-2 rounded-full"/>{group.title}<span className="mono text-white">{share(total)}%</span>
-    </li>)}</ul>
-  </div>;
+  const findable=ENTITIES.map((entity)=>({slug:entity.slug,name:entity.name,group:ENTITY_GROUPS.find((group)=>group.key===entity.group)?.title??entity.group})).sort((x,y)=>x.name.localeCompare(y.name));
+  const named=activity.filter((item)=>item.count>0).length;
   return <AppShell active="tracker">
     <JsonLd data={sectionGraph("/tracker","CollectionPage")}/>
-    <PageHero tone="violet" eyebrow={`Tracker · last ${windowDays} days`} title="Tracker"
-      lede={<p>Who this week&apos;s AI headlines name, and how often.</p>}
-      stats={[{value:storyCount.toLocaleString("en-US"),label:"Headlines scanned"},{value:activity.filter((item)=>item.count>0).length,label:"Names in the news"},{value:allMentions.toLocaleString("en-US"),label:"Mentions"}]}
-      note={error||feeds.stale?<span className="!text-[#ff8a9a]">{error?"Tracker data is unavailable right now; nothing is shown in its place.":"Stale: news feeds have missed a scheduled run."}</span>:undefined}
-      leadVisual={showChart?ring:undefined}
-      visual={showChart?<div className="max-lg:hidden">{ring}</div>:undefined}/>
-
-    {/* The names behind the ring: a count shows how often a name appears, not whether the coverage is good or bad. */}
-    {showChart&&<section aria-labelledby="most-mentioned" className="card mt-2 px-5 py-5 md:px-8 md:py-6">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="most-mentioned" className="eyebrow kicker">Most mentioned</h2>
-        <p className="t-source">Headlines, last {windowDays} days{feeds.lastRun?.completedAt?` · feeds updated ${feeds.lastRun.completedAt.replace("T"," ").slice(0,16)} UTC`:""}. Counts, not sentiment.</p>
+    {/* A short header: what the page counts, a box that goes straight to any name, and the groups as tabs. */}
+    <header className="card px-5 py-6 md:px-8 md:py-8">
+      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+        <div className="min-w-0">
+          <p className="eyebrow">Tracker · last {windowDays} days</p>
+          <h1 className="display mt-2 text-[clamp(2.2rem,4.2vw,3.4rem)]">Tracker</h1>
+          <p className="mt-3 max-w-xl leading-7 text-muted">Who this week&apos;s AI headlines name, and how often. {storyCount.toLocaleString("en-US")} headlines scanned, {named} names in the news, {allMentions.toLocaleString("en-US")} mentions. Counts, not sentiment.</p>
+          {(error||feeds.stale)&&<p className="mt-2 text-[13px] text-rust">{error?"Tracker data is unavailable right now; nothing is shown in its place.":"Stale: news feeds have missed a scheduled run."}</p>}
+        </div>
+        <TrackerFind names={findable} className="w-full shrink-0 md:w-80"/>
       </div>
-      <MentionBars items={leaders} max={max} showGroup columns/>
-    </section>}
-
-    <nav aria-label="Filter by group" className="card mt-2 flex flex-wrap gap-1.5 px-4 py-3 md:px-6">
-      <Link scroll={false} transitionTypes={[SHUFFLE]} href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm ${!groupKey?"pill-active":"text-muted"}`}>Everything</Link>
-      {ENTITY_GROUPS.map((group)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill ${groupHue(group.key)} inline-flex items-center gap-1.5 !py-1 !text-[12px] ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-1.5 w-1.5 rounded-full"/>{group.title}</Link>)}
-    </nav>
+      <nav aria-label="Groups" className="-mx-5 mt-6 flex gap-1.5 overflow-x-auto border-t hairline px-5 pt-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+        <Link scroll={false} transitionTypes={[SHUFFLE]} href="/tracker" aria-current={!groupKey?"true":undefined} className={`pill pill-sm shrink-0 ${!groupKey?"pill-active":"text-muted"}`}>Everything <span className="mono opacity-70">{ENTITIES.length}</span></Link>
+        {ENTITY_GROUPS.map((group)=><Link scroll={false} transitionTypes={[SHUFFLE]} key={group.key} href={`/tracker?group=${group.key}`} aria-current={groupKey===group.key?"true":undefined} className={`pill pill-sm ${groupHue(group.key)} inline-flex shrink-0 items-center gap-1.5 ${groupKey===group.key?"pill-active":"text-muted"}`}><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>{group.title} <span className="mono opacity-70">{ENTITIES.filter((entity)=>entity.group===group.key).length}</span></Link>)}
+      </nav>
+    </header>
 
     {groups.map((group)=>{
-      const index=ENTITY_GROUPS.findIndex((g)=>g.key===group.key);
       const items=activity.filter((item)=>item.entity.group===group.key).sort((a,b)=>b.count-a.count);
-      const groupMax=items[0]?.count??0;
       const total=items.reduce((sum,item)=>sum+item.count,0);
-      return <section key={group.key} className={`pt-14 ${groupHue(group.key)}`} aria-labelledby={`g-${group.key}`}>
-        <div className="card hue-glow grid gap-8 p-6 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
-          <div className="flex flex-col">
-            <p className="eyebrow inline-flex items-center gap-2"><span aria-hidden className="hue-dot h-2 w-2 rounded-full"/>Group {String(index+1).padStart(2,"0")}</p>
-            <h2 id={`g-${group.key}`} className="display mt-3 text-[clamp(1.8rem,3.2vw,2.8rem)]">{group.title}</h2>
-            <p className="mt-3 max-w-md leading-7 text-muted">{group.summary}</p>
-            <p className="mt-auto flex items-baseline gap-3 pt-8"><span className="number hue-text text-[clamp(3rem,5vw,4.5rem)] leading-none">{total}</span><span className="text-sm leading-snug text-muted">mentions across {items.length} names<br/>in the last {windowDays} days</span></p>
-          </div>
-          {groupMax>0?<MentionBars items={items} max={groupMax}/>:<p className="self-center text-sm text-muted">No mentions in the last {windowDays} days.</p>}
+      return <section key={group.key} className={`pt-10 md:pt-12 ${groupHue(group.key)}`} aria-labelledby={`g-${group.key}`}>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
+          <h2 id={`g-${group.key}`} className="h-section inline-flex items-center gap-3"><span aria-hidden className="hue-dot h-2.5 w-2.5 rounded-full"/>{group.title}</h2>
+          <p className="meta">{items.length} names · {total.toLocaleString("en-US")} mentions in {windowDays} days</p>
         </div>
-        <nav aria-label={`Jump to a name in ${group.title}`} className="mt-2 flex gap-1 overflow-x-auto [scrollbar-width:none] max-md:pr-6 max-md:[mask-image:linear-gradient(90deg,#000_88%,transparent)] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden">
-          {items.map(({entity})=><a key={entity.slug} href={`#${entity.slug}`} className="shrink-0 whitespace-nowrap rounded-full bg-[var(--chip)] px-3 py-1 text-[12px] text-muted hover:bg-[var(--chip-active)] hover:text-ink">{entity.name}</a>)}
-        </nav>
         <SortableCards group={group.key} title={group.title}
           defaultOrder={items.map((item)=>item.entity.slug)}
           initial={applyOrder(items,savedOrder[group.key],(item)=>item.entity.slug).map((item)=>item.entity.slug)}
