@@ -63,7 +63,7 @@ export default async function NewsPage({searchParams}:{searchParams:Promise<Reco
       {!lead&&headlines.length===0?(error?null:<NewsEmpty/>):<div className="space-y-2">
         {page===1&&lead&&<NewsFront lead={lead} next={next} now={now.getTime()}/>}
         {/* "In focus" stories, checked against their sources, sit with the cards; each opens its full panel. */}
-        {page===1&&spotlights.length>0&&<ul aria-label="In focus" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{spotlights.map((spotlight)=><SpotlightCard key={spotlight.slug} spotlight={spotlight}/>)}</ul>}
+        {page===1&&spotlights.length>0&&<ul aria-label="In focus" className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{spotlights.map((spotlight)=><SpotlightCard key={spotlight.slug} spotlight={spotlight}/>)}</ul>}
         <NewsCards groups={groupDeskRows(shown,filters.sort)} now={now.getTime()}/>
         <NewsHeadlines rows={listed} now={now.getTime()} start={(page-1)*HEADLINES_PER_PAGE}/>
         {pages>1&&<nav aria-label="Pages" className="flex items-center justify-between gap-4 px-1 pt-6">

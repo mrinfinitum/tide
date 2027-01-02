@@ -316,11 +316,42 @@ export function StoryGrid({children}:{children:React.ReactNode}){
   return <ul className="grid gap-2 sm:auto-rows-fr sm:grid-cols-2 xl:grid-cols-3">{children}</ul>;
 }
 
+/** A small story card, the desk's everyday unit: the publisher's photo with the story's topic on a tag over its foot,
+ *  then the headline and the publisher with its time. On a phone it lies flat, a square thumbnail beside the headline,
+ *  so a list of them scans like a feed; from the small breakpoint up it stands, photo on top, so cards sit in rows.
+ *  A story without a photo gets a plain type panel in the same frame, labelled "No photo", never a stand-in picture.
+ *  High-severity stories carry a rust "High severity" tag in the frame's top corner. */
+export function CompactStoryCard({row,now,eager=false}:{row:NewsDeskRow;now:number;eager?:boolean}){
+  const s=story(row);
+  const frame="relative shrink-0 overflow-hidden rounded-[12px] max-sm:size-[6.5rem] sm:aspect-[16/10] sm:w-full";
+  return <li className="card group relative flex gap-3.5 p-2 max-sm:items-start sm:flex-col sm:gap-0">
+    <div className={frame}>
+      {s.image?<StoryPicture src={s.image} sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 104px" eager={eager} className="size-full"/>
+        :<div aria-hidden className={`news-paper news-paper-${coverVariant(row.id)} flex size-full flex-col justify-between p-3 sm:justify-start sm:gap-2 sm:p-4`}>
+          <span className="mono relative text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
+          <span className="display relative line-clamp-2 text-[15px] leading-[1.1] sm:text-[clamp(1.15rem,1.6vw,1.4rem)]">{s.publisher}</span>
+        </div>}
+      {s.severity>=3&&<span className="absolute top-2 left-2 rounded-[6px] bg-rust px-1.5 py-0.5 text-[10px] font-semibold tracking-[.04em] text-white uppercase">High severity</span>}
+      <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-[6px] bg-[#0b1a4a]/85 px-2 py-1 text-[10.5px] font-semibold tracking-[.05em] text-white uppercase backdrop-blur-sm max-sm:hidden">{topicOf(row)}</span>
+    </div>
+    <div className="flex min-w-0 flex-1 flex-col sm:px-2 sm:pt-3 sm:pb-1.5">
+      <p className={`eyebrow kicker ${DESK_BLUE} truncate sm:hidden`}>{topicOf(row)}</p>
+      <h3 className="line-clamp-3 text-[15px] leading-[1.28] font-semibold tracking-[-.015em] text-pretty max-sm:mt-1 sm:text-[15.5px]"><Link href={storyHref(row)} scroll={false} className="after:absolute after:inset-0 group-hover:underline">{s.headline}</Link></h3>
+      <SourceMono publisher={s.publisher} row={row} now={now} className="mt-2 truncate sm:mt-auto sm:pt-3"/>
+    </div>
+  </li>;
+}
+
+/** Small story cards in rows: one column of flat cards on a phone, then two, three and four across. */
+export function CompactStoryGrid({children,label}:{children:React.ReactNode;label?:string}){
+  return <ul aria-label={label} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</ul>;
+}
+
 /** The stories after the lead: one grid, or for the category and publisher sorts a headed grid per group. */
 export function NewsCards({groups,now}:{groups:readonly {key:string;label:string|null;stories:NewsDeskRow[]}[];now:number}){
   return <div>{groups.map(({key,label,stories})=><section key={key} aria-labelledby={label?`group-${key}`:undefined} aria-label={label?undefined:"More stories"} className={label?"pt-8 first:pt-6":"pt-2"}>
     {label&&<div className="mb-3 flex items-baseline justify-between gap-4 px-1"><h2 id={`group-${key}`} className="h-section">{label}</h2><span className="meta">{stories.length} {stories.length===1?"story":"stories"}</span></div>}
-    <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{stories.map((row)=><CardMotion key={row.id} id={`story-${row.id}`}><StoryCard row={row} now={now} noPhotoPanel={false}/></CardMotion>)}</ul>
+    <CompactStoryGrid>{stories.map((row)=><CardMotion key={row.id} id={`story-${row.id}`}><CompactStoryCard row={row} now={now}/></CardMotion>)}</CompactStoryGrid>
   </section>)}</div>;
 }
 

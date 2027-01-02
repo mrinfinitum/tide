@@ -120,6 +120,14 @@ export async function loadLatestNews(limit=40,now=new Date()):Promise<{rows:News
   }catch(error){ return {rows:[],feeds:freshness(null,now),error:temporarilyDown("News",error)}; }
 }
 
+/** The home page's row of top headlines: threat-relevant stories and AI-lab launches from the last three days, the
+ *  same set the News desk lists, one per publisher. Newest first; the page picks the photo stories from these. */
+export async function loadTopHeadlines(limit=40,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
+  const since=new Date(now.getTime()-3*DAY_MS).toISOString();
+  try{ return {rows:oneEach(await cachedNewsDesk(activeTagger().version,dayIso(since),limit,true,true)),error:null}; }
+  catch(error){ return {rows:[],error:temporarilyDown("News",error)}; }
+}
+
 /** The newest threat-relevant headlines for the home widget: a short list, or an honest error. */
 export async function loadThreatHeadlines(limit=5,now=new Date()):Promise<{rows:NewsDeskRow[];error:string|null}>{
   const since=new Date(now.getTime()-THREAT_INDEX_CONFIG.windowDays*DAY_MS).toISOString();
