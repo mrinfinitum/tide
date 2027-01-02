@@ -13,6 +13,7 @@ export default async function SocialLayout({children}:LayoutProps<"/social">){
         <nav className="flex gap-4 text-sm" aria-label="Sections">
           <Link href={await socialHref("/")} className="text-link">Queue</Link>
           <Link href={await socialHref("/posted")} className="text-link">Posted</Link>
+          <Link href={await socialHref("/meta")} className="text-link">Live on Meta</Link>
         </nav>
       </div>
       <span className="meta hidden sm:inline">Nothing here posts anywhere. Accepted posts are published by hand.</span>

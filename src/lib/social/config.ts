@@ -7,6 +7,7 @@ import {bearerMatches} from "./token";
 //   SOCIAL_REVIEW_EMAIL   where "ready for review" emails go (the owner's address)
 //   SOCIAL_HOST           the review host, default social.frontierdrift.org
 //   SOCIAL_REVIEW_BASE    the review link base, default https://<SOCIAL_HOST> (local: http://localhost:3100/social)
+//   META_PUBLISH_TOKEN    key of the "Frontier Drift Publisher" Meta system user, read by src/lib/social/meta.ts
 // Sign-in is the site's own (src/lib/account): only ADMIN_EMAILS accounts can review.
 
 export const SOCIAL_HOST=process.env.SOCIAL_HOST||"social.frontierdrift.org";
@@ -16,6 +17,9 @@ export const BATCH_EMAILS_PER_DAY=20;
 export function socialApiEnabled():boolean{
   return Boolean(process.env.DATABASE_URL&&process.env.SOCIAL_API_TOKEN);
 }
+
+/** The Meta key, or null while it is not set. Only for src/lib/social/meta.ts: never return or log it. */
+export const metaToken=():string|null=>process.env.META_PUBLISH_TOKEN?.trim()||null;
 
 export function reviewBase():string{
   const configured=process.env.SOCIAL_REVIEW_BASE?.replace(/\/$/,"");

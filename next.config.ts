@@ -66,7 +66,7 @@ const nextConfig:NextConfig={
   async redirects(){
     return [
       // On the social host, anything but the review pages, sign-in and the API goes back to the main site.
-      {source:"/:path((?!review(?:/|$)|posts(?:/|$)|posted(?:/|$)|social(?:/|$)|account(?:/|$)|api/|_next/|icon|apple-icon|favicon\\.ico|$).*)",has:onSocialHost,destination:`https://${PRODUCTION_HOST}/:path`,permanent:false},
+      {source:"/:path((?!review(?:/|$)|posts(?:/|$)|posted(?:/|$)|meta(?:/|$)|social(?:/|$)|account(?:/|$)|api/|_next/|icon|apple-icon|favicon\\.ico|$).*)",has:onSocialHost,destination:`https://${PRODUCTION_HOST}/:path`,permanent:false},
       // Once the social host is set up (SOCIAL_HOST set on Vercel), its pages open there, not under frontierdrift.org/social.
       ...(process.env.SOCIAL_HOST?[{source:"/social/:path*",has:[{type:"host" as const,value:PRODUCTION_HOST}],destination:`https://${SOCIAL_HOST}/:path*`,permanent:false}]:[]),
       ...SITE_REDIRECTS,
@@ -79,6 +79,7 @@ const nextConfig:NextConfig={
       {source:"/review/:id",has:onSocialHost,destination:"/social/review/:id"},
       {source:"/posts/:id",has:onSocialHost,destination:"/social/posts/:id"},
       {source:"/posted",has:onSocialHost,destination:"/social/posted"},
+      {source:"/meta",has:onSocialHost,destination:"/social/meta"},
     ],afterFiles:[],fallback:[]};
   },
   async headers(){

@@ -119,6 +119,13 @@ Records are kept in `social_posted` (migration `202701010030_social_posted.sql`)
   `src/lib/social/posted.ts`). `mediaSha256` must name a file already uploaded with `POST /api/social/media`. Sending a
   URL again updates that imported post. Posts the app recorded are not changed. `GET /api/social/posted` lists them all.
 
+## Live on Meta (read only)
+
+`/meta` (social.frontierdrift.org/meta) and `GET /api/social/meta` show what Meta itself reports for the Facebook Page
+and its Instagram account: live posts, scheduled Facebook posts, Instagram's AI label and the key's permissions. The code
+is `src/lib/social/meta.ts`. It only makes GET requests, with `META_PUBLISH_TOKEN`, and can't publish, edit or delete.
+Posting stays by hand.
+
 The rule flags are the playbook's standing rules:
 
 - caption length, counting spaces and line breaks (owner, 2 Jan 2027): X 280, Instagram 125, Facebook 125 (Meta's
