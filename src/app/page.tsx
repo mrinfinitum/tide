@@ -5,6 +5,8 @@ import {cookies} from "next/headers";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {WidgetBoard} from "@/components/home/widget-board";
 import {SpotlightStrip} from "@/components/news/spotlight-strip";
+import {NewsFront} from "@/components/news/news-desk";
+import {sortDeskRows,splitDeskRows} from "@/lib/threat/news-desk";
 import {loadNewsSpotlights} from "@/lib/news/spotlight-store";
 import {FittedTrendChart} from "@/components/frontier/trend-chart-view";
 import {StatusBadge} from "@/components/frontier/status-badge";
@@ -30,7 +32,7 @@ import {CURRENT_TAXONOMY} from "@/lib/frontier/taxonomy";
 import {currentTimeMs,decimalYearAt,TIMELINE_END,TIMELINE_START,trackPercent} from "@/lib/frontier/timeline";
 import {timelineCrossings} from "@/lib/frontier/trend-data";
 import {THREAT_INDEX_CONFIG} from "@/lib/threat/engine";
-import {loadLatestNews,loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
+import {loadLatestNews,loadNewsDeskData,loadThreatHeadlines,loadThreatPosture} from "@/lib/threat/live";
 import {loadTracker} from "@/lib/frontier/tracker-live";
 import {loadTrackerPrices} from "@/lib/data/tracker-prices";
 import {buildTrendCharts} from "@/lib/frontier/trend-chart";
@@ -102,6 +104,9 @@ export default async function Observatory(){
   const jar=await cookies();
   // The newest "In focus" story, for the card under the header.
   const [inFocus]=await loadNewsSpotlights();
+  // The News desk's top story and the three after it, from the same cached query, so home and /news lead alike.
+  const desk=await loadNewsDeskData(new Date(),{relevantOnly:true,withLaunches:true});
+  const [lead=null,...afterLead]=sortDeskRows(splitDeskRows(desk.rows).full,"newest");
   const trackersRaw=jar.get(TRACKERS_COOKIE)?.value, watchRaw=jar.get(WATCH_COOKIE)?.value;
   const trackers=resolveTrackers(trackersRaw,{watch:watchRaw,focus:jar.get(TRACKER_FOCUS_COOKIE)?.value});
   // Tracker tiles whose tracker was deleted are dropped from the board.
@@ -173,7 +178,11 @@ export default async function Observatory(){
     </header>
 
     {/* The newest "In focus" story, checked against its sources; it opens the full panel on the News desk. */}
-    {inFocus&&<div className="mb-10 md:mb-14"><SpotlightStrip spotlight={inFocus}/></div>}
+    {/* The latest story, as on the News desk, then the newest "In focus" story checked against its sources. */}
+    {(lead||inFocus)&&<div className="mb-10 space-y-2 md:mb-14">
+      {lead&&<NewsFront lead={lead} next={afterLead.slice(0,3)} now={nowMs}/>}
+      {inFocus&&<SpotlightStrip spotlight={inFocus}/>}
+    </div>}
 
     <WidgetBoard key={board.map((item)=>item.id).join(",")} initial={board} trackerSetup={trackerSetup} nodes={onBoard({
       ...Object.fromEntries(trackers.map((t)=>[trackerTileId(t.id),<TrackerTile key={t.id} tracker={t} data={tracker} setup={trackerSetup} starter={isStarter(t,trackersRaw,watchRaw)} prices={prices} now={new Date(nowMs).toISOString()}/>])),
