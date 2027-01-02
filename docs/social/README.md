@@ -17,6 +17,10 @@ caption, the YouTube title, the AI-label flag, the sources, the platforms and th
 - An Accept counts for that one hash, and only while that version is the post's newest. A new version, or a later
   Reject, ends it.
 - Decisions are only ever added, never changed. Each one stores the hash, the reviewer's account id and the time.
+- **Edit copy** lets the owner change the words before accepting: each caption, the YouTube title and image alt text.
+  Media, platforms, planned time, AI label and sources can't be edited there. Saving adds the edited copy as the next
+  version, with the note "Edited by the owner in the review app from vN: …", and accepts that version in the same
+  transaction. It's saved only while the version the owner was editing is still the newest.
 - Media is stored in the database under the SHA-256 of the file that will be posted, and is never replaced. A still
   is stored whole, so the owner sees the exact file. A reel too large to send is stored as a light preview (a smaller
   clip or one frame). The approval still names the full reel's SHA-256, and `scripts/social-check.ts` refuses any file
@@ -78,7 +82,10 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
    means the post is not to be posted at all: make no new version unless the owner asks for one.
 6. **Right before posting.** Run `node scripts/social-check.ts draft.json <files…>` with `SOCIAL_API_TOKEN` set. It
    checks that the local files are the ones in the draft, then asks `GET /api/social/approvals/<hash>`. Post only on
-   `APPROVED`, and post exactly that text and those files.
+   `APPROVED`, and post exactly that text and those files. If the owner edited the copy, the check answers
+   `NOT APPROVED` for the draft as it was, prints the accepted text and writes it to `<draft>.approved.json`: post
+   that text, and run the check again on that file. (The API gives the same as `replacedBy` on
+   `GET /api/social/approvals/<old hash>`, with `ownerEdit: true`.) Never post the old copy.
 7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url"}`. This is
    refused unless that hash is approved for that platform. With the link, the post also appears on the Posted page.
 
