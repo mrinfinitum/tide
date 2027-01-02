@@ -128,12 +128,13 @@ function SourceMono({publisher,row,now,className="",tone="default"}:{publisher:s
   return <p className={`mono text-[11px] tracking-[.01em] ${tone==="inverse"?"text-white/75":"text-muted"} ${className}`}><span className={tone==="inverse"?"text-white":"text-ink"}>{publisher}</span><span aria-hidden> · </span><time dateTime={row.publishedAt}>{relativeTime(row.publishedAt,now)}</time></p>;
 }
 
-/** The front of the desk, right under the filters: the newest story large, and beside it the next few newest as a numbered "Also just in" list. With a publisher photo, the lead
+/** The front of the desk, right under the filters: the newest story large, and beside it, in its own card like the
+ *  filter card above, the next few newest as a numbered "Also just in" list. With a publisher photo, the lead
  *  shows it with a frosted panel over its foot; without one it is set in type alone. */
 export function NewsFront({lead,next,now}:{lead:NewsDeskRow;next:readonly NewsDeskRow[];now:number}){
-  return <section aria-label="Latest stories" className={`card overflow-hidden ${next.length?"lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]":""}`}>
-    <CardMotion id={`story-${lead.id}`}><LeadBody row={lead} now={now}/></CardMotion>
-    {next.length>0&&<aside aria-labelledby="just-in" className="border-t hairline p-6 md:p-8 lg:border-t-0 lg:border-l">
+  return <section aria-label="Latest stories" className={`grid gap-2 ${next.length?"lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]":""}`}>
+    <CardMotion id={`story-${lead.id}`}><div className="card h-full overflow-hidden"><LeadBody row={lead} now={now}/></div></CardMotion>
+    {next.length>0&&<aside aria-labelledby="just-in" className="card p-6 md:p-8">
       <h2 id="just-in" className={`eyebrow kicker ${DESK_BLUE}`}>Also just in</h2>
       <ol className="mt-3">{next.map((row,index)=>{const s=story(row);return <li key={row.id} className="group relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2 border-t hairline py-4 first:border-t-0 last:pb-0">
         <span aria-hidden className="mono pt-0.5 text-[12px] text-muted">{String(index+2).padStart(2,"0")}</span>
