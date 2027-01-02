@@ -173,8 +173,8 @@ const coverVariant=(id:string)=>[...id].reduce((sum,char)=>(sum+char.charCodeAt(
 export function CompactStoryCard({row,now,eager=false}:{row:NewsDeskRow;now:number;eager?:boolean}){
   const s=story(row);
   const frame="relative shrink-0 overflow-hidden rounded-[12px] max-sm:size-[6.5rem] sm:aspect-[16/10] sm:w-full";
-  // The card fades in as it scrolls into view. The "High severity" tag sits outside it, over the frame's corner, so
-  // it rises with the card but never fades: it is legible (white on deep red, 6.9:1) from the first frame.
+  // The card rises as it scrolls into view. The "High severity" tag sits outside it, over the frame's corner, and
+  // rises with it on the card's own timeline. It is legible (white on deep red, 6.9:1) from the first frame.
   return <li className="group relative [view-timeline-name:--story]">
     <div className="card relative flex h-full gap-3.5 p-2 max-sm:items-start sm:flex-col sm:gap-0">
     <div className={frame}>

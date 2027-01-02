@@ -529,23 +529,22 @@ a[target="_blank"]:not(.no-ext)::after, .ext-icon {
     linear-gradient(var(--tick), var(--tick)) right bottom / 12px 1px no-repeat, linear-gradient(var(--tick), var(--tick)) right bottom / 1px 12px no-repeat;
 }
 
-/* Cards settle into place as they scroll into view: a short fade and rise, done by the time a card's top edge is
-   120px above the bottom of the screen. Screens only, never print. Browsers without scroll-driven animations, and readers who ask for reduced motion, see cards as they
-   are. Only the "from" state is set, so a card returns to its own opacity and position the moment the rise ends;
-   cards already on screen when the page opens never move. In the components layer, so a card's own animation
+/* Cards settle into place as they scroll into view: a short rise, done by the time a card's top edge is 120px above
+   the bottom of the screen. They do not fade, so their text is at full contrast from the first frame. Screens only,
+   never print. Browsers without scroll-driven animations, and readers who ask for reduced motion, see cards as they
+   are. Only the "from" state is set, so a card returns to its own position the moment the rise ends; cards already on screen when the page opens never move. In the components layer, so a card's own animation
    utility wins. */
 @layer components {
   @supports (animation-timeline: view()) {
     @media screen and (prefers-reduced-motion: no-preference) {
       main .card { animation: card-rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 120px; }
       /* A tag laid over a card from outside it (the news desk's "High severity") rises with the card on the card's own
-         timeline (--story, named on their shared parent) but does not fade, so it is never shown at reduced contrast. */
-      main .story-tag { animation: tag-rise linear backwards; animation-timeline: --story; animation-range: entry 0% entry 120px; }
+         timeline (--story, named on their shared parent). */
+      main .story-tag { animation: card-rise linear backwards; animation-timeline: --story; animation-range: entry 0% entry 120px; }
     }
   }
 }
-@keyframes card-rise { from { opacity: 0; translate: 0 16px; } }
-@keyframes tag-rise { from { translate: 0 16px; } }
+@keyframes card-rise { from { translate: 0 16px; } }
 /* Progress bars (the supporters page's time-to-horizon bars) fill from the left as they scroll into view, under
    the same rules as the cards: screens only, never with reduced motion, full width wherever this is unsupported. */
 @supports (animation-timeline: view()) {
