@@ -38,17 +38,9 @@ export const SITE_PAGES:readonly SitePage[]=[
 ];
 
 /**
- * Routes that exist but are kept out of the sitemap and llms.txt on purpose: retired TIDE macro pages that stay
- * routable for old links. Each needs a reason.
+ * Routes that exist but are kept out of the sitemap and llms.txt on purpose. Each needs a reason.
  */
 export const UNLISTED_PAGES:Readonly<Record<string,string>>={
-  "/bitcoin":"Retired TIDE page; still routable, not part of Frontier Drift.",
-  "/housing":"Retired TIDE page with typed mock values; not part of Frontier Drift.",
-  "/research":"Retired TIDE placeholder with no results.",
-  "/guide":"Retired TIDE personal guide; to be replaced by a Frontier Drift guide.",
-  "/flows":"Retired TIDE page.",
-  "/liquidity":"Retired TIDE page.",
-  "/today":"Retired TIDE page.",
   "/account":"Personal account page for optional sign-in; not for search engines or agents.",
   "/account/confirm":"Landing page for emailed sign-in links; not for search engines or agents.",
   "/newsletter/confirm":"Landing page for the newsletter's emailed confirmation link; not for search engines or agents.",

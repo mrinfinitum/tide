@@ -47,7 +47,7 @@ The daily "In focus" drafts were retired on 2 Jan 2027, along with In focus itse
 
 ## Retired macro pages
 
-Today, Guide, Liquidity, Housing, Flows, Bitcoin, and Research are no longer in the navigation but remain routable. The five-minute crypto ingestion cron was removed; FRED ingestion and the daily macro score job still run because Economy, Markets, and the Threat page use FRED series. The original macro documentation follows.
+Today, Guide, Liquidity, Housing, Flows, Bitcoin, and Research were deleted on 2 Jan 2027. Old links redirect: /today and /guide to the home page, /liquidity and /housing to /economy, /flows to /markets, /bitcoin to /tracker, and /research to /news. The five-minute crypto ingestion cron was removed; FRED ingestion and the daily macro score job still run because Economy, Markets, and the Threat page use FRED series. The original macro documentation follows.
 
 ---
 

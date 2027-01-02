@@ -57,8 +57,3 @@ export function pageMetadata({title,description,path,type="website",types,noinde
     ...(noindex?{robots:{index:false,follow:true}}:{}),
   };
 }
-
-/** Metadata for retired or personal pages that stay routable but must never be indexed. */
-export function unlistedMetadata(title:string):Metadata{
-  return {title,robots:{index:false,follow:true}};
-}

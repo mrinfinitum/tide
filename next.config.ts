@@ -35,7 +35,15 @@ const csp=[
 // already shared keep working.
 const SITE_REDIRECTS=[{source:"/stablecoins",destination:"/economy/stablecoins",permanent:true},{source:"/horizon",destination:"/horizon-2045",permanent:true},{source:"/support",destination:"/supporters",permanent:true},{source:"/columns",destination:"/articles",permanent:true},
   // In focus was retired on 2 Jan 2027: its story pages (linked from old posts) now open the News desk.
-  {source:"/news/in-focus/:slug*",destination:"/news",permanent:true}];
+  {source:"/news/in-focus/:slug*",destination:"/news",permanent:true},
+  // The retired TIDE macro pages were deleted on 2 Jan 2027; old links open the closest current page.
+  {source:"/today",destination:"/",permanent:true},
+  {source:"/guide",destination:"/",permanent:true},
+  {source:"/liquidity",destination:"/economy",permanent:true},
+  {source:"/housing",destination:"/economy",permanent:true},
+  {source:"/flows",destination:"/markets",permanent:true},
+  {source:"/bitcoin",destination:"/tracker",permanent:true},
+  {source:"/research",destination:"/news",permanent:true}];
 
 const nextConfig:NextConfig={
   poweredByHeader:false,

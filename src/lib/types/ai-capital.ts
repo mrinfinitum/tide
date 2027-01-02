@@ -1,5 +1,3 @@
-import type {Direction,Tone} from "./dashboard";
-
 export type ProjectStage="announced"|"agreements"|"construction"|"partial-online"|"operational";
 
 export interface ResearchSource {

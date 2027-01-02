@@ -1,7 +1,6 @@
 import type { Direction, Tone } from "./dashboard";
 import type { MoveReading } from "@/lib/markets/move-level";
 
-export type Timeframe = "1D" | "7D" | "30D" | "90D";
 export type Freshness = "fresh" | "stale" | "unavailable";
 
 export interface MetricDatum {
@@ -45,42 +44,6 @@ export interface CompositeScoreView {
   version?: number;
   isLive?: boolean;
   timestamp?: string;
-}
-
-export interface FlowDatum {
-  id: string;
-  label: string;
-  direction: Direction;
-  strength: 1 | 2;
-  momentum: string;
-  confidence: number;
-  tone: Tone;
-  leader?: boolean;
-  isLive?: boolean;
-  timeframe?: Timeframe;
-  asOf?: string;
-  supportingIndicators?: FlowSupportingIndicator[];
-}
-
-export interface FlowSupportingIndicator {
-  indicator: string;
-  change: number | null;
-  formattedChange: string;
-  direction: Direction;
-  source: string;
-  observedAt: string;
-  explanation: string;
-}
-
-export interface CapitalFlowMeaning {
-  timeframe: Timeframe;
-  headline: string;
-  summary: string;
-  economy: string;
-  investmentLens: string;
-  strongest: string[];
-  notConfirmed: string[];
-  unavailable: string[];
 }
 
 export interface SnapshotRow {
