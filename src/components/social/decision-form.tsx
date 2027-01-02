@@ -64,8 +64,10 @@ function DraftForm({draft,action,className,id,onDirty,note=true,children}:{draft
     dirtyRef.current?.(changedFields(f));
   };
   const discard=()=>{if(timer.current)clearTimeout(timer.current);formRef.current?.reset();writeDraft(draft,null);dirtyRef.current?.(false);setTyping(false);};
-  // A callback ref runs when the form mounts, which is when a saved draft goes back into its fields.
-  const attach=(f:HTMLFormElement|null)=>{formRef.current=f;if(f)restore(f);};
+  // A saved draft goes back into the fields once, when the form first mounts. React calls this ref again on every
+  // re-render (with null, then the same form); restoring then would put back the last saved draft over what was just
+  // typed, undoing the keystroke. So only a new form element restores, and the null call is ignored.
+  const attach=(f:HTMLFormElement|null)=>{if(f&&formRef.current!==f){formRef.current=f;restore(f);}};
   // React empties a form's fields after every action, a failed one too. A draft still held then (the send failed) goes
   // straight back. After a successful send the draft is already cleared, so the fields stay as the page set them.
   const afterReset=()=>setTimeout(()=>{if(formRef.current)restore(formRef.current);},0);
