@@ -49,12 +49,12 @@ describe("runAttempt",()=>{
     expect(meta.publishInstagram).not.toHaveBeenCalled();
     expect(store.finishPublish.mock.calls.map((c)=>c[1])).toEqual(cases.map(()=>"failed"));
   });
-  it("keeps the post reserved when the result is unclear, and warns about a missing AI label",async()=>{
+  it("keeps the post reserved when the result is unclear, and asks for a look when the AI label is not confirmed",async()=>{
     meta.publishInstagram.mockResolvedValueOnce({state:"unknown",message:"Meta did not answer."});
     expect((await runAttempt(attempt())).message).toMatch(/may have been posted/);
     expect(store.finishPublish).not.toHaveBeenCalled();
     meta.publishInstagram.mockResolvedValueOnce({...LIVE,aiLabel:false});
-    expect((await runAttempt(attempt())).message).toMatch(/no AI label/);
+    expect((await runAttempt(attempt())).message).toMatch(/didn't confirm the AI label/);
   });
 });
 

@@ -19,7 +19,9 @@ async function settle(attempt:PublishAttempt,version:StoredVersion,label:string,
     return {ok:false,message:`Not posted. ${outcome.message}`};
   }
   const notes:string[]=[];
-  if(version.content.aiLabel&&outcome.aiLabel!==true)notes.push(outcome.aiLabel===false?"Instagram shows no AI label on it: add the label in Instagram.":"Check on Instagram that the AI label shows.");
+  // Meta's is_ai_generated was false on three posts whose label does show on Instagram (checked 2 Jan 2027), so anything
+  // but true means look, not that the label is missing.
+  if(version.content.aiLabel&&outcome.aiLabel!==true)notes.push("Meta didn't confirm the AI label, so check that it shows on Instagram.");
   if(!outcome.url)notes.push("Its link could not be read, so add it to the Posted page by hand.");
   const message=["Posted to Instagram.",...notes].join(" ");
   try{

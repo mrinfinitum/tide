@@ -42,6 +42,6 @@ export default async function MetaPage(){
         <Posts title="Facebook, live" result={o.facebookPosts} empty="No posts."/>
       </div>
     </div>
-    <p className="meta mt-4">Instagram&apos;s connection has no list of scheduled posts, so posts booked there in Business Suite don&apos;t show here.</p>
+    <p className="meta mt-4">Instagram&apos;s connection has no list of scheduled posts, so posts booked there in Business Suite don&apos;t show here. Meta can also leave out an AI label that does show on Instagram, so a post without one here may still have it.</p>
   </>;
 }
