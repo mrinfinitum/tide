@@ -14,18 +14,17 @@ const SERIES_NAMES={"2045":"2045",news:"News",other:"Other"} as const;
 const dayLabel=(date:string)=>new Intl.DateTimeFormat("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(new Date(`${date}T12:00:00Z`));
 const timeLabel=(iso:string)=>new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",timeZone:CENTRAL_TIME_ZONE}).format(new Date(iso));
 
-function Thumb({record,media}:{record:PostedRecord;media:Map<string,StoredMedia>}){
-  const stored=record.mediaSha256?media.get(record.mediaSha256):undefined;
-  if(!stored)return null;
-  const ratio=`${stored.width} / ${stored.height}`;
-  const className="block w-full rounded-md bg-[var(--line)] object-cover";
-  if(stored.preview.mime==="video/mp4")return <video src={mediaSrc(stored.sha256)} muted playsInline preload="metadata" className={className} style={{aspectRatio:ratio}} aria-hidden/>;
+const SHORT:Record<Platform,string>={instagram:"IG",x:"X",facebook:"FB",youtube:"YT"};
+
+function Picture({stored,className}:{stored:StoredMedia;className:string}){
+  if(stored.preview.mime==="video/mp4")return <video src={mediaSrc(stored.sha256)} muted playsInline preload="metadata" className={className} aria-hidden/>;
   // eslint-disable-next-line @next/next/no-img-element -- private file served from the database
-  return <img src={mediaSrc(stored.sha256)} alt="" loading="lazy" className={className} style={{aspectRatio:ratio}}/>;
+  return <img src={mediaSrc(stored.sha256)} alt="" loading="lazy" className={className}/>;
 }
 
 function Card({record,media,showPlatform}:{record:PostedRecord;media:Map<string,StoredMedia>;showPlatform:boolean}){
   const removed=Boolean(record.removedAt);
+  const stored=record.mediaSha256?media.get(record.mediaSha256):undefined;
   const details=[
     showPlatform?PLATFORM_NAMES[record.platform]:null,
     record.postedAt?timeLabel(record.postedAt):null,
@@ -33,14 +32,34 @@ function Card({record,media,showPlatform}:{record:PostedRecord;media:Map<string,
     record.series?SERIES_NAMES[record.series]:null,
     record.aiLabel?"AI label":null,
   ].filter(Boolean);
-  return <li className={`rounded-lg border border-[var(--line)] p-2.5 ${removed?"opacity-55":""}`}>
-    <Thumb record={record} media={media}/>
-    <a href={record.url} target="_blank" rel="noreferrer noopener" className={`block text-[14px] font-medium leading-snug underline-offset-2 hover:underline ${record.mediaSha256?"mt-2":""}`}>
-      {record.label}<span className="sr-only"> (opens {PLATFORM_NAMES[record.platform]})</span>
+  return <li className={`flex gap-2.5 rounded-lg border border-[var(--line)] p-2.5 ${removed?"opacity-55":""}`}>
+    {stored&&<Picture stored={stored} className="aspect-[4/5] w-12 shrink-0 rounded bg-[var(--line)] object-cover"/>}
+    <div className="min-w-0">
+      <a href={record.url} target="_blank" rel="noreferrer noopener" className="block text-[14px] font-medium leading-snug underline-offset-2 hover:underline">
+        {record.label}<span className="sr-only"> (opens {PLATFORM_NAMES[record.platform]})</span>
+      </a>
+      <p className="meta mt-1">{details.join(" · ")}</p>
+      {removed&&<p className="mt-1 text-[12px] text-rust">Removed {centralDate(record.removedAt!)}</p>}
+      {record.source==="app"&&<p className="mt-1 text-[12px] text-muted">Approved in this app</p>}
+    </div>
+  </li>;
+}
+
+/** One square-cornered 4:5 tile, the way a profile grid shows it. Text-only posts show their title instead of a picture. */
+function Tile({record,media,showPlatform}:{record:PostedRecord;media:Map<string,StoredMedia>;showPlatform:boolean}){
+  const stored=record.mediaSha256?media.get(record.mediaSha256):undefined;
+  const removed=Boolean(record.removedAt);
+  const when=`${dayLabel(record.postedOn)}${record.postedAt?`, ${timeLabel(record.postedAt)}`:""}`;
+  return <li className={removed?"opacity-45":""}>
+    <a href={record.url} target="_blank" rel="noreferrer noopener" className="group relative block aspect-[4/5] overflow-hidden bg-[var(--line)]"
+      title={`${record.label} · ${PLATFORM_NAMES[record.platform]} · ${when}${removed?" · removed":""}`}>
+      {stored
+        ?<Picture stored={stored} className="h-full w-full object-cover transition-opacity group-hover:opacity-85"/>
+        :<span className="flex h-full items-center p-3 text-[13px] leading-snug text-muted">{record.label}</span>}
+      {showPlatform&&<span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">{SHORT[record.platform]}</span>}
+      {(record.kind==="reel"||record.kind==="short")&&<span className="absolute right-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white" aria-hidden>▶</span>}
+      <span className="sr-only">{record.label}, {PLATFORM_NAMES[record.platform]}, {when}{removed?", removed":""} (opens the post)</span>
     </a>
-    <p className="meta mt-1">{details.join(" · ")}</p>
-    {removed&&<p className="mt-1 text-[12px] text-rust">Removed {centralDate(record.removedAt!)}</p>}
-    {record.source==="app"&&<p className="mt-1 text-[12px] text-muted">Approved in this app</p>}
   </li>;
 }
 
@@ -51,6 +70,7 @@ export default async function PostedPage({searchParams}:PageProps<"/social/poste
   const platformParam=typeof params.platform==="string"?params.platform:"";
   const only=(PLATFORMS as readonly string[]).includes(platformParam)?platformParam as Platform:null;
   const showRemoved=params.removed==="1";
+  const grid=params.view==="grid";
   const all=await listPosted().catch(()=>null);
   if(!all)return <p className="card p-6 text-sm" role="alert">The posted list could not be loaded right now.</p>;
   const today=centralDate(new Date().toISOString());
@@ -59,9 +79,10 @@ export default async function PostedPage({searchParams}:PageProps<"/social/poste
   const days=groupByDay(shown);
   const media=await mediaBySha(shown.flatMap((r)=>r.mediaSha256?[r.mediaSha256]:[]));
   const columns=only?[only]:[...PLATFORMS];
-  const href=async(next:{platform?:Platform|null;removed?:boolean})=>{
+  const href=async(next:{platform?:Platform|null;removed?:boolean;grid?:boolean})=>{
     const q=new URLSearchParams();
     const p=next.platform===undefined?only:next.platform;
+    if(next.grid??grid)q.set("view","grid");
     if(p)q.set("platform",p);
     if(next.removed??showRemoved)q.set("removed","1");
     return `${await socialHref("/posted")}${q.size?`?${q}`:""}`;
@@ -85,14 +106,26 @@ export default async function PostedPage({searchParams}:PageProps<"/social/poste
       <Link href={await href({platform:null})} className={`pill pill-sm ${!only?"pill-active":""}`} aria-current={!only?"page":undefined}>All platforms</Link>
       {await Promise.all(PLATFORMS.map(async(p)=><Link key={p} href={await href({platform:p})} className={`pill pill-sm ${only===p?"pill-active":""}`} aria-current={only===p?"page":undefined}>{PLATFORM_NAMES[p]}</Link>))}
       {removedCount>0&&<Link href={await href({removed:!showRemoved})} className="text-link ml-2 text-sm">{showRemoved?"Hide removed posts":`Show ${removedCount} removed`}</Link>}
+      <span className="ml-auto flex gap-1" role="group" aria-label="View">
+        <Link href={await href({grid:false})} className={`pill pill-sm ${!grid?"pill-active":""}`} aria-current={!grid?"page":undefined}>By day</Link>
+        <Link href={await href({grid:true})} className={`pill pill-sm ${grid?"pill-active":""}`} aria-current={grid?"page":undefined}>Grid</Link>
+      </span>
     </nav>
 
     {days.length===0&&<p className="card mt-5 p-6 text-muted">Nothing recorded yet. Posts appear here once the social-media session imports past posts or reports new ones.</p>}
 
-    {days.length>0&&<div className={`mt-5 hidden gap-3 px-1 md:grid ${only?"md:grid-cols-[8rem_1fr]":"md:grid-cols-[8rem_repeat(4,minmax(0,1fr))]"}`} aria-hidden>
+    {grid&&shown.length>0&&<>
+      <p className="meta mt-4">Newest first{only?", three across like the profile":". Pick one platform to see it three across, like its profile"}. Hover a picture for its title and date.</p>
+      {/* One platform: three across, like its profile grid. All platforms: as many as fit. */}
+      <ul className={`mt-2 grid gap-1 ${only?"max-w-2xl grid-cols-3":"grid-cols-3 sm:grid-cols-4 lg:grid-cols-6"}`} aria-label="Posts, newest first">
+        {shown.map((r)=><Tile key={r.id} record={r} media={media} showPlatform={!only}/>)}
+      </ul>
+    </>}
+
+    {!grid&&days.length>0&&<div className={`mt-5 hidden gap-3 px-1 md:grid ${only?"md:grid-cols-[8rem_1fr]":"md:grid-cols-[8rem_repeat(4,minmax(0,1fr))]"}`} aria-hidden>
       <span/>{columns.map((p)=><span key={p} className="eyebrow">{PLATFORM_NAMES[p]}</span>)}
     </div>}
-    <ol className="mt-2 space-y-3">
+    {!grid&&<ol className="mt-2 space-y-3">
       {days.map((d)=><li key={d.date} className={`card grid gap-3 p-4 ${only?"md:grid-cols-[8rem_1fr]":"md:grid-cols-[8rem_repeat(4,minmax(0,1fr))]"}`}>
         <h2 className="text-[14px] font-medium">{dayLabel(d.date)}<span className="meta block font-normal">{d.count} post{d.count===1?"":"s"}</span></h2>
         {columns.map((p)=><div key={p} className={d.byPlatform[p].length?"":"hidden md:block"}>
@@ -101,6 +134,6 @@ export default async function PostedPage({searchParams}:PageProps<"/social/poste
             :<span className="meta hidden md:block" aria-hidden>·</span>}
         </div>)}
       </li>)}
-    </ol>
+    </ol>}
   </>;
 }
