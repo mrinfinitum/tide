@@ -1,16 +1,26 @@
 import {describe,expect,it} from "vitest";
 import {ENTITIES} from "./entities";
 import {entityProfile} from "./entity-profiles";
-import {releases} from "./records";
+import {latestRecords,releases} from "./records";
+import {recordDatasetId,recordJsonLd} from "./presentation";
 import {SITE_PAGES} from "./site-pages";
 import {TAXONOMY_VERSIONS} from "./taxonomy";
-import {ORG_ID,WEBSITE_ID,breadcrumbs,entityGraph,releaseGraph,sectionGraph,siteGraph,taxonomyGraph,termGraph} from "./structured-data";
+import {ORG_ID,WEBSITE_ID,breadcrumbs,entityGraph,pageGraph,releaseGraph,sectionGraph,siteGraph,taxonomyGraph,termGraph} from "./structured-data";
 
 type Node=Record<string,unknown>;
 const first=(graph:Node)=>(graph["@graph"] as Node[])[0];
 const crumbNames=(node:Node)=>((node.breadcrumb as Node).itemListElement as Node[]).map((item)=>item.name);
 
 describe("structured data",()=>{
+  it("keeps each record's Dataset apart from its web page, so the Dataset never picks up isPartOf → WebSite",()=>{
+    for(const item of latestRecords()){
+      const dataset=recordJsonLd(item) as unknown as Node;
+      const page=first(pageGraph({path:`/records/${item.record.id}`,name:item.record.title,description:item.record.summary,kind:"ItemPage",mainEntity:{"@id":recordDatasetId(item.record)}}));
+      expect(dataset["@id"]).not.toBe(page["@id"]);
+      expect(page.mainEntity).toEqual({"@id":dataset["@id"]});
+      expect(dataset.isPartOf).toBeUndefined();
+    }
+  });
   it("names the site and its publisher once, linked by @id",()=>{
     const [org,site]=siteGraph()["@graph"] as Node[];
     expect(org["@id"]).toBe(ORG_ID);

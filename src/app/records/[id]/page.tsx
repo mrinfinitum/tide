@@ -6,6 +6,7 @@ import {getRecord} from "@/lib/frontier/records";
 import {pageMetadata} from "@/lib/frontier/seo";
 import {JsonLd} from "@/components/frontier/json-ld";
 import {pageGraph} from "@/lib/frontier/structured-data";
+import {recordDatasetId} from "@/lib/frontier/presentation";
 
 type Params={params:Promise<{id:string}>};
 
@@ -27,5 +28,5 @@ export async function generateMetadata({params}:Params):Promise<Metadata>{
 export default async function RecordPage({params}:Params){
   const item=getRecord((await params).id);
   if(!item)notFound();
-  return <AppShell active="records"><JsonLd data={pageGraph({path:`/records/${item.record.id}`,name:item.record.title,description:item.record.summary,kind:"ItemPage",crumb:item.record.id,mainEntity:{"@id":item.record.canonicals.primary_http}})}/><RecordView item={item} accessed={new Date().toISOString()} pinned={false}/></AppShell>;
+  return <AppShell active="records"><JsonLd data={pageGraph({path:`/records/${item.record.id}`,name:item.record.title,description:item.record.summary,kind:"ItemPage",crumb:item.record.id,mainEntity:{"@id":recordDatasetId(item.record)}})}/><RecordView item={item} accessed={new Date().toISOString()} pinned={false}/></AppShell>;
 }

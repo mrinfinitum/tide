@@ -55,13 +55,20 @@ export function citationFormats(item:CompiledRecord,accessed:string){
   ];
 }
 
+/** The record's Dataset node id. It carries a #dataset fragment so it never shares an @id with the record's web page
+ * (the page URL itself): Google merges nodes with one @id, and the merged Dataset then inherited the page's
+ * isPartOf → WebSite, which Search Console flags as an invalid object type for a Dataset. */
+export function recordDatasetId(record:CompiledRecord["record"]):string{
+  return `${record.canonicals.primary_http}#dataset`;
+}
+
 export function recordJsonLd(item:CompiledRecord):WithContext<Dataset>{
   const {record,digests}=item;
   const scenario=record.status==="scenario-2045";
   return {
     "@context":"https://schema.org",
     "@type":"Dataset",
-    "@id":record.canonicals.primary_http,
+    "@id":recordDatasetId(record),
     name:record.title,
     description:`${scenario?"2045 scenario, not an observed event. ":""}${record.summary}`,
     identifier:[record.id,digests.ni_uri,`ipfs://${digests.cid}`,...(record.canonicals.did_uri?[record.canonicals.did_uri]:[]),...(record.canonicals.doi?[`https://doi.org/${record.canonicals.doi}`]:[])],
