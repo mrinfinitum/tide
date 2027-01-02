@@ -444,9 +444,10 @@ export const GALLERY_SCENES: GalleryScene[] = [
         {title: "Meta Commits More Than $50 Billion for North Louisiana Project, Becoming One of the Largest Data Centers in History", publisher: "Louisiana Economic Development", uri: "https://www.opportunitylouisiana.gov/news/meta-commits-more-than-50-billion-for-north-louisiana-project-becoming-one-of-the-largest-data-centers-in-history", published: "2026-07-13", retrieved_at: "2026-12-30T01:19:27Z", content_hash: "850bcac75c0c844a5c6c0d163d94b2f2ed3c1e7be24802e43bd2b26896a5ebee"},
         {title: "Meta Hyperion | AI data centers", publisher: "Epoch AI", uri: "https://epoch.ai/data/ai-data-centers/directory/meta-hyperion", published: "2026-11-27", retrieved_at: "2026-12-30T01:19:28Z", content_hash: "f020f4c17d64a52d01c47ef89b9a7305a8f52a0e541f38430f4461cd39bb8286"},
       ]}},
-  {slug: "cargo-airship", title: "Freight by airship", theme: "everyday", src: "/images/2045/cargo-airship.webp", width: 960, height: 1200, created: DECEMBER_30_BATCH, made: MIDJOURNEY,
+  {slug: "cargo-airship", title: "Freight by airship", theme: "everyday", src: "/images/2045/cargo-airship.webp", width: 960, height: 1200, created: "2027-01-01", made: MIDJOURNEY,
     caption: "A cargo airship moored over a snowy Arctic town at sunset, lowering a container.",
     prompt: "telephoto photograph of a long silver cargo airship moored to a tall mast at the edge of a small Arctic town in winter 2045, colourful wooden houses with snow on the roofs, a container being lowered on cables to the snow, low sun and a soft pink sky, documentary photograph --ar 4:5 --v 9 --raw --no text, logos, signs, letters",
+    edits: "redrawn on 1 January 2027 with Midjourney's edit tool, starting from the picture this prompt made on 30 December 2026, for a longer, sleeker airship with no propellers or loose cables; two faint marks on the container at the far left were then painted out",
     project: {name: "LCA60T cargo airship (Flying Whales)", status: "planned",
       note: "A rigid helium airship designed to carry heavy, bulky loads of up to 60 tonnes to hard-to-reach places. When fetched, the company's own Q&A planned assembly of the first airship in early 2027, a first flight in 2027 and commercial operations from 2029.",
       sources: [
