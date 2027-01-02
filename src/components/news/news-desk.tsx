@@ -250,7 +250,7 @@ export function CompactStoryCard({row,now,eager=false}:{row:NewsDeskRow;now:numb
           <span className="mono relative text-[10px] tracking-[.08em] text-muted uppercase">No photo</span>
           <span className="display relative line-clamp-2 text-[15px] leading-[1.1] sm:text-[clamp(1.15rem,1.6vw,1.4rem)]">{s.publisher}</span>
         </div>}
-      {s.severity>=3&&<span className="absolute top-2 left-2 rounded-[6px] bg-rust px-1.5 py-0.5 text-[10px] font-semibold tracking-[.04em] text-white uppercase">High severity</span>}
+      {s.severity>=3&&<span className="absolute top-2 left-2 rounded-[6px] bg-[#b3122f] px-1.5 py-0.5 text-[10px] font-semibold tracking-[.04em] text-white uppercase">High severity</span>}
       <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-[6px] bg-[#0b1a4a]/85 px-2 py-1 text-[10.5px] font-semibold tracking-[.05em] text-white uppercase backdrop-blur-sm max-sm:hidden">{topicOf(row)}</span>
     </div>
     <div className="flex min-w-0 flex-1 flex-col sm:px-2 sm:pt-3 sm:pb-1.5">
