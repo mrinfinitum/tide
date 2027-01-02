@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {parseContent,type Content,type ContentInput} from "./content";
-import {centralParts,checkContent} from "./rules";
+import {centralParts,checkContent,xLink} from "./rules";
 import {SHA,still} from "./test-fixtures";
 
 const BEFORE=new Date("2027-01-01T00:00:00Z");
@@ -102,6 +102,13 @@ describe("checkContent",()=>{
       captions:{youtube:"a".repeat(280)},aiLabel:true,media:[{sha256:"a".repeat(64),mime:"video/mp4",width:1080,height:1920,durationMs:8000,alt:""}]};
     expect(rules(short)).not.toContain("youtube-description-length");
     expect(rules({...short,captions:{youtube:"a".repeat(281)}})).toContain("youtube-description-length");
+  });
+
+  it("flags links and bare web addresses in X posts, and nothing that only looks like one",()=>{
+    for(const text of ["Source: Nippon.com, Jul 2026.","See https://a.example/x","frontierdrift.org/2045 now","Read www.nasa.gov.","Built with x.ai","Bitly: bit.ly/3x"])expect(xLink(text),text).not.toBeNull();
+    for(const text of ["Made in the U.S. at 9 a.m. Central.","A 1.3 GWh battery for $4.75 billion, up 2.5%.","Node.js runs it.","Done.Then more","Washington, D.C. in 2045","Write to us, e.g. today."])expect(xLink(text),text).toBeNull();
+    expect(rules({...still,captions:{...still.captions,x:"Source: Nippon.com, Jul 2026."}})).toContain("no-x-links");
+    expect(rules(still)).not.toContain("no-x-links");
   });
 
   it("checks reels are 9:16 and labeled",()=>{

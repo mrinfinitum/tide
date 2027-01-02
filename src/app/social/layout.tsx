@@ -14,6 +14,7 @@ export default async function SocialLayout({children}:LayoutProps<"/social">){
           <Link href={await socialHref("/")} className="text-link">Queue</Link>
           <Link href={await socialHref("/posted")} className="text-link">Live posts</Link>
           <Link href={await socialHref("/meta")} className="text-link">Live on Meta</Link>
+          <Link href={await socialHref("/x")} className="text-link">Live on X</Link>
         </nav>
       </div>
       <span className="meta hidden sm:inline">Only what you schedule or post here goes out. Everything else is posted by hand.</span>

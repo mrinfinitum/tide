@@ -3,8 +3,8 @@
 The owner reviews every social post here before it goes out. The social-media session adds drafts through the API.
 The owner gets an email with one link, then accepts each post, rejects it with a change request, or rejects it
 completely (the post is not to be posted in any version). The
-owner can schedule an accepted Instagram picture from the app, or post it at once (below). Everything else is posted by
-hand (Claude in Chrome), and only after the exact version is approved.
+owner can schedule an accepted Instagram picture, or an X post with its pictures or video, from the app, or post it at
+once (below). Everything else is posted by hand (Claude in Chrome), and only after the exact version is approved.
 
 Code: `src/lib/social/` (rules, hashing, storage), `src/app/api/social/` (API), `src/app/social/` (review pages),
 `src/components/social/` (previews and buttons). Tables: `supabase/migrations/202701010029_social_review.sql`.
@@ -94,8 +94,11 @@ All calls send `Authorization: Bearer $SOCIAL_API_TOKEN`, and JSON except media 
    `NOT APPROVED` for the draft as it was, prints the accepted text and writes it to `<draft>.approved.json`: post
    that text, and run the check again on that file. (The API gives the same as `replacedBy` on
    `GET /api/social/approvals/<old hash>`, with `ownerEdit: true`.) Never post the old copy. If it prints
-   `ALREADY POSTED on instagram` or `SCHEDULED BY THE OWNER on instagram`, the app handles it there: don't post or book
-   it on Instagram, and delete any booking of it. The other platforms are still yours.
+   `ALREADY POSTED on …` or `SCHEDULED BY THE OWNER on …` for Instagram or X, the app handles it on that platform: don't
+   post or book it there, and delete any booking of it. The other platforms are still yours. (The API gives this as
+   `app.instagram` and `app.x`, each with `scheduledAt` and `postingNow`.)
+   For a reel that goes to X, also run `node scripts/social-upload-video.ts reel.mp4` once its preview is uploaded: the
+   app can post only files it holds in full.
 7. **After posting.** `POST /api/social/publications` with `{"versionId", "contentHash", "platform", "url", "postedAt"}`. This is
    refused unless that hash is approved for that platform. With the link, the post also appears on the Live posts page.
    `postedAt` is when it went live, with a time zone (`2027-01-02T09:00:00-06:00`). An X link carries its own time.
@@ -171,7 +174,38 @@ Code: `src/lib/social/publish.ts` (checks and records), `meta-publish.ts` (Meta'
 - When Meta gives no clear answer, the post stays reserved. The next hourly run, or **Check what happened**, settles it by
   reading only.
 - Meta fetches each picture from a signed link that lasts one hour (`src/lib/social/media-link.ts`).
-- Reels, stories and the other platforms are still posted by hand.
+- Instagram reels and stories, Facebook and YouTube are still posted by hand.
+
+## Publishing to X from the app
+
+Once the owner has connected X (Setup, step 6), an accepted post planned for X shows **Publish to X** on its page, next to
+Instagram's. It works the same way: **Schedule it** first, **Post it now instead** as a separate choice, the same hourly
+run, the same protection against posting twice. X has no scheduling field in its API, so the app holds the post until its
+time. Nothing shows while X is not connected, or its tables are missing.
+
+- It sends the accepted X words, up to 4 pictures with their alt text, or one video, and sets `made_with_ai` when the
+  version has the AI label on.
+- Before posting it looks at the account for a post with the same words, and stops if there is one.
+- If X gives no clear answer, the app looks for the post on the account instead of sending again. A post that can't be
+  settled stays reserved until the next run, or **Check what happened**.
+- An X post with a link or a bare web address (Nippon.com counts) can't go out from the app, and is flagged in review. X
+  charges $0.20 for a post with a link and $0.015 without (owner: no links, 2 Jan 2027).
+- **Video.** The app normally keeps only a small preview of a reel. To post one to X it needs the exact file, sent in
+  parts of 3 MB with `scripts/social-upload-video.ts`. It is stored only when its SHA-256 matches the accepted version, and
+  checked again as it is sent. X's documents give 1280×1024 as the largest video in one place and 1080p for subscribers in
+  another, so whether X takes a 1080×1920 reel this way is not known until the first one. If X refuses it, nothing is
+  posted and the page says why.
+
+Code: `src/lib/social/x-api.ts` (requests), `x-auth.ts` and `x-connection.ts` (sign-in and renewal), `x-publish.ts`,
+`x-live.ts`, `x-store.ts`. Tables: migration 202701020035.
+
+## Live on X
+
+`/x` (social.frontierdrift.org/x) shows what is live on @frontier_drift, with a small picture of each post, and is where
+the owner connects or disconnects X. `GET /api/social/x` gives the social-media session the same list. X charges for each
+post read, so posts are read once, stored in `social_x_posts` and shown from there. The hourly run asks only for newer
+ones. A deleted post stays listed until **Check every post again**, which reads them all and shows its cost first. X
+doesn't report the AI label here, or posts scheduled by hand on X.
 
 The rule flags are the playbook's standing rules:
 
@@ -179,6 +213,7 @@ The rule flags are the playbook's standing rules:
   primary-text spec), YouTube title 100 and YouTube description 280
 - no hashtags
 - no URLs in Instagram captions
+- no links or bare web addresses in X posts
 - American spelling
 - no AI wording
 - alt text
@@ -218,6 +253,19 @@ Each step is the owner's to do or approve. Nothing here has been created.
    Rehearse it on the `tide-dev` Neon project first, then run it on production with the owner's OK.
 5. **Sign in** at https://social.frontierdrift.org with the same Frontier Drift account that opens `/admin`. It takes
    a password and two-step code, or a passkey. Stay signed in for 90 days.
+6. **X** (done only when the owner wants it). Everything in this step is the owner's: the sign-up, X's terms, the card and
+   the keys. Keys go only in Vercel, never in chat.
+   1. Apply migration `202701020035_social_x.sql`. It adds four tables and lets `social_publish_attempts` hold X tries.
+   2. At the X developer console, signed in as @frontier_drift, create an app. Set it to **Web App** (a confidential
+      client) with **Read and write**, and give it exactly this callback address:
+      `https://social.frontierdrift.org/api/social/x/callback`
+   3. In Vercel (Production, as Secrets) add the app's OAuth 2.0 client id as `X_CLIENT_ID` and its client secret as
+      `X_CLIENT_SECRET`, then redeploy. The other keys X shows (API key, bearer token, access token) are not used.
+   4. On social.frontierdrift.org/x press **Connect X**. The app accepts only @frontier_drift. X's sign-in tokens are kept
+      in the database, encrypted with a key made from `EMAIL_HASH_KEY`: changing that key means connecting again.
+
+Cost of X, from its price list on 2 Jan 2027: $0.015 a post, $0.005 per picture's alt text, $0.001 per own post read and
+$0.005 per picture read. Full-size reels also take space in Neon ($0.35 per GB a month).
 
 Cost: $0 for Resend within its free tier (3,000 emails/month and 100/day, read 1 Jan 2027). Media adds a few MB a day
 to Neon storage: a still is under 1 MB and a preview clip 1 to 2 MB. The app sends at most 20 review emails a day.

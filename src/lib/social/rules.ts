@@ -14,6 +14,12 @@ export const CENTRAL_TIME_ZONE="America/Chicago";
 // rare in our copy and easy to accept on purpose.
 const HASHTAG=/(^|[^\p{L}\p{N}_&/#])#[\p{L}\p{N}_]+/u;
 const URL_LIKE=/(https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(org|com|net|io|ai|dev|co|app|news|info|us)\b(\/\S*)?/i;
+// What X turns into a link, and then charges as a post with a link: a web address, or a bare name such as Nippon.com.
+// Any two-letter ending counts, since those are country domains, except js and ts (Node.js). One-letter parts (U.S.) don't.
+const X_ENDINGS="com|org|net|edu|gov|mil|int|info|biz|news|app|dev|cloud|tech|xyz|online|site|store|blog|energy|space|global|world|today|media|studio|design|agency|live|games|science|systems|solutions|network|digital|earth|build|green|page|link|(?!js|ts)[a-z]{2}";
+const X_LINK=new RegExp(`https?://\\S+|(?<![\\p{L}\\p{N}_@.-])(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]*[\\p{L}\\p{N}])?\\.)+(?:${X_ENDINGS})(?![\\p{L}\\p{N}_-])(?:/\\S*)?`,"iu");
+/** The first link or web address X would find in this text, or null. */
+export const xLink=(text:string):string|null=>X_LINK.exec(text)?.[0]??null;
 const AI_WORDING=/\b(ai[- ]generated|generated (with|by) ai|made with ai|midjourney|higgsfield|illustration of|rendered (with|by) ai)\b/i;
 const ALT_OPENERS=/^\s*(an? )?(image|photo|picture|illustration|render) (of|showing)\b/i;
 
@@ -81,6 +87,8 @@ export function checkContent(c:Content,now:Date=new Date()):Flag[]{
     if(british.length)add("problem","american-spelling",`${where} uses British spelling: ${british.map((w)=>`"${w}" (use "${BRITISH[w]}")`).join(", ")}.`);
   }
   if(c.captions.instagram!==undefined&&URL_LIKE.test(c.captions.instagram))add("problem","no-instagram-urls","The Instagram caption has a URL. Instagram captions carry no URLs: write \"Link in bio\".");
+  const link=c.captions.x===undefined?null:xLink(c.captions.x);
+  if(link)add("problem","no-x-links",`The X post has a link or web address (“${link}”). No links in X posts (owner, 2 Jan 2027): X charges $0.20 for a post with one instead of $0.015. Reword it.`);
   // Length: each platform's best-practice count, in characters including spaces and line breaks (owner, 2 Jan 2027).
   for(const limit of LENGTH_LIMITS){
     const value=limit.field==="youtubeTitle"?c.youtubeTitle:c.captions[limit.field];

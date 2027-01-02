@@ -7,6 +7,8 @@ import {bearerMatches} from "./token";
 //   SOCIAL_REVIEW_EMAIL   where "ready for review" emails go (the owner's address)
 //   SOCIAL_HOST           the review host, default social.frontierdrift.org
 //   SOCIAL_REVIEW_BASE    the review link base, default https://<SOCIAL_HOST> (local: http://localhost:3100/social)
+//   X_CLIENT_ID           \ the X app's OAuth 2.0 Client ID and Client Secret, read by src/lib/social/x-connection.ts.
+//   X_CLIENT_SECRET       / The sign-in itself is stored sealed in the database, under a key derived from EMAIL_HASH_KEY.
 //   META_PUBLISH_TOKEN    key of the "Frontier Drift Publisher" Meta system user, read by src/lib/social/meta.ts
 // Sign-in is the site's own (src/lib/account): only ADMIN_EMAILS accounts can review.
 
@@ -20,6 +22,14 @@ export function socialApiEnabled():boolean{
 
 /** The Meta key, or null while it is not set. Only for src/lib/social/meta.ts: never return or log it. */
 export const metaToken=():string|null=>process.env.META_PUBLISH_TOKEN?.trim()||null;
+
+/** The X app's own credentials, or null while either is not set. Only for server code: never return or log them. */
+export function xClient():{id:string;secret:string}|null{
+  const id=process.env.X_CLIENT_ID?.trim(),secret=process.env.X_CLIENT_SECRET?.trim();
+  return id&&secret?{id,secret}:null;
+}
+/** Where X sends the owner back after signing in. It must match a callback address in the X app's settings exactly. */
+export const xCallbackUrl=():string=>process.env.NODE_ENV==="development"?"http://localhost:3100/api/social/x/callback":`https://${SOCIAL_HOST}/api/social/x/callback`;
 
 export function reviewBase():string{
   const configured=process.env.SOCIAL_REVIEW_BASE?.replace(/\/$/,"");
