@@ -51,4 +51,5 @@ export const UNLISTED_PAGES:Readonly<Record<string,string>>={
   "/social":"Private post-approval app for the social accounts, served at social.frontierdrift.org; only the reviewer can sign in.",
   "/social/posted":"Private overview of everything posted on the social accounts, part of the review app; only the reviewer can sign in.",
   "/social/meta":"Private read-only view of what Facebook and Instagram report for our accounts, part of the review app; only the reviewer can sign in.",
+  "/social/x":"Private page that connects our X account and lists what is live on it, part of the review app; only the reviewer can sign in.",
 };

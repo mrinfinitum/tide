@@ -5,9 +5,12 @@ import {ClipThumb} from "@/components/social/clip-thumb";
 import {mediaSrc,thumbSrc} from "@/components/social/previews";
 import {socialApiEnabled,socialHref} from "@/lib/social/config";
 import {checkContent,formatCentral} from "@/lib/social/rules";
-import {listRecentPostIds,loadPosts,publishAttemptsToShow,type PostBundle} from "@/lib/social/store";
+import {listRecentPostIds,loadPosts,publishAttemptsToShow,type AppPlatform,type PostBundle} from "@/lib/social/store";
 import {instagramProblem} from "@/lib/social/meta-publish";
+import {filesForX} from "@/lib/social/publish";
 import {runWindow} from "@/lib/social/publish-times";
+import {xReady} from "@/lib/social/x-connection";
+import {xProblem} from "@/lib/social/x-publish";
 import {SignIn,reviewer} from "./sign-in";
 
 export const dynamic="force-dynamic";
@@ -73,7 +76,10 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
   // Set when an Accept sent the owner back here. Said only if the post really stands as accepted.
   const acceptedId=one(params.accepted);
   const justAccepted=acceptedId?bundles.find((b)=>b.id===acceptedId&&b.state==="approved"):undefined;
-  const canPublish=Boolean(going&&justAccepted&&!instagramProblem(justAccepted.latest.content,(sha)=>justAccepted.media[sha]?.exact===true));
+  const onX=await xReady();
+  const canPublish:AppPlatform[]=going&&justAccepted?[
+    ...(!instagramProblem(justAccepted.latest.content,(sha)=>justAccepted.media[sha]?.exact===true)?["instagram" as const]:[]),
+    ...(onX&&!xProblem(justAccepted.latest.content,await filesForX(justAccepted,justAccepted.latest))?["x" as const]:[])]:[];
   // The same after a post was sent back or rejected completely.
   const justDecided=([["returned","changes-requested"],["dropped","rejected"]] as const).flatMap(([key,state])=>bundles.filter((b)=>b.id===one(params[key])&&b.state===state))[0];
   // A scheduled post whose version was replaced, rejected or withdrawn since. The timer stops it.
@@ -85,12 +91,12 @@ export default async function QueuePage({searchParams}:{searchParams:Promise<Rec
   return <>
     <h1 className="text-[26px] font-light">Post queue</h1>
     <p className="mt-1 text-sm text-muted">Open posts and everything from the last 14 days, by planned time (US Central).</p>
-    {justAccepted&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">Accepted v{justAccepted.latest.number}: {justAccepted.label}. <a href="#group-approved" className="text-link">See accepted posts ↓</a>{canPublish&&<> · <Link href={`${await socialHref(`/posts/${justAccepted.id}`)}#publish`} className="text-link">Schedule it for Instagram →</Link></>}</p>}
+    {justAccepted&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">Accepted v{justAccepted.latest.number}: {justAccepted.label}. <a href="#group-approved" className="text-link">See accepted posts ↓</a>{canPublish[0]&&<> · <Link href={`${await socialHref(`/posts/${justAccepted.id}`)}#publish-${canPublish[0]}`} className="text-link">Schedule it for {canPublish.map((p)=>PLATFORM_NAMES[p]).join(" and ")} →</Link></>}</p>}
     {justDecided&&<p role="status" className="card mt-4 p-4 text-sm md:px-6">{justDecided.state==="rejected"?`Rejected completely, and won't be posted: ${justDecided.label}.`:`Sent back v${justDecided.latest.number} with your changes: ${justDecided.label}.`} <a href={`#group-${justDecided.state}`} className="text-link">{justDecided.state==="rejected"?"See rejected posts ↓":"See posts sent back ↓"}</a></p>}
     {going&&going.length>0&&<section className="card mt-4 p-4 md:px-6" aria-labelledby="going-out">
-      <h2 id="going-out" className="eyebrow">Instagram, from this app</h2>
+      <h2 id="going-out" className="eyebrow">Going out from this app</h2>
       <ul className="mt-2 divide-y divide-[var(--line)] text-sm">{await Promise.all(going.map(async(a)=><li key={a.id} className="py-2">
-        <Link href={`${await socialHref(`/posts/${a.postId}`)}#publish`} className="text-link">{a.label}</Link>
+        <Link href={`${await socialHref(`/posts/${a.postId}`)}#publish-${a.platform}`} className="text-link">{a.label}</Link> <span className="meta">{PLATFORM_NAMES[a.platform]}</span>
         <span className={`block ${a.state==="failed"?"text-rust":"text-muted"}`}>{a.state==="scheduled"?stopped(a)?"Won't go out: the version you scheduled is no longer accepted.":`Scheduled: ${runWindow(a.runAt)}`:a.state==="started"?"Posting now, or its result is not known yet. Open it to check.":`Not posted. ${a.detail??""}`}</span>
       </li>))}</ul>
     </section>}

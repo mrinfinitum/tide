@@ -1,9 +1,14 @@
 import {SHA256,failure,refuseUnlessAgent,reply,versionJson} from "@/lib/social/api";
-import {approvalOf,latestPublishAttempt,versionsByHash} from "@/lib/social/store";
+import {approvalOf,latestPublishAttempt,versionsByHash,type AppPlatform,type StoredVersion} from "@/lib/social/store";
 import {isOwnerEdit} from "@/lib/social/owner-edit";
 import {currentDecision,isApproved} from "@/lib/social/status";
 
 export const dynamic="force-dynamic";
+
+async function appPosting(postId:string,version:StoredVersion,platform:AppPlatform):Promise<{scheduledAt:string|null;postingNow:boolean}>{
+  const attempt=await latestPublishAttempt(postId,platform).catch(()=>null);
+  return {postingNow:attempt?.state==="started",scheduledAt:attempt?.state==="scheduled"&&attempt.versionId===version.id?attempt.runAt:null};
+}
 
 /**
  * The check to run right before posting: is this exact content hash approved now? approved is true only when the
@@ -11,8 +16,9 @@ export const dynamic="force-dynamic";
  * so the poster can compare it with what it is about to publish (or run scripts/social-check.ts on the local draft).
  * When a newer version has replaced this hash, replacedBy names it: ownerEdit is true when the owner wrote it in the
  * review app, and approved says whether it is accepted now. Post the replacement's content, never the old one.
- * posted lists where the post already went out. scheduledAt is set when the owner scheduled it to go out on Instagram
- * from this app, and postingNow is true while such a try is unsettled. In each case don't post or book it there.
+ * posted lists where the post already went out. app says, for Instagram and for X, whether the owner scheduled it to go out
+ * there from this app (scheduledAt), or a try is unsettled (postingNow). In each case don't post or book it there. The
+ * top-level scheduledAt and postingNow are Instagram's, kept for callers from before X.
  */
 export async function GET(request:Request,ctx:RouteContext<"/api/social/approvals/[hash]">){
   const refused=refuseUnlessAgent(request);
@@ -26,10 +32,10 @@ export async function GET(request:Request,ctx:RouteContext<"/api/social/approval
     const {approved,bundle}=await approvalOf(version);
     if(approved&&bundle){
       const decision=currentDecision(version,bundle.decisions)!;
-      const attempt=await latestPublishAttempt(bundle.id).catch(()=>null);
+      const [instagram,x]=await Promise.all([appPosting(bundle.id,version,"instagram"),appPosting(bundle.id,version,"x")]);
       return reply({hash,approved:true,postId:bundle.id,label:bundle.label,version:versionJson(version),decision,
         posted:bundle.publications.map((p)=>({platform:p.platform,url:p.url,reportedAt:p.reportedAt})),
-        postingNow:attempt?.state==="started",scheduledAt:attempt?.state==="scheduled"&&attempt.versionId===version.id?attempt.runAt:null});
+        ...instagram,app:{instagram,x}});
     }
     if(bundle&&bundle.latest.id!==version.id&&(!replaced||bundle.latest.number>replaced.latest.number))
       replaced={postId:bundle.id,label:bundle.label,latest:bundle.latest,approved:isApproved(bundle.latest,bundle.versions,bundle.decisions,bundle.withdrawals)};
